@@ -1387,7 +1387,7 @@
         <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
         <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Ceiling Fans</span>
       </div>
-      <h2 class="ep-section-title">Cooling demand is rising and so are the emissions that power it.</h2>
+      <h2 data-topic="Why it matters" class="ep-section-title">Cooling demand is rising and so are the emissions that power it.</h2>
       <p class="ep-body">On a grid powered by fossil fuels, every air conditioner adds CO₂ to the atmosphere, while refrigerant leaks release gases hundreds to thousands of times more potent than carbon. This creates a vicious cycle: rising temperatures drive cooling demand, which accelerates emissions, further heating the planet. Without intervention, cooling-related emissions are on track to double by 2040 and potentially triple by 2050.</p>
 
       <div class="emissions-counters">
@@ -1418,7 +1418,7 @@
         <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
         <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Ceiling Fans</span>
       </div>
-      <h2 class="ep-section-title">Look at your country's cooling emissions.</h2>
+      <h2 data-topic="Country emissions" class="ep-section-title">Look at your country's cooling emissions.</h2>
       <p class="ep-body">Both <strong>direct emissions</strong> (refrigerant that leaks from cooling equipment) and <strong>indirect emissions</strong> (the CO₂ released at power plants generating the electricity that runs the equipment) are shown on the map below. Click any country to explore its full breakdown by appliance type and emission source.</p>
       <p class="ep-xref-note">
         <i class="fa-solid fa-arrow-right-long" style="color: #6BADA0;"></i>
@@ -1575,7 +1575,7 @@
     <!-- ═══ THE WAY FORWARD ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ep-eyebrow ep-eyebrow-xl">The Way Forward</span>
-      <h2 class="ep-section-title">Breaking the vicious cycle of heat, demand, and emissions.</h2>
+      <h2 data-topic="Breaking the cycle" class="ep-section-title">Breaking the vicious cycle of heat, demand, and emissions.</h2>
       <p class="ep-body">Cooling-related climate impact is driven by two distinct streams. Indirect emissions come from the electricity used to power compressors and fans. Direct emissions come from high-GWP refrigerant leaks, such as R-410A and R-22, during manufacturing, operation, maintenance and disposal. Across the sector, indirect emissions account for roughly 70% of the impact and direct emissions for about 30%, although the split varies with the equipment, the refrigerant and how clean the grid is, and it shifts over time as grids decarbonise (UNEP Ozone Secretariat; Green Cooling Initiative). Tackling one without the other solves only half the problem, and the challenge is greatest in fast-growing regions such as South Asia, Africa and Southeast Asia, where cooling demand is rising quickly and grids still rely heavily on fossil fuels. Household refrigerators add little to the direct total, since the industry has already moved to ultra-low-GWP refrigerants such as R-600a, so the direct refrigerant challenge is concentrated in air conditioning.</p>
       <p class="ep-body">Bending the emissions curve requires three simultaneous moves: shifting to ultra-low-GWP refrigerants, doubling equipment energy efficiency, and accelerating grid decarbonisation. According to the IEA Efficient Cooling Scenario, this integrated approach could avoid 460 GtCO₂e in cumulative emissions by 2060 — equivalent to eight years of current global energy-related output — and the data on this dashboard tracks our progress toward that critical trajectory.</p>
 
@@ -1594,7 +1594,7 @@
     <!-- ═══ RESOURCES (moved above GO DEEPER charts) ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ep-eyebrow">Explore Global Initiatives</span>
-      <h2 class="ep-section-title">Resources on Cooling &amp; Climate</h2>
+      <h2 data-topic="Resources" class="ep-section-title">Resources on Cooling &amp; Climate</h2>
 
       <div class="ep-resources-grid">
         <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
@@ -1719,7 +1719,7 @@
         <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
         <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Ceiling Fans</span>
       </div>
-      <h2 class="ep-section-title">Emissions Trajectory — Scenario Comparison</h2>
+      <h2 data-topic="Scenario pathways" class="ep-section-title">Emissions Trajectory — Scenario Comparison</h2>
       <p class="ep-body">Compare how different policy pathways bend the indirect energy emissions curve from 2025 to 2050. <strong>Business as Usual (BAU)</strong> projects significant growth; <strong>Global Benchmark (GB)</strong> reflects adoption of today's best market standards; <strong>Best Available Tech (BAT)</strong> shows the maximum efficiency potential. All scenarios from the CLASP Mepsy Tool — indirect (energy-related) emissions only.</p>
       <div style="position: relative;">
         <div id="chart-emissions-timeline-static" class="chart-surface" style="width:100%;height:340px;min-height:340px;"></div>
@@ -1760,7 +1760,7 @@
         <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
         <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Ceiling Fans</span>
       </div>
-      <h2 class="ep-section-title">Global Appliance Stock &amp; Emissions Trajectory</h2>
+      <h2 data-topic="Appliance growth" class="ep-section-title">Global Appliance Stock &amp; Emissions Trajectory</h2>
       <p class="ep-body">Select an appliance type (AC, Refrigerators, Fans) and a metric to explore projected growth through 2050.
         Toggle between <strong>stock (units)</strong>, <strong>energy demand (TWh)</strong>, and <strong>emissions</strong> — both indirect (electricity) and direct (refrigerant leaks).
         Activate the <strong>DECARB scenario</strong> to see how energy efficiency improvements and grid decarbonisation together reduce the climate footprint of the global cooling stock.</p>

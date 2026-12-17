@@ -116,6 +116,15 @@ export type NcapRecord = {
   refrigerant_management?: number | null;
   remarks?: string | null;
   policy_available_pdf?: string | null;
+  // PO-26/27/28: proposed columns (sql/ncap_links_equivalents.sql). Optional so
+  // the UI keeps working on today's table, where they do not exist yet.
+  plan_type?: string | null; // 'ncap' | 'equivalent'
+  plan_name?: string | null;
+  plan_status?: string | null; // 'adopted' | 'in_development' | 'integrated' | 'none'
+  document_url?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  verified_on?: string | null;
 };
 
 export type DashboardData = {

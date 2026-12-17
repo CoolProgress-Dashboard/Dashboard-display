@@ -1116,7 +1116,7 @@
         <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
         <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
       </div>
-      <h2 class="k-title k-title-xl">Refrigerant leaks are a massive climate risk.</h2>
+      <h2 data-topic="Leak risk" class="k-title k-title-xl">Refrigerant leaks are a massive climate risk.</h2>
       <p class="k-body">Refrigerants are the essential "working fluids" that enable cooling by circulating through equipment to absorb and release heat — but they present a massive "invisible" climate risk through leakage during manufacturing, operation, servicing, and disposal.</p>
       <p class="k-body">While the Montreal Protocol has already eliminated ozone-depleting CFCs and is phasing out HCFCs, their common replacements — hydrofluorocarbons (HFCs) — are potent greenhouse gases with a Global Warming Potential (GWP) thousands of times higher than CO₂. Common refrigerants like R-134a (GWP 1,430) and R-410A (GWP 2,088) mean that even minor leaks contribute significantly to global heating. Left unchecked, HFC growth alone would add 0.5°C of warming by 2100. To avert this, the Kigali Amendment establishes a legally binding pathway to phase down HFC production and consumption by over 80%, driving the global transition toward climate-friendly, low-GWP alternatives.</p>
       <div class="kigali-problem-stats">
@@ -1146,7 +1146,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow k-eyebrow-xl">Speaking the Same Language</span>
-      <h2 class="k-title k-title-xl">What does "low GWP" actually mean?</h2>
+      <h2 data-topic="What low GWP means" class="k-title k-title-xl">What does "low GWP" actually mean?</h2>
       <p class="k-body">Global warming potential (GWP) measures how much heat one kilogram of a gas traps over 100 years, compared with one kilogram of CO₂ (GWP 1). There is no single official definition of "low GWP": the term is used for anything from below 1,000 down to below 10, which makes claims hard to compare. CoolProgress uses the vocabulary below, with each boundary taken from a threshold that already appears in regulation.</p>
 
       <div class="k-gwp-wrap">
@@ -1215,7 +1215,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow k-eyebrow-xl">The Framework</span>
-      <h2 class="k-title k-title-xl">From Montreal to Kigali: the treaty machinery behind the phase-down.</h2>
+      <h2 data-topic="Montreal to Kigali" class="k-title k-title-xl">From Montreal to Kigali: the treaty machinery behind the phase-down.</h2>
       <p class="k-body">The Montreal Protocol (1987) is widely considered the most successful environmental treaty in history: it eliminated nearly 99% of ozone-depleting substances, including the CFCs once standard in cooling, and it is universally ratified. The Kigali Amendment, adopted at the 28th Meeting of the Parties in Kigali, Rwanda in October 2016 and in force since 1 January 2019, extends that proven machinery to HFCs. HFCs do not damage the ozone layer, but they are potent greenhouse gases, so the amendment commits parties to phase down HFC production and consumption by more than 80%, on legally binding schedules differentiated between developed (non-Article 5) and developing (Article 5) countries, shown below.</p>
       <div class="kigali-problem-stats">
         <div class="kigali-problem-stat">
@@ -1280,7 +1280,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow k-eyebrow-xl">Global Progress</span>
-      <h2 class="k-title k-title-xl">{ratifiedCount} Parties Have Ratified. Now Comes the Hard Part.</h2>
+      <h2 data-topic="Ratification" class="k-title k-title-xl">{ratifiedCount} Parties Have Ratified. Now Comes the Hard Part.</h2>
       <p class="k-body">As of April 2026, {ratifiedCount} parties (countries plus the EU) have ratified the Kigali Amendment, bringing over 95% of global HFC consumption under a legally binding framework. However, ratification is only the initial milestone. The true measure of success lies in execution: whether national phasedown schedules translate into converted manufacturing lines, modernised safety codes for flammable alternatives, and robust recovery infrastructure. The transition depends on shifting the entire market from high-GWP HFCs to climate-safe, sustainable alternatives.</p>
 
       <!-- Chart highlights -->
@@ -1322,7 +1322,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow k-eyebrow-xl">The Way Forward</span>
-      <h2 class="k-title k-title-xl">Safe Alternatives Exist — and Are Already Being Deployed.</h2>
+      <h2 data-topic="Safe alternatives" class="k-title k-title-xl">Safe Alternatives Exist — and Are Already Being Deployed.</h2>
       <p class="k-body">There are proven, climate-safe alternatives to high-GWP refrigerants. The Kigali Amendment, adopted in 2016, establishes a legally binding schedule to phase down the most harmful HFCs by over 80%.</p>
 
       <!-- Phase-down groups: 4-card grid (Annex F) -->
@@ -1437,7 +1437,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow k-eyebrow-xl">Ratification Progress</span>
-      <h2 class="k-title k-title-xl">Who Has Ratified — and What Are Their Commitments?</h2>
+      <h2 data-topic="Who has ratified" class="k-title k-title-xl">Who Has Ratified — and What Are Their Commitments?</h2>
       <p class="k-body">{ratifiedCount} countries have ratified the Kigali Amendment, committing to legally binding HFC phase-down schedules. Developing countries (Article 5) with an approved Kigali Implementation Plan (KIP) have set their first reduction target — some going beyond the 10% default. Click any country to see its group, phase-down schedule, and approved KIP target.</p>
 
       <!-- Ratification Map -->
@@ -1496,7 +1496,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow">Market Progress</span>
-      <h2 class="k-title">What Is in the Global Refrigerant Bank?</h2>
+      <h2 data-topic="Refrigerant bank" class="k-title">What Is in the Global Refrigerant Bank?</h2>
       <p class="k-body">The "refrigerant bank" is the total quantity of refrigerants currently circulating in equipment worldwide — the stock that will eventually leak or be recovered. Tracking its composition shows which compounds dominate today, and how the mix is projected to shift as HFC phase-downs take hold and low-GWP alternatives scale up.</p>
     </div>
 
@@ -1536,7 +1536,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow">Responsible Deployment</span>
-      <h2 class="k-title">Managing the Transition</h2>
+      <h2 data-topic="Managing the transition" class="k-title">Managing the Transition</h2>
       <p class="k-body">Transitioning to low-GWP alternatives requires addressing specific physical properties. These are not barriers, but technical requirements already being successfully managed in leading markets.</p>
 
       <!-- 6-step lifecycle infographic -->
@@ -1666,7 +1666,7 @@
          ═══════════════════════════════════════════════════ -->
     <div class="k-section" class:revealed>
       <span class="k-eyebrow">Go Deeper</span>
-      <h2 class="k-title">Resources on the Refrigerant Transition</h2>
+      <h2 data-topic="Resources" class="k-title">Resources on the Refrigerant Transition</h2>
       <p class="k-body">Regulations, technical guidance, and country-level data on HFC phase-down, natural refrigerants, and lifecycle management — curated for policymakers, procurement teams, and industry.</p>
 
       <div class="k-card-grid-2">

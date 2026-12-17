@@ -8,6 +8,8 @@
   import PillarInsight from '$lib/components/shared/PillarInsight.svelte';
   import FurtherReading from '$lib/components/shared/FurtherReading.svelte';
   import GcpEmissionsWaterfall from '$lib/components/charts/GcpEmissionsWaterfall.svelte';
+  import NcapTable from '$lib/components/charts/NcapTable.svelte';
+  import NcapLookup, { ncapCategoryOf, ncapFill, NCAP_COLORS, NCAP_LABELS, isHttpUrl } from '$lib/components/charts/NcapLookup.svelte';
   import type { NdcFilters } from '$lib/services/dashboard-types';
   import { STATUS, CHROME, NO_DATA, YES, NO, rgba } from '$lib/components/shared/colors';
 
@@ -28,6 +30,11 @@
   $: gcpCount = pledge.filter((p: any) => p.signatory === 1).length || 74;
   $: kigaliCount = kigali.filter((k: any) => k.kigali_party === 1).length || 173;
 
+  // NCAP counts from the ncap table (PO-26), same categories as the map
+  $: ncapAdopted = ncap.filter((n: any) => ncapCategoryOf(n) === 'ncap').length;
+  $: ncapDeveloping = ncap.filter((n: any) => ncapCategoryOf(n) === 'development').length;
+  $: ncapEquivalent = ncap.filter((n: any) => ncapCategoryOf(n) === 'equivalent').length;
+
   // Animated stat cards
   $: policyStats = [
     {
@@ -46,9 +53,9 @@
       context: 'Fewer than 30% of all NDCs explicitly mention cooling, refrigerants, or the Kigali Amendment. The policy gap between awareness and integration remains significant.'
     },
     {
-      value: '~25',
+      value: String(ncapAdopted + ncapDeveloping),
       label: 'NCAPs completed or in development',
-      context: 'Roughly 25 countries have completed or are developing National Cooling Action Plans. These dedicated roadmaps link efficiency, refrigerant transition, and access goals.'
+      context: `${ncapAdopted} countries have published a National Cooling Action Plan and ${ncapDeveloping} more are developing one. These dedicated roadmaps link efficiency, refrigerant transition, and access goals. A further ${ncapEquivalent} countries cover cooling in national plans under another name.`
     }
   ];
 
@@ -298,6 +305,10 @@
       }
 
       // ── Helpers ──────────────────────────────────────────────────────────
+      const escHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>
+      )[ch]);
+
       function setText(id: string, value: string | number) {
         const el = document.getElementById(id);
         if (el) el.textContent = String(value);
@@ -432,24 +443,20 @@
             Region: ${region}
           `;
         } else {
-          // NCAP
+          // NCAP (PO-27: NCAP, in development, equivalent plan, or none)
           const ncapRecord = ncap.find((n: any) => n.country_code === code);
-          if (ncapRecord) {
-            tooltip.innerHTML = `
-              <strong>${countryName}</strong><br>
-              <span style="color: var(--text-secondary, #94a3b8)">National Cooling Action Plan</span><br>
-              Status: <span style="color: #6BADA0">Has NCAP</span><br>
-              ${ncapRecord.year ? 'Year: ' + ncapRecord.year + '<br>' : ''}
-              Region: ${region}
-            `;
-          } else {
-            tooltip.innerHTML = `
-              <strong>${countryName}</strong><br>
-              <span style="color: var(--text-secondary, #94a3b8)">National Cooling Action Plan</span><br>
-              Status: <span style="color: #94a3b8">No NCAP yet</span><br>
-              Region: ${region}
-            `;
-          }
+          const cat = ncapCategoryOf(ncapRecord);
+          const fill = ncapFill(ncapRecord);
+          const statusText = cat ? NCAP_LABELS[cat] : 'No NCAP or equivalent plan on record';
+          const statusColor = fill === NCAP_COLORS.none ? '#94a3b8' : fill;
+          tooltip.innerHTML = `
+            <strong>${countryName}</strong><br>
+            <span style="color: var(--text-secondary, #94a3b8)">National cooling plans</span><br>
+            Status: <span style="color: ${statusColor}">${statusText}</span><br>
+            ${ncapRecord?.plan_name ? 'Plan: ' + escHtml(ncapRecord.plan_name) + '<br>' : ''}
+            ${ncapRecord?.year ? 'Year: ' + ncapRecord.year + '<br>' : ''}
+            Region: ${region}
+          `;
         }
 
         tooltip.style.opacity = '1';
@@ -517,10 +524,21 @@
 
         const pledgeRec = pledge.find((p: any) => p.country_code === code);
         const ncapRec = ncap.find((n: any) => n.country_code === code);
-        const hasNcap = !!ncapRec;
+        const ncapCat = ncapCategoryOf(ncapRec);
+        const hasNcap = ncapCat === 'ncap' || ncapCat === 'development' || ncapCat === 'equivalent';
+        const ncapIconColor = hasNcap ? ncapFill(ncapRec) : '#94a3b8';
 
         const hasGCP = pledgeRec && pledgeRec.signatory === 1;
         const ncapYear = ncapRec?.year ? ` (${ncapRec.year})` : '';
+        const ncapText = ncapCat === 'ncap' ? 'Adopted' + ncapYear
+          : ncapCat === 'development' ? 'In development'
+          : ncapCat === 'equivalent' ? 'Equivalent plan' + ncapYear
+          : ncapCat === 'integrated' ? 'Covered in broader strategies'
+          : ncapCat === 'unconfirmed' ? 'Status to be confirmed'
+          : 'No plan on record';
+        const ncapDocLink = isHttpUrl(ncapRec?.document_url)
+          ? `<a href="${escHtml(ncapRec.document_url)}" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-file-pdf" style="font-size:0.65rem;"></i> Plan document</a>`
+          : '';
 
 
         container.innerHTML = `
@@ -535,12 +553,13 @@
               <div style="font-size: 0.75rem; color: #64748b;">${hasGCP ? 'Signatory' : 'Not signed'}</div>
             </div>
             <div class="policy-status-box" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.25rem;padding:0.5rem 0;border:none;border-top:1px solid rgba(0,0,0,0.06);background:transparent;">
-              <i class="fa-solid fa-file-shield" style="color: ${hasNcap ? '#5A8FC2' : '#94a3b8'}; font-size: 1.5rem;"></i>
-              <div style="font-weight: 700; color: ${hasNcap ? '#3B5A8B' : '#94a3b8'};">NCAP</div>
-              <div style="font-size: 0.75rem; color: #64748b;">${hasNcap ? 'Developed' + ncapYear : 'No NCAP yet'}</div>
+              <i class="fa-solid fa-file-shield" style="color: ${ncapIconColor}; font-size: 1.5rem;"></i>
+              <div style="font-weight: 700; color: ${hasNcap ? '#3B5A8B' : '#94a3b8'};">${ncapCat === 'equivalent' ? 'Cooling plan' : 'NCAP'}</div>
+              <div style="font-size: 0.75rem; color: #64748b;">${ncapText}</div>
             </div>
           </div>
           <div style="font-size: 0.7rem; color: #94a3b8; display: flex; justify-content: flex-end; gap: 0.75rem;">
+            ${ncapDocLink}
             <a href="https://www.coolcoalition.org" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i> Cool Coalition</a>
           </div>
         `;
@@ -571,12 +590,21 @@
             <div class="legend-item"><div class="legend-color" style="background:#E5E1D8"></div>No Data</div>
           `;
         } else if (mapType === 'NCAP') {
+          // PO-27: counts are live from the `ncap` table; a count is shown only
+          // when it is above zero (equivalent plans arrive with the PO-26 data).
+          const countOf = (cat: string) => ncap.filter((n: any) => ncapCategoryOf(n) === cat).length;
+          const withCount = (label: string, n: number) => n > 0 ? `${label} (${n})` : label;
           legendEl.innerHTML = `
-            <div class="legend-item"><div class="legend-color" style="background:#6BADA0"></div>Has NCAP</div>
-            <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;border:1px solid #cbd5e1;"></div>No NCAP yet</div>
-            <div class="legend-item"><div class="legend-color" style="background:#E5E1D8"></div>No Data</div>
+            <div class="legend-item"><div class="legend-color" style="background:${NCAP_COLORS.ncap}"></div>${withCount('National Cooling Action Plan', countOf('ncap'))}</div>
+            <div class="legend-item"><div class="legend-color" style="background:${NCAP_COLORS.development}"></div>${withCount('NCAP in development', countOf('development'))}</div>
+            <div class="legend-item"><div class="legend-color" style="background:${NCAP_COLORS.equivalent}"></div>${withCount('Equivalent cooling plan', countOf('equivalent'))}</div>
+            <div class="legend-item"><div class="legend-color" style="background:${NCAP_COLORS.none};border:1px solid #cbd5e1;"></div>No plan on record</div>
           `;
         }
+
+        // Explanation of NCAP vs equivalent plan, shown only on the NCAP tab
+        const ncapNote = document.getElementById('ncap-legend-note');
+        if (ncapNote) ncapNote.style.display = mapType === 'NCAP' ? 'block' : 'none';
       }
 
 
@@ -631,9 +659,9 @@
               const status = countryStatus[code];
               return getNDCColor(status ? status.status : null);
             } else if (mapType === 'NCAP') {
-              if (code === 'BRA') return '#e5e7eb';
-              const ncapCountry = ncap.find((n: any) => n.country_code === code);
-              return ncapCountry ? '#6BADA0' : '#e5e7eb';
+              // Colour by plan category (PO-27). Brazil no longer needs a
+              // hard-coded override: its row says "Under development".
+              return ncapFill(ncap.find((n: any) => n.country_code === code));
             }
             return '#E5E1D8';
           });
@@ -862,7 +890,8 @@
           let depth = 0;
           if (pledge.some((p: any) => p.country_code === c.country_code && p.signatory === 1)) depth++;
           if (ndcTracker.some((n: any) => n.country_code === c.country_code && n.ndc_type === 'NDC 3.0' && n.category === 'Energy Efficiency' && n.mention_value === 1)) depth++;
-          if (ncap.some((n: any) => n.country_code === c.country_code)) depth++;
+          // Count only rows the NCAP map colours (adopted, in development, equivalent)
+          if (ncap.some((n: any) => n.country_code === c.country_code && ncapFill(n) !== NCAP_COLORS.none)) depth++;
           coverageCount[depth]++;
         });
         const depthLabels = ['No Policy', '1 Instrument', '2 Instruments', 'All 3 (GCP+NDC+NCAP)'];
@@ -1111,7 +1140,7 @@
               <div class="policy-chart-item" style="grid-column: 1 / -1;">
                 <p class="p-chart-eyebrow">Global North</p>
                 <h3 class="p-chart-title">Equivalent Policies in High-Income Countries</h3>
-                <p class="p-chart-subtitle">High-income countries address cooling through sector-specific regulations rather than dedicated NCAPs</p>
+                <p class="p-chart-subtitle">High-income countries mostly address cooling through sector-specific regulations rather than dedicated NCAPs. National plans that explicitly cover cooling under another name are shown in blue on the map.</p>
                 <div style="display:flex;flex-direction:column;gap:0;padding:0.25rem 0 0;">
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
                     <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">United States</div>
@@ -1360,7 +1389,7 @@
     <!-- ═══ Section 1: THE LANDSCAPE ═══ -->
     <div class="chapter-card" class:revealed style="border-top: none;">
       <span class="ns-eyebrow">The Landscape</span>
-      <h2 class="ns-title">Cooling has historically been invisible in climate policy — that is changing.</h2>
+      <h2 class="ns-title" data-topic="Why it matters">Cooling has historically been invisible in climate policy — that is changing.</h2>
       <p class="ns-body">Historically, cooling was a "blind spot" in climate policy. That changed at COP28 with the launch of the <a href="https://www.coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge</a> — a voluntary commitment by national governments to reduce cooling-related emissions by 68% by 2050 relative to 2022 levels, through three core areas: passive cooling, energy efficiency, and a rapid refrigerant transition. As of 2026, {gcpCount} countries have signed on, signalling intention to integrate cooling into the heart of national climate strategies. An additional 235 subnational governments have also endorsed the Pledge.</p>
       <p class="ns-body">While many countries have signed the Pledge, very few have implemented the full regulatory framework required to reach the target emissions reduction. The gap between commitment and implementation remains the central challenge of global cooling governance.</p>
       <p class="ns-body" style="font-size:0.88rem;padding:0.7rem 0 0.7rem 1rem;border-left:3px solid #6BADA0;color:#334155;background:transparent;">
@@ -1372,7 +1401,7 @@
     <!-- ═══ POLICY INSTRUMENT EXPLAINERS ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ns-eyebrow">Policy Instruments</span>
-      <h2 class="ns-title">Understanding National Cooling Policy Instruments</h2>
+      <h2 class="ns-title" data-topic="Policy instruments">Understanding National Cooling Policy Instruments</h2>
 
       <!-- ── Global Cooling Pledge — featured block ── -->
       <div class="pledge-featured">
@@ -1458,7 +1487,7 @@
     <!-- ═══ Section 2: WHERE THINGS STAND ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ns-eyebrow">Where Things Stand</span>
-      <h2 class="ns-title">Cooling Policy: From Pledges to Implementation</h2>
+      <h2 class="ns-title" data-topic="Where things stand">Cooling Policy: From Pledges to Implementation</h2>
       <p class="ns-body">As of 2026, {gcpCount} governments have signed the Global Cooling Pledge, committing to a 68% cut in cooling-related emissions by 2050 relative to 2022 levels. Separately, the Global Cooling Watch 2025 finds that 134 countries reference cooling in their national climate strategies, a broad signal of awareness that extends well beyond the Pledge signatories. Of the {gcpCount} GCP signatories, 37 have also included cooling in their NDCs, showing that political endorsement does not automatically translate into binding climate commitments. Only 54 countries have enforceable regulations covering the three critical areas: passive cooling, high-efficiency standards (MEPS), and refrigerant transitions.</p>
       <!-- CLASP_NDC_BOX -->
       <p class="ns-body">As of 2026, ~25 countries have finalised or are developing National Cooling Action Plans (NCAPs) — dedicated roadmaps that bridge high-level pledges and ground-level enforcement. Regional harmonisation efforts, such as ASEAN and ECOWAS efficiency standards, are also accelerating the transition beyond individual national efforts.</p>
@@ -1493,10 +1522,10 @@
     <!-- DATA: Policy Maps & Charts -->
     <div class="card-panel map-card">
       <div class="card-header" style="border-bottom: none;">
-        <div class="card-title">
+        <h2 class="card-title" data-topic="Plans map" style="margin:0;font-size:inherit;line-height:inherit;">
           <i class="fa-solid fa-scale-balanced"></i>
           National Plans & Commitments Status by Country
-        </div>
+        </h2>
         <span class="viewing-pill">Viewing: <strong id="policy-viewing">Global</strong></span>
       </div>
       <!-- TABS: GCP → NCAP (Kigali is in Kigali pillar; NDC tab removed 6 Nov, see CLASP box) -->
@@ -1514,6 +1543,12 @@
         <span class="legend-label">Status:</span>
         <div id="ndc-legend" class="legend-items"></div>
       </div>
+      <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
+      <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. Most of these are in the Global North.</p>
+        <p class="ncap-legend-foot">Grey does not mean a country has no cooling policy. Many regulate cooling through energy performance standards and refrigerant rules, covered on the MEPS and Refrigerant Transition pages.</p>
+      </div>
     </div>
 
     <div class="country-card-inline" id="policy-country-detail">
@@ -1530,10 +1565,24 @@
       <div id="policy-charts-container"></div>
     </div>
 
+    <!-- ═══ NCAP LOOKUP (PO-28) ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="ns-eyebrow">Find a Plan</span>
+      <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
+      <p class="ns-body ncap-lookup-help">Type or pick a country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent cooling plan under another name, its status and year, and a link to the document where we hold one.<br>
+        The colours match the NCAP map: green for an adopted NCAP, light green for an NCAP in development, blue for an equivalent plan, grey for no plan on record.<br>
+        Document links are being added country by country; until a link is listed, the Climate Policy Radar search finds the source.</p>
+      <NcapLookup {ncap} {countries} />
+
+      <h3 class="ncap-table-title" data-topic="All plans">All national cooling plans</h3>
+      <p class="ns-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
+      <NcapTable {ncap} />
+    </div>
+
     <!-- ═══ Section 3: THE WAY FORWARD ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ns-eyebrow">The Way Forward</span>
-      <h2 class="ns-title">Turning Signals into Action</h2>
+      <h2 class="ns-title" data-topic="Way forward">Turning Signals into Action</h2>
       <p class="ns-body">Effective cooling policy has transitioned from a secondary concern to a pillar of essential health and climate infrastructure, defined by three critical hallmarks: integrated governance that aligns Montreal Protocol refrigerant phase-downs with Paris Agreement NDCs, enforceable standards that mandate "passive-first" design and high-efficiency inverter technology, and a commitment to radical equity that prioritises affordable, nature-based cooling for the more than 1 billion people most vulnerable to extreme heat.</p>
       <p class="ns-body">Moving beyond voluntary pledges, the gold standard in 2026 is an enforceable National Cooling Action Plan (NCAP) that bridges the implementation gap by unifying building codes, energy standards, and refrigerant management into a single, funded roadmap. This dashboard tracks that structural integrity, mapping the journey from high-level political signals to the rigorous, multi-pillar regulations required to ensure global cooling is both sustainable and fast enough to matter.</p>
 
@@ -1590,7 +1639,7 @@
     <!-- ═══ RESOURCES ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="ns-eyebrow">Go Deeper</span>
-      <h2 class="ns-title">Resources on Cooling Policy</h2>
+      <h2 class="ns-title" data-topic="Resources">Resources on Cooling Policy</h2>
 
       <div class="ns-resource-grid">
         <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
@@ -1715,6 +1764,37 @@
     margin: 0 0 16px;
     max-width: 100%;
   }
+
+  /* PO-28: short help lines above the NCAP lookup */
+  .ncap-table-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 2rem 0 0.35rem; }
+  .ncap-lookup-help {
+    font-size: 0.9rem;
+    color: #334155;
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+
+  /* PO-27: NCAP vs equivalent plan explanation under the map legend */
+  .ncap-legend-note {
+    margin-top: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid #5A8FC2;
+    background: #f8fafc;
+    font-size: 0.8rem;
+    color: #334155;
+    line-height: 1.55;
+  }
+  .ncap-legend-note p { margin: 0 0 0.35rem; }
+  .ncap-legend-note p:last-child { margin-bottom: 0; }
+  .ncap-swatch {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    margin-right: 0.4rem;
+    vertical-align: -1px;
+  }
+  .ncap-legend-foot { color: #64748b; }
 
   /* Stat bar */
   .ns-stat-bar {

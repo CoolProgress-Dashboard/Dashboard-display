@@ -13,7 +13,7 @@
   const REGIONS: { code: string; label: string; note?: string }[] = [
     { code: 'AFR',          label: 'Africa' },
     { code: 'CHN',          label: 'China',
-      note: "Context: China's room AC efficiency standard (MEPS) GB 21455-2019 (SAMR) took effect on 1 July 2020. The timing coincides with the rise; this chart alone does not show that the MEPS caused it. Other public sources (e.g. IIR) report different China figures." },
+      note: "Context: China's room AC efficiency standard (MEPS) GB 21455-2019 (SAMR) took effect on 1 July 2020. The timing coincides with the rise; this chart alone does not show that the MEPS caused it." },
     { code: 'JPN',          label: 'Japan' },
     { code: 'ASIA_EX_JPCN', label: 'Rest of Asia',
       note: 'JRAIA reports this region as "Asia (excl. Japan/China)": the Asian markets other than Japan and China, combined. JRAIA does not list the countries. Japan and China have their own cards.' },
@@ -40,6 +40,29 @@
   const AVG_GWP = CAT[4];
   const SOURCE = 'JRAIA, Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type (RAC split-type).';
 
+  // ── CHINA CROSS-CHECK (peer validation call, 1 Dec 2026: LBNL, EF China, CLASP) ──
+  // Objective: stop the JRAIA 2024 China dip (94% to 88%) being read as fixed-speed units returning.
+  // Misread: these are other market universes (ChinaIOL counts about twice the units JRAIA does), not corrections of JRAIA.
+  // Proof: free ChinaIOL headline figures (cited as 来源：产业在线), CLASP June 2023 (CC BY-SA 4.0), MEE 30 Apr 2025.
+  const CHINA_INV_CHECK = [
+    { src: 'CLASP, from a ChinaIOL survey', scope: 'domestic sales', vals: '53% (2017), 95% (2021)',
+      url: 'https://www.clasp.ngo/wp-content/uploads/2023/06/Chinas-MEPS-Lead-to-Major-AC-Market-Transformation-2.pdf' },
+    { src: 'ChinaIOL', scope: 'domestic shipments', vals: 'above 97% (end 2022)',
+      url: 'https://www.chinaiol.com/News/Content/202305/60_44434.html' },
+    { src: 'ChinaIOL', scope: 'export shipments', vals: 'just over 30% (2022)',
+      url: 'https://www.chinaiol.com/News/Content/202305/60_44434.html' },
+  ];
+  const CHINA_GWP_CHECK = [
+    { src: 'ChinaIOL', scope: 'household AC, R-32 share', vals: '70.4% (2023), 76.9% (2024)',
+      url: 'http://www.chinaiol.com/News/Content/202503/46_57721.html' },
+    { src: 'Ministry of Ecology and Environment', scope: 'R-290 (GWP near 0) ACs', vals: 'more than 10 million produced and sold by end 2024',
+      url: 'https://www.mee.gov.cn/zcwj/zcjd/202504/t20250430_1118737.shtml' },
+  ];
+  const CHINA_FURTHER = {
+    label: 'Peking University team, "Cooling China without warming the planet: climate and co-benefits of HFC phase-down", npj Climate and Atmospheric Science (2025); refrigerant shares in the supplement',
+    url: 'https://doi.org/10.1038/s41612-025-01289-1',
+  };
+
   let rows: JraiaRegionalRecord[] = [];
   let loading = true;
   let revealed = false;
@@ -57,62 +80,122 @@
   // A blank class share in a published row means 0 (e.g. Japan HFC)
   const sharesOf = (r: JraiaRegionalRecord): Shares =>
     Object.fromEntries(CLASSES.map(c => [c.key, Number(r[c.key] ?? 0)])) as Shares;
-  const complete = (r: JraiaRegionalRecord | undefined) =>
-    !!r && r.avg_gwp_ar6 != null && r.inverter_pct != null && r.region_ac_demand_thousand_units != null;
+  const hasDemand = (r: JraiaRegionalRecord | undefined) => !!r && r.region_ac_demand_thousand_units != null;
+  const hasInv = (r: JraiaRegionalRecord | undefined) => !!r && r.inverter_pct != null;
+  const hasGwp = (r: JraiaRegionalRecord | undefined) => !!r && r.avg_gwp_ar6 != null;
+
+  // ── THREE YEARS PER CHART ──────────────────────────────────────────────
+  // Earliest year, the better of the two latest years, and the year closest to halfway between them.
+  // The other latest year is never hidden: it is stated under the chart.
+  type Pick = { years: number[]; latest: number | null; skipped: number | null };
+  function pickYears(avail: number[], value: (y: number) => number, higherIsBetter: boolean): Pick {
+    const ys = [...new Set(avail)].sort((a, b) => a - b);
+    if (ys.length <= 3) return { years: ys, latest: ys[ys.length - 1] ?? null, skipped: null };
+    const last = ys[ys.length - 1];
+    const prev = ys[ys.length - 2];
+    const better = higherIsBetter ? value(prev) > value(last) : value(prev) < value(last);
+    const best = better ? prev : last;
+    const skipped = best === last ? null : last;
+    const first = ys[0];
+    const mid = (first + best) / 2;
+    const between = ys.filter(y => y > first && y < best && y !== prev && y !== last);
+    const middle = between.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b)[0];
+    return { years: [first, middle, best].filter(y => y != null) as number[], latest: last, skipped };
+  }
 
   // ── GLOBAL: same regions every year, weighted by JRAIA regional AC demand ─────
-  // Objective: a funder sees how the published JRAIA market moved year on year, on a like for like basis.
+  // Objective: a funder sees at a glance how the published JRAIA market moved, on a like for like basis.
   // Misread: not world coverage (Africa and Latin America are not published); class to gas mapping is approximate.
   // Proof: JRAIA RAC split-type shares, weights = JRAIA regional AC demand; IPCC AR6 GWP100.
-  // Regions = those complete in the first refrigerant year; years = years in which all of them are complete.
-  $: gwpYears = [...new Set(published.filter(r => r.avg_gwp_ar6 != null).map(r => r.year))].sort((a, b) => a - b);
-  $: gRegions = gwpYears.length ? published.filter(r => r.year === gwpYears[0] && complete(r)).map(r => r.region_code) : [];
-  $: gYears = gwpYears.filter(y => gRegions.every(c => complete(row(c, y))));
-  $: gDropped = gwpYears.filter(y => !gYears.includes(y));
+  // Regions = those complete in the first refrigerant year; each chart uses the years in which all of them have data and demand.
+  $: gwpYears = [...new Set(published.filter(hasGwp).map(r => r.year))].sort((a, b) => a - b);
+  $: gRegions = gwpYears.length
+    ? published.filter(r => r.year === gwpYears[0] && hasGwp(r) && hasInv(r) && hasDemand(r)).map(r => r.region_code)
+    : [];
+  $: allYears = [...new Set(published.map(r => r.year))].sort((a, b) => a - b);
+  const yearsWhere = (regions: string[], years: number[], ok: (r: JraiaRegionalRecord | undefined) => boolean) =>
+    regions.length ? years.filter(y => regions.every(c => ok(row(c, y)) && hasDemand(row(c, y)))) : [];
 
   function weighted(regions: string[], year: number, key: ClassKey | 'avg_gwp_ar6' | 'inverter_pct'): number {
     const rs = regions.map(c => row(c, year)!);
     const w = rs.reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
-    return rs.reduce((s, r) => s + Number(r[key] ?? 0) * Number(r.region_ac_demand_thousand_units), 0) / w;
+    const val = (r: JraiaRegionalRecord) => (key === 'avg_gwp_ar6' || key === 'inverter_pct' ? Number(r[key] ?? 0) : sharesOf(r)[key]);
+    return rs.reduce((s, r) => s + val(r) * Number(r.region_ac_demand_thousand_units), 0) / w;
   }
-  $: global = gYears.map(y => ({
+  $: gInvAvail = yearsWhere(gRegions, allYears, hasInv);
+  $: gGwpAvail = yearsWhere(gRegions, allYears, hasGwp);
+  $: gInvPick = pickYears(gInvAvail, y => weighted(gRegions, y, 'inverter_pct'), true);
+  $: gGwpPick = pickYears(gGwpAvail, y => weighted(gRegions, y, 'avg_gwp_ar6'), false);
+  $: gInv = gInvPick.years.map(y => ({ year: y, inverter: weighted(gRegions, y, 'inverter_pct') }));
+  $: gGwp = gGwpPick.years.map(y => ({ year: y, gwp: weighted(gRegions, y, 'avg_gwp_ar6') }));
+  // Mix uses the GWP years: only years with the A2L split (and so an average GWP) are shown
+  $: gMix = gGwpPick.years.map(y => ({
     year: y,
-    inverter: weighted(gRegions, y, 'inverter_pct'),
-    gwp: weighted(gRegions, y, 'avg_gwp_ar6'),
     shares: Object.fromEntries(CLASSES.map(c => [c.key, weighted(gRegions, y, c.key)])) as Shares,
+    gwp: weighted(gRegions, y, 'avg_gwp_ar6'),
   }));
-  $: gFirst = global[0];
-  $: gLast = global[global.length - 1];
   const pctChange = (a: number, b: number) => ((Math.round(b) - Math.round(a)) / Math.round(a)) * 100;
-  $: gGwpChange = gFirst && gLast ? pctChange(gFirst.gwp, gLast.gwp) : null;
-  // Describe a flat inverter series as a range, not as a rise or fall
-  $: gInvPhrase = (() => {
-    if (!gFirst || !gLast) return '';
-    const v = global.map(g => Math.round(g.inverter));
-    const d = v[v.length - 1] - v[0];
-    if (Math.abs(d) < 3) return `inverter share stayed between ${Math.min(...v)}% and ${Math.max(...v)}%`;
-    return `inverter share ${d > 0 ? 'rose' : 'fell'} from ${v[0]}% to ${v[v.length - 1]}%`;
+  $: gGwpFirst = gGwp[0];
+  $: gGwpLast = gGwp[gGwp.length - 1];
+  $: gGwpChange = gGwpFirst && gGwpLast ? pctChange(gGwpFirst.gwp, gGwpLast.gwp) : null;
+  $: gInvFirst = gInv[0];
+  $: gInvLast = gInv[gInv.length - 1];
+  // The year left out (worse of the two latest) is always reported with its value
+  $: gInvSkipNote = gInvPick.skipped != null
+    ? `${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}% (the better of ${gInvPick.skipped - 1} and ${gInvPick.skipped} is shown).`
+    : '';
+  // Share of JRAIA world room AC demand covered by the global regions (partners asked for the gap to be stated)
+  $: coverageYear = gInvPick.latest;
+  $: coveragePct = (() => {
+    if (coverageYear == null) return null;
+    const yr = inScope.filter(r => r.year === coverageYear && r.region_ac_demand_thousand_units != null);
+    const all = yr.reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
+    const mine = yr.filter(r => gRegions.includes(r.region_code)).reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
+    return all ? (mine / all) * 100 : null;
   })();
+  // JRAIA China volume in the latest year, set against ChinaIOL 2024 domestic shipments (104.448 million)
+  $: chnLatest = published.filter(r => r.region_code === 'CHN' && !isEst(r) && hasDemand(r)).sort((a, b) => b.year - a.year)[0];
+  $: gGwpSkipNote = gGwpPick.skipped != null
+    ? `${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))} (the better of ${gGwpPick.skipped - 1} and ${gGwpPick.skipped} is shown).`
+    : '';
 
   // ── REGION BY REGION: each region on its own, both topics ─────────────────
-  // Objective: show how each region moved over time, without comparing regions in one chart.
+  // Objective: show how each region moved, three years per chart, without comparing regions in one chart.
   // Misread: regions are not ranked (grouped by geography); gaps are not zeros; 2025 (JRAIA estimate) is held back.
   // Proof: JRAIA RAC split-type shares for that region only.
   $: regionData = REGIONS.map(r => {
-    const inv = published.filter(x => x.region_code === r.code && x.inverter_pct != null).sort((a, b) => a.year - b.year);
-    const mix = published.filter(x => x.region_code === r.code && x.a2l_pct != null).sort((a, b) => a.year - b.year);
-    const invAct = inv.filter(x => !isEst(x));
-    const mixAct = mix.filter(x => !isEst(x) && x.avg_gwp_ar6 != null);
+    const mine = published.filter(x => x.region_code === r.code && !isEst(x)).sort((a, b) => a.year - b.year);
+    const at = (y: number) => mine.find(x => x.year === y)!;
+    const invAll = mine.filter(hasInv);
+    const gwpAll = mine.filter(hasGwp);
+    const invPick = pickYears(invAll.map(x => x.year), y => Number(at(y).inverter_pct), true);
+    const gwpPick = pickYears(gwpAll.map(x => x.year), y => Number(at(y).avg_gwp_ar6), false);
+    // Mix uses the GWP years: only years with the A2L split (and so an average GWP) are shown
+    const inv = invPick.years.map(at);
+    const mix = gwpPick.years.map(at);
+    const skipNote = (p: Pick, f: (x: JraiaRegionalRecord) => string) =>
+      p.skipped != null ? `${p.skipped}: ${f(at(p.skipped))} (the better of ${p.skipped - 1} and ${p.skipped} is shown).` : '';
     const missing = inScope.filter(x => x.region_code === r.code && !x.is_published).map(x => x.year).sort((a, b) => a - b);
     const editions = [...new Set([...inv, ...mix].map(x => x.source_edition).filter(Boolean))];
+    // Unchanged in every year (e.g. Japan: always fully inverter and A2L): a short statement replaces the charts
+    const same = (xs: JraiaRegionalRecord[], f: (x: JraiaRegionalRecord) => number | null) => new Set(xs.map(f)).size === 1;
+    const flat = invAll.length > 0 && gwpAll.length > 0 && same(invAll, x => num(x.inverter_pct))
+      && CLASSES.every(c => same(gwpAll, x => sharesOf(x)[c.key])) && same(gwpAll, x => num(x.avg_gwp_ar6));
+    const lead = gwpAll[0] ? sharesOf(gwpAll[0]) : null;
+    const mainClass = lead ? CLASSES.reduce((a, c) => (lead[c.key] > lead[a.key] ? c : a)) : null;
     return {
-      ...r, inv, mix, missing, editions,
-      invFrom: invAct[0], invTo: invAct[invAct.length - 1],
-      gwpFrom: mixAct[0], gwpTo: mixAct[mixAct.length - 1],
+      ...r, inv, mix, missing, editions, flat,
+      flatInv: flat ? `${fmt(num(invAll[0].inverter_pct))}% inverter in every year from ${invAll[0].year} to ${invAll[invAll.length - 1].year}.` : '',
+      flatGwp: flat && mainClass && lead
+        ? `${fmt(lead[mainClass.key])}% ${mainClass.name.split(' ')[0]} refrigerant, average GWP ${fmt(num(gwpAll[0].avg_gwp_ar6))}, in every year from ${gwpAll[0].year} to ${gwpAll[gwpAll.length - 1].year}.`
+        : '',
+      invSkip: skipNote(invPick, x => `${fmt(num(x.inverter_pct))}% inverter`),
+      gwpSkip: skipNote(gwpPick, x => `average GWP ${fmt(num(x.avg_gwp_ar6))}`),
     };
   });
   type RegionData = (typeof regionData)[number];
-  $: shown = regionData.filter(r => r.inv.length || r.mix.length);
+  $: withData = regionData.filter(r => r.inv.length || r.mix.length);
+  $: shown = [...withData.filter(r => !r.flat), ...withData.filter(r => r.flat)];
 
   // ── ECharts: one instance per chart element via a Svelte action ─────────
   let echartsMod: Promise<any> | null = null;
@@ -185,23 +268,25 @@
 
   // Refrigerant class mix, stacked to 100%
   function mixOption(points: { label: string; shares: Shares; est: boolean; gwp?: number | null }[]) {
+    // Only classes present in the years shown
+    const used = CLASSES.filter(c => points.some(p => p.shares[c.key] > 0));
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
         formatter: (ps: any[]) => {
           const p = points[ps[0].dataIndex];
-          return `<b>${p.label.replace('\n', ' ')}</b>` + [...CLASSES].reverse().map(c => `<br/>${swatch(c.color)}${c.name}: <b>${fmt(p.shares[c.key])}%</b>`).join('')
+          return `<b>${p.label.replace('\n', ' ')}</b>` + [...used].reverse().map(c => `<br/>${swatch(c.color)}${c.name}: <b>${fmt(p.shares[c.key])}%</b>`).join('')
             + (p.gwp != null ? `<br/>Average GWP: <b>${fmt(p.gwp)}</b>` : '');
         },
       },
-      legend: legend(CLASSES.map(c => c.name)),
+      legend: legend(used.map(c => c.name)),
       grid: { left: 4, right: 4, top: 56, bottom: 4, containLabel: true },
       xAxis: axisCat(points.map(p => p.label)),
       yAxis: axisPct,
-      series: CLASSES.map(c => ({
+      series: used.map(c => ({
         name: c.name, type: 'bar', stack: 'mix', barWidth: '46%', barMaxWidth: 52,
         itemStyle: { color: c.color },
-        label: c.key === 'a2l_pct' || c.key === 'hfc_pct' ? segLabel() : { show: false },
+        label: c.key === 'a2l_pct' || c.key === 'hfc_pct' || c.key === 'hcfc_pct' ? segLabel() : { show: false },
         data: points.map(p => ({ value: p.shares[c.key], itemStyle: p.est ? dashed : undefined })),
       })),
     };
@@ -233,9 +318,9 @@
     };
   }
 
-  $: gInvOpt = inverterOption(global.map(g => ({ label: String(g.year), inv: g.inverter, est: false })));
-  $: gMixOpt = mixOption(global.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
-  $: gGwpOpt = gwpOption(global, gGwpChange);
+  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false })));
+  $: gMixOpt = mixOption(gMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
+  $: gGwpOpt = gwpOption(gGwp, gGwpChange);
 
   const regionInvOpt = (r: RegionData) =>
     inverterOption(r.inv.map(x => ({ label: yearLabel(x), inv: Number(x.inverter_pct), est: isEst(x), note: x.source_edition ?? '' })));
@@ -257,7 +342,7 @@
     <PillarHeader
       pillarId="progress"
       headline="Is the cooling market moving? Two observed signals from new air conditioner sales."
-      subhead="Progress is tracked on what is actually sold, not on modelled scenarios: the share of inverter units and the refrigerant in new split room air conditioners, first across the published regions, then region by region."
+      subhead="Progress is tracked on what is actually sold, not on modelled scenarios: the share of inverter units and the refrigerant in new household (domestic) split room air conditioners, first across the published regions, then region by region."
       entryStat="Draft for internal review. Public JRAIA data only, not yet cleared for publication."
       onInfo={onPillarInfoClick}
     />
@@ -267,104 +352,133 @@
         <p class="pg-body-text pg-muted"><i class="fa-solid fa-spinner fa-spin"></i> Loading progress data…</p>
       </div>
     {:else}
-      <!-- ═══ GLOBAL ═══ -->
+      <!-- ═══ INTRO ═══ -->
       <div class="chapter-card" class:revealed style="border-top: none;">
-        <span class="pg-eyebrow">Global, year by year</span>
-        <h2 class="pg-section-title">
-          {#if gFirst && gLast}
-            Across the published regions, {gInvPhrase} and average refrigerant GWP {(gGwpChange ?? 0) <= 0 ? 'fell' : 'rose'} {fmt(Math.abs(gGwpChange ?? 0))}% from {gFirst.year} to {gLast.year}
+        <span class="pg-eyebrow">Global and region by region</span>
+        <h2 data-topic="Overview" class="pg-section-title">
+          {#if gInvFirst && gInvLast && gGwpFirst && gGwpLast}
+            Across the published regions, inverter share {Math.round(gInvLast.inverter) >= Math.round(gInvFirst.inverter) ? 'rose' : 'fell'} from {fmt(gInvFirst.inverter)}% ({gInvFirst.year}) to {fmt(gInvLast.inverter)}% ({gInvLast.year})
+            and average refrigerant GWP {(gGwpChange ?? 0) <= 0 ? 'fell' : 'rose'} {fmt(Math.abs(gGwpChange ?? 0))}% from {gGwpFirst.year} to {gGwpLast.year}
           {:else}
             Across the published regions
           {/if}
         </h2>
         <p class="pg-body-text">
-          All three charts use the same {gRegions.length} regions in every year, weighted by each region's air conditioner demand, so the years compare like for like.
-          This is not world coverage: Africa and Latin America are not published by JRAIA.
+          The page shows one topic at a time: first inverter penetration, then refrigerant GWP. Each topic starts with the global picture (the same {gRegions.length} regions in every year, weighted by each region's air conditioner demand),
+          then each region on its own, grouped by geography, not ranked. Each chart shows three years: the earliest, a year in between, and the better of the two latest years.
+          This is not world coverage: Africa and Latin America are not published by JRAIA{#if coveragePct != null}, so the global figures cover about {fmt(coveragePct)}% of JRAIA's world room AC demand in {coverageYear}{/if}.
         </p>
-        <span class="pg-scope">Room AC (RAC) split-type sales; {gRegions.length} JRAIA regions, weighted by AC demand</span>
+      </div>
 
-        <div class="pg-chart-grid pg-g3">
-          <div class="pg-chart-card">
-            <h3 class="pg-chart-title">Inverter share</h3>
-            <p class="pg-chart-sub">Share of new split room AC units sold</p>
-            <div class="pg-chart" use:chart={gInvOpt}></div>
+      <!-- ═══ TOPIC 1: INVERTER PENETRATION, global then every region ═══ -->
+      <div class="chapter-card" id="topic-inverter" class:revealed style="--topic: {INVERTER}">
+        <p data-topic="Inverter share" class="pg-col-head"><i class="fa-solid fa-bolt"></i> 1 · Inverter penetration rate</p>
+        <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
+        <div class="pg-explain">
+          <div class="pg-explain-text">
+            <p><strong>Why inverters matter.</strong> A fixed-speed air conditioner works like a light switch: the compressor runs at full power, stops, and starts again. An inverter works like a dimmer: a variable-speed drive slows the compressor down once the room is cool and keeps it running gently, avoiding the wasteful start-stop cycle.</p>
+            <p>For a household in a hot climate this cuts electricity bills and eases the peak load on the power grid. Efficiency standards (see the <a href="/dashboard/meps">Product Efficiency</a> page) are one of the main drivers of the shift.</p>
           </div>
-          <div class="pg-chart-card">
-            <h3 class="pg-chart-title">Average refrigerant GWP</h3>
-            <p class="pg-chart-sub">Demand weighted, GWP100 (IPCC AR6)</p>
-            <div class="pg-chart" use:chart={gGwpOpt}></div>
-          </div>
-          <div class="pg-chart-card">
-            <h3 class="pg-chart-title">Refrigerant class mix</h3>
-            <p class="pg-chart-sub">Share of units by class; legend shows the GWP used</p>
-            <div class="pg-chart" use:chart={gMixOpt}></div>
+          <div class="pg-explain-stat">
+            <span class="pg-explain-num">25% to 30%</span>
+            <span class="pg-explain-label">less energy than a comparable fixed-speed unit in real-world use</span>
+            <span class="pg-explain-src">CLASP inverter benchmarking</span>
           </div>
         </div>
-        <p class="pg-source">
-          Source: {SOURCE} {gFirst?.year} to {gLast?.year}; weights = JRAIA regional AC demand (thousand units). GWP reference: IPCC AR6.
-          Regions: {gRegions.map(regionLabel).sort().join(', ')}.
-          {#each gDropped as y}{y} omitted: {gRegions.filter(c => !complete(row(c, y))).map(regionLabel).join(', ')} not published for {y}. {/each}
-          2017 is not included because the 2017 edition gives no regional demand to weight by and does not separate A2L from HFC.
-        </p>
-      </div>
-
-      <!-- ═══ REGION BY REGION ═══ -->
-      <div class="chapter-card" class:revealed>
-        <span class="pg-eyebrow">Region by region</span>
-        <h2 class="pg-section-title">How each region moved, on its own</h2>
-        <p class="pg-body-text">
-          Each region has its own charts for inverter share and refrigerant mix. Regions are grouped by geography, not ranked, and are not compared
-          in one chart, because years, coverage and market structure differ.
-        </p>
-        <nav class="pg-region-nav" aria-label="Jump to region">
-          {#each shown as r (r.code)}
-            <a href="#region-{r.code}">{r.label}</a>
-          {/each}
-        </nav>
-      </div>
-
-      {#each shown as r (r.code)}
-        <div class="chapter-card pg-region" id="region-{r.code}" class:revealed>
-          <div class="pg-region-head">
-            <h2 class="pg-region-title">{r.label}</h2>
-            <span class="pg-scope">Room AC (RAC) split-type sales share, {r.label}</span>
+        <div class="pg-grid">
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Global</h3>
+            <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by AC demand</p>
+            <div class="pg-chart" use:chart={gInvOpt}></div>
+            {#if gInvSkipNote}<p class="pg-latest">Latest year {gInvSkipNote}</p>{/if}
           </div>
-          <div class="pg-chart-grid">
-            <div class="pg-chart-card">
-              <h3 class="pg-chart-title">Inverter share</h3>
-              <p class="pg-chart-sub">Share of new split room AC units sold</p>
-              <div class="pg-chart pg-chart-region" use:chart={regionInvOpt(r)}></div>
-            </div>
-            <div class="pg-chart-card">
-              <h3 class="pg-chart-title">Refrigerant class mix</h3>
-              <p class="pg-chart-sub">Share of units by class; legend shows the GWP used</p>
-              <div class="pg-chart pg-chart-region" use:chart={regionMixOpt(r)}></div>
-              {#if r.mix.some(x => x.avg_gwp_ar6 != null)}
-                <dl class="pg-gwp-strip">
-                  <dt>Average GWP</dt>
-                  {#each r.mix.filter(x => x.avg_gwp_ar6 != null) as x (x.year)}
-                    <dd><span>{x.year}{isEst(x) ? '*' : ''}</span><b>{fmt(num(x.avg_gwp_ar6))}</b></dd>
-                  {/each}
-                </dl>
+          {#each shown as r (r.code)}
+            <div class="pg-cell">
+              <h3 class="pg-chart-title">{r.label}</h3>
+              {#if r.flat}
+                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatInv}</span></p>
+              {:else}
+                <p class="pg-chart-sub">Household split ACs, share of new units sold</p>
+                <div class="pg-chart" use:chart={regionInvOpt(r)}></div>
+                {#if r.invSkip}<p class="pg-latest">Latest year {r.invSkip}</p>{/if}
+              {/if}
+              {#if r.note && r.code === 'CHN'}<p class="pg-context-note">{r.note}</p>{/if}
+              {#if r.code === 'CHN'}
+                <div class="pg-check">
+                  <p class="pg-check-head">Cross-check: other sources for China</p>
+                  <ul>
+                    {#each CHINA_INV_CHECK as c}
+                      <li><a href={c.url} target="_blank" rel="noopener">{c.src}</a>, {c.scope}: <b>{c.vals}</b></li>
+                    {/each}
+                  </ul>
+                  <p class="pg-check-read">
+                    Domestic sales were already almost fully inverter by 2022{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
+                    {#if chnLatest}JRAIA counts {fmt(Number(chnLatest.region_ac_demand_thousand_units) / 1000, 1)} million units for China in {chnLatest.year}; ChinaIOL counts 104.4 million domestic shipments in 2024.{/if}
+                    We have asked JRAIA whether its China figures include exports.
+                  </p>
+                </div>
               {/if}
             </div>
-          </div>
-          {#if r.note}<p class="pg-context-note">{r.note}</p>{/if}
-          <p class="pg-source">
-            Source: {SOURCE} Editions: {r.editions.join(', ')}.
-            No JRAIA data for 2018 to 2020; those years are left out, not interpolated. The 2017 edition does not separate A2L from HFC, so the refrigerant chart starts in 2021.
-            {#if r.missing.length}Not published for {r.missing.join(', ')}.{/if}
-            {#if r.mix.some(isEst)}* JRAIA estimate.{/if}
-          </p>
+          {/each}
         </div>
-      {/each}
+      </div>
+
+      <!-- ═══ TOPIC 2: REFRIGERANT GWP, global then every region ═══ -->
+      <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: {AVG_GWP}">
+        <p data-topic="Refrigerant GWP" class="pg-col-head"><i class="fa-solid fa-snowflake"></i> 2 · Refrigerant GWP</p>
+        <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
+        <div class="pg-grid">
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Global: average GWP</h3>
+            <p class="pg-chart-sub">Household split ACs, demand weighted, GWP100 (IPCC AR6)</p>
+            <div class="pg-chart" use:chart={gGwpOpt}></div>
+            {#if gGwpSkipNote}<p class="pg-latest">Latest year {gGwpSkipNote}</p>{/if}
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Global: refrigerant class mix</h3>
+            <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
+            <div class="pg-chart" use:chart={gMixOpt}></div>
+          </div>
+          {#each shown as r (r.code)}
+            <div class="pg-cell">
+              <h3 class="pg-chart-title">{r.label}</h3>
+              {#if r.flat}
+                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatGwp}</span></p>
+              {:else}
+                <p class="pg-chart-sub">Household split ACs, refrigerant class mix; legend shows the GWP used</p>
+                <div class="pg-chart" use:chart={regionMixOpt(r)}></div>
+                {#if r.mix.some(x => x.avg_gwp_ar6 != null)}
+                  <dl class="pg-gwp-strip">
+                    <dt>Average GWP</dt>
+                    {#each r.mix as x (x.year)}
+                      <dd><span>{x.year}</span><b>{fmt(num(x.avg_gwp_ar6))}</b></dd>
+                    {/each}
+                  </dl>
+                {/if}
+                {#if r.gwpSkip}<p class="pg-latest">Latest year {r.gwpSkip}</p>{/if}
+              {/if}
+              {#if r.code === 'CHN'}
+                <div class="pg-check">
+                  <p class="pg-check-head">Cross-check: other sources for China</p>
+                  <ul>
+                    {#each CHINA_GWP_CHECK as c}
+                      <li><a href={c.url} target="_blank" rel="noopener">{c.src}</a>, {c.scope}: <b>{c.vals}</b></li>
+                    {/each}
+                  </ul>
+                  <p class="pg-check-read">ChinaIOL may include exports; JRAIA reports the A2L class, not R-32 alone. Further reading: <a href={CHINA_FURTHER.url} target="_blank" rel="noopener">{CHINA_FURTHER.label}</a>.</p>
+                </div>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      </div>
 
     {/if}
 
     <!-- ═══ ABOUT THE DATA ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="pg-eyebrow">About the Data</span>
-      <h2 class="pg-section-title">How these numbers are built</h2>
+      <h2 data-topic="About the data" class="pg-section-title">How these numbers are built</h2>
       <div class="pg-notes">
         <div class="pg-note">
           <i class="fa-solid fa-database"></i>
@@ -395,6 +509,24 @@
           </div>
         </div>
       </div>
+      {#if !loading}
+        <div class="pg-sources">
+          <h3 class="pg-sources-title">Sources</h3>
+          <p><strong>All charts.</strong> {SOURCE} GWP reference: IPCC AR6 GWP100.
+            Three years per chart: the earliest year with data, a year in between, and the better of the two latest years.
+            No JRAIA data for 2018 to 2020. The 2017 edition does not separate A2L from HFC, so refrigerant charts start in 2021. 2025 values are JRAIA estimates and are held back.</p>
+          <p><strong>Global.</strong> Weights = JRAIA regional AC demand (thousand units) in the same year.
+            Regions: {gRegions.map(regionLabel).sort().join(', ')}.
+            {#if !gInvAvail.includes(2017)}2017 is not shown because regional demand weights for 2017 are not loaded for all {gRegions.length} regions.{/if}</p>
+          <p><strong>China cross-check.</strong> Suggested by partners at the 1 December 2026 peer validation call (LBNL, Energy Foundation China, CLASP).
+            ChinaIOL figures are free headline figures, cited as 来源：产业在线 (ChinaIOL); they cover a different market universe from JRAIA and are shown as text only, not charted.</p>
+          <ul>
+            {#each shown as r (r.code)}
+              <li><strong>{r.label}.</strong> Editions: {r.editions.join(', ')}.{#if r.missing.length} Not published for {r.missing.join(', ')}.{/if}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
       <p class="pg-disclaimer"><i class="fa-solid fa-lock"></i> Internal draft. JRAIA republication terms have not been confirmed; do not publish.</p>
     </div>
   </div>
@@ -404,7 +536,7 @@
   /* Tighter section spacing for this pillar (same pattern as MEPS) */
   :global(#view-progress .pillar-stack) { gap: 0; }
   :global(#view-progress .chapter-card) { padding-top: 28px; padding-bottom: 28px; }
-  :global(#view-progress .chapter-card.pg-region) { padding-top: 24px; padding-bottom: 24px; }
+
   @media (max-width: 768px) {
     :global(#view-progress .chapter-card) { padding: 20px 20px; }
   }
@@ -419,7 +551,6 @@
     margin-bottom: 16px;
   }
 
-  .pg-scope { display: block; font-size: 0.8rem; color: #64748b; margin: 0 0 1.25rem; }
 
   .pg-section-title {
     font-size: 1.9rem;
@@ -440,42 +571,43 @@
   }
   .pg-muted { color: #64748b; }
 
-  .pg-source {
-    font-size: 0.78rem;
-    color: #64748b;
-    line-height: 1.55;
-    margin: 0.9rem 0 0;
-    padding-top: 0.6rem;
-  }
 
   /* ── Charts ─────────────────────────────────── */
-  /* Charts sit on the page; a thin vertical rule separates neighbours instead of boxes */
-  .pg-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 0; margin-bottom: 0.75rem; }
-  .pg-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pg-chart-card { min-width: 0; padding: 0 2rem; border-left: 1px solid #dbe2ea; }
-  .pg-chart-grid:not(.pg-g3) > .pg-chart-card:nth-child(2n + 1),
-  .pg-g3 > .pg-chart-card:nth-child(3n + 1) { padding-left: 0; border-left: none; }
-  .pg-chart-grid:not(.pg-g3) > .pg-chart-card:nth-child(2n),
-  .pg-g3 > .pg-chart-card:nth-child(3n) { padding-right: 0; }
+  /* One topic per section; inside it, small multiples (Global first, then each region), separated by space and thin rules only */
+  #topic-inverter, #topic-gwp { scroll-margin-top: 80px; }
+  .pg-col-head {
+    display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.75rem; padding-bottom: 0.6rem;
+    font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em;
+    color: var(--topic); border-bottom: 3px solid var(--topic);
+  }
+  .pg-topic-intro { font-size: 0.95rem; color: #334155; line-height: 1.6; margin: 0 0 1.5rem; max-width: 900px; }
+  .pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 0; }
+  .pg-cell { min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
+  .pg-grid > .pg-cell:nth-child(3n + 1) { padding-left: 0; border-left: none; }
+  .pg-grid > .pg-cell:nth-child(3n) { padding-right: 0; }
   .pg-chart-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.01em; }
   .pg-chart-title::before {
-    content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: #15803d; margin-bottom: 0.5rem;
+    content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;
   }
   .pg-chart-sub { font-size: 0.78rem; color: #64748b; margin: 0.1rem 0 0.25rem; }
-  .pg-chart { width: 100%; height: 320px; }
-  .pg-chart-region { height: 290px; }
+  .pg-scope { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--topic) 10%, #fff); color: var(--topic); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; vertical-align: 1px; }
+  .pg-explain { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 2rem; align-items: center; margin: 0 0 2rem; padding: 0 0 1.75rem; border-bottom: 1px solid #e2e8f0; }
+  .pg-explain-text p { font-size: 0.95rem; color: #1e293b; line-height: 1.65; margin: 0 0 0.6rem; max-width: 760px; }
+  .pg-explain-text a { color: var(--topic); font-weight: 700; }
+  .pg-explain-stat { display: flex; flex-direction: column; gap: 0.3rem; padding-left: 1.5rem; border-left: 3px solid var(--topic); }
+  .pg-explain-num { font-size: 2.2rem; font-weight: 900; color: var(--topic); letter-spacing: -0.03em; line-height: 1; }
+  .pg-explain-label { font-size: 0.88rem; color: #334155; line-height: 1.4; }
+  .pg-explain-src { font-size: 0.72rem; color: #64748b; }
+  @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } .pg-explain-stat { padding-left: 1rem; } }
+  .pg-chart { width: 100%; height: 290px; }
+  .pg-flat { display: flex; gap: 0.6rem; align-items: baseline; font-size: 1rem; color: #1e293b; line-height: 1.6; margin: 0.25rem 0 0; max-width: 900px; }
+  .pg-flat i { color: var(--topic, #15803d); }
+  .pg-latest { font-size: 0.78rem; color: #475569; margin: 0.35rem 0 0; }
 
 
 
   /* ── Region cards ───────────────────────────── */
-  .pg-region-nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-  .pg-region-nav a { font-size: 0.9rem; font-weight: 700; color: #15803d; text-decoration: none; }
-  .pg-region-nav a:hover, .pg-region-nav a:focus-visible { text-decoration: underline; }
 
-  .pg-region { scroll-margin-top: 80px; }
-  .pg-region-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-  .pg-region-head .pg-scope { margin: 0; }
-  .pg-region-title { font-size: 1.6rem; font-weight: 900; color: #0f172a; margin: 0; letter-spacing: -0.02em; }
 
   .pg-gwp-strip {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
@@ -485,6 +617,16 @@
   .pg-gwp-strip dd { margin: 0; display: inline-flex; gap: 0.3rem; }
   .pg-gwp-strip dd span { color: #64748b; }
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
+
+  /* Cross-check from other sources: thin rule, no box (keeps the page free of boxes inside boxes) */
+  .pg-check { margin: 0.75rem 0 0; padding-top: 0.6rem; border-top: 1px dashed #cbd5e1; font-size: 0.8rem; color: #334155; line-height: 1.5; }
+  .pg-check-head { font-weight: 800; color: #0f172a; margin: 0 0 0.3rem; font-size: 0.8rem; }
+  .pg-check ul { margin: 0 0 0.4rem; padding-left: 1rem; }
+  .pg-check li { margin: 0 0 0.15rem; }
+  .pg-check b { color: #0f172a; font-variant-numeric: tabular-nums; }
+  .pg-check a { color: #0369a1; text-decoration: none; }
+  .pg-check a:hover, .pg-check a:focus-visible { text-decoration: underline; }
+  .pg-check-read { margin: 0; color: #475569; }
 
   .pg-context-note { font-size: 0.85rem; color: #475569; line-height: 1.55; margin: 0.25rem 0 0; max-width: 900px; font-style: italic; }
 
@@ -513,23 +655,26 @@
     margin-top: 0.1rem;
   }
 
+  .pg-sources { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(0, 0, 0, 0.08); font-size: 0.8rem; color: #64748b; line-height: 1.55; }
+  .pg-sources-title { font-size: 0.85rem; font-weight: 800; color: #334155; margin: 0 0 0.5rem; }
+  .pg-sources p { margin: 0 0 0.5rem; max-width: 1000px; }
+  .pg-sources ul { margin: 0; padding-left: 1.1rem; }
+  .pg-sources strong { color: #475569; }
   .pg-disclaimer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #64748b; font-style: italic; margin: 0.75rem 0 0; }
 
   @media (max-width: 1250px) {
-    .pg-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pg-g3 > .pg-chart-card { padding: 0 2rem; border-left: 1px solid #dbe2ea; }
-    .pg-g3 > .pg-chart-card:nth-child(2n + 1) { padding-left: 0; border-left: none; }
-    .pg-g3 > .pg-chart-card:nth-child(2n) { padding-right: 0; }
+    .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-grid > .pg-cell { padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
+    .pg-grid > .pg-cell:nth-child(2n + 1) { padding-left: 0; border-left: none; }
+    .pg-grid > .pg-cell:nth-child(2n) { padding-right: 0; }
   }
 
-  @media (max-width: 900px) {
-    .pg-chart-grid, .pg-g3 { grid-template-columns: 1fr; }
-    .pg-chart-grid > .pg-chart-card { padding: 1.25rem 0 0 !important; border-left: none !important; border-top: 1px solid #dbe2ea; }
-    .pg-chart-grid > .pg-chart-card:first-child { padding-top: 0 !important; border-top: none; }
+  @media (max-width: 760px) {
+    .pg-grid { grid-template-columns: 1fr; }
+    .pg-grid > .pg-cell { padding: 0 !important; border-left: none !important; }
   }
 
   @media (max-width: 768px) {
     .pg-section-title { font-size: 1.25rem; }
-    .pg-region-title { font-size: 1.2rem; }
   }
 </style>

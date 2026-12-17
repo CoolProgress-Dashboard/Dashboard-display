@@ -978,7 +978,7 @@
     <!-- ═══ Ch01 THE CHALLENGE ═══ -->
     <div class="access-narrative-section" class:revealed>
       <span class="access-eyebrow">The Challenge</span>
-      <h2 class="access-section-title">Access to cooling is not a luxury, it is a human right.</h2>
+      <h2 data-topic="Why it matters" class="access-section-title">Access to cooling is not a luxury, it is a human right.</h2>
       <p class="access-body-text">As temperatures rise and the effects of extreme and prolonged heat stress become apparent, access to cooling becomes essential to address three interconnected needs: <strong>agriculture, food security and nutrition</strong>; <strong>health services</strong>; and <strong>human safety and comfort</strong>. Just over 1 billion people are at high risk of a lack of access to crucial cooling solutions across 77 countries analyzed by <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL Chilling Prospects</a>.</p>
 
       <div class="access-counters">
@@ -1036,7 +1036,7 @@
     <!-- ═══ Ch02 WHO IS MOST AFFECTED ═══ -->
     <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">Who Is Most Affected</span>
-      <h2 class="access-section-title">Three groups face distinct but interconnected cooling risks.</h2>
+      <h2 data-topic="Groups at risk" class="access-section-title">Three groups face distinct but interconnected cooling risks.</h2>
       <p class="access-body-text">The Chilling Prospects framework identifies populations by their level of risk and the nature of the cooling challenge they face. Understanding each group is essential — because the solutions are different.</p>
 
       <div class="access-risk-groups">
@@ -1162,7 +1162,7 @@
     <!-- ═══ THE WAY FORWARD + SOLUTIONS ═══ -->
     <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">The Way Forward</span>
-      <h2 class="access-section-title">Sustainable Cooling for All: Fast Enough to Matter</h2>
+      <h2 data-topic="Cooling for all" class="access-section-title">Sustainable Cooling for All: Fast Enough to Matter</h2>
       <p class="access-body-text">Closing the global cooling access gap sustainably requires a comprehensive and systemic shift. Economic growth alone will not be sufficient to bridge the gap for the poorest households. SEforALL organises sustainable cooling solutions into <strong>five approaches in order of priority</strong> — from protecting the most vulnerable today, to building systemic conditions for long-term impact — delivered across four solution types. Source: <a href="https://www.seforall.org/chilling-prospects-2020/sustainable-cooling-solutions" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL Sustainable Cooling Solutions</a></p>
 
       <!-- 5 approaches as a visual flow -->
@@ -1248,7 +1248,7 @@
     <!-- ═══ RESOURCES ═══ -->
     <div class="access-narrative-section access-resources-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">Go Deeper</span>
-      <h2 class="access-section-title">Resources on Cooling Access &amp; Vulnerability</h2>
+      <h2 data-topic="Resources" class="access-section-title">Resources on Cooling Access &amp; Vulnerability</h2>
 
       <div class="access-resources-grid">
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" class="access-resource-card">

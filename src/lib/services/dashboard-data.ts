@@ -279,7 +279,11 @@ export const loadDashboardData = async (
         url,
         key,
         'ncap',
-        'id,country_code,country_name,year,long_term_goal,sectoral_targets,energy_consumed_twh,ghg_emissions_mtco2e,cooling_access_vulnerability,energy_efficiency_demand_reduction,refrigerant_management,remarks,policy_available_pdf'
+        // PO-26: select all columns (30 rows) so the proposed plan_type,
+        // plan_name, plan_status, document_url and source columns
+        // (sql/ncap_links_equivalents.sql) flow through as soon as they exist.
+        // Naming them explicitly today would make PostgREST reject the query.
+        '*'
       ),
       safeFetch<RegionRecord>(
         url,

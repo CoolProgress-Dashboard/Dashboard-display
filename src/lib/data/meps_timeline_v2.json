@@ -356,7 +356,7 @@
     "standard_version": "NEA MEPS, single-split (4-tick); eff. 1 Apr 2025", "is_projected": false,
     "source": "NEA Singapore", "status": "in_force",
     "conversion": "CSPF = 1.1917 x WCOP + 0.3111; NEA itself states 'CSPF Equivalent 6.10'", "conversion_source": "NEA circular NEA-LSD-CIRCULAR-ECA-00001-2026",
-    "source_url": "https://www.nea.gov.sg/docs/default-source/our-services/energy-efficiency/nea-lsd-circular-eca-reminder-for-wh-csr-and-revised-meps.pdf",
+    "source_url": "https://assets.app.optical.gov.sg/nea/production/published/collections/content_resource/bae51433-17e0-41e2-88dd-a4e9943733a9/9111797c-8566-453c-9860-651aca06971b.pdf",
     "notes": "Multi-split: WCOP 5.50 = CSPF-eq 6.86."
   },
   {

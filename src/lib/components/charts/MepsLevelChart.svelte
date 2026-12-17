@@ -92,8 +92,8 @@
   // (max W vs CFM/W) and the underlying values were never source-verified.
   // Reinstate only with verified data (feedback ME-15).
   const applianceTabs: { key: ApplianceTab; label: string }[] = [
-    { key: 'AC', label: 'Air Conditioners' },
-    { key: 'Refrigerator', label: 'Refrigerators' },
+    { key: 'AC', label: 'Household room ACs' },
+    { key: 'Refrigerator', label: 'Household refrigerators' },
   ];
 
   // Show methodology

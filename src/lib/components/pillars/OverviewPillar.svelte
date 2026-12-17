@@ -25,7 +25,7 @@
           <div class="flow-stats">
             <div class="flow-stat">
               <span class="flow-stat-num">~7%</span>
-              <span class="flow-stat-label">of global greenhouse gas emissions from cooling today — rising to ~10% by 2050 under business-as-usual</span>
+              <span class="flow-stat-label">of global greenhouse gas emissions from cooling today, rising to ~10% by 2050 under business as usual</span>
               <span class="flow-stat-source"><a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a></span>
             </div>
             <div class="flow-stat-rule"></div>
@@ -48,7 +48,7 @@
       <!-- 2 · EMISSION SOURCES — white, borderless -->
       <div class="flow-section">
         <span class="flow-eyebrow">Understanding the Problem</span>
-        <h2 class="flow-title">Where Do Cooling Emissions Come From?</h2>
+        <h2 data-topic="Emission sources" class="flow-title">Where Do Cooling Emissions Come From?</h2>
         <p class="flow-sub">Addressing this crisis requires a two-pronged approach to eliminate cooling-related emissions.</p>
         <div class="flow-emission-cols">
           <div class="flow-emission-col" style="--ec:#d97706; --ecbg:rgba(217,119,6,0.08)">
@@ -74,7 +74,7 @@
         <div class="flow-opp-top">
           <div class="flow-opp-left">
             <span class="flow-eyebrow">The Opportunity</span>
-            <h2 class="flow-opp-title">By achieving sustainable cooling we can prevent up to <em>100 gigatons</em> of emissions by 2050.</h2>
+            <h2 data-topic="The opportunity" class="flow-opp-title">By achieving sustainable cooling we can prevent up to <em>100 gigatons</em> of emissions by 2050.</h2>
           </div>
           <div class="flow-opp-right">
             <div class="flow-opp-stat">
@@ -115,7 +115,7 @@
         <div class="flow-pillars-header">
           <div class="flow-pillars-header-left">
             <span class="flow-eyebrow">The CoolProgress Dashboard</span>
-            <h2 class="flow-pillars-title">Track Progress Across Five Pillars</h2>
+            <h2 data-topic="Five pillars" class="flow-pillars-title">Track Progress Across Five Pillars</h2>
           </div>
           <p class="flow-pillars-sub">Explore real-world data on where the world stands on emissions, efficiency, refrigerant transitions, access to cooling, and plans and commitments — and what needs to happen next.</p>
         </div>

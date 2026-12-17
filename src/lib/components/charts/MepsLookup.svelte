@@ -12,9 +12,9 @@
   $: effectiveTimeline = mepsTimeline.length > 0 ? mepsTimeline : (mepsTimelineJson as MepsTimelineRecord[]);
 
   const APPLIANCES = [
-    { value: 'Air Conditioning', label: 'Air conditioners', timeline: 'AC' },
-    { value: 'Domestic Refrigeration', label: 'Refrigerators', timeline: 'Refrigerator' },
-    { value: 'Fans', label: 'Fans', timeline: null }
+    { value: 'Air Conditioning', label: 'Household air conditioners', timeline: 'AC' },
+    { value: 'Domestic Refrigeration', label: 'Household refrigerators', timeline: 'Refrigerator' },
+    { value: 'Fans', label: 'Household fans', timeline: null }
   ];
 
   // The `meps` table uses ISO alpha-3 (EU as EUN); the timeline uses alpha-2.
@@ -97,6 +97,12 @@
   <div class="ml-head">
     <div class="ml-title"><i class="fa-solid fa-magnifying-glass"></i> Look up a country's standards</div>
     <p class="ml-sub">Pick a country and an appliance to see which energy performance standards and labels apply.</p>
+    <ul class="ml-howto">
+      <li>Choose a country from the first list and an appliance from the second. The result updates straight away.</li>
+      <li>The first line tells you whether a mandatory or voluntary MEPS and an energy label are on record, and when they were last adopted or revised.</li>
+      <li>For major markets in our MEPS review, a green box shows the MEPS level in force and any announced next step, with a link to the source.</li>
+      <li>Below that, each policy record is listed with its type, years and status, plus a link to the CLASP record where one is available.</li>
+    </ul>
   </div>
 
   <div class="ml-controls">
@@ -182,6 +188,8 @@
   .ml-title { font-weight: 800; color: #0f172a; font-size: 1.05rem; }
   .ml-title i { color: #2d7d5a; margin-right: 0.4rem; }
   .ml-sub { margin: 0.25rem 0 0; color: #475569; font-size: 0.85rem; }
+  .ml-howto { margin: 0.6rem 0 0; padding-left: 1.1rem; color: #475569; font-size: 0.82rem; line-height: 1.5; }
+  .ml-howto li + li { margin-top: 0.1rem; }
   .ml-controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
   .ml-field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; }
   .ml-field select {

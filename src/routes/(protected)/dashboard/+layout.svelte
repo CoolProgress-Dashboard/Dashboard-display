@@ -5,6 +5,8 @@
   import '$lib/styles/dashboard.css';
   import Sidebar from '$lib/components/layout/Sidebar.svelte';
   import Header from '$lib/components/layout/Header.svelte';
+  import PageTopics from '$lib/components/layout/PageTopics.svelte';
+  import BreakingNewsRibbon from '$lib/components/layout/BreakingNewsRibbon.svelte';
   import { PillarModal } from '$lib/components/shared';
   import { VIEW_META } from '$lib/components/shared/config';
   import { pillarModalOpen } from '$lib/stores/ui';
@@ -16,7 +18,14 @@
   $: currentView = $page.url.pathname.split('/').at(-1) ?? 'overview';
 
   // Header is hidden for pillar views — each pillar has its own story card
-  const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy', 'overview', 'news', 'progress'];
+  const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy', 'overview', 'news', 'progress', 'home'];
+
+  // Accent colour of the current page for the "On this page" bar
+  const PAGE_COLORS: Record<string, string> = {
+    home: '#0f3b5c', overview: '#0369a1', progress: '#15803d', emissions: '#dc2626', meps: '#d97706',
+    kigali: '#0891b2', access: '#2D7D5A', policy: '#7c3aed',
+  };
+  $: pageColor = PAGE_COLORS[currentView] ?? '#0369a1';
   $: headerVisible = !PILLAR_VIEWS.includes(currentView);
 
   $: viewMeta = VIEW_META[currentView] ?? VIEW_META['overview'];
@@ -56,6 +65,8 @@
     <Sidebar {currentView} countries={data?.countries ?? []} />
 
     <main class="main-content">
+      <BreakingNewsRibbon />
+      <PageTopics color={pageColor} />
       <Header
         headline={viewMeta.headline}
         subhead={viewMeta.subhead}

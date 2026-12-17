@@ -14,7 +14,6 @@
   import MepsByRegionChart from '$lib/components/charts/MepsByRegionChart.svelte';
   import MepsEquipmentChart from '$lib/components/charts/MepsEquipmentChart.svelte';
   import PeakLoadChart from '$lib/components/charts/PeakLoadChart.svelte';
-  import GlobalInverterShareChart from '$lib/components/charts/GlobalInverterShareChart.svelte';
   import type { Meps, Country, MepsTimelineRecord, MepsLevelRecord, PeakLoadRecord } from '$lib/services/dashboard-types';
 
   export let active: boolean = false;
@@ -113,7 +112,7 @@
     let mepsRegionFilter = '';
     let mepsEquipmentTypes: string[] = [];
     let selectedMepsCountry = '';
-    const EQUIP_LABELS: Record<string, string> = { 'Air Conditioning': 'Air conditioners', 'Domestic Refrigeration': 'Refrigerators', 'Fans': 'Fans' };
+    const EQUIP_LABELS: Record<string, string> = { 'Air Conditioning': 'Household air conditioners', 'Domestic Refrigeration': 'Household refrigerators', 'Fans': 'Household fans' };
     let mepsMapSvg: any = null;
 
     // ---- ECharts instance registry ----
@@ -966,11 +965,11 @@
     <div class="chapter-card" class:revealed style="border-top: none;">
       <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
         <span class="meps-eyebrow meps-eyebrow-xl" style="margin-bottom:0;">The Challenge</span>
-        <span class="appliance-scope-badge"><i class="fa-solid fa-wind"></i> Room ACs</span>
-        <span class="appliance-scope-badge"><i class="fa-solid fa-snowflake"></i> Refrigerators</span>
-        <span class="appliance-scope-badge"><i class="fa-solid fa-fan"></i> Fans</span>
+        <span class="appliance-scope-badge"><i class="fa-solid fa-wind"></i> Household room ACs</span>
+        <span class="appliance-scope-badge"><i class="fa-solid fa-snowflake"></i> Household refrigerators</span>
+        <span class="appliance-scope-badge"><i class="fa-solid fa-fan"></i> Household fans</span>
       </div>
-      <h2 class="meps-section-title">Most of the global market still prioritises low-cost, inefficient cooling equipment.</h2>
+      <h2 class="meps-section-title" data-topic="Why it matters">Most of the global market still prioritises low-cost, inefficient cooling equipment.</h2>
       <p class="meps-body-text">As the world warms, the number of air conditioners and refrigerators in use is set to keep climbing, and with it the electricity they draw and the emissions they cause. The strain shows first on the grid. In Saudi Arabia cooling already accounts for around half of peak electricity demand, and in India its share of the peak could rise from about 10% today to 45% by 2050 (IEA). During heatwaves, when everyone switches on at once, that surge pushes grids to their limits and raises the risk of outages.</p>
       <p class="meps-body-text">Minimum Energy Performance Standards (MEPS) are the key policy for bending this curve. They set the efficiency floor for every unit sold, and because cooling equipment lasts 10 years or more, every inefficient unit sold today locks in a decade of wasted energy. Yet many countries still have no MEPS for cooling, or have standards that are weak or long outdated.</p>
       <p class="meps-body-text">To shift this trajectory, two tools must work in tandem: Minimum Energy Performance Standards (MEPS) that legally set a floor on efficiency, and Energy Labels that drive consumer demand toward top-performing products.</p>
@@ -1033,150 +1032,11 @@
       <div class="u4e-cta-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
     </a>
 
-    <!-- ═══ THE COST OF INACTION ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="meps-eyebrow">The Cost of Inaction</span>
-      <h2 class="meps-section-title">Environmental Dumping</h2>
-      <p class="meps-body-text">When standards are weak or nonexistent, it results in environmental dumping: manufacturers offload their least efficient models into markets that don't have efficiency regulations, or that have weaker or outdated ones. Every year, millions of these units are installed, locking in 10 to 15 years of excess energy consumption that no retrofit can resolve. With the efficiency gap between the best and worst products currently exceeding a factor of three, implementing robust MEPS and labels is the most effective way to prevent decades of energy waste and unnecessary grid stress.</p>
-    </div>
-
-    <!-- ═══ THE INVERTER REVOLUTION ═══ -->
-    <div class="chapter-card meps-inverter-chapter" class:revealed>
-      <span class="meps-eyebrow">The Story of Two Compressors</span>
-      <h2 class="meps-section-title">The Inverter Revolution</h2>
-      <p class="meps-body-text">For decades, the standard room air conditioner operated like a simple light switch: either 100% ON or OFF. When your room got too warm, the compressor would kick in with a massive surge of power, blast cold air until the target was reached, and then abruptly shut down. This "fixed-speed" cycle is notoriously inefficient — much like driving a car by flooring it and then slamming on the brakes repeatedly.</p>
-      <p class="meps-body-text">The Inverter Revolution changed the game. Instead of a switch, an inverter acts like a dimmer. It uses a variable-speed drive to slow down or speed up the compressor based on the actual cooling need. Once the room is cool, the inverter keeps the compressor running at a low, ultra-efficient hum.</p>
-
-      <GlobalInverterShareChart />
-
-      <div class="meps-inverter-stat-highlight">
-        <div class="meps-inverter-stat-value">25% to 30%</div>
-        <div class="meps-inverter-stat-label">energy savings over standard fixed-speed models</div>
-        <div class="meps-inverter-stat-note">In real-world use a good inverter unit cuts energy use by roughly 25% to 30% against a comparable fixed-speed model (CLASP inverter benchmarking). A much larger 5x efficiency potential exists for next-generation designs, demonstrated by the Global Cooling Prize, though no product on the market reaches it today.</div>
-      </div>
-
-      <p class="meps-body-text">By eliminating the wasteful start-stop cycles, inverter ACs typically achieve <strong>around 25% to 30% energy savings</strong> over standard fixed-speed models (CLASP inverter benchmarking). The Global Cooling Prize showed that a five-fold improvement in efficiency is achievable for next-generation designs, underscoring the enormous headroom that still exists above today's best-available standards, even though no product on the market reaches it yet. For a typical household in a hot climate, this transition already slashes electricity bills and reduces the peak load on national power grids.</p>
-    </div>
-
-    <!-- ═══ HOT AND HUMID CONDITIONS (ME-16) ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="meps-eyebrow">Built for the Real Climate</span>
-      <h2 class="meps-section-title">Efficiency ratings fade exactly when cooling is needed most.</h2>
-      <p class="meps-body-text">Most AC efficiency ratings are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the Centre for Science and Environment found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling. At 45°C, a 5-star rated split AC performed worse than a 1-star model.</p>
-      <p class="meps-body-text">Humidity adds a second, hidden load. In humid climates such as Southeast Asia, coastal India and West Africa, much of an AC's work is pulling moisture out of indoor air, which conventional units do by over-cooling the air, wasting energy and comfort. That is why test methods matter: seasonal metrics based on local temperature bins, such as India's ISEER or Nigeria's NSEER, and high-ambient tests give a far truer picture than a single 35°C rating.</p>
-
-      <div class="meps-highlight-row">
-        <div class="meps-highlight-pill" style="border-color:#D97540;">
-          <i class="fa-solid fa-temperature-arrow-up" style="color:#D97540;"></i>
-          <strong>−2.5% per °C</strong>
-          <span>efficiency lost for every degree above the 35°C rating point (CSE lab tests, India)</span>
-        </div>
-        <div class="meps-highlight-pill" style="border-color:#0369a1;">
-          <i class="fa-solid fa-droplet" style="color:#0369a1;"></i>
-          <strong>Hidden load</strong>
-          <span>in humid climates, removing moisture takes a large share of the cooling effort</span>
-        </div>
-        <div class="meps-highlight-pill" style="border-color:#2D7D5A;">
-          <i class="fa-solid fa-trophy" style="color:#2D7D5A;"></i>
-          <strong>5x lower impact</strong>
-          <span>achieved by the Global Cooling Prize winners under Indian field conditions</span>
-        </div>
-      </div>
-
-      <p class="meps-body-text">The Global Cooling Prize, launched by the Government of India, Mission Innovation and RMI, set out to solve exactly this problem. Prototypes were field-tested near New Delhi and lab-tested in Ahmedabad and Chennai between September 2020 and March 2021, and the two winners, Daikin with Nikken Sekkei and Gree with Tsinghua University, achieved <strong>more than five times lower climate impact</strong> than a standard unit. Both did it by handling heat and humidity separately: Daikin with two adapted indoor units that control temperature and moisture independently, Gree by switching between vapour compression, evaporative cooling and ventilation depending on the weather outside. Their lifecycle cost of ownership was estimated at around half that of the baseline unit. These designs show how much headroom remains above today's standards, and why the next generation of MEPS should be tested under the hot, humid conditions where most new ACs will be installed.</p>
-      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> Sources: <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">CSE study on BEE-rated ACs (2016)</a>; <a href="https://globalcoolingprize.org/2021/04/" target="_blank" rel="noopener noreferrer">Global Cooling Prize winners announcement (2021)</a>.</p>
-    </div>
-
-    <!-- ═══ SUPER-EFFICIENT FANS ═══ -->
-    <div class="chapter-card" class:revealed>
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span class="meps-eyebrow meps-eyebrow-xl" style="margin-bottom:0;">Beyond ACs</span>
-        <span class="appliance-scope-badge"><i class="fa-solid fa-fan"></i> Fans</span>
-      </div>
-      <h2 class="meps-section-title">Super-Efficient Fans: A Quiet Revolution in Affordable Cooling</h2>
-      <p class="meps-body-text">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans (SEFs) now use approximately <strong>50% less electricity</strong> than conventional models while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
-
-      <div class="meps-highlight-row">
-        <div class="meps-highlight-pill" style="border-color:#0369a1;">
-          <i class="fa-solid fa-fan" style="color:#0369a1;"></i>
-          <strong>~2 million</strong>
-          <span>super-efficient fan sales in India to date, driven by BEE star ratings</span>
-        </div>
-        <div class="meps-highlight-pill" style="border-color:#2D7D5A;">
-          <i class="fa-solid fa-bolt" style="color:#2D7D5A;"></i>
-          <strong>~50%</strong>
-          <span>less electricity than conventional fans of equivalent cooling performance</span>
-        </div>
-        <div class="meps-highlight-pill" style="border-color:#D4A843;">
-          <i class="fa-solid fa-arrow-trend-down" style="color:#D4A843;"></i>
-          <strong>Falling prices</strong>
-          <span>significant cost reductions achieved as volumes scale, narrowing the premium over conventional fans</span>
-        </div>
-      </div>
-
-      <p class="meps-body-text">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa — regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
-    </div>
-
-    <!-- ═══ RECENT MEPS UPDATES ═══ -->
-
-    <div class="chapter-card" class:revealed>
-      <span class="meps-eyebrow">Standards in Motion</span>
-      <h2 class="meps-section-title">Recent MEPS Updates Across Key Markets</h2>
-      <p class="meps-body-text">Efficiency standards are not static. Several major markets have recently updated or are actively revising their MEPS, reflecting growing ambition and alignment with net-zero pathways.</p>
-
-      <a
-        href="https://www.clasp.ngo/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="meps-clasp-infobox"
-      >
-        <div class="meps-clasp-infobox-left">
-          <img src="/images/clasp-logo.png" alt="CLASP" class="meps-clasp-logo" />
-        </div>
-        <div class="meps-clasp-infobox-body">
-          <strong class="meps-clasp-infobox-title">Bridging the Cooling Gap: Efficiency as a Driver for Appliance Access</strong>
-          <p>Doubling the efficiency of air conditioners in India, Indonesia, and Nigeria does not just cut emissions - it makes cooling <em>affordable</em>. Lower running costs expand access for low-income households who can bear the purchase price but not the monthly electricity bill. CLASP research shows that ambitious MEPS, combined with targeted financing and subsidy schemes, can expand the addressable market for cooling by tens of millions of households in high-growth, climate-vulnerable economies.</p>
-        </div>
-      </a>
-
-      <div class="meps-updates-grid">
-        <div class="meps-update-card">
-          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#c51b00;"></i></div>
-          <div class="meps-update-body">
-            <strong class="meps-update-country">China — Domestic Refrigerators</strong>
-            <p>China issued GB 12021.2-2025 in May 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the entry grade demands substantially better performance. As the world's largest refrigerator producer and market, the revision will ripple through export markets globally. Source: SAMR / CLASP.</p>
-          </div>
-        </div>
-        <div class="meps-update-card">
-          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#008751;"></i></div>
-          <div class="meps-update-body">
-            <strong class="meps-update-country">Nigeria — Room Air Conditioners</strong>
-            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency must improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029, a decisive step for one of Africa's fastest-growing AC markets. Source: U4E / ECN.</p>
-          </div>
-        </div>
-        <div class="meps-update-card">
-          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#0369a1;"></i></div>
-          <div class="meps-update-body">
-            <strong class="meps-update-country">ASEAN — Regional Harmonization</strong>
-            <p>The updated ASEAN roadmap (endorsed by energy ministers in 2021) targets ISO CSPF 3.7 as Step 1 and CSPF 6.09 as Step 2, matching China's current MEPS. Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Most member states still sit near CSPF 3.1 to 3.4, so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
-          </div>
-        </div>
-        <div class="meps-update-card">
-          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#7B5269;"></i></div>
-          <div class="meps-update-body">
-            <strong class="meps-update-country">East &amp; Southern Africa — Harmonized Regional MEPS</strong>
-            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce them nationally in September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
-          </div>
-        </div>
-      </div>
-      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> All facts source-verified July 2026 (legal instruments and U4E/CLASP publications); details and links in the MEPS Stringency chart tooltips and methodology.</p>
-    </div>
-
     <!-- Ch02 GLOBAL COVERAGE -->
     <div class="chapter-card" class:revealed>
       <span class="meps-eyebrow">Global Coverage</span>
-      <h2 class="meps-section-title">Progress is real but deeply uneven across regions.</h2>
-      <p class="meps-body-text">Over 80 countries now have some form of cooling-related efficiency standard, yet the gap between leaders and laggards is wider than ever. East Asia and the EU mandate inverter-class performance; large parts of South Asia, Africa, and Latin America still permit fixed-speed units that consume two to three times more energy. The map and charts below capture this patchwork — progress measured not in headlines, but in kilowatt-hours avoided and markets transformed.</p>
+      <h2 class="meps-section-title" data-topic="Global progress">Progress is real but deeply uneven across regions.</h2>
+      <p class="meps-body-text">Over 80 countries now have some form of cooling-related efficiency standard, yet the gap between leaders and laggards is wider than ever. East Asia and the EU mandate inverter-class performance; large parts of South Asia, Africa, and Latin America still permit fixed-speed units that consume two to three times more energy. The map and charts below capture this patchwork: progress measured not in headlines, but in kilowatt-hours avoided and markets transformed.</p>
 
       <div class="meps-highlights-grid">
         {#each chartHighlights as highlight}
@@ -1199,7 +1059,7 @@
           </div>
           <div class="meps-regional-body">
             <strong class="meps-regional-title">ASEAN Harmonization</strong>
-            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. Thailand and Vietnam lead with mandatory inverter-class standards for room ACs. <strong>Singapore</strong> is advancing its second MEPS revision with updated test procedures, raising the efficiency floor toward best-available performance. <strong>Malaysia</strong> has its first MEPS for room ACs in place and is planning its initial revision. <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> is advancing tiered efficiency labels linked to a future mandatory MEPS floor, with ongoing technical support from U4E and CLASP. CLASP and U4E are supporting the region toward common test protocols — a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
+            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. Thailand and Vietnam lead with mandatory inverter-class standards for room ACs. <strong>Singapore</strong> is advancing its second MEPS revision with updated test procedures, raising the efficiency floor toward best-available performance. <strong>Malaysia</strong> has its first MEPS for room ACs in place and is planning its initial revision. <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> is advancing tiered efficiency labels linked to a future mandatory MEPS floor, with ongoing technical support from U4E and CLASP. CLASP and U4E are supporting the region toward common test protocols, a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
           </div>
         </div>
         <div class="meps-regional-card">
@@ -1207,8 +1067,8 @@
             <i class="fa-solid fa-earth-africa"></i>
           </div>
           <div class="meps-regional-body">
-            <strong class="meps-regional-title">Africa — Bridging the Efficiency Gap</strong>
-            <p>Africa is expected to see the world's fastest growth in cooling demand, making the standards set today decisive. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators — including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
+            <strong class="meps-regional-title">Africa: Bridging the Efficiency Gap</strong>
+            <p>Africa is expected to see the world's fastest growth in cooling demand, making the standards set today decisive. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators, including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
           </div>
         </div>
       </div>
@@ -1217,7 +1077,16 @@
     <!-- ═══ MAP INTRO ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="meps-eyebrow">Country & Regional View</span>
-      <h2 class="meps-section-title">Explore the MEPS regulation of your country and region.</h2>
+      <h2 class="meps-section-title" data-topic="Standards map">Explore the MEPS regulation of your country and region.</h2>
+      <div class="meps-howto">
+        <div class="meps-howto-title"><i class="fa-solid fa-hand-pointer"></i> How the map works</div>
+        <ul>
+          <li>Pick one appliance with the buttons at the top of the map: household (domestic) air conditioners, refrigerators or fans.</li>
+          <li>Colours show the policy status: teal means MEPS and an energy label, blue means MEPS only, amber means a label only, light grey means no policy on record.</li>
+          <li>Hover over a country for a quick summary. Click it to open its policy list below the map, and click the sea to clear the selection.</li>
+          <li>To check one country and appliance directly, use the lookup under the map.</li>
+        </ul>
+      </div>
     </div>
 
     <!-- DATA: MEPS Coverage Map -->
@@ -1278,19 +1147,98 @@
       <MepsLookup {mepsData} {mepsTimeline} />
     </div>
 
+    <!-- ═══ RECENT MEPS UPDATES ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="meps-eyebrow">Standards in Motion</span>
+      <h2 class="meps-section-title" data-topic="Recent updates">Recent MEPS Updates Across Key Markets</h2>
+      <p class="meps-body-text">Efficiency standards are not static. Several major markets have recently updated or are actively revising their MEPS, reflecting growing ambition and alignment with net-zero pathways. The cards below summarise the latest changes, and the MEPS Stringency chart that follows shows how strict each market's level is and how it has moved over time.</p>
+
+      <a
+        href="https://www.clasp.ngo/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="meps-clasp-infobox"
+      >
+        <div class="meps-clasp-infobox-left">
+          <img src="/images/clasp-logo.png" alt="CLASP" class="meps-clasp-logo" />
+        </div>
+        <div class="meps-clasp-infobox-body">
+          <strong class="meps-clasp-infobox-title">Bridging the Cooling Gap: Efficiency as a Driver for Appliance Access</strong>
+          <p>Doubling the efficiency of air conditioners in India, Indonesia, and Nigeria does not just cut emissions, it makes cooling <em>affordable</em>. Lower running costs expand access for low-income households who can bear the purchase price but not the monthly electricity bill. CLASP research shows that ambitious MEPS, combined with targeted financing and subsidy schemes, can expand the addressable market for cooling by tens of millions of households in high-growth, climate-vulnerable economies.</p>
+        </div>
+      </a>
+
+      <div class="meps-updates-grid">
+        <div class="meps-update-card">
+          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#c51b00;"></i></div>
+          <div class="meps-update-body">
+            <strong class="meps-update-country">China: Domestic Refrigerators</strong>
+            <p>China issued GB 12021.2-2025 in May 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the entry grade demands substantially better performance. As the world's largest refrigerator producer and market, the revision will ripple through export markets globally. Source: SAMR / CLASP.</p>
+          </div>
+        </div>
+        <div class="meps-update-card">
+          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#008751;"></i></div>
+          <div class="meps-update-body">
+            <strong class="meps-update-country">Nigeria: Room Air Conditioners</strong>
+            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency must improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029, a decisive step for one of Africa's fastest-growing AC markets. Source: U4E / ECN.</p>
+          </div>
+        </div>
+        <div class="meps-update-card">
+          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#0369a1;"></i></div>
+          <div class="meps-update-body">
+            <strong class="meps-update-country">ASEAN: Regional Harmonization</strong>
+            <p>The updated ASEAN roadmap (endorsed by energy ministers in 2021) targets ISO CSPF 3.7 as Step 1 and CSPF 6.09 as Step 2, matching China's current MEPS. Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Most member states still sit near CSPF 3.1 to 3.4, so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
+          </div>
+        </div>
+        <div class="meps-update-card">
+          <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#7B5269;"></i></div>
+          <div class="meps-update-body">
+            <strong class="meps-update-country">East &amp; Southern Africa: Harmonized Regional MEPS</strong>
+            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce them nationally in September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
+          </div>
+        </div>
+      </div>
+      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> All facts source-verified July 2026 (legal instruments and U4E/CLASP publications); details and links in the MEPS Stringency chart tooltips and methodology.</p>
+    </div>
+
     <!-- DATA: MEPS Stringency Chart -->
     <div class="meps-level-wrapper">
       <MepsLevelChart {mepsTimeline} {mepsLevels} />
       <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> All values source-verified against their legal instruments, July 2026. See the methodology for conversion equations and the full audit trail.</p>
     </div>
 
-
-    <!-- ═══ Ch03 THE WAY FORWARD ═══ -->
+    <!-- ═══ INVERTERS: tracked on the Progress page (peer call 1 Dec 2026: separate the inverter story from MEPS) ═══ -->
     <div class="chapter-card" class:revealed>
-      <span class="meps-eyebrow meps-eyebrow-xl">The Way Forward</span>
-      <h2 class="meps-section-title">Closing the Standards Gap: From Lock-in to Leapfrogging</h2>
-      <p class="meps-body-text">Most of the global market remains trapped in a cycle of inefficiency. By the time a consumer buys a cooling unit, the climate impact is already largely determined by the market's "efficiency floor." Efficiency is measured by the Cooling Seasonal Performance Factor (CSPF) or Energy Efficiency Ratio (EER). While best-in-class split ACs achieve a CSPF above 8.0, many unregulated markets still permit units below 3.0. CLASP data suggests that if every nation adopted MEPS aligned with best available technology, we could cut cooling energy consumption by 40–50% by 2050 — avoiding over 1,300 TWh of annual electricity consumption.</p>
-      <p class="meps-body-text">The primary barrier is a global patchwork of inconsistent standards. Over 80 countries have MEPS, but they vary wildly in stringency and enforcement. Closing this gap requires: (1) increasing MEPS stringency to match global benchmarks; (2) ensuring fans, refrigerators, and commercial chillers are covered; (3) strengthening capacity so standards exist in practice, not just on paper. Countries like Rwanda, Ghana, and Senegal are already demonstrating that nations can skip decades of incremental progress and move directly to high-efficiency standards by adopting U4E Model Regulation Guidelines.</p>
+      <p class="meps-inverter-pointer"><i class="fa-solid fa-gauge-high"></i> <span>Efficiency standards are one driver of the shift to inverter air conditioners. How fast that shift is happening, region by region, is tracked on the <a href="/dashboard/progress#topic=inverter-share">Progress page</a>.</span></p>
+    </div>
+
+    <!-- ═══ HOT AND HUMID CONDITIONS (ME-16) ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="meps-eyebrow">Built for the Real Climate</span>
+      <h2 class="meps-section-title" data-topic="Hot climates">Efficiency ratings fade exactly when cooling is needed most.</h2>
+      <p class="meps-body-text">Most AC efficiency ratings are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the Centre for Science and Environment found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling. At 45°C, a 5-star rated split AC performed worse than a 1-star model.</p>
+      <p class="meps-body-text">Humidity adds a second, hidden load. In humid climates such as Southeast Asia, coastal India and West Africa, much of an AC's work is pulling moisture out of indoor air, which conventional units do by over-cooling the air, wasting energy and comfort. That is why test methods matter: seasonal metrics based on local temperature bins, such as India's ISEER or Nigeria's NSEER, and high-ambient tests give a far truer picture than a single 35°C rating.</p>
+
+      <div class="meps-highlight-row">
+        <div class="meps-highlight-pill" style="border-color:#D97540;">
+          <i class="fa-solid fa-temperature-arrow-up" style="color:#D97540;"></i>
+          <strong>−2.5% per °C</strong>
+          <span>efficiency lost for every degree above the 35°C rating point (CSE lab tests, India)</span>
+        </div>
+        <div class="meps-highlight-pill" style="border-color:#0369a1;">
+          <i class="fa-solid fa-droplet" style="color:#0369a1;"></i>
+          <strong>Hidden load</strong>
+          <span>in humid climates, removing moisture takes a large share of the cooling effort</span>
+        </div>
+        <div class="meps-highlight-pill" style="border-color:#2D7D5A;">
+          <i class="fa-solid fa-trophy" style="color:#2D7D5A;"></i>
+          <strong>5x lower impact</strong>
+          <span>achieved by the Global Cooling Prize winners under Indian field conditions</span>
+        </div>
+      </div>
+
+      <p class="meps-body-text">The Global Cooling Prize, launched by the Government of India, Mission Innovation and RMI, set out to solve exactly this problem. Prototypes were field-tested near New Delhi and lab-tested in Ahmedabad and Chennai between September 2020 and March 2021, and the two winners, Daikin with Nikken Sekkei and Gree with Tsinghua University, achieved <strong>more than five times lower climate impact</strong> than a standard unit. Both did it by handling heat and humidity separately: Daikin with two adapted indoor units that control temperature and moisture independently, Gree by switching between vapour compression, evaporative cooling and ventilation depending on the weather outside. Their lifecycle cost of ownership was estimated at around half that of the baseline unit. These designs show how much headroom remains above today's standards, and why the next generation of MEPS should be tested under the hot, humid conditions where most new ACs will be installed.</p>
+      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> Sources: <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">CSE study on BEE-rated ACs (2016)</a>; <a href="https://globalcoolingprize.org/2021/04/" target="_blank" rel="noopener noreferrer">Global Cooling Prize winners announcement (2021)</a>.</p>
     </div>
 
     <!-- Peak Load Chart -->
@@ -1306,10 +1254,55 @@
       </div>
     </div>
 
+    <!-- ═══ SUPER-EFFICIENT FANS ═══ -->
+    <div class="chapter-card" class:revealed>
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <span class="meps-eyebrow meps-eyebrow-xl" style="margin-bottom:0;">Beyond ACs</span>
+        <span class="appliance-scope-badge"><i class="fa-solid fa-fan"></i> Household fans</span>
+      </div>
+      <h2 class="meps-section-title" data-topic="Efficient fans">Super-Efficient Fans: A Quiet Revolution in Affordable Cooling</h2>
+      <p class="meps-body-text">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans (SEFs) now use approximately <strong>50% less electricity</strong> than conventional models while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
+
+      <div class="meps-highlight-row">
+        <div class="meps-highlight-pill" style="border-color:#0369a1;">
+          <i class="fa-solid fa-fan" style="color:#0369a1;"></i>
+          <strong>~2 million</strong>
+          <span>super-efficient fan sales in India to date, driven by BEE star ratings</span>
+        </div>
+        <div class="meps-highlight-pill" style="border-color:#2D7D5A;">
+          <i class="fa-solid fa-bolt" style="color:#2D7D5A;"></i>
+          <strong>~50%</strong>
+          <span>less electricity than conventional fans of equivalent cooling performance</span>
+        </div>
+        <div class="meps-highlight-pill" style="border-color:#D4A843;">
+          <i class="fa-solid fa-arrow-trend-down" style="color:#D4A843;"></i>
+          <strong>Falling prices</strong>
+          <span>significant cost reductions achieved as volumes scale, narrowing the premium over conventional fans</span>
+        </div>
+      </div>
+
+      <p class="meps-body-text">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa, regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
+    </div>
+
+    <!-- ═══ THE COST OF INACTION ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="meps-eyebrow">The Cost of Inaction</span>
+      <h2 class="meps-section-title" data-topic="Environmental dumping">Environmental Dumping</h2>
+      <p class="meps-body-text">When standards are weak or nonexistent, it results in environmental dumping: manufacturers offload their least efficient models into markets that don't have efficiency regulations, or that have weaker or outdated ones. Every year, millions of these units are installed, locking in 10 to 15 years of excess energy consumption that no retrofit can resolve. With the efficiency gap between the best and worst products currently exceeding a factor of three, implementing robust MEPS and labels is the most effective way to prevent decades of energy waste and unnecessary grid stress.</p>
+    </div>
+
+    <!-- ═══ Ch03 THE WAY FORWARD ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="meps-eyebrow meps-eyebrow-xl">The Way Forward</span>
+      <h2 class="meps-section-title" data-topic="Closing the gap">Closing the Standards Gap: From Lock-in to Leapfrogging</h2>
+      <p class="meps-body-text">Most of the global market remains trapped in a cycle of inefficiency. By the time a consumer buys a cooling unit, the climate impact is already largely determined by the market's "efficiency floor." Efficiency is measured by the Cooling Seasonal Performance Factor (CSPF) or Energy Efficiency Ratio (EER). While best-in-class split ACs achieve a CSPF above 8.0, many unregulated markets still permit units below 3.0. CLASP data suggests that if every nation adopted MEPS aligned with best available technology, we could cut cooling energy consumption by 40–50% by 2050, avoiding over 1,300 TWh of annual electricity consumption.</p>
+      <p class="meps-body-text">The primary barrier is a global patchwork of inconsistent standards. Over 80 countries have MEPS, but they vary wildly in stringency and enforcement. Closing this gap requires: (1) increasing MEPS stringency to match global benchmarks; (2) ensuring fans, refrigerators, and commercial chillers are covered; (3) strengthening capacity so standards exist in practice, not just on paper. Countries like Rwanda, Ghana, and Senegal are already demonstrating that nations can skip decades of incremental progress and move directly to high-efficiency standards by adopting U4E Model Regulation Guidelines.</p>
+    </div>
+
     <!-- ═══ RESOURCES ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="meps-eyebrow">Explore Global Standards and Initiatives</span>
-      <h2 class="meps-section-title">Resources on Energy Efficiency Standards</h2>
+      <h2 class="meps-section-title" data-topic="Resources">Resources on Energy Efficiency Standards</h2>
 
       <div class="meps-resources-grid">
         <a href="https://united4efficiency.org/resources/model-regulation-guidelines/" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
@@ -1333,18 +1326,18 @@
             <p class="meps-resource-desc">Annual report providing the global benchmark for how efficiency is progressing across sectors, with latest CSPF and EER trend data.</p>
           </div>
         </a>
-        <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit-2025" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+        <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-toolbox"></i></div>
           <div class="meps-resource-body">
             <strong class="meps-resource-title">IEA Energy Efficiency Policy Toolkit 2025</strong>
             <p class="meps-resource-desc">Interactive tool providing a "how-to" for implementing MEPS and labelling schemes, including quality infrastructure requirements.</p>
           </div>
         </a>
-        <a href="https://www.aceee.org/research-report/b2401" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+        <a href="https://www.aceee.org/sites/default/files/pdfs/gebs-103019.pdf" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-bolt"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">ACEEE: Grid-Interactive Efficient Buildings</strong>
-            <p class="meps-resource-desc">Research on how high-efficiency cooling can reduce peak demand on the electrical grid.</p>
+            <strong class="meps-resource-title">ACEEE: Grid-Interactive Efficient Building Programs</strong>
+            <p class="meps-resource-desc">ACEEE review (2019) of utility programmes that pair energy efficiency with demand flexibility in buildings to ease peak demand on the grid.</p>
           </div>
         </a>
         <a href="https://www.cleanenergyministerial.org/initiatives-campaigns/super-efficient-equipment-and-deployment-sead-initiative/" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
@@ -2105,6 +2098,32 @@
     margin: 0 0 16px;
   }
 
+  /* ME-45: short "how it works" guide above the map */
+  .meps-howto {
+    margin-top: 0.85rem;
+    background: #f0f7fb;
+    border-left: 4px solid #0369a1;
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+  }
+  .meps-howto-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0369a1;
+    margin-bottom: 0.35rem;
+  }
+  .meps-howto-title i { margin-right: 0.35rem; }
+  .meps-howto ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+  .meps-howto li + li { margin-top: 0.15rem; }
+
   .meps-map-metric-note {
     display: flex;
     align-items: flex-start;
@@ -2136,58 +2155,19 @@
   }
 
   /* ===========================
-     INVERTER REVOLUTION — STAT HIGHLIGHT
+     INVERTER POINTER (story lives on the Progress page)
      =========================== */
-  .meps-inverter-chapter {
-    border-top: 1px solid rgba(0,0,0,0.06);
-  }
-
-  .meps-inverter-stat-highlight {
-    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-    border-radius: 16px;
-    padding: 28px 36px;
-    margin: 20px 0 24px;
-    color: #fff;
+  .meps-inverter-pointer {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    position: relative;
-    overflow: hidden;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin: 0;
+    font-size: 0.95rem;
+    color: #334155;
+    line-height: 1.6;
   }
-
-  .meps-inverter-stat-highlight::before {
-    content: '';
-    position: absolute;
-    top: -40px;
-    right: -40px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .meps-inverter-stat-value {
-    font-size: 3rem;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: #fff;
-  }
-
-  .meps-inverter-stat-label {
-    font-size: 1rem;
-    font-weight: 600;
-    color: rgba(255,255,255,0.9);
-    line-height: 1.4;
-  }
-
-  .meps-inverter-stat-note {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: rgba(255,255,255,0.7);
-    margin-top: 2px;
-  }
+  .meps-inverter-pointer i { color: #15803d; }
+  .meps-inverter-pointer a { color: #15803d; font-weight: 700; }
 
   /* ===========================
      RESOURCES GRID — 2-column card grid
@@ -2254,10 +2234,6 @@
   @media (max-width: 768px) {
     .meps-resources-grid {
       grid-template-columns: 1fr;
-    }
-
-    .meps-inverter-stat-value {
-      font-size: 2.2rem;
     }
 
     .meps-section-title {
