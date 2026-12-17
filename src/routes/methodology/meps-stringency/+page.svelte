@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Methodology: MEPS Stringency Over Time — publicly accessible
+  // Methodology: MEPS Stringency Over Time, publicly accessible
 </script>
 
 <svelte:head>
-  <title>Methodology: MEPS Stringency Over Time | CoolProgress</title>
+  <title>MEPS Stringency Over Time: Methodology | CoolProgress</title>
   <meta name="description" content="Methodology and data sources for the MEPS Stringency Over Time chart: CSPF and EEI harmonization, U4E reference levels, and country coverage." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
@@ -12,7 +12,7 @@
 
   <header class="meth-header">
     <div class="nav-row">
-      <a href="/dashboard/meps" class="back-link" on:click|preventDefault={() => { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard/meps'; } }}><i class="fa-solid fa-arrow-left"></i> Back to Product Efficiency</a>
+      <a href="/dashboard/meps" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Product Efficiency</a>
     </div>
     <div class="meth-eyebrow">Product Efficiency Pillar · MEPS Stringency</div>
     <h1>MEPS Stringency Over Time</h1>
@@ -22,7 +22,7 @@
       for cross-country comparison.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-circle-check"></i> Source-verified July 2026 — every value traced to its legal instrument
+      <i class="fa-solid fa-circle-check"></i> Values checked against legal texts where available (July 2026); estimates and unconfirmed points are flagged in the tooltips
     </div>
   </header>
 
@@ -44,8 +44,8 @@
   <section class="meth-section" id="what">
     <h2><i class="fa-solid fa-chart-line"></i> What the Chart Shows</h2>
     <p>
-      The chart tracks how MEPS stringency has changed over time (2006–2033) for Air Conditioners and
-      Refrigerators. Each country line shows the efficiency floor required by law, plotted in a
+      The chart tracks how MEPS stringency has changed over time for Air Conditioners (from 2006) and
+      Refrigerators (from 2019). Each country line shows the efficiency floor required by law, plotted in a
       harmonized metric so that countries using different national standards can be compared. All
       values were re-verified against their legal instruments in July 2026; every data point carries
       its standard citation, source link, and conversion method in the chart tooltip.
@@ -93,7 +93,7 @@
         <tr><th>National Metric</th><th>Used For</th><th>To ISO CSPF</th><th>Fit (R²)</th></tr>
       </thead>
       <tbody>
-        <tr><td>CSPF / IDRS / NSEER (ISO 16358-1 family)</td><td>ASEAN, SADC, EAC, Brazil (2023+), Nigeria (new MEPS)</td><td>1:1 (native)</td><td>—</td></tr>
+        <tr><td>CSPF / IDRS / NSEER (ISO 16358-1 family)</td><td>ASEAN, SADC, EAC, Brazil (2023+), Nigeria (new MEPS)</td><td>1:1 (native)</td><td>n/a</td></tr>
         <tr><td>APF, GB 21455</td><td>China</td><td>1.798 × APF − 2.027</td><td>0.970</td></tr>
         <tr><td>ISEER, IS 1391</td><td>India</td><td>7.726 × ln(ISEER) − 5.318</td><td>0.996</td></tr>
         <tr><td>APF, JIS C 9612</td><td>Japan</td><td>1.735 × e^(0.220 × APF)</td><td>0.976</td></tr>
@@ -101,7 +101,7 @@
         <tr><td>SEER / SEER2, Btu/Wh</td><td>USA</td><td>(÷0.957 for SEER2) ÷3.412, then 0.962 × X + 0.087</td><td>0.999</td></tr>
         <tr><td>EU SEER, EN 14825</td><td>EU</td><td>1.113 × X − 0.639</td><td>0.999</td></tr>
         <tr><td>EER fixed-speed, W/W</td><td>Saudi Arabia (÷3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</td><td>× 1.062</td><td>exact under ISO bins</td></tr>
-        <tr><td>Weighted COP</td><td>Singapore</td><td>1.1917 × X + 0.3111 (NEA/LBNL)</td><td>—</td></tr>
+        <tr><td>Weighted COP</td><td>Singapore</td><td>1.1917 × X + 0.3111 (NEA/LBNL)</td><td>n/a</td></tr>
       </tbody>
     </table>
 
@@ -138,15 +138,15 @@
       consumption line (EU, SADC, EAC, U4E). The July 2026 source review found that cross-converting
       the kWh-based schemes onto one index axis is <strong>not defensible</strong>: the schemes use
       different test methods (US DOE 90°F test vs IEC 62552 at 24°C/32°C), different volume
-      adjustments, and different reference configurations. The chart therefore shows only the four
-      jurisdictions that genuinely regulate on an index metric.
+      adjustments, and different reference configurations. The chart therefore shows only the six
+      jurisdictions that regulate on an index metric (EU, UK, Turkey, Switzerland, SADC, EAC).
     </p>
     <div class="formula-card">
       <div class="formula">R = AEC<sub>max</sub> / AEC &nbsp;&nbsp;→&nbsp;&nbsp; Index = 100 / R</div>
       <p class="formula-note">
         U4E/SADC/EAC: AEC<sub>max</sub> = 0.222 × AV + 161 kWh/yr for refrigerator-freezers
         (IEC 62552 at 24°C), AV = adjusted volume. Index 100 = exactly on the reference line;
-        Index 80 = must beat it by 25% (R ≥ 1.25); lower = more stringent.
+        Index 80 = must use at most 80% of the reference line (R ≥ 1.25); lower = more stringent.
       </p>
     </div>
     <p>
@@ -185,7 +185,7 @@
       for their own MEPS.
     </p>
 
-    <h3>Air Conditioners — U4E Model Regulation for Room Air Conditioners</h3>
+    <h3>Air Conditioners: U4E Model Regulation for Room Air Conditioners</h3>
     <p>
       Source: <em>U4E Model Regulation Guidelines for Energy-Efficient and Climate-Friendly Air
       Conditioners</em> (September 2019), Table 5 (MEPS floors), Annex 2 Tables 13–15 (label tiers by
@@ -274,12 +274,11 @@
       <div>
         <strong>Why most national MEPS sit below the U4E Group 1 line:</strong> this is a real finding,
         not a chart artifact. The U4E Model Regulation is an ambition benchmark set near best-practice
-        levels. As of 2026 only Japan's Top Runner fleet target (6.22) and Singapore's 2025 MEPS (6.10)
-        reach the Group 1 floor; SADC and EAC Phase 2 (CSPF 6.10 from 2027) adopt it directly.
+        levels. As of 2026 Singapore's 2025 MEPS (6.10) reaches the Group 1 floor and China's cooling-only inverter floor (CSPF 6.09) is effectively at this level. Japan's Top Runner fleet-average target (6.22) is above the U4E Group 1 level, although Japan is not assigned a U4E group; SADC and EAC Phase 2 (CSPF 6.10 from 2027) adopt it directly.
       </div>
     </div>
 
-    <h3>Refrigerators — U4E Model Regulation for Refrigerating Appliances</h3>
+    <h3>Refrigerators: U4E Model Regulation for Refrigerating Appliances</h3>
     <p>
       Source: <em>U4E Model Regulation Guidelines for Energy-Efficient and Climate-Friendly Refrigerating
       Appliances</em> (2019), Table 2 (AEC<sub>max</sub> formulas) and Annex 3 Table 8 (tiers via the
@@ -335,14 +334,14 @@
       <div class="legend-item">
         <span class="line-demo solid"></span>
         <div>
-          <strong>Currently Effective</strong> — the MEPS value applies to products sold today.
+          <strong>Currently Effective:</strong> the MEPS value applies to products sold today.
           Solid line.
         </div>
       </div>
       <div class="legend-item">
         <span class="line-demo dashed"></span>
         <div>
-          <strong>Adopted, future effective date</strong> — a formal regulatory decision exists
+          <strong>Adopted, future effective date:</strong> a formal regulatory decision exists
           but the requirement has not yet come into force, or applies to a future compliance
           schedule. Dashed line. Two special cases are also dashed and flagged in the tooltip:
           <em>regionally endorsed targets</em> (ASEAN roadmap steps, endorsed by energy ministers but
@@ -376,7 +375,7 @@
     <div class="source-block">
       <div class="source-header">
         <div>
-          <h3>Park et al. (2020) — conversion equations</h3>
+          <h3>Park et al. (2020): conversion equations</h3>
           <a href="https://escholarship.org/uc/item/5jh2g8v5" target="_blank" rel="noopener noreferrer">
             escholarship.org (open access) <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -388,7 +387,7 @@
     <div class="source-block">
       <div class="source-header">
         <div>
-          <h3>LBNL / U4E (2021) — fixed-speed EER relationship, Singapore WCOP</h3>
+          <h3>LBNL / U4E (2021): fixed-speed EER relationship, Singapore WCOP</h3>
           <a href="https://united4efficiency.org/wp-content/uploads/2022/07/ASEAN-AC-EE-Harmonization_Final_Feb-2021.pdf" target="_blank" rel="noopener noreferrer">
             ASEAN AC Harmonization report <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -423,7 +422,8 @@
       <div>
         <strong>Full audit trail:</strong> a calculation workbook with every value, its live conversion
         formula, source link, and a changelog against the previous chart is maintained by the HEAT team
-        (MEPS Review 2026). Contact the team for access.
+        (MEPS Review 2026). To request it, contact HEAT GmbH via
+        <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">heat-international.de</a>.
       </div>
     </div>
   </section>
@@ -481,7 +481,7 @@
     <p>
       <strong>CoolProgress</strong> is developed by
       <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
-      in partnership with IEA, UNEP U4E, and GIZ Proklima.
+      using published data from the sources cited on this page.
     </p>
     <p class="meth-version">Chart methodology v2.0 · July 2026 · full source review, all values re-verified against legal instruments</p>
   </footer>

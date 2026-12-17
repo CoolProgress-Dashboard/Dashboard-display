@@ -159,9 +159,9 @@ export const partnerNews: NewsItem[] = [
     icon: 'fa-heart-pulse',
     color: '#dc2626',
     date: '2026-09-07',
-    headline: 'Southern Europe’s heat deaths are 26x more likely',
+    headline: 'Climate change made Southern Europe’s deadly heat 26 times more likely',
     summary:
-      'New analysis finds 2022-like heat-mortality events roughly ten times more likely than the European average, with sharp regional and demographic disparities.',
+      'An attribution study of 34 European countries finds that in Southern Europe, 2022-like heat-mortality events were on average 26.5 times more likely than in a pre-industrial climate, roughly ten times the European average, with sharp regional and demographic disparities.',
     links: [
       { label: 'Nature', url: 'https://www.nature.com/articles/s44360-026-00193-z' }
     ]

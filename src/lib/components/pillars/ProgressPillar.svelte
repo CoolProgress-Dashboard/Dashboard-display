@@ -1,7 +1,6 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
-  import HomeLanding from '$lib/components/overview/HomeLanding.svelte';
-  import { SUMMARY_PAGE, PILLAR_PAGES } from '$lib/data/site-map';
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
   import { CAT, SEQ, CHROME } from '$lib/components/shared/colors';
@@ -328,6 +327,25 @@
   const regionMixOpt = (r: RegionData) =>
     mixOption(r.mix.map(x => ({ label: yearLabel(x), shares: sharesOf(x), est: isEst(x), gwp: num(x.avg_gwp_ar6) })));
 
+  // Live figures for the landing section
+  $: landingFacts = loading ? [] : [
+    ...(gInvFirst && gInvLast ? [{
+      value: `${fmt(gInvLast.inverter)}%`,
+      label: `of new household split ACs were inverter units in ${gInvLast.year}, ${Math.round(gInvLast.inverter) >= Math.round(gInvFirst.inverter) ? 'up' : 'down'} from ${fmt(gInvFirst.inverter)}% in ${gInvFirst.year}` + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
+      source: 'JRAIA, demand weighted',
+    }] : []),
+    ...(gGwpFirst && gGwpLast ? [{
+      value: fmt(gGwpLast.gwp),
+      label: `average refrigerant GWP in ${gGwpLast.year}, ${(gGwpChange ?? 0) <= 0 ? 'down' : 'up'} ${fmt(Math.abs(gGwpChange ?? 0))}% since ${gGwpFirst.year}; lower is better` + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
+      source: 'JRAIA, IPCC AR6 GWP100',
+    }] : []),
+    ...(coveragePct != null ? [{
+      value: `~${fmt(coveragePct)}%`,
+      label: `of world room AC demand covered by the ${gRegions.length} JRAIA regions; Africa and Latin America are not published`,
+      source: 'JRAIA',
+    }] : []),
+  ];
+
   onMount(() => {
     const t = setTimeout(() => (revealed = true), 150);
     loadJraiaRegionalData(SUPABASE_URL, SUPABASE_KEY).then(r => {
@@ -340,60 +358,9 @@
 
 <section id="view-progress" class="view-section" class:active>
   <div class="pillar-stack">
-    <!-- ═══ HERO: the landing page (welcome + the two signals + ways in) ═══ -->
-    <header class="pg-hero">
-      <div class="pg-hero-top">
-        <span class="pg-hero-eyebrow">CoolProgress</span>
-        <span class="pg-hero-tools">
-          <span class="pg-draft"><i class="fa-solid fa-lock"></i> Draft, public JRAIA data only</span>
-          {#if onPillarInfoClick}
-            <button type="button" class="pg-hero-method" on:click={onPillarInfoClick}><i class="fa-solid fa-circle-info"></i> Methodology</button>
-          {/if}
-        </span>
-      </div>
-      <h1 data-topic="Overview">Is the cooling market moving?</h1>
-      <p class="pg-hero-lead">
-        CoolProgress tracks how the world is cutting the climate impact of cooling. This page follows two signals in what is
-        actually sold, not modelled: how many new household air conditioners are efficient inverter units, and how much the
-        refrigerant inside them warms the planet.
-      </p>
-
-      <div class="pg-kpis">
-        {#if loading}
-          <p class="pg-kpi-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading the latest figures…</p>
-        {:else}
-          {#if gInvFirst && gInvLast}
-            <a class="pg-kpi" href="#topic=inverter-share">
-              <span class="pg-kpi-label"><i class="fa-solid fa-bolt"></i> Inverter share</span>
-              <span class="pg-kpi-num">{fmt(gInvLast.inverter)}%</span>
-              <span class="pg-kpi-sub">of new household split ACs in {gInvLast.year}, {Math.round(gInvLast.inverter) >= Math.round(gInvFirst.inverter) ? 'up' : 'down'} from {fmt(gInvFirst.inverter)}% in {gInvFirst.year}{#if gInvPick.skipped != null}. Latest year {gInvPick.skipped}: {fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%{/if}</span>
-            </a>
-          {/if}
-          {#if gGwpFirst && gGwpLast}
-            <a class="pg-kpi" href="#topic=refrigerant-gwp">
-              <span class="pg-kpi-label"><i class="fa-solid fa-snowflake"></i> Average refrigerant GWP</span>
-              <span class="pg-kpi-num">{fmt(gGwpLast.gwp)}</span>
-              <span class="pg-kpi-sub">in {gGwpLast.year}, {(gGwpChange ?? 0) <= 0 ? 'down' : 'up'} {fmt(Math.abs(gGwpChange ?? 0))}% since {gGwpFirst.year} (lower is better){#if gGwpPick.skipped != null}. Latest year {gGwpPick.skipped}: {fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))}{/if}</span>
-            </a>
-          {/if}
-          {#if coveragePct != null}
-            <div class="pg-kpi pg-kpi-quiet">
-              <span class="pg-kpi-label"><i class="fa-solid fa-earth-americas"></i> Coverage</span>
-              <span class="pg-kpi-num">~{fmt(coveragePct)}%</span>
-              <span class="pg-kpi-sub">of world room AC demand ({gRegions.length} JRAIA regions; Africa and Latin America not published)</span>
-            </div>
-          {/if}
-        {/if}
-      </div>
-
-      <nav class="pg-hero-nav" aria-label="Explore the dashboard">
-        <span>Explore</span>
-        <a href="/dashboard/{SUMMARY_PAGE.view}"><i class="fa-solid {SUMMARY_PAGE.icon}"></i> {SUMMARY_PAGE.label}</a>
-        {#each PILLAR_PAGES as p (p.view)}
-          <a href="/dashboard/{p.view}" style="--c: {p.color}"><i class="fa-solid {p.icon}"></i> {p.label}</a>
-        {/each}
-      </nav>
-    </header>
+    <!-- ═══ LANDING: what this page answers, the live figures, a guide to the sections ═══ -->
+    <PageLanding view="progress" facts={landingFacts}
+      note={loading ? 'Loading the latest figures…' : 'Draft for internal review. Public JRAIA data only, not yet cleared for publication.'} />
 
     {#if !loading}
 
@@ -515,11 +482,6 @@
 
     {/if}
 
-    <!-- ═══ EXPLORE THE DASHBOARD: pillar cards and recent events (the former Home page) ═══ -->
-    <div class="chapter-card" class:revealed>
-      <HomeLanding embedded={true} hero={false} />
-    </div>
-
     <!-- ═══ ABOUT THE DATA ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="pg-eyebrow">About the Data</span>
@@ -606,15 +568,6 @@
     line-height: 1.2;
   }
 
-  .pg-body-text {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.7;
-    margin: 0 0 12px;
-    max-width: 900px;
-  }
-  .pg-muted { color: #64748b; }
 
 
   /* ── Charts ─────────────────────────────────── */
@@ -663,47 +616,6 @@
   .pg-gwp-strip dd span { color: #64748b; }
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
 
-  /* ── Hero: landing page ─────────────────────── */
-  .pg-hero {
-    background: linear-gradient(135deg, #0c2a43 0%, #0f3b5c 55%, #14532d 100%);
-    color: #f8fafc;
-    border-radius: 16px;
-    padding: 2rem 2.25rem 1.6rem;
-    margin-bottom: 0.5rem;
-  }
-  .pg-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
-  .pg-hero-eyebrow { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #86efac; }
-  .pg-hero-tools { display: inline-flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-  .pg-draft { font-size: 0.72rem; font-weight: 700; color: #fde68a; background: rgba(253, 230, 138, 0.12); border: 1px solid rgba(253, 230, 138, 0.35); border-radius: 999px; padding: 0.2rem 0.65rem; }
-  .pg-hero-method { font: inherit; font-size: 0.72rem; font-weight: 700; color: #e2e8f0; background: none; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; padding: 0.2rem 0.65rem; cursor: pointer; }
-  .pg-hero-method:hover, .pg-hero-method:focus-visible { border-color: #fff; color: #fff; }
-  .pg-hero h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 0.6rem; color: #fff; }
-  .pg-hero-lead { font-size: 1rem; line-height: 1.6; color: #cbd5e1; max-width: 780px; margin: 0 0 1.4rem; }
-
-  .pg-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.3rem; }
-  .pg-kpi {
-    display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.15rem; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f8fafc; text-decoration: none;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  a.pg-kpi:hover, a.pg-kpi:focus-visible { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); }
-  .pg-kpi-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a7f3d0; }
-  .pg-kpi-label i { margin-right: 0.3rem; }
-  .pg-kpi-num { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .pg-kpi-sub { font-size: 0.82rem; line-height: 1.4; color: #cbd5e1; }
-  .pg-kpi-quiet .pg-kpi-num { font-size: 1.8rem; color: #e2e8f0; }
-  .pg-kpi-loading { color: #cbd5e1; margin: 0; }
-
-  .pg-hero-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-  .pg-hero-nav span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #94a3b8; margin-right: 0.3rem; }
-  .pg-hero-nav a {
-    --c: #7dd3fc;
-    display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #f1f5f9; text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 0.3rem 0.75rem; background: rgba(255, 255, 255, 0.04);
-  }
-  .pg-hero-nav a i { color: color-mix(in srgb, var(--c) 70%, #fff); }
-  .pg-hero-nav a:hover, .pg-hero-nav a:focus-visible { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.1); }
-
   /* ── Notes under each topic: collapsed, so the charts stay clean ── */
   .pg-notes-panel { margin-top: 1.75rem; border-top: 1px solid #e2e8f0; padding-top: 0.75rem; }
   .pg-notes-panel summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: #475569; list-style: none; }
@@ -720,9 +632,7 @@
   .pg-notes-body a { color: #0369a1; text-decoration: none; }
   .pg-notes-body a:hover { text-decoration: underline; }
   @media (max-width: 900px) {
-    .pg-kpis, .pg-notes-body { grid-template-columns: 1fr; }
-    .pg-hero { padding: 1.4rem 1.2rem; }
-    .pg-hero h1 { font-size: 1.6rem; }
+    .pg-notes-body { grid-template-columns: 1fr; }
   }
 
 

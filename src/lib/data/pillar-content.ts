@@ -44,19 +44,19 @@ export interface PillarContentMap {
 
 export const pillarContent: PillarContentMap = {
 	overview: {
-		headline: 'Cooling drives ~7% of global emissions today \u2014 rising to 7.2 billion tonnes CO\u2082e by 2050 without action. Or we cut 73%.',
+		headline: 'Cooling drives ~7% of global emissions today, rising to 7.2 billion tonnes CO\u2082e by 2050 without action. Or we cut 73%.',
 		subhead: 'The CoolProgress Dashboard tracks whether the world is on the sustainable cooling pathway.',
 		storyHook:
 			'Today, cooling produces over 2,400 Mt CO\u2082e annually from AC, refrigerators, and fans combined. ' +
 			'Under business-as-usual, this reaches 7.2 billion tonnes CO\u2082e by 2050 (UNEP Global Cooling Watch 2025). ' +
 			'But with efficiency standards, the Kigali refrigerant phase-down, and grid decarbonization working together, ' +
-			'emissions can peak before 2035 and decline to 1,554 Mt by 2050 \u2014 a 73% reduction from BAU. ' +
+			'emissions can peak before 2035 and decline to 1,554 Mt by 2050, a 73% reduction from BAU. ' +
 			'The choices made in the next five years determine which pathway we follow.',
 		heroStats: [
 			{
 				value: '~3 billion',
 				label: 'more ACs expected by 2050',
-				context: 'Under business-as-usual, the global AC stock will grow from ~3.1 billion today to ~6.5 billion by 2050 — mostly in the hottest, fastest-growing markets. Source: CLASP Mepsy / IEA.'
+				context: 'Under business-as-usual, the global AC stock will grow from ~3.1 billion today to ~6.5 billion by 2050, mostly in the hottest, fastest-growing markets. Source: CLASP Mepsy / IEA.'
 			},
 			{
 				value: '1B+',
@@ -69,9 +69,9 @@ export const pillarContent: PillarContentMap = {
 				context: 'DECARB pathway: efficiency (CLASP GB) + Kigali phase-down (HEAT MIT) + grid decarbonization (IEA STEPS) = 1,554 vs 6,009 Mt BAU by 2050.'
 			},
 			{
-				value: '71',
-				label: 'nations signed the Cooling Pledge',
-				context: '71 countries committed to the Global Cooling Pledge at COP28 in Dubai — covering efficiency, refrigerant transition, and expanded access.'
+				value: '76',
+				label: 'countries have joined the Global Cooling Pledge',
+				context: '76 countries and 291 cities had joined the Global Cooling Pledge as of 26 Oct 2026, up from more than 60 at its launch at COP28 in Dubai. Signatories aim to cut cooling emissions at least 68% below 2022 levels by 2050.'
 			}
 		]
 	},
@@ -88,7 +88,7 @@ export const pillarContent: PillarContentMap = {
 		keyNarrative:
 			'Cooling emissions split into two streams. Indirect emissions come from the electricity that powers compressors, fans, and chillers ' +
 			'-- currently responsible for roughly 70% of the sector\'s climate impact. Direct emissions come from refrigerant gases that leak during ' +
-			'manufacturing, operation, and disposal. High-GWP refrigerants like R-410A (GWP 2,088) and legacy R-22 (GWP 1,810) still dominate installed ' +
+			'manufacturing, operation, and disposal. High-GWP refrigerants like R-410A (GWP 2,088) and legacy R-22 (GWP 1,810; 100-year IPCC AR4 values) still dominate installed ' +
 			'equipment globally. The indirect side depends on grid decarbonization and appliance efficiency. The direct side depends on the refrigerant ' +
 			'transition underway through the Kigali Amendment. Both matter. Tackling one without the other solves only half the problem. ' +
 			'Air conditioning alone accounts for roughly 1 GtCO2e per year today. Residential and commercial refrigeration add another significant share. ' +
@@ -128,26 +128,27 @@ export const pillarContent: PillarContentMap = {
 
 	kigali: {
 		headline: 'The refrigerant revolution',
-		subhead: 'From HFCs to natural cooling -- the Kigali Amendment is rewriting the rules.',
-		entryStat: '175+ parties ratified -- 95% of global HFC consumption covered',
+		subhead: 'From HFCs to natural cooling: the Kigali Amendment is rewriting the rules.',
+		entryStat: '175 parties (174 countries plus the EU) have ratified, including all major HFC producers',
 		storyHook:
 			'The Montreal Protocol already eliminated the ozone-depleting CFCs and is phasing out HCFCs. ' +
-			'But the replacement gases -- hydrofluorocarbons (HFCs) -- turned out to be potent greenhouse gases. ' +
-			'R-134a has a GWP of 1,430. R-410A sits at 2,088. Left unchecked, HFC growth alone would add 0.5 degrees Celsius of warming by 2100. ' +
+			'But the replacement gases, hydrofluorocarbons (HFCs), turned out to be potent greenhouse gases. ' +
+			'R-134a has a GWP of 1,430 and R-410A 2,088 (100-year values from IPCC AR4, the basis used under the Kigali Amendment). ' +
+			'Left unchecked, HFC growth alone could add 0.3 to 0.5 degrees Celsius of warming by 2100 (WMO/UNEP 2022). ' +
 			'The Kigali Amendment, adopted in 2016, created a legally binding pathway to phase down HFC production and consumption by over 80%.',
 		keyNarrative:
-			'Kigali divides countries into groups with staggered timelines. Non-Article 5 (developed) countries began their HFC freeze in 2019 ' +
-			'and must reduce to 15% of baseline by 2036. Article 5 Group 1 (most developing countries) freezes in 2024 and targets 20% by 2045. ' +
-			'Article 5 Group 2 (a handful of countries including India, Pakistan, and the Gulf states) freezes in 2028 and reaches 15% by 2047. ' +
+			'Kigali divides countries into groups with staggered timelines. Non-Article 5 (developed) countries took their first reduction step in 2019 ' +
+			'and must cut consumption 85% below baseline by 2036. Article 5 Group 1 (most developing countries) froze consumption in 2024 and must cut 80% by 2045. ' +
+			'Article 5 Group 2 (high-ambient-temperature countries including India, Pakistan, Iran and the Gulf states) freezes in 2028 and must cut 85% by 2047. ' +
 			'The transition pathway runs from high-GWP HFCs toward three solution categories: lower-GWP HFCs like R-32 (GWP 675), ' +
-			'HFO blends with GWPs under 150, and natural refrigerants -- R-290 propane (GWP 3), R-600a isobutane (GWP 3), R-744 CO2 (GWP 1), ' +
-			'and R-717 ammonia (GWP 0). Natural refrigerants are the end state. They carry negligible direct climate impact and avoid the per- and polyfluoroalkyl ' +
+			'very-low-GWP HFC/HFO blends (GWP below 150, e.g. R-454C), and natural refrigerants: R-290 propane (GWP 3), R-600a isobutane (GWP 3), R-744 CO2 (GWP 1), ' +
+			'and R-717 ammonia (GWP 0), all IPCC AR4 values. Natural refrigerants are the end state. They carry negligible direct climate impact and avoid the per- and polyfluoroalkyl ' +
 			'(PFAS) concerns increasingly associated with HFOs. China and India are already manufacturing R-290 split ACs at scale. ' +
-			'As of February 2026, 172 parties have ratified the Kigali Amendment, covering over 95% of global HFC consumption.',
+			'As of October 2026, 175 parties (174 countries plus the EU) have ratified the Kigali Amendment, including all major HFC producers (China, India, the US and the EU).',
 		callToInsight:
 			'Ratification is necessary but not sufficient. The real test is implementation: converting manufacturing lines, training technicians, ' +
 			'updating safety codes, and building recovery and destruction infrastructure for legacy gases. ' +
-			'Countries that combine Kigali compliance with ambitious MEPS -- requiring both low-GWP refrigerants and high efficiency -- ' +
+			'Countries that combine Kigali compliance with ambitious MEPS, requiring both low-GWP refrigerants and high efficiency, ' +
 			'achieve the deepest emission reductions. The data here tracks both ratification status and the on-the-ground transition.'
 	},
 
@@ -179,7 +180,7 @@ export const pillarContent: PillarContentMap = {
 
 	policy: {
 		headline: 'From pledge to action',
-		subhead: '66+ countries signed the Global Cooling Pledge at COP28. Now comes the hard part.',
+		subhead: '76 countries and 291 cities have joined the Global Cooling Pledge (as of 26 Oct 2026), up from more than 60 at its launch at COP28. Now comes the hard part.',
 		entryStat: '<30% of NDCs mention cooling -- only ~20 countries have action plans',
 		storyHook:
 			'The Global Cooling Pledge, launched at COP28 in December 2023, committed signatories to reduce cooling-related emissions, ' +

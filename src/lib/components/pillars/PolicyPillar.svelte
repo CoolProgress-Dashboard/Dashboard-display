@@ -1,17 +1,12 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
-  import { partners, globalCoolingPledge } from '$lib/data/partner-data';
-  import PillarHeader from '$lib/components/shared/PillarHeader.svelte';
-  import PillarInsight from '$lib/components/shared/PillarInsight.svelte';
-  import FurtherReading from '$lib/components/shared/FurtherReading.svelte';
+  import { partners } from '$lib/data/partner-data';
   import GcpEmissionsWaterfall from '$lib/components/charts/GcpEmissionsWaterfall.svelte';
   import NcapTable from '$lib/components/charts/NcapTable.svelte';
   import NcapLookup, { ncapCategoryOf, ncapFill, NCAP_COLORS, NCAP_LABELS, isHttpUrl } from '$lib/components/charts/NcapLookup.svelte';
-  import type { NdcFilters } from '$lib/services/dashboard-types';
-  import { STATUS, CHROME, NO_DATA, YES, NO, rgba } from '$lib/components/shared/colors';
 
   export let active: boolean = false;
   export let onPillarInfoClick: (() => void) | null = null;
@@ -27,8 +22,29 @@
   // Counts derived live from the Supabase tables (PO-13); the fallbacks are
   // only shown before data loads. To re-verify against the source websites,
   // run scripts/check_gcp_signatories.mjs and scripts/check_kigali_ratifications.mjs.
-  $: gcpCount = pledge.filter((p: any) => p.signatory === 1).length || 74;
-  $: kigaliCount = kigali.filter((k: any) => k.kigali_party === 1).length || 173;
+  $: gcpCount = pledge.filter((p: any) => p.signatory === 1).length;
+  $: kigaliCount = kigali.filter((k: any) => k.kigali_party === 1).length;
+  // PO-21: if a table fails to load, show "n/a" instead of a stale hard-coded number
+  $: gcpDisplay = gcpCount > 0 ? String(gcpCount) : 'n/a';
+  $: kigaliDisplay = kigaliCount > 0 ? String(kigaliCount) : 'n/a';
+  // Date of the last signatory sync (scripts/check_gcp_signatories.mjs); update it with each re-sync.
+  // Canonical (numbers audit fact 16): 76 countries and 291 cities as of 26 Oct 2026.
+  const GCP_AS_OF = 'October 2026';
+  const GCP_CITIES = 291;
+  const GCP_PROGRESS_REPORT_URL = 'https://coolcoalition.org/download/file/0edaf9a8-4d39-4043-8a7d-58104a25bfdf%3Ffilename%3DGlobal%20Cooling%20Pledge%20Progress%20Report%202025_0.pdf';
+
+  // NDC 3.0 figures derived from the CLASP tracker table (PO-15, PO-16, PO-25; facts 21 and 22)
+  function ndcShare(rows: any[], type: string, category: string) {
+    const sel = rows.filter((n: any) => n.ndc_type === type && n.category === category && n.mention_status !== 'No NDC submitted');
+    const total = new Set(sel.map((n: any) => n.country_code).filter(Boolean)).size;
+    const mentioned = new Set(sel.filter((n: any) => n.mention_value === 1).map((n: any) => n.country_code).filter(Boolean)).size;
+    return { mentioned, total, pct: total ? Math.round((mentioned / total) * 100) : 0 };
+  }
+  $: ndc30Submitted = new Set(
+    ndcTracker.filter((n: any) => n.ndc_type === 'NDC 3.0' && n.mention_status !== 'No NDC submitted').map((n: any) => n.country_code).filter(Boolean)
+  ).size;
+  $: ndc30Ac = ndcShare(ndcTracker, 'NDC 3.0', 'Air Conditioners');
+  $: prevNdcAc = ndcShare(ndcTracker, 'Other', 'Air Conditioners');
 
   // NCAP counts from the ncap table (PO-26), same categories as the map
   $: ncapAdopted = ncap.filter((n: any) => ncapCategoryOf(n) === 'ncap').length;
@@ -38,46 +54,24 @@
   // Animated stat cards
   $: policyStats = [
     {
-      value: String(kigaliCount),
+      value: kigaliDisplay,
       label: 'Parties that have ratified the Kigali Amendment (Montreal Protocol)',
       context: `${kigaliCount} parties (countries plus the EU) have ratified the Kigali Amendment to the Montreal Protocol, creating a legally binding framework to phase down HFCs by over 80%. Source: UNEP Ozone Secretariat.`
     },
     {
-      value: String(gcpCount),
-      label: 'Global Cooling Pledge countries',
-      context: `${gcpCount} countries have signed the Global Cooling Pledge, launched at COP28 in Dubai, December 2023. 49 have minimum energy performance standards (MEPS), 37 include cooling in their Nationally Determined Contributions (NDCs). Source: Cool Coalition.`
+      value: gcpDisplay,
+      label: `Global Cooling Pledge countries (${GCP_AS_OF})`,
+      context: `${gcpDisplay} countries have signed the Global Cooling Pledge since its launch at COP28 in Dubai in December 2023, when more than 60 countries signed. Of the 72 signatories assessed in the November 2025 Progress Report, 50 reflect cooling in their Nationally Determined Contributions (NDCs) and 53 have minimum energy performance standards (MEPS) for room air conditioners. Source: Cool Coalition.`
     },
     {
-      value: '<30%',
-      label: 'NDCs mentioning cooling',
-      context: 'Fewer than 30% of all NDCs explicitly mention cooling, refrigerants, or the Kigali Amendment. The policy gap between awareness and integration remains significant.'
+      value: ndc30Submitted > 0 ? String(ndc30Submitted) : 'n/a',
+      label: 'Countries that have submitted an NDC 3.0 (CLASP tracker, Oct 2026)',
+      context: `By October 2026, ${ndc30Submitted} countries had submitted NDC 3.0s. ${ndc30Ac.mentioned} of them (${ndc30Ac.pct}%) mention air conditioners, up from ${prevNdcAc.pct}% of previous NDCs, but few set concrete efficiency requirements. Source: CLASP NDC tracker (Net Zero Appliances NDC Toolkit).`
     },
     {
       value: String(ncapAdopted + ncapDeveloping),
-      label: 'NCAPs completed or in development',
-      context: `${ncapAdopted} countries have published a National Cooling Action Plan and ${ncapDeveloping} more are developing one. These dedicated roadmaps link efficiency, refrigerant transition, and access goals. A further ${ncapEquivalent} countries cover cooling in national plans under another name.`
-    }
-  ];
-
-  // Chart highlights
-  const chartHighlights = [
-    {
-      icon: 'fa-file-contract',
-      title: 'Kigali & GCP Status',
-      description: 'Track ratification and pledge commitments by country',
-      color: '#0369a1'
-    },
-    {
-      icon: 'fa-clipboard-list',
-      title: 'NDC Cooling Mentions',
-      description: 'Which countries integrate cooling into climate targets',
-      color: '#5A8FC2'
-    },
-    {
-      icon: 'fa-file-shield',
-      title: 'NCAPs & Building Codes',
-      description: 'National action plans and sector-specific regulations',
-      color: '#5A8FC2'
+      label: 'Countries with a National Cooling Action Plan, adopted or in development',
+      context: `As of December 2026, ${ncapAdopted} countries have published a National Cooling Action Plan and ${ncapDeveloping} more are developing one. These dedicated roadmaps link efficiency, refrigerant transition, and access goals. A further ${ncapEquivalent} countries cover cooling in national plans under another name.`
     }
   ];
 
@@ -89,7 +83,7 @@
 
   let revealed = false;
 
-  // Exposed apply function — assigned after D3 init so reactive block can call it
+  // Exposed apply function, assigned after D3 init so reactive block can call it
   let _applyPolicyCountry: ((code: string | null) => void) | null = null;
 
   // React to URL country changes (sidebar selection)
@@ -171,17 +165,12 @@
 
       // Territories that are not independent UNFCCC parties.
       // On GCP/NCAP/Kigali maps they inherit the parent country's data.
-      // On the NDC tracker they always render as No Data.
       const territoryParentForGcpNcap: Record<string, string> = { 'GRL': 'DNK' };
 
       // ── Filter state ─────────────────────────────────────────────────────
-      let ndcType = 'Other';
-      let ndcCategory = 'Energy Efficiency';
       let policyMapType = 'gcp';
       let selectedRegion = '';
       let selectedPolicyCountry: string | null = null;
-
-      const getNdcFilters = (): NdcFilters => ({ type: ndcType, category: ndcCategory });
 
       // ── Tooltip (scoped to policy section) ───────────────────────────────
       const tooltip = document.getElementById('tooltip') as HTMLElement;
@@ -193,46 +182,6 @@
       function getChartEl(id: string): HTMLDivElement | null {
         return document.getElementById(id) as HTMLDivElement | null;
       }
-
-      const axisLabelStyle = { color: '#1e293b', fontWeight: 700, fontSize: 11 };
-      const axisLineStyle = { lineStyle: { color: '#e2e8f0' } };
-      const splitLineStyle = { lineStyle: { color: '#e2e8f0' } };
-
-      const categoryAxis = (labels: string[]) => ({
-        type: 'category',
-        data: labels,
-        axisLabel: axisLabelStyle,
-        axisLine: axisLineStyle,
-        axisTick: { alignWithLabel: true }
-      });
-
-      const valueAxis = () => ({
-        type: 'value',
-        axisLabel: axisLabelStyle,
-        axisLine: axisLineStyle,
-        splitLine: splitLineStyle
-      });
-
-      const percentAxis = () => ({
-        ...valueAxis(),
-        max: 100,
-        axisLabel: { ...axisLabelStyle, formatter: '{value}%' }
-      });
-
-      const percentTooltip = (params: any[]) => {
-        const rows = Array.isArray(params) ? params : [params];
-        const axisName = rows[0]?.axisValueLabel || rows[0]?.name || '';
-        return [
-          `<strong>${axisName}</strong>`,
-          ...rows.map((p: any) => {
-            const data = p.data || {};
-            const count = data.total ? ` (${data.mentioned}/${data.total} countries)` : '';
-            return `${p.marker} ${p.seriesName}: ${p.value}%${count}`;
-          })
-        ].join('<br/>');
-      };
-
-      const percentLabel = (p: any) => p.value > 0 ? `${p.value}%` : '';
 
       function setChart(id: string, option: any) {
         const el = getChartEl(id);
@@ -309,66 +258,6 @@
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>
       )[ch]);
 
-      function setText(id: string, value: string | number) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = String(value);
-      }
-
-      // ── NDC data helpers ─────────────────────────────────────────────────
-      const ndcCategories = [
-        'Energy Efficiency', 'Kigali Amendment',
-        'Refrigerators & freezers', 'Air Conditioners', 'MEPS & Labels'
-      ];
-
-      function getFilteredNDC() {
-        const filters = getNdcFilters();
-        return ndcTracker.filter(n => n.ndc_type === filters.type && n.category === filters.category);
-      }
-
-      function getNdcShare(ndcTypeValue: string, category: string, continent?: string) {
-        const records = ndcTracker.filter((n: any) =>
-          n.ndc_type === ndcTypeValue &&
-          n.category === category &&
-          (!continent || n.continent === continent) &&
-          n.mention_status !== 'No NDC submitted'
-        );
-        const totalCountries = new Set(records.map((n: any) => n.country_code).filter(Boolean)).size;
-        const mentionedCountries = new Set(records.filter((n: any) => n.mention_value === 1).map((n: any) => n.country_code).filter(Boolean)).size;
-        return {
-          value: totalCountries ? Math.round((mentionedCountries / totalCountries) * 100) : 0,
-          mentioned: mentionedCountries,
-          total: totalCountries
-        };
-      }
-
-      function getNDCColor(status: string | null | undefined): string {
-        if (status === 'Mentioned') return '#6BADA0';
-        if (status === 'Not mentioned') return '#D4A843';
-        if (status === 'No NDC submitted') return '#e5e7eb';
-        return '#E5E1D8';
-      }
-
-      function getCountryNDCStatus(): Record<string, { name?: string | null; continent?: string | null; subregion?: string | null; status?: string | null; value?: number | null }> {
-        const filtered = getFilteredNDC();
-        const countryStatus: Record<string, any> = {};
-        filtered.forEach(n => {
-          countryStatus[n.country_code] = {
-            name: n.country_name,
-            continent: n.continent,
-            subregion: n.subregion,
-            status: n.mention_status,
-            value: n.mention_value
-          };
-        });
-        return countryStatus;
-      }
-
-      function getNdcRecord(countryCode: string, filters: NdcFilters) {
-        return ndcTracker.find(
-          r => r.country_code === countryCode && r.ndc_type === filters.type && r.category === filters.category
-        );
-      }
-
       // ── Map SVG handle ───────────────────────────────────────────────────
       let ndcMapSvg: any;
 
@@ -391,15 +280,6 @@
           return;
         }
 
-        // Greenland: no data on NDC tracker; inherits Denmark on GCP/NCAP/Kigali
-        if (rawCode === 'GRL' && policyMapType === 'ndc') {
-          tooltip.innerHTML = `<strong>Greenland</strong><br><em>No data — not an independent UNFCCC party</em>`;
-          tooltip.style.opacity = '1';
-          tooltip.style.left = (event.pageX + 10) + 'px';
-          tooltip.style.top = (event.pageY + 10) + 'px';
-          return;
-        }
-
         // Resolve territory to parent country for data lookups
         const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
         const isTerritory = rawCode !== code;
@@ -411,35 +291,11 @@
         if (policyMapType === 'gcp') {
           const pledgeRec = pledge.find((p: any) => p.country_code === code);
           const statusColor = pledgeRec?.signatory === 1 ? '#6BADA0' : '#94a3b8';
-          const statusText = pledgeRec?.signatory === 1 ? 'Signatory' : 'Non-Signatory';
+          const statusText = pledgeRec?.signatory === 1 ? 'Signatory' : pledge.length ? 'Non-Signatory' : 'No data (pledge data failed to load)';
           tooltip.innerHTML = `
             <strong>${countryName}</strong><br>
             <span style="color: var(--text-secondary, #94a3b8)">Global Cooling Pledge</span><br>
             Status: <span style="color: ${statusColor}">${statusText}</span><br>
-            Region: ${region}
-          `;
-        } else if (policyMapType === 'ndc') {
-          const record = getNdcRecord(code, getNdcFilters());
-          if (!record) {
-            tooltip.innerHTML = `<strong>${countryName}</strong><br><em>No NDC data</em>`;
-          } else {
-            const statusColor =
-              record.mention_status === 'Mentioned' ? '#6BADA0' :
-              record.mention_status === 'Not mentioned' ? '#D4A843' : '#94a3b8';
-            tooltip.innerHTML = `
-              <strong>${countryName}</strong><br>
-              <span style="color: var(--text-secondary, #94a3b8)">${ndcType} | ${ndcCategory}</span><br>
-              Status: <span style="color: ${statusColor}">${record.mention_status}</span><br>
-              Region: ${region}
-            `;
-          }
-        } else if (policyMapType === 'kigali') {
-          const kRec = kigali.find((k: any) => k.country_code === code);
-          const isParty = kRec?.kigali_party === 1;
-          tooltip.innerHTML = `
-            <strong>${countryName}</strong><br>
-            <span style="color: var(--text-secondary, #94a3b8)">Kigali Amendment</span><br>
-            Status: <span style="color: ${isParty ? '#6BADA0' : '#94a3b8'}">${isParty ? 'Ratified' : 'Not yet ratified'}</span><br>
             Region: ${region}
           `;
         } else {
@@ -466,9 +322,8 @@
 
       function handlePolicyClick(_event: MouseEvent, d: any) {
         const rawCode = countryIdToCode[normalizeId(d.id)];
-        // Antarctica and Greenland-on-NDC are not clickable
+        // Antarctica is not clickable
         if (!rawCode || rawCode === 'ATA') return;
-        if (rawCode === 'GRL' && policyMapType === 'ndc') return;
         // Resolve territory to parent (Greenland → Denmark on GCP/NCAP/Kigali)
         const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
         const country = countries.find((c: any) => c.country_code === code);
@@ -570,23 +425,10 @@
         const legendEl = document.getElementById('ndc-legend');
         if (!legendEl) return;
 
-        if (mapType === 'kigali') {
-          legendEl.innerHTML = `
-            <div class="legend-item"><div class="legend-color" style="background:#6BADA0"></div>Ratified</div>
-            <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;border:1px solid #cbd5e1;"></div>Not yet ratified</div>
-            <div class="legend-item"><div class="legend-color" style="background:#E5E1D8"></div>No Data</div>
-          `;
-        } else if (mapType === 'gcp') {
+        if (mapType === 'gcp') {
           legendEl.innerHTML = `
             <div class="legend-item"><div class="legend-color" style="background:#6BADA0"></div>Signatory</div>
             <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;border:1px solid #cbd5e1;"></div>Non-Signatory</div>
-            <div class="legend-item"><div class="legend-color" style="background:#E5E1D8"></div>No Data</div>
-          `;
-        } else if (mapType === 'ndc') {
-          legendEl.innerHTML = `
-            <div class="legend-item"><div class="legend-color" style="background:#6BADA0"></div>Mentioned</div>
-            <div class="legend-item"><div class="legend-color" style="background:#D4A843"></div>Not Mentioned</div>
-            <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;border:1px solid #cbd5e1;"></div>No NDC Yet</div>
             <div class="legend-item"><div class="legend-color" style="background:#E5E1D8"></div>No Data</div>
           `;
         } else if (mapType === 'NCAP') {
@@ -608,56 +450,28 @@
       }
 
 
-      // ── NDC KPIs ──────────────────────────────────────────────────────────
-      function updateNDCKPIs() {
-        const totalCountries = new Set(ndcTracker.map((n: any) => n.country_code)).size;
-        const ndc30Submitted = new Set(
-          ndcTracker.filter((n: any) => n.ndc_type === 'NDC 3.0' && n.mention_status !== 'No NDC submitted').map((n: any) => n.country_code)
-        ).size;
-        const eeMentioned = new Set(
-          ndcTracker.filter((n: any) => n.ndc_type === ndcType && n.category === 'Energy Efficiency' && n.mention_value === 1).map((n: any) => n.country_code)
-        ).size;
-        const acMentioned = new Set(
-          ndcTracker.filter((n: any) => n.ndc_type === ndcType && n.category === 'Air Conditioners' && n.mention_value === 1).map((n: any) => n.country_code)
-        ).size;
-
-        setText('ndc-total-countries', totalCountries);
-        setText('ndc-submitted', ndc30Submitted);
-        setText('ndc-ee-mentioned', eeMentioned);
-        setText('ndc-ac-mentioned', acMentioned);
-      }
-
       // ── Map update ────────────────────────────────────────────────────────
       function updatePolicyMap(mapType: string) {
         policyMapType = mapType;
         if (!ndcMapSvg) return;
 
-        // Transition fill colors only — stroke is handled separately so highlights aren't lost
+        // Transition fill colors only; stroke is handled separately so highlights aren't lost
         ndcMapSvg.selectAll('.ndc-path')
           .transition()
           .duration(300)
           .attr('fill', function(this: any) {
             const rawCode = d3.select(this).attr('data-code');
             if (!rawCode || rawCode === 'ATA') return '#E5E1D8';
-            // Greenland is No Data on NDC tracker; inherits Denmark on other maps
-            if (rawCode === 'GRL' && mapType === 'ndc') return '#E5E1D8';
+            // Greenland inherits Denmark
             const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
 
             const country = countries.find((c: any) => c.country_code === code);
             if (selectedRegion && country?.region !== selectedRegion) return '#E5E1D8';
 
-            if (mapType === 'kigali') {
-              const kRec = kigali.find((k: any) => k.country_code === code);
-              if (!kRec) return '#E5E1D8';
-              return kRec.kigali_party === 1 ? '#6BADA0' : '#e5e7eb';
-            } else if (mapType === 'gcp') {
+            if (mapType === 'gcp') {
               const pledgeRec = pledge.find((p: any) => p.country_code === code);
-              if (!pledgeRec) return '#e5e7eb';
+              if (!pledgeRec) return pledge.length ? '#e5e7eb' : '#E5E1D8';
               return pledgeRec.signatory === 1 ? '#6BADA0' : '#e5e7eb';
-            } else if (mapType === 'ndc') {
-              const countryStatus = getCountryNDCStatus();
-              const status = countryStatus[code];
-              return getNDCColor(status ? status.status : null);
             } else if (mapType === 'NCAP') {
               // Colour by plan category (PO-27). Brazil no longer needs a
               // hard-coded override: its row says "Under development".
@@ -678,145 +492,6 @@
           });
 
         updatePolicyLegend(mapType);
-      }
-
-      // ── Filter status bar ─────────────────────────────────────────────────
-      function updatePolicyFilterStatusBar() {
-        const tabTag = document.getElementById('policy-filter-tab');
-        const regionTag = document.getElementById('policy-filter-region');
-
-        const tabNames: Record<string, string> = {
-          kigali: 'Kigali Amendment',
-          gcp: 'Global Cooling Pledge',
-          ndc: 'NDC Cooling Mentions',
-          NCAP: 'National Cooling Action Plans'
-        };
-
-        if (tabTag) {
-          tabTag.innerHTML = `<i class="fa-solid fa-file-contract"></i> ${tabNames[policyMapType] || policyMapType}`;
-        }
-        if (regionTag) {
-          const regionFilter = (document.getElementById('ndc-region-filter') as HTMLSelectElement)?.value || '';
-          regionTag.innerHTML = `<i class="fa-solid fa-earth-americas"></i> ${regionFilter || 'All Regions'}`;
-        }
-      }
-
-      // ── NDC filter population ─────────────────────────────────────────────
-      function populatePolicyNDCFilters() {
-        const displayCategories = [
-          'Energy Efficiency', 'Air Conditioners', 'Refrigerators & freezers',
-          'Appliance MEPS', 'Appliance Labels'
-        ];
-
-        const typeSelect = document.getElementById('policy-ndc-type') as HTMLSelectElement | null;
-        if (typeSelect) {
-          typeSelect.innerHTML = '';
-          const types = [...new Set(ndcTracker.map((n: any) => n.ndc_type).filter(Boolean))]
-            .sort() as string[];
-          types.forEach((type: string) => {
-            const option = document.createElement('option');
-            option.value = type;
-            option.textContent = type === 'Other' ? 'Previous NDC' : type;
-            if (type === ndcType) option.selected = true;
-            typeSelect.appendChild(option);
-          });
-        }
-
-        const categorySelect = document.getElementById('policy-ndc-category') as HTMLSelectElement | null;
-        if (categorySelect) {
-          categorySelect.innerHTML = '';
-          const labels: Record<string, string> = {
-            'Energy Efficiency': 'Energy Efficiency',
-            'Air Conditioners': 'Air Conditioners',
-            'Refrigerators & freezers': 'Refrigerators & Freezers',
-            'Appliance MEPS': 'MEPS',
-            'Appliance Labels': 'Labels',
-            };
-          displayCategories.forEach((cat: string) => {
-            const option = document.createElement('option');
-            option.value = cat;
-            option.textContent = labels[cat] ?? cat;
-            if (cat === ndcCategory) option.selected = true;
-            categorySelect.appendChild(option);
-          });
-        }
-      }
-
-      // ── Chart renderers ───────────────────────────────────────────────────
-
-      function renderPolicyKigaliCharts() {
-        const kigaliParties = kigali.filter((k: any) => k.kigali_party === 1).length;
-        const nonParties = kigali.length - kigaliParties;
-        const montrealParties = kigali.filter((k: any) => k.montreal_protocol_party === 1).length;
-
-        setChart('chart-kigali-status', {
-          tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-          series: [{
-            type: 'pie',
-            radius: ['40%', '70%'],
-            center: ['50%', '55%'],
-            data: [
-              { value: kigaliParties, name: 'Ratified', itemStyle: { color: '#6BADA0' } },
-              { value: nonParties, name: 'Not yet ratified', itemStyle: { color: '#cbd5e1' } }
-            ],
-            label: { formatter: '{b}\n{c} countries', fontSize: 12 },
-            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } }
-          }]
-        });
-
-        const regions = [...new Set(countries.map((c: any) => c.region).filter(Boolean))] as string[];
-        const regionData = regions.map(region => {
-          const countryCodes = countries.filter((c: any) => c.region === region).map((c: any) => c.country_code);
-          const ratified = kigali.filter((k: any) => countryCodes.includes(k.country_code) && k.kigali_party === 1).length;
-          const total = kigali.filter((k: any) => countryCodes.includes(k.country_code)).length;
-          return { region, ratified, notRatified: total - ratified };
-        }).sort((a, b) => b.ratified - a.ratified);
-
-        setChart('chart-kigali-regions', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-          grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-          xAxis: { type: 'category', data: regionData.map(r => r.region), axisLabel: { rotate: 30, fontSize: 10 } },
-          yAxis: { type: 'value', name: 'Countries' },
-          series: [
-            { name: 'Ratified', type: 'bar', stack: 'total', data: regionData.map(r => r.ratified), itemStyle: { color: '#6BADA0' } },
-            { name: 'Not yet ratified', type: 'bar', stack: 'total', data: regionData.map(r => r.notRatified), itemStyle: { color: '#cbd5e1' } }
-          ]
-        });
-
-        const groupTypes = [...new Set(kigali.map((k: any) => k.group_type).filter(Boolean))] as string[];
-        const groupData = groupTypes.map(gt => ({
-          name: gt,
-          value: kigali.filter((k: any) => k.group_type === gt && k.kigali_party === 1).length
-        })).sort((a, b) => b.value - a.value);
-        const groupColors = ['#4A9088', '#6BADA0', '#D4A843', '#A0D0CA'];
-
-        setChart('chart-kigali-groups', {
-          tooltip: { trigger: 'item', formatter: '{b}: {c} parties ({d}%)' },
-          series: [{
-            type: 'pie',
-            radius: ['40%', '70%'],
-            center: ['50%', '55%'],
-            data: groupData.map((g, i) => ({ ...g, itemStyle: { color: groupColors[i % groupColors.length] } })),
-            label: { formatter: '{b}\n{c}', fontSize: 11 },
-            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } }
-          }]
-        });
-
-        setChart('chart-kigali-coverage', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-          grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-          xAxis: { type: 'category', data: ['Montreal Protocol', 'Kigali Amendment'] },
-          yAxis: { type: 'value', name: 'Countries', max: Math.max(montrealParties, kigaliParties) + 10 },
-          series: [{
-            type: 'bar',
-            data: [
-              { value: montrealParties, itemStyle: { color: '#6BADA0' } },
-              { value: kigaliParties, itemStyle: { color: '#A0D0CA' } }
-            ],
-            barWidth: '40%',
-            label: { show: true, position: 'top', formatter: '{c} parties', fontSize: 12 }
-          }]
-        });
       }
 
       function renderGCPProgressCharts() {
@@ -862,125 +537,6 @@
           ]
         });
 
-        // NDC by category (previous NDCs only)
-        const ndcEvolutionCategories = ['Energy Efficiency', 'Kigali Amendment', 'Refrigerators & freezers', 'Air Conditioners', 'Appliance MEPS', 'Appliance Labels'];
-        const categoryAbbrev: Record<string, string> = {
-          'Energy Efficiency': 'Energy Eff.', 'Kigali Amendment': 'Kigali',
-          'Refrigerators & freezers': 'Refrigerators', 'Air Conditioners': 'ACs', 'Appliance MEPS': 'MEPS', 'Appliance Labels': 'Labels'
-        };
-        const prevNdcMentions = ndcEvolutionCategories.map(cat => getNdcShare('Other', cat));
-        const ndc30Mentions = ndcEvolutionCategories.map(cat => getNdcShare('NDC 3.0', cat));
-
-        setChart('chart-ndc-evolution', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: percentTooltip },
-          legend: { data: ['Previous NDC', 'NDC 3.0'], bottom: 0, itemWidth: 12, itemHeight: 12, textStyle: { fontSize: 11, color: '#334155' } },
-          grid: { left: '3%', right: '4%', bottom: '18%', top: '10%', containLabel: true },
-          xAxis: { type: 'category', data: ndcEvolutionCategories.map(c => categoryAbbrev[c] || c), axisLabel: { color: '#475569', fontSize: 9, rotate: 25, interval: 0 } },
-          yAxis: { ...percentAxis(), name: 'Share of countries', nameTextStyle: { color: '#475569', fontSize: 11 } },
-          series: [
-            { name: 'Previous NDC', type: 'bar', data: prevNdcMentions, itemStyle: { color: '#6BADA0', borderRadius: [3, 3, 0, 0] } },
-            { name: 'NDC 3.0', type: 'bar', data: ndc30Mentions, itemStyle: { color: '#D4A843', borderRadius: [3, 3, 0, 0] } }
-          ]
-        });
-
-        // Policy Coverage Depth pie
-        const totalCountries = countries.length;
-        const coverageCount: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
-        countries.forEach((c: any) => {
-          let depth = 0;
-          if (pledge.some((p: any) => p.country_code === c.country_code && p.signatory === 1)) depth++;
-          if (ndcTracker.some((n: any) => n.country_code === c.country_code && n.ndc_type === 'NDC 3.0' && n.category === 'Energy Efficiency' && n.mention_value === 1)) depth++;
-          // Count only rows the NCAP map colours (adopted, in development, equivalent)
-          if (ncap.some((n: any) => n.country_code === c.country_code && ncapFill(n) !== NCAP_COLORS.none)) depth++;
-          coverageCount[depth]++;
-        });
-        const depthLabels = ['No Policy', '1 Instrument', '2 Instruments', 'All 3 (GCP+NDC+NCAP)'];
-        const depthColors = ['#E5E1D8', '#D4A843', '#6BADA0', '#4A9088'];
-
-        setChart('chart-policy-depth', {
-          tooltip: {
-            trigger: 'item',
-            formatter: function(params: any) {
-              return `<strong>${params.name}</strong><br/>${params.value} countries (${((params.value / totalCountries) * 100).toFixed(0)}%)`;
-            }
-          },
-          series: [{
-            type: 'pie', radius: ['40%', '70%'], center: ['50%', '48%'],
-            data: depthLabels.map((label, i) => ({ value: coverageCount[i], name: label, itemStyle: { color: depthColors[i] } })),
-            label: { formatter: '{b}\n{c}', fontSize: 11, color: '#334155' },
-            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } }
-          }]
-        });
-      }
-
-      function updateNDCCharts() {
-        const prevCategoryCounts = ndcCategories.map(cat => getNdcShare('Other', cat));
-        const ndc30CategoryCounts = ndcCategories.map(cat => getNdcShare('NDC 3.0', cat));
-        setChart('chart-ndc-categories', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: percentTooltip },
-          legend: { data: ['Previous NDC', 'NDC 3.0'], right: 0, top: 0, itemWidth: 12, itemHeight: 12, textStyle: { fontSize: 11, color: '#334155' } },
-          grid: { left: '3%', right: '8%', bottom: '5%', top: '14%', containLabel: true },
-          xAxis: {
-            type: 'value',
-            max: 100,
-            axisLabel: { color: '#475569', fontSize: 10, formatter: '{value}%' },
-            splitLine: { lineStyle: { color: '#f1f5f9' } }
-          },
-          yAxis: {
-            type: 'category',
-            data: ndcCategories,
-            axisLabel: { color: '#334155', fontSize: 11, fontWeight: 500 },
-            axisLine: { show: false },
-            axisTick: { show: false }
-          },
-          series: [
-            { name: 'Previous NDC', type: 'bar', data: prevCategoryCounts, itemStyle: { color: '#6BADA0', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#334155', fontSize: 11, fontWeight: 700, formatter: percentLabel } },
-            { name: 'NDC 3.0', type: 'bar', data: ndc30CategoryCounts, itemStyle: { color: '#D4A843', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#334155', fontSize: 11, fontWeight: 700, formatter: percentLabel } }
-          ]
-        });
-
-        const ndcRegions = [...new Set(ndcTracker.map((n: any) => n.continent).filter(Boolean))] as string[];
-        const regionMentionedPrev = ndcRegions.map(region => getNdcShare('Other', ndcCategory, region));
-        const regionMentionedNdc30 = ndcRegions.map(region => getNdcShare('NDC 3.0', ndcCategory, region));
-
-        setChart('chart-ndc-regions', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: percentTooltip },
-          legend: { data: ['Previous NDC', 'NDC 3.0'], bottom: 0, itemWidth: 12, itemHeight: 12, textStyle: { fontSize: 11, color: '#334155' } },
-          grid: { left: '3%', right: '3%', bottom: '18%', top: '8%', containLabel: true },
-          xAxis: categoryAxis(ndcRegions),
-          yAxis: percentAxis(),
-          series: [
-            { name: 'Previous NDC', type: 'bar', data: regionMentionedPrev, itemStyle: { color: '#6BADA0', borderRadius: [3, 3, 0, 0] } },
-            { name: 'NDC 3.0', type: 'bar', data: regionMentionedNdc30, itemStyle: { color: '#D4A843', borderRadius: [3, 3, 0, 0] } }
-          ]
-        });
-
-        const prevMentionedByCategory = ndcCategories.map(cat => getNdcShare('Other', cat));
-        const ndc30MentionedByCategory = ndcCategories.map(cat => getNdcShare('NDC 3.0', cat));
-
-        setChart('chart-ndc-comparison', {
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: percentTooltip },
-          legend: { data: ['Previous NDC', 'NDC 3.0'], right: 0, top: 0, itemWidth: 12, itemHeight: 12, textStyle: { fontSize: 11, color: '#334155' } },
-          grid: { left: '3%', right: '8%', bottom: '5%', top: '14%', containLabel: true },
-          xAxis: {
-            type: 'value',
-            max: 100,
-            axisLabel: { color: '#475569', fontSize: 10, formatter: '{value}%' },
-            splitLine: { lineStyle: { color: '#f1f5f9' } }
-          },
-          yAxis: {
-            type: 'category',
-            data: ndcCategories,
-            axisLabel: { color: '#334155', fontSize: 11, fontWeight: 500 },
-            axisLine: { show: false },
-            axisTick: { show: false }
-          },
-          series: [
-            { name: 'Previous NDC', type: 'bar', data: prevMentionedByCategory, itemStyle: { color: '#6BADA0', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#334155', fontSize: 10, formatter: percentLabel } },
-            { name: 'NDC 3.0', type: 'bar', data: ndc30MentionedByCategory, itemStyle: { color: '#D4A843', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#334155', fontSize: 10, formatter: percentLabel } }
-          ]
-        });
-
       }
 
       // ── Dynamic chart container builder ───────────────────────────────────
@@ -992,126 +548,20 @@
         disposeChartContainer(container);
         container.innerHTML = '';
 
-        const cprBox = `
-          <div style="padding:1.1rem 1.4rem;background:#f0f7ff;border-top:3px solid #0369a1;border-bottom:1px solid #bae0ff;margin-top:1rem;">
-            <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-bottom:0.65rem;">
-              <img src="/images/cpr-logo-dark.png" alt="Climate Policy Radar" style="height:16px;width:auto;object-fit:contain;" />
-            </a>
-            <div style="font-size:0.9rem;font-weight:800;color:#0f172a;margin-bottom:0.3rem;letter-spacing:-0.01em;">Explore national climate policies on Climate Policy Radar</div>
-            <p style="font-size:0.81rem;color:#334155;line-height:1.65;margin:0 0 0.6rem;">
-              Climate Policy Radar's database covers NDCs, NCAPs, and national climate legislation across 200+ countries. Use it to go deeper on any country's cooling-related commitments.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
-              <a href="https://app.climatepolicyradar.org" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#0369a1;color:#fff;font-size:0.78rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
-                <i class="fa-solid fa-magnifying-glass" style="font-size:0.68rem;"></i> Search the Database
-              </a>
-              <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.3rem;color:#0369a1;font-size:0.78rem;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);padding-bottom:1px;">
-                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.62rem;"></i> More about Climate Policy Radar
-              </a>
-            </div>
-          </div>
-        `;
-
-        if (mapType === 'kigali') {
-          const kigaliParties = kigali.filter((k: any) => k.kigali_party === 1).length;
-          container.innerHTML = `
-            <div class="policy-charts-flat">
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">Status</p>
-                <h3 class="p-chart-title">Kigali Amendment Ratification</h3>
-                <p class="p-chart-subtitle">${kigaliParties} of ${kigali.length} countries have ratified</p>
-                <div id="chart-kigali-status" class="chart-surface" style="width:100%;height:280px;min-height:280px;"></div>
-              </div>
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">By Region</p>
-                <h3 class="p-chart-title">Kigali Ratification by Region</h3>
-                <p class="p-chart-subtitle">Parties vs non-parties by world region</p>
-                <div id="chart-kigali-regions" class="chart-surface" style="width:100%;height:280px;min-height:280px;"></div>
-              </div>
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">Group Type</p>
-                <h3 class="p-chart-title">Parties by Group Type</h3>
-                <p class="p-chart-subtitle">Article 5 Group 1, Group 2, Non-Article 5</p>
-                <div id="chart-kigali-groups" class="chart-surface" style="width:100%;height:280px;min-height:280px;"></div>
-              </div>
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">Treaty Coverage</p>
-                <h3 class="p-chart-title">Montreal Protocol vs Kigali Amendment</h3>
-                <p class="p-chart-subtitle">Total countries covered under each treaty</p>
-                <div id="chart-kigali-coverage" class="chart-surface" style="width:100%;height:280px;min-height:280px;"></div>
-              </div>
-            </div>
-          `;
-          requestAnimationFrame(() => {
-            renderPolicyKigaliCharts();
-            requestAnimationFrame(forceResizePolicyCharts);
-          });
-
-        } else if (mapType === 'gcp') {
+        if (mapType === 'gcp') {
           const gcpSignatoryCount = pledge.filter((p: any) => p.signatory === 1).length;
           container.innerHTML = `
             <div class="policy-charts-flat">
               <div class="policy-chart-item" style="grid-column: 1 / -1;">
                 <p class="p-chart-eyebrow">By Region</p>
-                <h3 class="p-chart-title">Global Cooling Pledge — Signatories by Region</h3>
-                <p class="p-chart-subtitle">${gcpSignatoryCount} countries have signed the Global Cooling Pledge at COP28</p>
+                <h3 class="p-chart-title">Global Cooling Pledge signatories by region</h3>
+                <p class="p-chart-subtitle">${gcpSignatoryCount} countries have signed the Global Cooling Pledge since its launch at COP28 (December 2023). Cool Coalition, ${GCP_AS_OF}</p>
                 <div id="chart-gcp-by-region" class="chart-surface" style="width:100%;height:320px;min-height:320px;"></div>
               </div>
             </div>
           `;
           requestAnimationFrame(() => {
             renderGCPProgressCharts();
-            requestAnimationFrame(forceResizePolicyCharts);
-          });
-
-        } else if (mapType === 'ndc') {
-          const claspNdcBox = `
-            <div style="display:flex;align-items:flex-start;gap:1.25rem;padding:1.1rem 1.4rem;background:#f0fdf4;border-top:3px solid #2D7D5A;border-bottom:1px solid #bbf7d0;margin-bottom:0.5rem;">
-              <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;display:flex;align-items:center;padding-top:2px;">
-                <img src="/images/clasp-logo.png" alt="CLASP" style="height:28px;width:auto;object-fit:contain;opacity:0.9;" />
-              </a>
-              <div style="flex:1;min-width:0;">
-                <div style="font-size:0.9rem;font-weight:800;color:#0f172a;margin-bottom:0.3rem;letter-spacing:-0.01em;">NDC data: CLASP NDC Appliance Efficiency Toolkit</div>
-                <p style="font-size:0.81rem;color:#334155;line-height:1.65;margin:0 0 0.6rem;">
-                  The NDC cooling mentions data shown in the charts and map above comes from CLASP's NDC Appliance Efficiency Toolkit — a resource tracking how countries integrate appliance efficiency into their Nationally Determined Contributions.
-                </p>
-                <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
-                  <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#2D7D5A;color:#fff;font-size:0.78rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
-                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.68rem;"></i> Open the Toolkit
-                  </a>
-                </div>
-              </div>
-            </div>
-          `;
-          container.innerHTML = claspNdcBox + `
-            <div class="policy-charts-flat">
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">By Category</p>
-                <h3 class="p-chart-title">NDC Cooling Mentions by Category</h3>
-                <p class="p-chart-subtitle">Previous NDC vs NDC 3.0 - share of countries mentioning each cooling topic</p>
-                <div id="chart-ndc-categories" class="chart-surface" style="width:100%;height:300px;min-height:300px;"></div>
-              </div>
-              <div class="policy-chart-item">
-                <p class="p-chart-eyebrow">By Region</p>
-                <h3 class="p-chart-title">NDC Status by Region</h3>
-                <p class="p-chart-subtitle">Previous NDC vs NDC 3.0 - share of countries mentioning cooling by region</p>
-                <div id="chart-ndc-regions" class="chart-surface" style="width:100%;height:300px;min-height:300px;"></div>
-              </div>
-              <div class="policy-chart-item" style="grid-column: 1 / -1;">
-                <p class="p-chart-eyebrow">Comparison</p>
-                <h3 class="p-chart-title">NDC Cooling Mentions — All Categories</h3>
-                <p class="p-chart-subtitle">Previous NDC vs NDC 3.0 - share of countries with cooling mentions across all tracked categories</p>
-                <div id="chart-ndc-comparison" class="chart-surface" style="width:100%;height:280px;min-height:280px;"></div>
-              </div>
-            </div>
-            <div class="policy-charts-flat" style="padding-top:0;">
-              <div class="policy-chart-item" style="grid-column: 1 / -1;">
-                ${cprBox}
-              </div>
-            </div>
-          `;
-          requestAnimationFrame(() => {
-            updateNDCCharts();
             requestAnimationFrame(forceResizePolicyCharts);
           });
 
@@ -1123,10 +573,10 @@
               </a>
               <div style="font-size:0.9rem;font-weight:800;color:#0f172a;margin-bottom:0.3rem;letter-spacing:-0.01em;">NCAP data: Climate Policy Radar</div>
               <p style="font-size:0.81rem;color:#334155;line-height:1.65;margin:0 0 0.6rem;">
-                The National Cooling Action Plan data shown in the map and charts above is tracked with the help of Climate Policy Radar — a tool that indexes national climate legislation, NDCs, and sectoral action plans across 200+ countries.
+                The National Cooling Action Plan data shown in the map above is tracked with the help of Climate Policy Radar, a tool that indexes national climate laws, policies, NDCs and sectoral action plans worldwide.
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
-                <a href="https://app.climatepolicyradar.org" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#0369a1;color:#fff;font-size:0.78rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
+                <a href="https://app.climatepolicyradar.org/search?q=national%20cooling%20action%20plan" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#0369a1;color:#fff;font-size:0.78rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
                   <i class="fa-solid fa-magnifying-glass" style="font-size:0.68rem;"></i> Search NCAPs
                 </a>
                 <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.3rem;color:#0369a1;font-size:0.78rem;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);padding-bottom:1px;">
@@ -1145,25 +595,25 @@
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
                     <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">United States</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
-                      <strong style="color:#1e293b;">AIM Act (2020)</strong> — 85% HFC phasedown by 2036, implementing Kigali commitments.<br>
-                      <strong style="color:#1e293b;">DOE Appliance Standards</strong> — mandatory MEPS for AC and refrigeration.<br>
-                      <strong style="color:#1e293b;">IRA (2022)</strong> — tax credits for efficient heat pumps and cooling appliances.
+                      <a href="https://www.epa.gov/hfcs/background-hfcs-and-aim-act" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>AIM Act (2020)</strong></a>: 85% HFC phasedown by 2036, implementing Kigali commitments.<br>
+                      <a href="https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>DOE Appliance Standards</strong></a>: mandatory MEPS for AC and refrigeration.<br>
+                      <a href="https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>IRA (2022)</strong></a>: tax credits for efficient heat pumps and cooling appliances.
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
                     <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">European Union</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
-                      <strong style="color:#1e293b;">F-Gas Regulation (2024)</strong> — HFC phasedown ahead of Kigali schedule; ban on high-GWP refrigerants.<br>
-                      <strong style="color:#1e293b;">Ecodesign Regulation</strong> — mandatory efficiency standards for cooling equipment.<br>
-                      <strong style="color:#1e293b;">EPBD (2024)</strong> — near-zero energy requirements for buildings including cooling demand limits.
+                      <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>F-Gas Regulation (2024)</strong></a>: HFC phasedown ahead of Kigali schedule; ban on high-GWP refrigerants.<br>
+                      <a href="https://energy-efficient-products.ec.europa.eu/ecodesign-and-energy-label_en" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>Ecodesign Regulation</strong></a>: mandatory efficiency standards for cooling equipment.<br>
+                      <a href="https://eur-lex.europa.eu/eli/dir/2024/1275/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>EPBD (2024)</strong></a>: near-zero energy requirements for buildings including cooling demand limits.
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;">
                     <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">Japan</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
-                      <strong style="color:#1e293b;">Top Runner Program</strong> — world's most advanced MEPS, best-performing products set the future standard.<br>
-                      <strong style="color:#1e293b;">Fluorocarbon Emissions Control Act</strong> — mandatory refrigerant recovery and lifecycle management.<br>
-                      <strong style="color:#1e293b;">Building Energy Efficiency Act</strong> — energy performance standards covering cooling systems.
+                      <a href="https://www.eccj.or.jp/top_runner/" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>Top Runner Program</strong></a>: among the world's most advanced MEPS; the best-performing products set the future standard.<br>
+                      <strong style="color:#1e293b;">Fluorocarbon Emissions Control Act</strong>: mandatory refrigerant recovery and lifecycle management.<br>
+                      <strong style="color:#1e293b;">Building Energy Efficiency Act</strong>: energy performance standards covering cooling systems.
                     </div>
                   </div>
                 </div>
@@ -1211,8 +661,6 @@
               .attr('stroke-width', 0.5);
             const viewingEl = document.getElementById('policy-viewing');
             if (viewingEl) viewingEl.textContent = 'Global';
-            const statusTitle = document.getElementById('policy-status-title');
-            if (statusTitle) statusTitle.textContent = 'National Plans & Commitments Analysis';
             showGlobalPolicyDetail();
             if (typeof (window as any).__dashboardClearCountry === 'function') {
               (window as any).__dashboardClearCountry();
@@ -1240,7 +688,7 @@
               if (selectedRegion && country?.region !== selectedRegion) return '#E5E1D8';
               // Initialize with GCP view (first active tab)
               const pledgeRec = pledge.find((p: any) => p.country_code === code);
-              if (!pledgeRec) return '#e5e7eb';
+              if (!pledgeRec) return pledge.length ? '#e5e7eb' : '#E5E1D8';
               return pledgeRec.signatory === 1 ? '#6BADA0' : '#e5e7eb';
             })
             .on('mouseover', handlePolicyHover)
@@ -1251,10 +699,12 @@
           updatePolicyLegend('gcp');
         } catch (error) {
           console.error('Policy map error:', error);
+          // PO-21: say so instead of leaving an empty box when the map CDN fails
+          container.innerHTML = '<p class="chart-hint" style="padding:2rem;text-align:center;">The map could not be loaded. Please refresh the page to try again.</p>';
         }
       }
 
-      // ── initNDCCharts (NDC tracker chart initialization) ──────────────────
+      // ── initNDCCharts (GCP charts by default) ──────────────────
       function initNDCCharts() {
         // Start with GCP charts (default active tab)
         updatePolicyChartsForMapType('gcp');
@@ -1286,19 +736,13 @@
       const policyTabHandlers: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
       document.querySelectorAll<HTMLButtonElement>('.policy-map-tab').forEach(btn => {
         const handler = () => {
-          document.querySelectorAll('.policy-map-tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.policy-map-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
           btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
           const mapType = btn.dataset.map ?? 'gcp';
           updatePolicyMap(mapType);
 
-          const ndcFilters = document.getElementById('policy-ndc-filters');
-          if (ndcFilters) ndcFilters.classList.toggle('visible', mapType === 'ndc');
-
-          const ndcClaspSource = document.getElementById('ndc-clasp-source');
-          if (ndcClaspSource) ndcClaspSource.style.display = mapType === 'ndc' ? 'flex' : 'none';
-
           updatePolicyChartsForMapType(mapType);
-          updatePolicyFilterStatusBar();
         };
         btn.addEventListener('click', handler);
         policyTabHandlers.push({ btn, handler });
@@ -1307,40 +751,10 @@
         policyTabHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
       });
 
-      // ── Event handlers: NDC filter dropdowns ──────────────────────────────
-      const policyNdcTypeEl = document.getElementById('policy-ndc-type') as HTMLSelectElement | null;
-      const ndcTypeHandler = () => {
-        if (policyNdcTypeEl) {
-          ndcType = policyNdcTypeEl.value;
-          updatePolicyMap('ndc');
-          updatePolicyChartsForMapType('ndc');
-        }
-      };
-      if (policyNdcTypeEl) {
-        policyNdcTypeEl.addEventListener('change', ndcTypeHandler);
-        cleanupFns.push(() => policyNdcTypeEl.removeEventListener('change', ndcTypeHandler));
-      }
-
-      const policyNdcCategoryEl = document.getElementById('policy-ndc-category') as HTMLSelectElement | null;
-      const ndcCategoryHandler = () => {
-        if (policyNdcCategoryEl) {
-          ndcCategory = policyNdcCategoryEl.value;
-          updatePolicyMap('ndc');
-          updatePolicyChartsForMapType('ndc');
-        }
-      };
-      if (policyNdcCategoryEl) {
-        policyNdcCategoryEl.addEventListener('change', ndcCategoryHandler);
-        cleanupFns.push(() => policyNdcCategoryEl.removeEventListener('change', ndcCategoryHandler));
-      }
-
       // ── Bootstrap ─────────────────────────────────────────────────────────
       try { await initNDCMap(); } catch (e) { console.error('PolicyPillar initNDCMap error:', e); }
-      try { populatePolicyNDCFilters(); } catch (e) { console.error('PolicyPillar populatePolicyNDCFilters error:', e); }
       try { initNDCCharts(); } catch (e) { console.error('PolicyPillar initNDCCharts error:', e); }
-      try { updateNDCKPIs(); } catch (e) { console.error('PolicyPillar updateNDCKPIs error:', e); }
       try { showGlobalPolicyDetail(); } catch (e) { console.error('PolicyPillar showGlobalPolicyDetail error:', e); }
-      try { updatePolicyFilterStatusBar(); } catch (e) { console.error('PolicyPillar updatePolicyFilterStatusBar error:', e); }
 
       // Expose country-apply function for reactive URL sync
       function applyPolicyCountry(code: string | null) {
@@ -1385,16 +799,17 @@
 
 <section id="view-policy" class="view-section" class:active>
   <div class="pillar-stack">
+    <PageLanding view="policy" />
 
     <!-- ═══ Section 1: THE LANDSCAPE ═══ -->
     <div class="chapter-card" class:revealed style="border-top: none;">
       <span class="ns-eyebrow">The Landscape</span>
-      <h2 class="ns-title" data-topic="Why it matters">Cooling has historically been invisible in climate policy — that is changing.</h2>
-      <p class="ns-body">Historically, cooling was a "blind spot" in climate policy. That changed at COP28 with the launch of the <a href="https://www.coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge</a> — a voluntary commitment by national governments to reduce cooling-related emissions by 68% by 2050 relative to 2022 levels, through three core areas: passive cooling, energy efficiency, and a rapid refrigerant transition. As of 2026, {gcpCount} countries have signed on, signalling intention to integrate cooling into the heart of national climate strategies. An additional 235 subnational governments have also endorsed the Pledge.</p>
+      <h2 class="ns-title" data-topic="Why it matters">Cooling has historically been invisible in climate policy, but that is changing.</h2>
+      <p class="ns-body">Historically, cooling was a "blind spot" in climate policy. That changed at COP28 with the launch of the <a href="https://www.coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge</a>, a voluntary commitment by national governments to cut cooling-related emissions to at least 68% below 2022 levels by 2050, through three core areas: passive cooling, energy efficiency, and a rapid refrigerant transition. More than 60 countries signed at launch; as of {GCP_AS_OF}, {gcpDisplay} countries have signed, signalling their intention to integrate cooling into the heart of national climate strategies. {GCP_CITIES} cities have also endorsed the Pledge (Cool Coalition, {GCP_AS_OF}).</p>
       <p class="ns-body">While many countries have signed the Pledge, very few have implemented the full regulatory framework required to reach the target emissions reduction. The gap between commitment and implementation remains the central challenge of global cooling governance.</p>
       <p class="ns-body" style="font-size:0.88rem;padding:0.7rem 0 0.7rem 1rem;border-left:3px solid #6BADA0;color:#334155;background:transparent;">
         <i class="fa-solid fa-circle-info" style="color:#6BADA0;margin-right:0.4rem;"></i>
-        The <strong>Kigali Amendment</strong> — the legally binding framework for phasing down HFC refrigerants — is tracked in detail under <strong>Pillar 3: Refrigerant Transition</strong>. This pillar focuses on the broader policy framework: NDCs, NCAPs, and pledge commitments.
+        The <strong>Kigali Amendment</strong>, the legally binding framework for phasing down HFC refrigerants, is tracked in detail under <strong>Pillar 3: Refrigerant Transition</strong>. This pillar focuses on the broader policy framework: NDCs, NCAPs, and pledge commitments.
       </p>
     </div>
 
@@ -1403,16 +818,18 @@
       <span class="ns-eyebrow">Policy Instruments</span>
       <h2 class="ns-title" data-topic="Policy instruments">Understanding National Cooling Policy Instruments</h2>
 
-      <!-- ── Global Cooling Pledge — featured block ── -->
+      <!-- ── Global Cooling Pledge: featured block ── -->
       <div class="pledge-featured">
         <div class="pledge-featured-header">
           <div class="pledge-featured-icon"><i class="fa-solid fa-handshake-angle"></i></div>
           <div class="pledge-featured-meta">
             <strong>The Global Cooling Pledge</strong>
             <div class="pledge-featured-stats">
-              <span><i class="fa-solid fa-flag" style="margin-right:0.35rem;opacity:0.7;"></i>{gcpCount} countries</span>
+              <span><i class="fa-solid fa-flag" style="margin-right:0.35rem;opacity:0.7;"></i>{gcpDisplay} countries</span>
               <span class="pledge-stat-sep">·</span>
-              <span><i class="fa-solid fa-city" style="margin-right:0.35rem;opacity:0.7;"></i>235 subnational governments</span>
+              <span><i class="fa-solid fa-city" style="margin-right:0.35rem;opacity:0.7;"></i>{GCP_CITIES} cities</span>
+              <span class="pledge-stat-sep">·</span>
+              <span>As of {GCP_AS_OF}</span>
               <span class="pledge-stat-sep">·</span>
               <span>Launched COP28, December 2023</span>
             </div>
@@ -1420,11 +837,11 @@
         </div>
         <p class="pledge-featured-body">Launched at COP28 in Dubai, the Global Cooling Pledge is a voluntary commitment by national governments to collectively reduce cooling-related greenhouse gas emissions by at least 68% by 2050 relative to 2022 levels. Signatories commit to a package of 14 interconnected actions spanning five themes:</p>
         <div class="pledge-themes">
-          <div class="pledge-theme"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span><strong>Efficiency</strong> — Double the average efficiency of new cooling appliances by 2030 and implement best-in-class MEPS and energy labels.</span></div>
-          <div class="pledge-theme"><i class="fa-solid fa-snowflake" style="color:#0891b2;"></i><span><strong>Refrigerant transition</strong> — Accelerate the shift to low-GWP refrigerants, moving ahead of Kigali Amendment schedules where possible.</span></div>
-          <div class="pledge-theme"><i class="fa-solid fa-leaf" style="color:#2D7D5A;"></i><span><strong>Passive cooling</strong> — Integrate nature-based solutions, building codes, and urban planning to reduce cooling demand at source.</span></div>
-          <div class="pledge-theme"><i class="fa-solid fa-file-contract" style="color:#7c3aed;"></i><span><strong>Policy integration</strong> — Embed cooling in NDCs, NCAPs, and national budgets; support regional harmonisation of standards.</span></div>
-          <div class="pledge-theme"><i class="fa-solid fa-coins" style="color:#b45309;"></i><span><strong>Finance & capacity</strong> — Mobilise public and private finance for sustainable cooling in developing economies; build technician and regulatory capacity.</span></div>
+          <div class="pledge-theme"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span><strong>Efficiency</strong>: Raise the global average efficiency of new air conditioners by 50% by 2030 (from 2022) and implement best-in-class MEPS and energy labels.</span></div>
+          <div class="pledge-theme"><i class="fa-solid fa-snowflake" style="color:#0891b2;"></i><span><strong>Refrigerant transition</strong>: Accelerate the shift to low-GWP refrigerants, moving ahead of Kigali Amendment schedules where possible.</span></div>
+          <div class="pledge-theme"><i class="fa-solid fa-leaf" style="color:#2D7D5A;"></i><span><strong>Passive cooling</strong>: Integrate nature-based solutions, building codes, and urban planning to reduce cooling demand at source.</span></div>
+          <div class="pledge-theme"><i class="fa-solid fa-file-contract" style="color:#7c3aed;"></i><span><strong>Policy integration</strong>: Embed cooling in NDCs, NCAPs, and national budgets; support regional harmonisation of standards.</span></div>
+          <div class="pledge-theme"><i class="fa-solid fa-coins" style="color:#b45309;"></i><span><strong>Finance & capacity</strong>: Mobilise public and private finance for sustainable cooling in developing economies; build technician and regulatory capacity.</span></div>
         </div>
         <div class="pledge-links-row">
           <a href="https://coolcoalition.org/global-cooling-pledge/commitments" target="_blank" rel="noopener noreferrer" class="pledge-commitments-link">
@@ -1441,7 +858,7 @@
       <!-- Narrative bridge: pledge target to waterfall (PO-08) -->
       <p class="ns-body" style="margin-top:1.1rem;">What does the 68% goal mean in practice? The waterfall below puts the pledge's headline number in context. In 2022, cooling caused about 4.1 Gt CO&#8322;e, roughly a third of it direct refrigerant emissions and two thirds from the electricity that powers the equipment. Left unmanaged, growing demand more than doubles that to 9.0 Gt by 2050. Policies already on the books trim the growth to 6.1 Gt, and today's best cooling measures, efficient appliances, low-GWP refrigerants and passive design, bring emissions down to 2.4 Gt, well below today yet still short of the pledge target of at most 1.3 Gt. Only when those measures are paired with zero-carbon electricity does the sector reach 0.2 Gt, surpassing the 68% goal and approaching full decarbonisation. The pledge, in other words, is achievable, but not through cooling policy alone: it needs the power sector to decarbonise with it.</p>
 
-      <!-- DATA: GCP emissions waterfall (PO-08) — the pledge's quantified ambition -->
+      <!-- DATA: GCP emissions waterfall (PO-08): the pledge's quantified ambition -->
       <GcpEmissionsWaterfall />
 
       <!-- ── Key policy documents ── -->
@@ -1451,14 +868,14 @@
           <div class="policy-explainer-icon"><i class="fa-solid fa-file-contract" style="color:#0369a1;"></i></div>
           <div>
             <strong>NDCs (Nationally Determined Contributions)</strong>
-            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s — the current submission round — are a key moment to embed concrete cooling efficiency requirements.</p>
+            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s, the current submission round, are a key moment to embed concrete cooling efficiency requirements.</p>
           </div>
         </div>
         <div class="policy-explainer-card">
           <div class="policy-explainer-icon"><i class="fa-solid fa-map" style="color:#0369a1;"></i></div>
           <div>
             <strong>NCAPs (National Cooling Action Plans)</strong>
-            <p>NCAPs are comprehensive national strategies addressing sustainable cooling across sectors — from energy efficiency standards and refrigerant management to access for vulnerable populations. They are the primary bridge between high-level pledges and on-the-ground implementation.</p>
+            <p>NCAPs are comprehensive national strategies addressing sustainable cooling across sectors, from energy efficiency standards and refrigerant management to access for vulnerable populations. They are the primary bridge between high-level pledges and on-the-ground implementation.</p>
           </div>
         </div>
         <div class="policy-explainer-card">
@@ -1488,9 +905,10 @@
     <div class="chapter-card" class:revealed>
       <span class="ns-eyebrow">Where Things Stand</span>
       <h2 class="ns-title" data-topic="Where things stand">Cooling Policy: From Pledges to Implementation</h2>
-      <p class="ns-body">As of 2026, {gcpCount} governments have signed the Global Cooling Pledge, committing to a 68% cut in cooling-related emissions by 2050 relative to 2022 levels. Separately, the Global Cooling Watch 2025 finds that 134 countries reference cooling in their national climate strategies, a broad signal of awareness that extends well beyond the Pledge signatories. Of the {gcpCount} GCP signatories, 37 have also included cooling in their NDCs, showing that political endorsement does not automatically translate into binding climate commitments. Only 54 countries have enforceable regulations covering the three critical areas: passive cooling, high-efficiency standards (MEPS), and refrigerant transitions.</p>
+      <p class="ns-body">As of {GCP_AS_OF}, {gcpDisplay} countries have signed the Global Cooling Pledge, committing to cut cooling-related emissions to at least 68% below 2022 levels by 2050. Separately, the Global Cooling Watch 2025 finds that 134 countries reference cooling in their national climate or energy plans (NDCs, national adaptation plans, long-term strategies or energy plans), a broad signal of awareness that extends well beyond the Pledge signatories. Of the 72 signatories assessed in the <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">November 2025 Progress Report</a>, 50 have published NDCs that reflect cooling, showing that political endorsement does not automatically translate into binding climate commitments. Only 54 countries have policies in all three areas: passive cooling, high-efficiency standards (MEPS) and refrigerant transition (Global Cooling Watch 2025).</p>
+      <p class="ns-body">By October 2026, {ndc30Submitted} countries had submitted NDC 3.0s; {ndc30Ac.mentioned} of them ({ndc30Ac.pct}%) mention air conditioners, up from {prevNdcAc.pct}% of previous NDCs, but few set concrete efficiency requirements. For country-by-country detail on cooling and appliances in NDCs, see CLASP's <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Net Zero Appliances NDC Toolkit</a>.</p>
       <!-- CLASP_NDC_BOX -->
-      <p class="ns-body">As of 2026, ~25 countries have finalised or are developing National Cooling Action Plans (NCAPs) — dedicated roadmaps that bridge high-level pledges and ground-level enforcement. Regional harmonisation efforts, such as ASEAN and ECOWAS efficiency standards, are also accelerating the transition beyond individual national efforts.</p>
+      <p class="ns-body">As of December 2026, {ncapAdopted} countries have adopted a National Cooling Action Plan (NCAP) and {ncapDeveloping} more are developing one. NCAPs are dedicated roadmaps that bridge high-level pledges and ground-level enforcement. Regional harmonisation efforts, such as ASEAN and ECOWAS efficiency standards, are also accelerating the transition beyond individual national efforts.</p>
       <p class="ns-body">Targeted climate finance from the Montreal Protocol's Multilateral Fund and the Green Climate Fund is helping close the gap between planning and implementation across developing economies.</p>
       <div class="policy-layers">
         <div class="policy-layer">
@@ -1530,8 +948,8 @@
       </div>
       <!-- TABS: GCP → NCAP (Kigali is in Kigali pillar; NDC tab removed 6 Nov, see CLASP box) -->
       <div class="policy-tabs">
-        <button class="tab-btn policy-map-tab active" data-map="gcp" type="button">Global Cooling Pledge</button>
-        <button class="tab-btn policy-map-tab" data-map="NCAP" type="button">NCAP</button>
+        <button class="tab-btn policy-map-tab active" data-map="gcp" type="button" aria-pressed="true">Global Cooling Pledge</button>
+        <button class="tab-btn policy-map-tab" data-map="NCAP" type="button" aria-pressed="false">NCAP</button>
       </div>
       <div class="filters-help" style="font-size: 0.8rem; color: #0369a1; margin: 0.75rem 0; padding: 0.5rem 0 0.5rem 0.75rem; background: transparent; border-left: 3px solid #0369a1;">
         <i class="fa-solid fa-sliders" style="margin-right: 0.5rem;"></i>
@@ -1551,6 +969,14 @@
       </div>
     </div>
 
+    <!-- ═══ NCAP LOOKUP (PO-28): directly under the map, like the MEPS lookup. Follows map clicks via ?country= ═══ -->
+    <div class="chapter-card" class:revealed>
+      <span class="ns-eyebrow">Find a Plan</span>
+      <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
+      <p class="ns-body ncap-lookup-help">Search any country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent plan under another name, its status, year and a link to the plan. The colours match the NCAP map. Where no link is held yet, the Climate Policy Radar search finds the source.</p>
+      <NcapLookup {ncap} {countries} />
+    </div>
+
     <div class="country-card-inline" id="policy-country-detail">
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
@@ -1565,15 +991,9 @@
       <div id="policy-charts-container"></div>
     </div>
 
-    <!-- ═══ NCAP LOOKUP (PO-28) ═══ -->
+    <!-- ═══ ALL NCAPs (table). The country lookup now sits directly under the map ═══ -->
     <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">Find a Plan</span>
-      <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
-      <p class="ns-body ncap-lookup-help">Type or pick a country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent cooling plan under another name, its status and year, and a link to the document where we hold one.<br>
-        The colours match the NCAP map: green for an adopted NCAP, light green for an NCAP in development, blue for an equivalent plan, grey for no plan on record.<br>
-        Document links are being added country by country; until a link is listed, the Climate Policy Radar search finds the source.</p>
-      <NcapLookup {ncap} {countries} />
-
+      <span class="ns-eyebrow">Every Plan</span>
       <h3 class="ncap-table-title" data-topic="All plans">All national cooling plans</h3>
       <p class="ns-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
       <NcapTable {ncap} />
@@ -1591,13 +1011,13 @@
         <div class="pledge-content">
           <strong>Global Cooling Pledge Alignment</strong>
           <span>
-            {gcpCount} nations &middot;
-            {globalCoolingPledge.countriesIncludingCoolingInNDCs} include cooling in NDCs &middot;
-            {globalCoolingPledge.countriesWithMEPS} have MEPS &middot;
-            {globalCoolingPledge.countriesWithBuildingCodes} have building codes
+            72 signatories assessed (Nov 2025) &middot;
+            50 reflect cooling in NDCs &middot;
+            53 have room AC MEPS &middot;
+            30 have building codes supporting passive cooling
           </span>
         </div>
-        <a href={globalCoolingPledge.progressReportUrl} target="_blank" rel="noopener noreferrer" class="pledge-link">Progress Report</a>
+        <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" class="pledge-link">Progress Report</a>
       </div>
 
       <div class="policy-cooling-watch-link">
@@ -1611,28 +1031,28 @@
         To view a country's full NDC, visit the
         <a href="https://unfccc.int/NDCREG" target="_blank" rel="noopener noreferrer"><strong>UNFCCC NDC Registry</strong></a>.
         NCAPs are tracked with the help of
-        <a href="https://app.climatepolicyradar.org" target="_blank" rel="noopener noreferrer"><strong>Climate Policy Radar</strong></a> ↗
+        <a href="https://app.climatepolicyradar.org/search?q=national%20cooling%20action%20plan" target="_blank" rel="noopener noreferrer"><strong>Climate Policy Radar</strong></a> ↗
         and can also be found on the
         <a href="https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard" target="_blank" rel="noopener noreferrer"><strong>Cool Coalition GCP Progress Dashboard</strong></a>.
       </div>
-      <p class="ns-body" style="margin-top:1rem;">Ultimately, the effectiveness of the cooling transition depends on policy coherence — ensuring that NDCs, NCAPs, Kigali Amendment compliance, and the wider Global Cooling Pledge commitments function as a unified system rather than parallel tracks. For full signatory progress against all 14 Global Cooling Pledge commitments, refer to the <a href="https://www.coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge progress tracker</a>.</p>
+      <p class="ns-body" style="margin-top:1rem;">Ultimately, the effectiveness of the cooling transition depends on policy coherence: ensuring that NDCs, NCAPs, Kigali Amendment compliance, and the wider Global Cooling Pledge commitments function as a unified system rather than parallel tracks. For full signatory progress against all 14 Global Cooling Pledge commitments, refer to the <a href="https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge Progress Dashboard</a>.</p>
     </div>
 
     <!-- ═══ KEY STATS BAR ═══ -->
     <div class="chapter-card ns-stat-bar" class:revealed>
       <div class="ns-stat-item">
-        <span class="ns-stat-num">74</span>
-        <span class="ns-stat-label">countries signed the Global Cooling Pledge</span>
+        <span class="ns-stat-num">{gcpDisplay}</span>
+        <span class="ns-stat-label">countries signed the Global Cooling Pledge ({GCP_AS_OF})</span>
       </div>
       <div class="ns-stat-divider"></div>
       <div class="ns-stat-item">
         <span class="ns-stat-num">134</span>
-        <span class="ns-stat-label">countries reference cooling in national climate strategies (GCW 2025)</span>
+        <span class="ns-stat-label">countries reference cooling in national climate or energy plans (GCW 2025)</span>
       </div>
       <div class="ns-stat-divider"></div>
       <div class="ns-stat-item">
         <span class="ns-stat-num">54</span>
-        <span class="ns-stat-label">countries have enforceable cooling regulations</span>
+        <span class="ns-stat-label">countries have policies in all three areas: passive cooling, MEPS and refrigerant transition (GCW 2025)</span>
       </div>
     </div>
 
@@ -1644,10 +1064,10 @@
       <div class="ns-resource-grid">
         <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>UNEP Global Cooling Watch 2025</strong>
-          <p>Outlines the "Sustainable Cooling Pathway" delivering 64% reduction in sector emissions by 2050. Advocates for treating cooling as essential infrastructure.</p>
+          <p>Outlines the "Sustainable Cooling Pathway" delivering emissions 64% below 2050 business-as-usual (7.2 to 2.6 Gt CO&#8322;e). Advocates for treating cooling as essential infrastructure.</p>
         </a>
-        <a href="https://www.unep.org/resources/toolkits-manuals-and-guides/sustainable-cooling-policy-toolkit" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
-          <strong>UNEP Sustainable Cooling Policy Toolkit 2026</strong>
+        <a href="https://coolcoalition.org/toolkits/sustainable-cooling" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>UNEP Cool Coalition Sustainable Cooling Policy Toolkit</strong>
           <p>Maps interventions across refrigerant management, energy efficiency, passive cooling, and cross-cutting policies.</p>
         </a>
         <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
@@ -1662,10 +1082,10 @@
           <strong>National Cooling Action Plan Methodology</strong>
           <p>Framework for governments to move from pledges to implementation, adapted for High-Ambient-Temperature regions.</p>
         </a>
-        <div class="ns-resource-card" style="opacity:0.7;cursor:default;">
-          <strong>Global Cooling Pledge Progress Report 2025 <span style="font-size:0.72rem;font-weight:500;color:#64748b;">(coming soon)</span></strong>
-          <p>Accountability document providing overview of how signatory countries are translating promises into policy.</p>
-        </div>
+        <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>Global Cooling Pledge Progress Report 2025 <span style="font-size:0.72rem;font-weight:500;color:#64748b;">(November 2025)</span></strong>
+          <p>Accountability document providing an overview of how signatory countries are translating promises into policy.</p>
+        </a>
         <a href="https://www.undp.org/publications/summary-national-cooling-action-plans" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>UNDP: Summary of National Cooling Action Plans</strong>
           <p>Comparative analysis of how different nations structure cooling strategies and align NDCs into actionable roadmaps.</p>
@@ -1680,7 +1100,7 @@
         </a>
         <a href="https://www.ifc.org/en/insights-reports/2024/mobilizing-investment-for-the-developing-world-s-sustainable-cooling-needs" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>Cooler Finance</strong>
-          <p>IFC report on financing sustainable cooling — tools, mechanisms, and investment opportunities for the cooling sector.</p>
+          <p>IFC report on financing sustainable cooling, covering tools, mechanisms, and investment opportunities for the cooling sector.</p>
         </a>
         <a href="https://www.ccacoalition.org/resources/national-cooling-action-plan-methodology-mena-region-technical-report" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>NCAP Methodology for MENA</strong>
@@ -1714,7 +1134,7 @@
         &middot;
         <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer">CLASP NDC Toolkit</a>
         &middot;
-        <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer">Climate Policy Radar</a>
+        <a href="https://app.climatepolicyradar.org/search?q=national%20cooling%20action%20plan" target="_blank" rel="noopener noreferrer">Climate Policy Radar</a>
         &middot;
         <a href="/methodology">Methodology</a>
       </div>
@@ -2271,12 +1691,6 @@
     margin-bottom: 0.25rem;
   }
 
-  .policy-chart-item .chart-subtitle {
-    font-size: 0.78rem;
-    color: #334155;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
 
   :global(.ncap-countries-grid) {
     margin-top: 0.75rem;

@@ -5,8 +5,10 @@ import type { DashboardData } from '$lib/services/dashboard-types';
 // Update these two constants each time CLASP Mepsy data is refreshed in Supabase.
 // CLASP_DATASET_VERSION: version string from the Mepsy export (e.g. "2.3.1").
 // CLASP_LOADED_AT: ISO date the populate script was last run (YYYY-MM-DD).
-export const CLASP_DATASET_VERSION = 'unknown';
-export const CLASP_LOADED_AT = 'unknown';
+// Left empty while the version is not recorded. Consumers must hide the label
+// when these are empty: never show "unknown" to users (EM-30).
+export const CLASP_DATASET_VERSION = '';
+export const CLASP_LOADED_AT = '';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type Indicator = 'pledge' | 'kigali' | 'meps';
@@ -19,12 +21,13 @@ export type ViewMeta = {
   sources: { name: string; url: string; logo?: string; logos?: string[]; logoLarge?: boolean }[];
 };
 
+// Figures follow presentation/numbers-audit-2026-10-26.md, section 3 (canonical facts).
 export const VIEW_META: Record<string, ViewMeta> = {
   overview: {
-    headline: 'Cooling drives ~7% of global emissions today — rising to 7.2 billion tonnes CO₂e by 2050 without action. Or we cut 73%.',
+    headline: 'Cooling drives about 7% of global greenhouse gas emissions. Without action that reaches 7.2 billion tonnes CO₂e a year by 2050.',
     subhead: 'The CoolProgress Dashboard tracks whether the world is on the sustainable cooling pathway.',
     insight:
-      'Ten air conditioners are sold every second. Most are the least efficient models available. This creates a vicious cycle: rising heat drives demand, inefficient units strain power grids, grid stress increases emissions, and emissions drive more heat. By 2050, cooling could consume more electricity than China uses today \u2014 or we cut 73% through efficiency, Kigali, and clean grids.',
+      'Cooling and refrigeration emitted about 4.1 Gt CO₂e in 2022 (UNEP Global Cooling Watch 2025). On current trends this almost doubles to 7.2 Gt a year by 2050. A sustainable cooling pathway (passive cooling, efficient appliances and the Kigali phase-down) brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
       { name: 'CLASP', url: 'https://www.clasp.ngo/', logo: '/images/clasp-logo.png' },
@@ -32,10 +35,10 @@ export const VIEW_META: Record<string, ViewMeta> = {
     ]
   },
   emissions: {
-    headline: 'Cooling emissions will triple by 2050 \u2014 unless we act now',
-    subhead: 'AC alone will emit more than global aviation by 2035. Three interventions can cut 73% by mid-century.',
+    headline: 'Cooling emissions almost double by 2050 unless we act now',
+    subhead: 'From 4.1 Gt CO₂e in 2022 to 7.2 Gt a year by 2050 under business as usual. A sustainable pathway is 64% below that.',
     insight:
-      'Today\u2019s cooling sector emits around 2.3 Gt CO\u2082e annually, more than the entire EU. On the current trajectory, that rises to about 6 Gt by 2050 (across the full cooling sector). But three proven interventions, efficient appliances, low-GWP refrigerants, and clean grids, can cut the majority of that growth. That is like taking every car in Europe and North America off the road.',
+      'The whole cooling sector emitted about 4.1 Gt CO₂e in 2022, about two thirds of it indirect (electricity) and one third direct (refrigerant leaks). Under business as usual this reaches 7.2 Gt a year by 2050. Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025). The charts on this page model residential ACs, refrigerators and fans only.',
     methodology: 'Three-layer DECARB: HEAT GmbH (direct emissions, Kigali phase-down) + CLASP (efficiency scenarios) + IEA STEPS (grid decarbonization). See /methodology for details.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
@@ -44,32 +47,32 @@ export const VIEW_META: Record<string, ViewMeta> = {
     ]
   },
   meps: {
-    headline: 'The 3x efficiency gap is the cheapest climate solution we are ignoring',
-    subhead: 'Best-in-class ACs are 3x more efficient than the worst on sale today. MEPS can close this gap \u2014 saving 1,300 TWh per year.',
+    headline: 'The efficiency gap is one of the cheapest climate solutions we are ignoring',
+    subhead: 'The best ACs on sale are up to 5 times more efficient than the worst. Strong MEPS could save about 1,300 TWh a year by 2050.',
     insight:
-      'The cheapest air conditioner in Lagos consumes three times the electricity of the best unit in Tokyo \u2014 for the same cooling. Without binding standards, manufacturers dump their least efficient models in the fastest-growing markets. Closing this gap saves 1,300 TWh annually: enough to power all of Africa (UNSDSN CEET, Energy Rating Labels 2024, based on CLASP Mepsy modelling). The tool already exists. It is called MEPS.',
-    methodology: 'MEPS & Labels data: CLASP Policy Resource Center (CPRC). Efficiency metrics: CSPF, EER, AEC. Coverage: AC, Refrigerators, Fans across 80+ countries.',
+      'If emerging and developing economies adopted MEPS at the U4E Model Regulation level for lighting, air conditioners, refrigerators, motors and transformers, they would save about 1,300 TWh of electricity a year by 2050, roughly two thirds of India’s annual electricity output (UN SDSN CEET, Energy Rating Labels brief 2024, based on U4E Country Savings Assessments). More than 120 countries and economies already have cooling MEPS.',
+    methodology: 'MEPS & Labels data: CLASP Policy Resource Center (CPRC). Efficiency metrics: CSPF, EER, AEC. Coverage: AC, Refrigerators, Fans in more than 120 countries and economies.',
     sources: [
       { name: 'CLASP Policy Resource Center', url: 'https://cprc-clasp.ngo/', logo: '/images/clasp-logo.png' },
       { name: 'HEAT GmbH (integration)', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' }
     ]
   },
   kigali: {
-    headline: '175+ countries ratified Kigali. But ratification is not implementation.',
-    subhead: 'The Kigali Amendment can prevent 0.5\u00B0C of warming \u2014 if countries convert commitments into refrigerant transitions on the ground.',
+    headline: '175 parties have ratified Kigali. But ratification is not implementation.',
+    subhead: 'Full implementation of the Kigali Amendment avoids up to 0.5°C of warming by 2100 (0.3 to 0.5°C), if commitments become refrigerant transitions on the ground.',
     insight:
-      'HFCs are invisible, odorless \u2014 and thousands of times more potent than CO\u2082. A single service van leak can release the equivalent of driving a car for a year. 175+ nations have signed the Kigali Amendment, but the real test is on the factory floor: converting production lines, training 15 million technicians, and building recovery infrastructure from scratch.',
-    methodology: 'Kigali ratification and implementation data: UNEP Ozone Secretariat. HFC baselines and allowable emissions: KIP database. GWP values: IPCC AR6.',
+      'Per kilogram, HFCs warm the planet hundreds to over 10,000 times more than CO₂ over 100 years (IPCC AR4, the Kigali basis). 175 parties (174 countries plus the EU) have ratified the Kigali Amendment, but the real test is on the factory floor: converting production lines, training technicians and building refrigerant recovery infrastructure.',
+    methodology: 'Kigali ratification and implementation data: UNEP Ozone Secretariat. HFC baselines and allowable emissions: KIP database. GWP values: IPCC AR4 (100-year), as used in Kigali Annex F.',
     sources: [
-      { name: 'UNEP Ozone Secretariat', url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment', logo: '/images/unep.png', logoLarge: true },
+      { name: 'UNEP Ozone Secretariat', url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed', logo: '/images/unep.png', logoLarge: true },
       { name: 'HEAT GmbH (integration)', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' }
     ]
   },
   access: {
     headline: 'More than 1 billion people face dangerous heat without cooling',
-    subhead: 'Cooling is health infrastructure. 420,000 die annually from food spoiled by broken cold chains. The access gap is a matter of climate equity.',
+    subhead: 'Cooling is health infrastructure. The access gap is a matter of climate equity.',
     insight:
-      'A farmer in Senegal loses 40% of her harvest to heat spoilage. A hospital in Bihar stores vaccines in a room that hits 45\u00B0C. more than 1 billion people lack access to basic cooling \u2014 not luxury, but survival. The cruel irony: those most exposed to rising heat are the least able to afford protection. Closing this gap is the defining equity challenge of the climate crisis.',
+      'Just over 1 billion people in 77 high-impact countries are at high risk from a lack of cooling (SEforALL Chilling Prospects 2025): 309 million rural poor and 696 million urban poor. Those most exposed to rising heat are the least able to afford protection. Closing this gap is a defining equity challenge of the climate crisis.',
     methodology: 'Cooling access data: SEforALL Chilling Prospects 2025. Risk levels by income group, region, and infrastructure. Dashboard integration: HEAT GmbH.',
     sources: [
       { name: 'SEforALL Chilling Prospects 2025', url: 'https://www.seforall.org/data-stories/chilling-prospects-2025', logo: '/images/seforall-logo.jpg', logoLarge: true },
@@ -77,50 +80,63 @@ export const VIEW_META: Record<string, ViewMeta> = {
     ]
   },
   policy: {
-    headline: '74 countries pledged. Fewer than 30% of NDCs mention cooling.',
+    headline: '76 countries have signed the Global Cooling Pledge. Turning pledges into policy is the challenge.',
     subhead: 'The gap between political commitment and policy implementation is the central challenge of cooling governance.',
     insight:
-      'At COP28, 74 nations signed the Global Cooling Pledge. Eighteen months later, fewer than 30% of NDCs even mention cooling. Only ~25 countries have completed or are developing National Cooling Action Plans. The gap between a signature in Dubai and a regulation in Delhi is where climate ambition goes to die \u2014 unless we track it, fund it, and enforce it.',
+      'More than 60 countries signed the Global Cooling Pledge at COP28; 76 countries and 291 cities have now joined (Cool Coalition, Oct 2026). 134 countries reference cooling in their national climate or energy plans, and 39% of NDC 3.0s mention air conditioners, up from 20% of previous NDCs. 29 countries have a National Cooling Action Plan.',
     methodology: 'GCP signatories: Cool Coalition. NDC analysis: CLASP NDC Toolkit. NCAPs: Climate Policy Radar. Dashboard integration: HEAT GmbH.',
     sources: [
-      { name: 'Cool Coalition Pledge', url: 'https://coolcoalition.org/global-cooling-pledge/', logo: '/images/unep.png', logoLarge: true },
+      { name: 'Cool Coalition Pledge', url: 'https://www.coolcoalition.org/global-cooling-pledge/', logo: '/images/unep.png', logoLarge: true },
       { name: 'CLASP NDC Toolkit', url: 'https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/', logo: '/images/clasp-logo.png' },
       { name: 'Climate Policy Radar', url: 'https://www.climatepolicyradar.org/', logo: '/images/cpr-logo-dark.png' }
     ]
   }
 };
 
+// Titles match the sidebar labels (Sidebar.svelte navLinks).
 export const PILLAR_INFO: Record<string, { title: string; subtitle: string; body: string }> = {
+  progress: {
+    title: 'Progress',
+    subtitle: 'Observed market progress: inverter share and refrigerant GWP of new household split ACs',
+    body: `<p>The Progress page shows how the household split air conditioner market is actually moving, using JRAIA’s <em>Estimates of World Air Conditioner Demand</em> (RAC split-type). It tracks two indicators: the share of new units that are inverter (variable-speed) models, and the average 100-year global warming potential (GWP100, IPCC AR6) of the refrigerants they use.</p>
+<p>The global view combines the same JRAIA regions every year, weighted by JRAIA regional AC demand, so years are compared like for like. Each region is also shown on its own. Regions are grouped by geography, not ranked, and gaps in the data are not zeros.</p>
+<p class="pillar-modal-insight"><strong>Coverage note:</strong> JRAIA does not publish every region (for example Africa and much of Latin America), so the global figures are not world coverage. The page states the share of JRAIA world room AC demand that the regions cover. Mapping refrigerant classes to an average GWP is approximate, and the latest JRAIA year (an estimate) is held back until actual values are published.</p>`
+  },
+  overview: {
+    title: 'Strategic Summary',
+    subtitle: 'Where the cooling transition stands across emissions, efficiency, refrigerants, access and policy',
+    body: `<p>The Strategic Summary brings together the five pillars of the dashboard: Emissions, Product Efficiency, Refrigerant Transition, Access & Vulnerability, and National Plans & Commitments. Each figure is taken from the pillar page and its cited source.</p>`
+  },
   emissions: {
-    title: 'Pillar 1: Emissions',
+    title: 'Emissions',
     subtitle: 'Tracking Total, Direct, and Indirect emissions to monitor national progress toward net zero',
-    body: `<p>Pillar 1 tracks the sector\u2019s climate footprint by providing country-level data on Total, Direct, and Indirect emissions across three key appliance categories: Air Conditioners, Fans, and Refrigerators. This data distinguishes between direct emissions from high GWP refrigerant leaks and indirect emissions from electricity consumption. By analyzing these metrics at the national level, the dashboard enables targeted interventions to transition from high-GWP \u201Cbusiness as usual\u201D toward a sustainable cooling pathway.</p>
-<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Business-as-usual trajectories indicate a doubling of cooling emissions by 2050. Integrated interventions in appliance efficiency and refrigerant management provide a pathway to mitigate up to 80% of these projected emissions.</p>`
+    body: `<p>This pillar tracks the sector’s climate footprint by providing country-level data on Total, Direct, and Indirect emissions across three key appliance categories: Air Conditioners, Fans, and Refrigerators. This data distinguishes between direct emissions from high-GWP refrigerant leaks and indirect emissions from electricity consumption. By analyzing these metrics at the national level, the dashboard enables targeted interventions to transition from high-GWP “business as usual” toward a sustainable cooling pathway.</p>
+<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Under business as usual, cooling emissions almost double from 4.1 Gt CO₂e (2022) to 7.2 Gt a year by 2050. The sustainable cooling pathway brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025).</p>`
   },
   meps: {
-    title: 'Pillar 2: Product Efficiency',
+    title: 'Product Efficiency',
     subtitle: 'Shielding global energy grids by ensuring every unit sold is a high-efficiency model',
-    body: `<p>As the global cooling stock expands, Pillar 2 tracks the implementation of Minimum Energy Performance Standards (MEPS) and Energy Labels that act as the primary defense against runaway energy demand. By mandating that only high-efficiency units enter the market, MEPS eliminate the \u201Cenvironmental dumping\u201D of obsolete technology and shield global energy grids from overwhelming peak loads. This pillar monitors national progress in improving the average efficiency of air conditioners and refrigerators\u2014a critical step toward the Net Zero 2050 pathway that could save consumers over $800 billion in electricity costs by mid-century.</p>
-<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Uneven MEPS adoption in fast-growing markets allows for the \u2018environmental dumping\u2019 of obsolete technology. Harmonizing these standards is critical to stabilizing markets, protecting energy grids, and ensuring equitable access to high-efficiency cooling.</p>`
+    body: `<p>As the global cooling stock expands, this pillar tracks the implementation of Minimum Energy Performance Standards (MEPS) and Energy Labels that act as the primary defense against runaway energy demand. By mandating that only high-efficiency units enter the market, MEPS eliminate the “environmental dumping” of obsolete technology and shield energy grids from overwhelming peak loads. This pillar monitors national progress in improving the average efficiency of air conditioners and refrigerators, a critical step toward the Net Zero 2050 pathway.</p>
+<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Uneven MEPS adoption in fast-growing markets allows for the ‘environmental dumping’ of obsolete technology. Harmonizing these standards is critical to stabilizing markets, protecting energy grids, and ensuring equitable access to high-efficiency cooling.</p>`
   },
   kigali: {
-    title: 'Pillar 3: Refrigerant Transition',
-    subtitle: 'Defusing the \u201Cinvisible climate bomb\u201D by phasing out high-GWP refrigerants',
-    body: `<p>Pillar 3 monitors global progress in defusing the \u201Cinvisible climate bomb\u201D by tracking the phase-down of high-GWP refrigerants. It focuses on the transition toward natural and low-GWP alternatives in alignment with the Kigali Amendment, providing critical data on refrigerant pathways for cooling appliances. Full implementation of the Kigali Amendment is estimated to prevent up to 0.5\u00B0C of global warming by 2100, while avoiding approximately 105 billion tonnes of CO\u2082 equivalent emissions by mid-century.</p>
+    title: 'Refrigerant Transition',
+    subtitle: 'Defusing the “invisible climate bomb” by phasing out high-GWP refrigerants',
+    body: `<p>This pillar monitors global progress in defusing the “invisible climate bomb” by tracking the phase-down of high-GWP refrigerants. It focuses on the transition toward natural and low-GWP alternatives in alignment with the Kigali Amendment, providing critical data on refrigerant pathways for cooling appliances. Full implementation of the Kigali Amendment is estimated to avoid up to 0.5°C of global warming by 2100 (0.3 to 0.5°C, WMO/UNEP Scientific Assessment 2022).</p>
 <p>In addition to phasing down high-GWP refrigerants as quickly as possible, comprehensive climate strategies increasingly emphasize the role of Lifecycle Refrigerant Management (LRM) as a powerful driver for both environmental protection and industrial growth.</p>
 <p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Accelerating the transition to low-GWP refrigerants minimizes lifetime climate impact and prevents the long-term locking-in of potent greenhouse gas emissions.</p>
-<p class="pillar-modal-links"><strong>For more information:</strong><br/>Lifecycle Refrigerant Management \u2014 <a href="https://www.ccacoalition.org/resources/guidance-sustainable-cooling-approaches-enhanced-ndcs" target="_blank" rel="noopener noreferrer">CCAC Guidance on Sustainable Cooling</a><br/>The Kigali Amendment \u2014 <a href="https://kigalisim.org/" target="_blank" rel="noopener noreferrer">kigalisim.org</a></p>`
+<p class="pillar-modal-links"><strong>For more information:</strong><br/>Lifecycle Refrigerant Management: <a href="https://www.ccacoalition.org/resources/guidance-sustainable-cooling-approaches-enhanced-ndcs" target="_blank" rel="noopener noreferrer">CCAC Guidance on Sustainable Cooling</a><br/>The Kigali Amendment: <a href="https://kigalisim.org/" target="_blank" rel="noopener noreferrer">kigalisim.org</a></p>`
   },
   access: {
-    title: 'Pillar 4: Cooling Access & Vulnerability',
+    title: 'Access & Vulnerability',
     subtitle: 'Ensuring cooling for all as a fundamental human right and a life-saving necessity',
-    body: `<p>Pillar 4 provides a data-driven inventory of the \u201Ccooling gap\u201D based on the Sustainable Energy for All (SEforALL) Chilling Prospects publication. It tracks national and sub-national data for people globally at high risk due to a lack of basic cooling infrastructure for thermal safety, food security, and medical cold chains. By disaggregating populations into rural and urban poor and high/medium/low-risk groups, the dashboard identifies where heat exposure intersects with poverty and energy access gaps. This tracking serves as an evidence base for monitoring the scale of cooling vulnerability and assessing the progress of global efforts to provide life-saving cooling to the most exposed communities.</p>
-<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Cooling is a life-saving necessity, yet a more-than-1-billion-person \u2018access gap\u2019 persists, representing a critical threat to health and food security. Closing this gap is a matter of climate equity, requiring integrated solutions to protect the health and livelihoods of the most vulnerable.</p>`
+    body: `<p>This pillar provides a data-driven inventory of the “cooling gap” based on the Sustainable Energy for All (SEforALL) Chilling Prospects publication. It tracks national and sub-national data for people globally at high risk due to a lack of basic cooling infrastructure for thermal safety, food security, and medical cold chains. By disaggregating populations into rural and urban poor and high/medium/low-risk groups, the dashboard identifies where heat exposure intersects with poverty and energy access gaps.</p>
+<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Cooling is a life-saving necessity, yet a more-than-1-billion-person ‘access gap’ persists, representing a critical threat to health and food security. Closing this gap is a matter of climate equity, requiring integrated solutions to protect the health and livelihoods of the most vulnerable.</p>`
   },
   policy: {
-    title: 'Pillar 5: National Plans & Commitments',
+    title: 'National Plans & Commitments',
     subtitle: 'Tracking the legal and political commitments that turn promises into law',
-    body: `<p>Pillar 5 tracks the evolution of global cooling governance by monitoring the adoption and stringency of national and international commitments. It provides an inventory of the Global Cooling Pledge signatories and assesses the integration of cooling-specific targets into Nationally Determined Contributions (NDCs) and National Cooling Action Plans (NCAPs). This data identifies the transition of voluntary climate promises into binding domestic regulations and enforceable management standards.</p>`
+    body: `<p>This pillar tracks the evolution of global cooling governance by monitoring the adoption and stringency of national and international commitments. It provides an inventory of the Global Cooling Pledge signatories and assesses the integration of cooling-specific targets into Nationally Determined Contributions (NDCs) and National Cooling Action Plans (NCAPs). This data identifies the transition of voluntary climate promises into binding domestic regulations and enforceable management standards.</p>`
   }
 };
 
@@ -173,7 +189,7 @@ export const APPLIANCE_TO_SCOPE: Record<string, string> = {
   all: 'fan'
 };
 
-// Supabase configuration — values come from .env (PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY)
+// Supabase configuration: values come from .env (PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY)
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 export const SUPABASE_URL = PUBLIC_SUPABASE_URL;
 export const SUPABASE_KEY = PUBLIC_SUPABASE_ANON_KEY;

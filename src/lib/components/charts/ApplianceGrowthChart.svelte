@@ -34,9 +34,19 @@
     sourceUrl: r.source_url ?? '',
   }));
 
+  // DB milestones are used, but where the curated list has the same year its audited
+  // wording wins (e.g. the cooling_milestones 2025 row still says "3,099 million units",
+  // numbers audit D-8 / A65). Appliance-specific milestones only show on that appliance.
   $: applianceMilestones = coolingMilestones.length > 0
-    ? coolingMilestones.map(m => ({ year: m.year, label: m.label, description: m.description ?? '' }))
+    ? coolingMilestones.map(m => {
+        const curated = hardcodedMilestones.find(h => h.year === m.year);
+        return curated ?? { year: m.year, label: m.label, description: m.description ?? '', appliance: (m.appliance_type ?? 'All') as ApplianceType | 'All' };
+      })
     : hardcodedMilestones;
+  function milestoneFor(year: number) {
+    return applianceMilestones.find(m => m.year === year
+      && (!m.appliance || m.appliance === 'All' || selectedAppliance === 'All' || m.appliance === selectedAppliance));
+  }
 
   function getApplianceData(appliance: ApplianceType | 'All', scenario: ScenarioType): ApplianceTimeseriesPoint[] {
     if (appliance === 'All') {
@@ -53,9 +63,9 @@
   let selectedMetric: MetricKey = 'stock';
 
   const applianceOptions: { key: ApplianceType | 'All'; label: string }[] = [
-    { key: 'AC', label: 'Residential AC' },
-    { key: 'DomRef', label: 'Domestic Refrigerators' },
-    { key: 'Fans', label: 'Ceiling Fans' },
+    { key: 'AC', label: 'Household AC' },
+    { key: 'DomRef', label: 'Household Refrigerators' },
+    { key: 'Fans', label: 'Household Fans' },
     { key: 'All', label: 'All Appliances' },
   ];
 
@@ -67,8 +77,8 @@
 
   // Reactive title
   $: applianceLabel = selectedAppliance === 'All'
-    ? 'Cooling Appliance'
-    : APPLIANCE_META[selectedAppliance].label;
+    ? 'Household Cooling Appliance'
+    : applianceOptions.find(o => o.key === selectedAppliance)?.label ?? APPLIANCE_META[selectedAppliance].label;
   $: metricLabel = METRIC_META[selectedMetric].label;
   $: titleIcon = selectedAppliance === 'All'
     ? 'fa-solid fa-chart-area'
@@ -281,7 +291,7 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU Total: ${entry.totalEmissionMt.toLocaleString()} Mt</span>`;
+            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU total: ${entry.totalEmissionMt.toLocaleString()} Mt CO₂e</span>`;
           }
         } else if (selectedMetric === 'emissions' && selectedAppliance === 'Fans') {
           const bauData = getApplianceData('Fans', 'BAU');
@@ -292,7 +302,7 @@
         }
 
         // Milestones
-        const milestone = applianceMilestones.find(m => m.year === year);
+        const milestone = milestoneFor(year);
         if (milestone) {
           html += `<br/><br/><strong>${milestone.label}</strong><br/><span style="font-size:0.85em">${milestone.description}</span>`;
         }
@@ -315,7 +325,7 @@
       if (selectedMetric === 'stock') {
         return v >= 1000 ? `${(v / 1000).toFixed(1)}B` : `${v}M`;
       }
-      return v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`;
+      return v.toLocaleString();
     };
 
     // Legend items
@@ -391,13 +401,15 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class={titleIcon}></i>
-      Global {applianceLabel} {metricLabel} (2025 - 2050)
+      Global {applianceLabel} {metricLabel}, 162 countries (2025 to 2050)
     </div>
     {#if summary}
       <div class="chart-subtitle-row">
-        <span class="chart-subtitle">
-          From {summary.today} today to {summary.by2050} by 2050
-        </span>
+        {#if !isLoading}
+          <span class="chart-subtitle">
+            From {summary.today} in 2025 to {summary.by2050} by 2050
+          </span>
+        {/if}
         <span class="chart-highlight">
           <i class={summary.highlightIcon}></i>
           {summary.highlight}
@@ -412,6 +424,7 @@
       <button
         class="chart-pill"
         class:active={selectedAppliance === opt.key}
+        aria-pressed={selectedAppliance === opt.key}
         on:click={() => { selectedAppliance = opt.key; }}
       >
         {opt.label}
@@ -425,6 +438,7 @@
       <button
         class="chart-pill"
         class:active={selectedMetric === opt.key}
+        aria-pressed={selectedMetric === opt.key}
         on:click={() => { selectedMetric = opt.key; }}
       >
         {opt.label}
@@ -453,7 +467,7 @@
         <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
       </a>
       <span style="font-size: 0.65rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
-        v{CLASP_DATASET_VERSION} &middot; loaded {CLASP_LOADED_AT}
+        {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
       </span>
 
       <span class="source-credit-sep">·</span>
@@ -472,11 +486,11 @@
 
   <div class="chart-data-coverage">
     <span class="coverage-label">Data coverage:</span>
-    <span class="coverage-item"><strong>Stock (units) &amp; Energy (TWh)</strong> — CLASP Mepsy · Residential AC, Domestic Refrigerators, Ceiling Fans</span>
+    <span class="coverage-item"><strong>Stock (units) &amp; Energy (TWh)</strong>: CLASP Mepsy · Household AC, Household Refrigerators, Household Fans</span>
     <span class="coverage-sep">·</span>
-    <span class="coverage-item"><strong>Indirect emissions</strong> — CLASP Mepsy · all three appliances</span>
+    <span class="coverage-item"><strong>Indirect emissions</strong>: CLASP Mepsy · all three appliances</span>
     <span class="coverage-sep">·</span>
-    <span class="coverage-item"><strong>Direct emissions</strong> — GCI/HEAT · AC &amp; Refrigerators only (no refrigerant data for Fans)</span>
+    <span class="coverage-item"><strong>Direct emissions</strong>: GCI/HEAT · AC &amp; Refrigerators only (no refrigerant data for Fans)</span>
   </div>
 </div>
 

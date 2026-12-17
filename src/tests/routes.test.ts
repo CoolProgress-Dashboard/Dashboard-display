@@ -15,7 +15,7 @@ const route = (path: string) => readFileSync(resolve(DASHBOARD, path), 'utf-8');
 
 // ─── File existence ────────────────────────────────────────────────────────────
 describe('Dashboard route files exist', () => {
-  const PILLAR_ROUTES = ['overview', 'emissions', 'meps', 'kigali', 'access', 'policy'];
+  const PILLAR_ROUTES = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy', 'news', 'feedback'];
 
   it.each(PILLAR_ROUTES)('%s/+page.svelte exists', (pillar) => {
     expect(existsSync(resolve(DASHBOARD, pillar, '+page.svelte'))).toBe(true);
@@ -54,12 +54,19 @@ describe('Pillar route prop wiring', () => {
     expect(c).toContain('regions');
   });
 
-  it('meps passes mepsData, countries, acInverterShare', () => {
+  it('progress renders ProgressPillar', () => {
+    const c = route('progress/+page.svelte');
+    expect(c).toContain('ProgressPillar');
+  });
+
+  it('meps passes mepsData, countries, peakLoadData, mepsTimeline, mepsLevels', () => {
     const c = route('meps/+page.svelte');
     expect(c).toContain('MepsPillar');
     expect(c).toContain('mepsData');
     expect(c).toContain('countries');
-    expect(c).toContain('acInverterShare');
+    expect(c).toContain('peakLoadData');
+    expect(c).toContain('mepsTimeline');
+    expect(c).toContain('mepsLevels');
   });
 
   it('kigali passes kigaliData, countries, refrigerants', () => {

@@ -137,7 +137,7 @@ export const loadRefrigerantBankData = async (
   return safeFetch<import('./dashboard-types').RefrigerantBankRecord>(
     url, key, 'refrigerant_bank_data',
     'id,year,refrigerant,region,bank_tonnes',
-    'year=in.(2015,2020,2025,2030)'
+    '&year=in.(2015,2020,2025,2030)'
   );
 };
 
@@ -236,7 +236,7 @@ export const loadDashboardData = async (
     await Promise.all([
       safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),
       safeFetch<Pledge>(url, key, 'global_cooling_pledge', 'country_code,country_name,signatory'),
-      safeFetch<Kigali>(url, key, 'kip', 'country_code,kigali_party,group_type'),
+      safeFetch<Kigali>(url, key, 'kip', 'country_code,kigali_party,montreal_protocol_party,group_type'),
       safeFetch<Meps>(
         url,
         key,

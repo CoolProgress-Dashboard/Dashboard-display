@@ -31,14 +31,13 @@ export type ViewMetaMap = Record<string, ViewMetaEntry>;
 
 export const viewMetaV2: ViewMetaMap = {
 	overview: {
-		headline: 'Cooling drives ~7% of global emissions today \u2014 rising to 7.2 billion tonnes CO\u2082e by 2050 without action. Or we cut 73%.',
+		headline: 'Cooling drives about 7% of global greenhouse gas emissions. Without action that reaches 7.2 billion tonnes CO\u2082e a year by 2050.',
 		subhead: 'The CoolProgress Dashboard tracks whether the world is on the sustainable cooling pathway.',
 		insight:
-			'Today, cooling produces over 2,400 Mt CO\u2082e annually from AC, refrigerators, and fans combined. ' +
-			'Under business-as-usual, this reaches 7.2 billion tonnes CO\u2082e by 2050 (UNEP Global Cooling Watch 2025). ' +
-			'But with efficiency standards, the Kigali refrigerant phase-down, and grid decarbonization working together, ' +
-			'emissions can peak before 2035 and decline to 1,554 Mt by 2050 \u2014 a 73% reduction from BAU.',
-		entryStat: '2,401 Mt CO\u2082e today -- 73% reduction achievable by 2050',
+			'Cooling and refrigeration emitted about 4.1 Gt CO\u2082e in 2022 (UNEP Global Cooling Watch 2025). On current trends this almost doubles to 7.2 Gt a year by 2050. ' +
+			'A sustainable cooling pathway (passive cooling, efficient appliances and the Kigali phase-down) brings 2050 emissions 64% below business as usual, ' +
+			'or 97% below with rapid power-sector decarbonisation.',
+		entryStat: '4.1 Gt CO\u2082e in 2022; sustainable pathway 64% below business as usual by 2050 (UNEP Global Cooling Watch 2025)',
 		sources: [
 			{
 				name: 'HEAT GmbH',
@@ -59,14 +58,14 @@ export const viewMetaV2: ViewMetaMap = {
 	},
 
 	emissions: {
-		headline: 'Cooling emissions will triple by 2050 \u2014 unless we act now',
+		headline: 'Cooling emissions almost double by 2050 unless we act now',
 		subhead:
-			'AC alone will emit more than global aviation by 2035. Three interventions can cut 73% by mid-century.',
+			'From 4.1 Gt CO\u2082e in 2022 to 7.2 Gt a year by 2050 under business as usual. A sustainable pathway is 64% below that.',
 		insight:
-			'BAU 2050: 6,009 Mt CO\u2082e. DECARB 2050: 1,554 Mt. The three-layer approach \u2014 efficient appliances, ' +
-			'low-GWP refrigerants, and clean grids \u2014 achieves 4,455 Mt of annual savings by 2050. ' +
-			'Indirect emissions (electricity) account for 70% of the sector\'s impact. Direct emissions (refrigerant leaks) add the rest.',
-		entryStat: '6,009 Mt BAU vs 1,554 Mt DECARB by 2050 -- 73% reduction',
+			'The whole cooling sector emitted about 4.1 Gt CO\u2082e in 2022, about two thirds indirect (electricity) and one third direct (refrigerant leaks). ' +
+			'Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, ' +
+			'or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025).',
+		entryStat: '4.1 Gt (2022) to 7.2 Gt (2050, business as usual); sustainable pathway 64% below (UNEP Global Cooling Watch 2025)',
 		sources: [
 			{
 				name: 'HEAT GmbH',
@@ -86,13 +85,12 @@ export const viewMetaV2: ViewMetaMap = {
 	},
 
 	meps: {
-		headline: 'The 3x efficiency gap is the cheapest climate solution we are ignoring',
-		subhead: 'Best-in-class ACs are 3x more efficient than the worst on sale today. MEPS can close this gap.',
+		headline: 'The efficiency gap is one of the cheapest climate solutions we are ignoring',
+		subhead: 'The best ACs on sale are up to 5 times more efficient than the worst. Strong MEPS could save about 1,300 TWh a year by 2050.',
 		insight:
-			'If every country adopted MEPS at today\u2019s best-available-technology level, cooling energy demand drops 40\u201350% by 2050. ' +
-			'That is roughly India\u2019s entire electricity output. Yet millions of inefficient units enter markets with weak or no standards every year, ' +
-			'locking in excess energy consumption for 10\u201315 years.',
-		entryStat: '1,300 TWh per year -- potential savings from global MEPS harmonization (UNSDSN CEET, Energy Rating Labels 2024, based on CLASP Mepsy modelling)',
+			'If emerging and developing economies adopted MEPS at the U4E Model Regulation level, they would save about 1,300 TWh of electricity a year by 2050, ' +
+			'roughly two thirds of India\u2019s annual electricity output (UN SDSN CEET, Energy Rating Labels brief 2024, based on U4E Country Savings Assessments).',
+		entryStat: 'About 1,300 TWh a year by 2050: potential MEPS savings in emerging and developing economies (UN SDSN CEET, Energy Rating Labels brief 2024)',
 		sources: [
 			{
 				name: 'CLASP Policy Resource Center (CPRC)',
@@ -111,18 +109,18 @@ export const viewMetaV2: ViewMetaMap = {
 	},
 
 	kigali: {
-		headline: '175+ countries ratified Kigali. But ratification is not implementation.',
+		headline: '175 parties have ratified Kigali. But ratification is not implementation.',
 		subhead:
-			'The Kigali Amendment can prevent 0.5\u00B0C of warming \u2014 if commitments become refrigerant transitions on the ground.',
+			'Full implementation of the Kigali Amendment avoids up to 0.5\u00B0C of warming by 2100 (0.3 to 0.5\u00B0C), if commitments become refrigerant transitions on the ground.',
 		insight:
-			'175+ parties have ratified, covering 95% of global HFC consumption. Non-A5 countries must reach 15% of baseline by 2036. ' +
-			'The transition runs from high-GWP HFCs (R-410A: GWP 2,088) toward natural refrigerants (R-290 propane: GWP 3). ' +
+			'175 parties (174 countries plus the EU) have ratified. Non-A5 countries must reach 15% of baseline by 2036. ' +
+			'The transition runs from high-GWP HFCs (R-410A: GWP 2,088, IPCC AR4) toward natural refrigerants (R-290 propane: GWP 3). ' +
 			'China and India already manufacture R-290 split ACs at scale. The real test: manufacturing conversion, technician training, and F-gas recovery.',
-		entryStat: '175+ parties ratified -- 95% of global HFC consumption covered',
+		entryStat: '175 parties (174 countries plus the EU) have ratified Kigali',
 		sources: [
 			{
 				name: 'UNEP Ozone Secretariat',
-				url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016'
+				url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed'
 			},
 			{
 				name: 'MLF Project Database',
@@ -147,7 +145,7 @@ export const viewMetaV2: ViewMetaMap = {
 			'Urban poor (695M) and rural poor (309M) are most at risk. In Africa, only 5% of households own an AC. ' +
 			'40% of food production in Africa is lost post-harvest. Heat stress could reduce global working hours by 2.2% by 2030, equivalent to 80 million jobs. ' +
 			'Passive cooling, solar cold chains, and community centers can close the gap sustainably.',
-		entryStat: 'More than 1 billion people at high risk -- 420,000 deaths/year from spoiled food',
+		entryStat: 'More than 1 billion people at high risk; 420,000 deaths a year from unsafe food',
 		sources: [
 			{
 				name: 'SEforALL Chilling Prospects 2025',
@@ -166,7 +164,7 @@ export const viewMetaV2: ViewMetaMap = {
 			'71 nations signed the Global Cooling Pledge at COP28. 49 have MEPS, 37 include cooling in NDCs, 40 have building codes. ' +
 			'Yet fewer than 30% of NDCs explicitly mention cooling, and only ~20 countries have completed NCAPs. ' +
 			'The most effective NCAPs link directly to NDC targets with funded implementation timelines.',
-		entryStat: '71 GCP signatories -- <30% of NDCs mention cooling -- ~20 NCAPs completed',
+		entryStat: '76 Global Cooling Pledge countries (Oct 2026); of 72 reporting signatories, 50 include cooling in NDCs and 25 have NCAPs (Nov 2025)',
 		sources: [
 			{
 				name: 'Cool Coalition Pledge',

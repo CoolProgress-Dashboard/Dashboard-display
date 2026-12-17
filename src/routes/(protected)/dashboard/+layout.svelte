@@ -14,11 +14,27 @@
 
   export let data: LayoutData;
 
-  // Derive active pillar from URL: /dashboard/emissions → 'emissions'
-  $: currentView = $page.url.pathname.split('/').at(-1) ?? 'overview';
+  // Derive active view from URL: /dashboard/emissions -> 'emissions'.
+  // filter(Boolean) keeps a trailing slash (/dashboard/meps/) from breaking it.
+  $: currentView = $page.url.pathname.split('/').filter(Boolean).at(-1) ?? 'progress';
 
-  // Header is hidden for pillar views — each pillar has its own story card
-  const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy', 'overview', 'news', 'progress'];
+  // Views that render their own heading. The shared Header (and its h1) is
+  // only rendered for views not listed here and with a VIEW_META entry.
+  const PILLAR_VIEWS = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy', 'news', 'feedback'];
+
+  // Browser tab title per view
+  const VIEW_TITLES: Record<string, string> = {
+    progress: 'Progress',
+    overview: 'Strategic Summary',
+    emissions: 'Emissions',
+    meps: 'Product Efficiency',
+    kigali: 'Refrigerant Transition',
+    access: 'Access & Vulnerability',
+    policy: 'National Plans & Commitments',
+    news: 'Cool News',
+    feedback: 'Give Feedback',
+  };
+  $: pageTitle = VIEW_TITLES[currentView] ? `${VIEW_TITLES[currentView]} | CoolProgress` : 'CoolProgress: Global Cooling Dashboard';
 
   // Accent colour of the current page for the "On this page" bar
   const PAGE_COLORS: Record<string, string> = {
@@ -26,9 +42,8 @@
     kigali: '#0891b2', access: '#2D7D5A', policy: '#7c3aed',
   };
   $: pageColor = PAGE_COLORS[currentView] ?? '#0369a1';
-  $: headerVisible = !PILLAR_VIEWS.includes(currentView);
-
-  $: viewMeta = VIEW_META[currentView] ?? VIEW_META['overview'];
+  $: viewMeta = VIEW_META[currentView];
+  $: headerVisible = !PILLAR_VIEWS.includes(currentView) && !!viewMeta;
 
   onMount(() => {
     (window as any).__dashboardSetCountry = (code: string) => {
@@ -51,7 +66,7 @@
 </script>
 
 <svelte:head>
-  <title>CoolProgress: Global Cooling Dashboard</title>
+  <title>{pageTitle}</title>
   <link
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -67,15 +82,17 @@
     <main class="main-content">
       <BreakingNewsRibbon />
       <PageTopics color={pageColor} />
-      <Header
-        headline={viewMeta.headline}
-        subhead={viewMeta.subhead}
-        methodology={viewMeta.methodology ?? ''}
-        sources={viewMeta.sources}
-        visible={headerVisible}
-        showPillarInfo={false}
-        onPillarInfoClick={() => pillarModalOpen.set(true)}
-      />
+      {#if headerVisible && viewMeta}
+        <Header
+          headline={viewMeta.headline}
+          subhead={viewMeta.subhead}
+          methodology={viewMeta.methodology ?? ''}
+          sources={viewMeta.sources}
+          visible={headerVisible}
+          showPillarInfo={false}
+          onPillarInfoClick={() => pillarModalOpen.set(true)}
+        />
+      {/if}
       <slot />
     </main>
   </div>

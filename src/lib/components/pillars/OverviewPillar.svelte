@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { goto } from '$app/navigation';
   export let active: boolean = false;
   export let onNavigate: (pillar: string) => void = (pillar) => goto(`/dashboard/${pillar}`);
@@ -10,6 +11,7 @@
 
 <section id="view-overview" class="view-section" class:active>
   <div class="overview-single-col">
+    <PageLanding view="overview" />
 
     <!-- ═══ UNIFIED FLOWING NARRATIVE ═══ -->
     <div class="overview-flow">
@@ -18,7 +20,7 @@
       <div class="flow-hero">
         <div class="flow-hero-inner">
           <span class="flow-eyebrow">The Cooling Crisis</span>
-          <h1 class="flow-hero-headline">Cooling is one of the most significant yet overlooked drivers of climate change.</h1>
+          <h2 class="flow-hero-headline">Cooling is one of the most significant yet overlooked drivers of climate change.</h2>
           <p class="flow-hero-body">Cool Progress is a website designed to track how the world is addressing the climate impact of cooling, and where it still falls short.</p>
           <p class="flow-hero-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. The IEA expects an additional 3 billion room air conditioners to come online by 2050, with India and Indonesia seeing the largest growth.</p>
           <p class="flow-hero-body">Most of this equipment runs on electricity from fossil-fuel power plants and leaks refrigerants with a high global warming potential (GWP). Rising demand therefore stresses power grids, raises the risk of outages, and feeds a warming loop that drives yet more cooling demand. At the same time, more than 1 billion people still lack the cooling they need to stay safe.</p>
@@ -38,7 +40,7 @@
             <div class="flow-stat">
               <span class="flow-stat-num">1 billion+</span>
               <span class="flow-stat-label">people vulnerable to life-threatening heat without adequate cooling</span>
-              <span class="flow-stat-source"><a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforAll Chilling Prospects 2025</a></span>
+              <span class="flow-stat-source"><a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a></span>
             </div>
           </div>
 
@@ -63,7 +65,7 @@
             <div class="flow-ec-icon"><i class="fa-solid fa-wind"></i></div>
             <div>
               <h3 class="flow-ec-name">Direct Emissions</h3>
-              <p class="flow-ec-desc">Leakage of F-Gas refrigerants — such as HFCs — contained within cooling appliances, which can be up to 1,000× more warming than CO₂.</p>
+              <p class="flow-ec-desc">Leakage of F-gas refrigerants such as HFCs from cooling appliances. These gases can be up to thousands of times more warming than CO₂ (R-410A, the most common AC refrigerant, about 2,100 times over 100 years).</p>
             </div>
           </div>
         </div>
@@ -74,31 +76,31 @@
         <div class="flow-opp-top">
           <div class="flow-opp-left">
             <span class="flow-eyebrow">The Opportunity</span>
-            <h2 data-topic="The opportunity" class="flow-opp-title">By achieving sustainable cooling we can prevent up to <em>100 gigatons</em> of emissions by 2050.</h2>
+            <h2 data-topic="The opportunity" class="flow-opp-title">Super-efficient, climate-friendly room air conditioners alone could prevent up to <em>100 gigatons</em> of CO₂e by 2050.</h2>
           </div>
           <div class="flow-opp-right">
             <div class="flow-opp-stat">
-              <span class="flow-opp-num">100 GT</span>
-              <span class="flow-opp-numlab">CO₂e emissions prevented by 2050</span>
-              <a class="flow-opp-source" href="https://rmi.org/wp-content/uploads/2018/11/Global_Cooling_Challenge_Report_2018.pdf" target="_blank" rel="noopener noreferrer">Rocky Mountain Institute — Solving the Global Cooling Challenge (2018)</a>
+              <span class="flow-opp-num">Up to 100 Gt</span>
+              <span class="flow-opp-numlab">CO₂e avoided cumulatively to 2050 from super-efficient room ACs (RMI)</span>
+              <a class="flow-opp-source" href="https://rmi.org/wp-content/uploads/2018/11/Global_Cooling_Challenge_Report_2018.pdf" target="_blank" rel="noopener noreferrer">Rocky Mountain Institute, Solving the Global Cooling Challenge (2018)</a>
             </div>
           </div>
         </div>
-        <p class="flow-opp-body">If transitioning to energy-efficient technology and climate-friendly refrigerants, we can significantly:</p>
+        <p class="flow-opp-body">By moving to energy-efficient technology and climate-friendly refrigerants, we can:</p>
         <div class="flow-opp-benefits">
-          <div class="flow-opp-benefit"><i class="fa-solid fa-chart-line"></i><span>Cut cooling emissions by <strong>73%</strong> by 2050 through efficiency, refrigerant transition, and clean grids<a class="flow-benefit-src" href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a></span></div>
+          <div class="flow-opp-benefit"><i class="fa-solid fa-chart-line"></i><span>Cut 2050 cooling emissions by <strong>64%</strong> below business as usual through passive cooling, efficiency and refrigerant transition, or by <strong>97%</strong> with rapid power-sector decarbonisation<a class="flow-benefit-src" href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a></span></div>
 
           <div class="flow-opp-benefit"><i class="fa-solid fa-bolt-lightning"></i><span>Relieve grid stress and reduce the frequency of power outages</span></div>
           <div class="flow-opp-benefit"><i class="fa-solid fa-leaf"></i><span>Avoid the need for costly new power generation infrastructure</span></div>
-          <div class="flow-opp-benefit"><i class="fa-solid fa-snowflake"></i><span>Prevent <strong>0.5°C</strong> of warming this century by phasing down high-GWP refrigerants<a class="flow-benefit-src" href="https://ozone.unep.org/kigali-amendment-overview" target="_blank" rel="noopener noreferrer">UNEP — Kigali Amendment Overview</a></span></div>
+          <div class="flow-opp-benefit"><i class="fa-solid fa-snowflake"></i><span>Avoid <strong>up to 0.5°C</strong> of warming by 2100 by phasing down HFCs under the Kigali Amendment<a class="flow-benefit-src" href="https://ozone.unep.org/kigali-amendment-overview" target="_blank" rel="noopener noreferrer">UNEP, Kigali Amendment Overview</a></span></div>
           <div class="flow-opp-benefit"><i class="fa-solid fa-heart-pulse"></i><span>Protect public health by drastically reducing heat-related illnesses and deaths</span></div>
-          <div class="flow-opp-benefit"><i class="fa-solid fa-wheat-awn"></i><span>Secure food and medicine cold chains for the world's most vulnerable communities<a class="flow-benefit-src" href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforAll — Chilling Prospects 2025</a></span></div>
+          <div class="flow-opp-benefit"><i class="fa-solid fa-wheat-awn"></i><span>Secure food and medicine cold chains for the world's most vulnerable communities<a class="flow-benefit-src" href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL, Chilling Prospects 2025</a></span></div>
         </div>
       </div>
 
       <!-- 4 · FOUR PRIORITY AREAS — light grey, borderless wrapper -->
       <div class="flow-four">
-        <FourPillarFramework on:navigate={(e) => onNavigate(e.detail)} />
+        <FourPillarFramework />
       </div>
 
       <!-- 5 · BRIDGE — full-width two-col -->
@@ -117,7 +119,7 @@
             <span class="flow-eyebrow">The CoolProgress Dashboard</span>
             <h2 data-topic="Five pillars" class="flow-pillars-title">Track Progress Across Five Pillars</h2>
           </div>
-          <p class="flow-pillars-sub">Explore real-world data on where the world stands on emissions, efficiency, refrigerant transitions, access to cooling, and plans and commitments — and what needs to happen next.</p>
+          <p class="flow-pillars-sub">Explore real-world data on where the world stands on emissions, efficiency, refrigerant transitions, access to cooling, and plans and commitments, and what needs to happen next.</p>
         </div>
         <div class="dp-strip">
           <button class="dp-item" type="button" on:click={() => onNavigate('emissions')} style="--dp-color:#dc2626;--dp-bg:#fff5f5">
@@ -136,7 +138,7 @@
               <div class="dp-item-num">02</div>
             </div>
             <h3 class="dp-item-label">Product Efficiency</h3>
-            <p class="dp-item-desc">Monitor minimum energy performance standards (MEPS) adoption globally for room ACs, refrigerators, and fans — who has standards, how stringent, and where the biggest gaps remain.</p>
+            <p class="dp-item-desc">Monitor minimum energy performance standards (MEPS) adoption globally for household room ACs, refrigerators and fans: who has standards, how stringent they are, and where the biggest gaps remain.</p>
             <span class="dp-item-cta">Explore <i class="fa-solid fa-arrow-right"></i></span>
           </button>
           <div class="dp-divider"></div>
@@ -175,7 +177,7 @@
         <div class="flow-synergies">
           <div class="flow-syn-header">
             <i class="fa-solid fa-arrows-turn-to-dots"></i>
-            <span>Pillars work together — progress on one accelerates the others</span>
+            <span>Pillars work together: progress on one accelerates the others</span>
           </div>
           <div class="flow-syn-items">
             <div class="flow-syn-item">
@@ -193,7 +195,7 @@
                 <span class="flow-syn-plus">+</span>
                 <span class="flow-syn-pill" style="--sc:#0891b2">03</span>
               </div>
-              <p class="flow-syn-text">Kigali HFC phasedown tackles direct refrigerant emissions — the half that efficiency standards alone cannot address</p>
+              <p class="flow-syn-text">Kigali HFC phase-down tackles direct refrigerant emissions, about a third of today's cooling emissions, which efficiency standards alone cannot address</p>
             </div>
             <div class="flow-syn-divider"></div>
             <div class="flow-syn-item">
@@ -202,7 +204,7 @@
                 <span class="flow-syn-plus">+</span>
                 <span class="flow-syn-pill" style="--sc:#0891b2">03</span>
               </div>
-              <p class="flow-syn-text">Combining high-efficiency appliances with low-GWP refrigerants is the fastest route to a 73% emissions cut by 2050</p>
+              <p class="flow-syn-text">Combining high-efficiency appliances with low-GWP refrigerants is the fastest route to cutting 2050 cooling emissions by about two thirds (64% below business as usual, UNEP Global Cooling Watch 2025)</p>
             </div>
             <div class="flow-syn-divider"></div>
             <div class="flow-syn-item">
@@ -211,7 +213,7 @@
                 <span class="flow-syn-plus">+</span>
                 <span class="flow-syn-pill" style="--sc:#7c3aed">05</span>
               </div>
-              <p class="flow-syn-text">Countries with cooling in their NDCs are more likely to invest in access for the most heat-vulnerable populations</p>
+              <p class="flow-syn-text">Putting cooling into NDCs and national plans gives governments a framework to direct policy and finance towards access for the most heat-vulnerable populations</p>
             </div>
           </div>
         </div>

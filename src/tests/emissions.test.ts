@@ -48,16 +48,16 @@ describe('EmissionsPillar — data loading fix (HEAT map + country click)', () =
     expect(source).toContain('subcoolData      = subcool');
   });
 
-  it('assigns regionsData from the regions prop when claspEnergy is provided', () => {
-    expect(source).toContain('regionsData      = regions');
+  it('assigns regionsData and countriesData from layout props before the map renders', () => {
+    // Regions and countries are small tables and always come from the layout,
+    // independent of whether the heavy CLASP data was passed in.
+    const assignAt = source.indexOf('regionsData   = regions');
+    expect(assignAt).toBeGreaterThan(-1);
+    expect(source).toContain('countriesData = countries');
+    expect(assignAt).toBeLessThan(source.indexOf('await initEmissionsMap('));
   });
 
-  it('assigns countriesData from the countries prop when claspEnergy is provided', () => {
-    expect(source).toContain('countriesData    = countries');
-  });
-
-  it('all four data assignments are inside the claspEnergy.length > 0 branch', () => {
-    // Find the branch block
+  it('uses the claspEnergy and subcool props when claspEnergy is provided', () => {
     const branchStart = source.indexOf('if (claspEnergy.length > 0)');
     const branchEnd   = source.indexOf('} else {', branchStart);
     expect(branchStart).toBeGreaterThan(-1);
@@ -65,19 +65,14 @@ describe('EmissionsPillar — data loading fix (HEAT map + country click)', () =
     const branch = source.slice(branchStart, branchEnd);
     expect(branch).toContain('localClaspEnergy = claspEnergy');
     expect(branch).toContain('subcoolData');
-    expect(branch).toContain('regionsData');
-    expect(branch).toContain('countriesData');
   });
 
-  it('also assigns data in the API fallback branch', () => {
-    // The else branch should still set all four from dashData
+  it('falls back to loadEmissionsHeavyData otherwise', () => {
     const elseStart = source.indexOf('} else {', source.indexOf('if (claspEnergy.length > 0)'));
-    const elseEnd   = source.indexOf('} catch (err)', elseStart);
-    const elseBranch = source.slice(elseStart, elseEnd);
-    expect(elseBranch).toContain('dashData.claspEnergy');
-    expect(elseBranch).toContain('dashData.subcool');
-    expect(elseBranch).toContain('dashData.regions');
-    expect(elseBranch).toContain('dashData.countries');
+    const elseBranch = source.slice(elseStart, elseStart + 600);
+    expect(elseBranch).toContain('loadEmissionsHeavyData');
+    expect(elseBranch).toContain('heavyData.claspEnergy');
+    expect(elseBranch).toContain('heavyData.subcool');
   });
 });
 

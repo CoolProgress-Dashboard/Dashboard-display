@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-  <title>Methodology: Cooling Share of Peak Load | CoolProgress</title>
+  <title>Cooling Share of Peak Load: Methodology | CoolProgress</title>
   <meta name="description" content="Methodology and data sources for the 'Cooling as a Share of Peak Electricity Load' chart in the CoolProgress Product Efficiency (MEPS) pillar." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
@@ -13,7 +13,7 @@
 
   <header class="meth-header">
     <div class="nav-row">
-      <a href="/dashboard/meps" class="back-link pillar-link" on:click|preventDefault={() => { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard/meps'; } }}><i class="fa-solid fa-arrow-left"></i> Back to Product Efficiency</a>
+      <a href="/dashboard/meps" class="back-link pillar-link"><i class="fa-solid fa-arrow-left"></i> Back to Product Efficiency</a>
     </div>
     <div class="meth-eyebrow">Product Efficiency Pillar · Grid Impact</div>
     <h1>Cooling as a Share of Peak Electricity Load</h1>
@@ -22,7 +22,7 @@
       displayed in the MEPS pillar of the CoolProgress Dashboard.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-shield-check"></i> Data vintage: IEA 2018 &middot; Last reviewed: April 2026
+      <i class="fa-solid fa-circle-check"></i> Data vintage: mainly IEA 2018; see the table for non-IEA values &middot; Last reviewed: December 2026
     </div>
   </header>
 
@@ -47,7 +47,7 @@
     <p>
       The chart contextualises why energy efficiency in cooling appliances matters beyond
       individual electricity bills. As cooling demand grows, it imposes increasingly large
-      <strong>peak electricity loads</strong> on national grids — triggering investment in
+      <strong>peak electricity loads</strong> on national grids, triggering investment in
       expensive peaking plant capacity that may only run a few hundred hours per year, and
       increasing curtailment of renewable energy during off-peak periods.
     </p>
@@ -62,8 +62,7 @@
       <div>
         <strong>Key message:</strong> In the fastest-growing markets (India, Indonesia), the
         share of cooling in peak electricity demand is projected to grow by more than
-        30 percentage points by 2050 — from a single-digit baseline to nearly half of total
-        peak load. Efficient appliances are one of the fastest levers to prevent grid stress.
+        30 percentage points, from about 7 to 10% today to over 40% of peak load by 2050. Efficient appliances are one of the fastest levers to prevent grid stress.
       </div>
     </div>
   </section>
@@ -72,7 +71,7 @@
   <section class="meth-section" id="appliances">
     <h2><i class="fa-solid fa-snowflake"></i> Appliance Scope</h2>
     <p>
-      This chart covers <strong>space cooling only</strong> — meaning air conditioners.
+      This chart covers <strong>space cooling only</strong>, meaning air conditioners.
       It does not include domestic refrigeration (fridges/freezers) or fans, even though
       those appliances are tracked separately elsewhere in the CoolProgress Dashboard.
     </p>
@@ -125,7 +124,7 @@
       <p>
         This indicator measures, as a percentage, the fraction of a country's
         <strong>maximum electricity system demand</strong> (peak load) that is attributable
-        to space cooling appliances — primarily air conditioners — at the moment of peak
+        to space cooling appliances (primarily air conditioners) at the moment of peak
         demand. Peak demand typically occurs on the hottest afternoon of the year, when
         cooling and other loads coincide.
       </p>
@@ -142,7 +141,7 @@
       <p>
         This is a <em>coincidence</em> metric, not an annual energy share. It reflects
         the worst-case grid stress from cooling, which is the figure relevant to capacity
-        planning and reliability — not the year-average electricity consumed by ACs.
+        planning and reliability, not the year-average electricity consumed by ACs.
       </p>
     </div>
 
@@ -150,7 +149,7 @@
       <h3>Two time points shown in the chart</h3>
       <div class="two-col">
         <div class="def-card def-green">
-          <div class="def-label">Baseline (2016–2018)</div>
+          <div class="def-label">Baseline (2016; China 2017)</div>
           <p>
             Observed or estimated values from the IEA Future of Cooling (2018) report,
             reflecting conditions at the time of publication. Baseline years vary slightly
@@ -160,10 +159,9 @@
         <div class="def-card def-orange">
           <div class="def-label">Projected (2050)</div>
           <p>
-            IEA cooling scenario projections assuming continued AC stock growth under a
-            business-as-usual trajectory with no additional efficiency policy intervention
-            beyond what was in place in 2018. This represents the upper-bound grid stress
-            scenario.
+            IEA Baseline Scenario projections, which include policies in place or announced
+            by 2018 and modest efficiency gains; the IEA Efficient Cooling Scenario shows much
+            lower peaks.
           </p>
         </div>
       </div>
@@ -175,7 +173,7 @@
     <h2><i class="fa-solid fa-calculator"></i> How Values Were Calculated</h2>
 
     <div class="meth-subsection">
-      <h3>Step 1 — Estimating peak cooling load (GW)</h3>
+      <h3>Step 1: Estimating peak cooling load (GW)</h3>
       <p>
         The IEA estimated each country's cooling load at system peak by combining three
         inputs from national energy statistics and appliance surveys:
@@ -192,9 +190,10 @@
         <div class="step-card">
           <div class="step-num">B</div>
           <div>
-            <strong>Average cooling capacity</strong>
-            <p>Rated output per unit in kW, derived from market sales data and installed
-            stock surveys. Varies by country due to differences in dominant unit size.</p>
+            <strong>Average electrical input power</strong>
+            <p>Electricity drawn per unit in kW while running (cooling output divided by
+            efficiency), derived from market sales data and installed stock surveys. Varies by
+            country with dominant unit size and efficiency.</p>
           </div>
         </div>
         <div class="step-card">
@@ -212,7 +211,7 @@
         <div class="formula">
           Cooling GW = <span class="f-num">Stock (units)</span>
           <span class="f-op">&times;</span>
-          <span class="f-num">Avg capacity (kW/unit)</span>
+          <span class="f-num">Avg electrical input (kW/unit)</span>
           <span class="f-op">&times;</span>
           <span class="f-num">Coincidence factor</span>
           <span class="f-op">&times; 10<sup>&minus;6</sup></span>
@@ -221,7 +220,7 @@
     </div>
 
     <div class="meth-subsection">
-      <h3>Step 2 — Total system peak demand (GW)</h3>
+      <h3>Step 2: Total system peak demand (GW)</h3>
       <p>
         Total system peak was taken from national grid operator statistics and IEA
         electricity supply data. These are the reported maximum instantaneous demand
@@ -231,9 +230,9 @@
     </div>
 
     <div class="meth-subsection">
-      <h3>Step 3 — Projecting to 2050</h3>
+      <h3>Step 3: Projecting to 2050</h3>
       <p>
-        The IEA 2050 "Cooling Scenario" projects peak load share forward by modelling growth
+        The IEA 2050 Baseline Scenario projects peak load share forward by modelling growth
         in all three components. The key drivers are:
       </p>
       <ul class="calc-list">
@@ -244,10 +243,10 @@
           show the steepest stock growth curves.
         </li>
         <li>
-          <strong>No efficiency improvement assumed:</strong> The scenario holds average
-          unit efficiency constant at the baseline level. This is a deliberate assumption
-          to isolate the scale of the challenge — it represents what happens without MEPS
-          or labelling programmes. It is not a forecast of likely outcomes.
+          <strong>Modest efficiency gains:</strong> The Baseline Scenario includes policies in
+          place or announced by 2018 and rising average AC efficiency. The IEA Efficient
+          Cooling Scenario, which assumes much stronger MEPS and labelling, shows much lower
+          peaks. Neither is a forecast of likely outcomes.
         </li>
         <li>
           <strong>Total system peak growth:</strong> Modelled from IEA's broader electricity
@@ -286,14 +285,15 @@
       <a class="source-item" href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">
         <div class="source-num src-iea">1</div>
         <div class="source-meta">
-          <strong>IEA — The Future of Cooling (2018)</strong>
+          <strong>IEA: The Future of Cooling (2018)</strong>
           <span class="source-org">International Energy Agency · May 2018</span>
           <p>
-            The sole primary source for all baseline and projected values in the chart.
-            Chapters 2 and 3 of the report model peak load shares for major cooling markets
-            under both a baseline and a dedicated "Cooling Scenario" through 2050. Every
-            country data point — baseline percentage, projected percentage, and the
-            underlying stock and coincidence factor estimates — derives from this publication.
+            The primary source for most values in the chart. Chapters 2 and 3 of the report
+            model peak load shares for major cooling markets under a Baseline Scenario and an
+            Efficient Cooling Scenario through 2050; the 2050 values shown are the Baseline.
+            Exceptions are marked in the table: Saudi Arabia and Nigeria are not in the IEA
+            peak-load figures, and the Indonesia, Brazil and Mexico values were cross-checked
+            against Clean Cooling Collaborative figures.
           </p>
           <span class="source-url">https://www.iea.org/reports/the-future-of-cooling</span>
         </div>
@@ -303,14 +303,14 @@
       <a class="source-item" href="https://www.iea.org/data-and-statistics/charts/share-of-cooling-in-electricity-system-peak-loads-in-selected-countries-region-baseline-and-cooling-scenario" target="_blank" rel="noopener noreferrer">
         <div class="source-num src-iea">2</div>
         <div class="source-meta">
-          <strong>IEA — Share of Cooling in Peak Loads (interactive chart)</strong>
+          <strong>IEA: Share of Cooling in Peak Loads (interactive chart)</strong>
           <span class="source-org">International Energy Agency · Data & Statistics</span>
           <p>
             IEA's own interactive visualisation of the same indicator, published alongside
             the Future of Cooling report. Used to confirm the global average reference
             line value (14%, 2016) and the ordering of countries by projected share.
           </p>
-          <span class="source-url">https://www.iea.org/data-and-statistics/charts/share-of-cooling-in-electricity-system-peak-loads...</span>
+          <span class="source-url">https://www.iea.org/data-and-statistics/charts/share-of-cooling-in-electricity-system-peak-loads-in-selected-countries-region-baseline-and-cooling-scenario</span>
         </div>
         <span class="source-ext">↗</span>
       </a>
@@ -318,14 +318,14 @@
       <a class="source-item" href="https://www.iea.org/news/electricity-demand-is-surging-across-the-middle-east-and-north-africa-driven-by-cooling-and-desalination-needs" target="_blank" rel="noopener noreferrer">
         <div class="source-num src-mena">3</div>
         <div class="source-meta">
-          <strong>IEA — Electricity Demand Surging in MENA</strong>
+          <strong>IEA: Electricity Demand Surging in MENA</strong>
           <span class="source-org">International Energy Agency · News article</span>
           <p>
-            Supporting source for the Middle East regional average entry. Confirms that
-            approximately 40% of projected electricity demand increase in the MENA region
-            is attributable to cooling — consistent with the 40% baseline used in the chart.
+            Background on cooling-driven electricity demand growth in the Middle East and
+            North Africa. It describes growth in demand, not the share of today's peak load,
+            so it is context only and not the source of any value in the chart.
           </p>
-          <span class="source-url">https://www.iea.org/news/electricity-demand-is-surging-across-the-middle-east-and-north-africa</span>
+          <span class="source-url">https://www.iea.org/news/electricity-demand-is-surging-across-the-middle-east-and-north-africa-driven-by-cooling-and-desalination-needs</span>
         </div>
         <span class="source-ext">↗</span>
       </a>
@@ -338,8 +338,8 @@
     <h2><i class="fa-solid fa-table"></i> Country Data & Source Mapping</h2>
     <p>
       All values are percentages of peak electricity load. The table marks how each value
-      was obtained — whether directly quoted from IEA text, read from the IEA chart, or
-      rounded from a cross-check figure.
+      was obtained: directly quoted from IEA text, read from the IEA chart, rounded from a
+      cross-check figure, or a non-IEA estimate.
     </p>
 
     <!-- Legend -->
@@ -378,17 +378,17 @@
             <td class="num">2016</td>
             <td class="num">
               50%
-              <span class="origin-tag tag-chart" title="Lower bound of the 50–70% range cited in IEA and Saudi energy literature">chart</span>
+              <span class="origin-tag tag-chart" title="Non-IEA estimate: lower bound of a 50 to 70% share of total electricity demand (PMC/ASME literature), not of peak load">estimate</span>
             </td>
             <td class="num">
               60%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
+              <span class="origin-tag tag-chart" title="Non-IEA estimate: Saudi Arabia is not in the IEA 2050 peak-load figure">estimate</span>
             </td>
             <td class="num growth-low">
               +10
-              <span class="origin-tag tag-derived" title="Calculated: 60 − 50">calc</span>
+              <span class="origin-tag tag-derived" title="Calculated: 60 minus 50">calc</span>
             </td>
-            <td>Baseline is lower bound of IEA/Saudi literature range of 50–70%</td>
+            <td>Non-IEA estimate. Saudi Arabia is not in the IEA peak-load figures; the IEA gives about 70% of total demand, and 50% or more of peak for Middle East countries with year-round cooling</td>
           </tr>
 
           <!-- Middle East: both values from IEA chart -->
@@ -397,7 +397,7 @@
             <td class="num">2016</td>
             <td class="num">
               40%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart; corroborated by IEA MENA article">chart</span>
+              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
             </td>
             <td class="num">
               50%
@@ -407,7 +407,7 @@
               +10
               <span class="origin-tag tag-derived" title="Calculated: 50 − 40">calc</span>
             </td>
-            <td>Regional average; corroborated by IEA MENA electricity analysis</td>
+            <td>Regional average from the IEA Future of Cooling chart</td>
           </tr>
 
           <!-- India: both values directly quoted from IEA text -->
@@ -524,23 +524,23 @@
             <td>Projected value cross-checked at 24.3%; rounded to 24%</td>
           </tr>
 
-          <!-- Nigeria: both from IEA chart -->
+          <!-- Nigeria: not in the IEA peak-load figures -->
           <tr>
             <td class="bold">Nigeria</td>
             <td class="num">2016</td>
             <td class="num">
               3%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
+              <span class="origin-tag tag-chart" title="Non-IEA estimate: Nigeria is not in the IEA peak-load figures">estimate</span>
             </td>
             <td class="num">
               22%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
+              <span class="origin-tag tag-chart" title="Non-IEA estimate: Nigeria is not in the IEA peak-load figures">estimate</span>
             </td>
             <td class="num growth-mid">
               +19
               <span class="origin-tag tag-derived" title="Calculated: 22 − 3">calc</span>
             </td>
-            <td>Very low AC penetration baseline; among the highest projected growth rates</td>
+            <td>Non-IEA estimate (Nigeria is not in the IEA peak-load figures). Very low AC penetration baseline</td>
           </tr>
 
           <!-- Global average: directly quoted -->
@@ -551,9 +551,9 @@
               14%
               <span class="origin-tag tag-quote" title='IEA: "space cooling accounted for 14% of peak demand in 2016"'>quote</span>
             </td>
-            <td class="num">—</td>
-            <td class="num">—</td>
-            <td>Reference line only — directly quoted from IEA Future of Cooling</td>
+            <td class="num">n/a</td>
+            <td class="num">n/a</td>
+            <td>Reference line only, directly quoted from IEA Future of Cooling</td>
           </tr>
 
         </tbody>
@@ -562,8 +562,8 @@
 
     <p class="table-note-text">
       <strong>On "rounded" values:</strong> Indonesia, Brazil, and Mexico projected values
-      were cross-checked against a secondary dataset that reported one decimal place
-      (40.7%, 30.8%, 24.3%). These were rounded to whole numbers for display consistency.
+      were cross-checked against Clean Cooling Collaborative figures reported to one decimal
+      place (40.7%, 30.8%, 24.3%). These were rounded to whole numbers for display consistency.
       The underlying IEA model is the primary source; the cross-check served as
       confirmation only.
     </p>
@@ -573,24 +573,25 @@
   <section class="meth-section" id="selection">
     <h2><i class="fa-solid fa-earth-americas"></i> Country Selection Rationale</h2>
     <p>
-      The nine countries and one regional aggregate were selected to represent the full
+      The chart table covers eight countries and one regional aggregate (the live chart may
+      also show Japan, for which only the IEA 2016 value is available). They were selected to represent the full
       spectrum of cooling contexts relevant to global climate and development policy,
       following the country focus of the IEA Future of Cooling (2018):
     </p>
     <ul class="selection-list">
       <li>
-        <strong>Already-high baseline markets</strong> (Saudi Arabia, Middle East avg, USA) —
+        <strong>Already-high baseline markets</strong> (Saudi Arabia, Middle East avg, USA):
         illustrate the grid stress that persists even in markets with mature AC penetration,
         and where total system peak growth is the primary driver going forward.
       </li>
       <li>
-        <strong>Fast-growing emerging markets</strong> (India, Indonesia, Brazil, China, Mexico) —
+        <strong>Fast-growing emerging markets</strong> (India, Indonesia, Brazil, China, Mexico):
         represent the bulk of future AC stock growth where rising incomes and urbanisation
         are rapidly expanding cooling demand, and where MEPS policy has the highest
         marginal impact on peak load.
       </li>
       <li>
-        <strong>Low-penetration high-risk market</strong> (Nigeria) — represents Sub-Saharan
+        <strong>Low-penetration high-risk market</strong> (Nigeria): represents Sub-Saharan
         Africa, where cooling access is low today but grid infrastructure is fragile,
         making efficient-from-day-one appliance standards especially important.
       </li>
@@ -604,28 +605,28 @@
     <div class="limitations-list">
       <div class="limitation">
         <strong>Data vintage (2018):</strong>
-        All values originate from the IEA Future of Cooling report published in May 2018.
-        Baseline electricity and cooling demand figures reflect 2016–2017 conditions.
+        Most values come from the IEA Future of Cooling report published in May 2018 (exceptions
+        are marked in the table). Baseline figures reflect 2016 conditions (China 2017).
         Significant AC market growth has occurred since, particularly in India, China,
         and Southeast Asia. Updated IEA projections should be incorporated if published.
       </div>
       <div class="limitation">
         <strong>Business-as-usual projection basis:</strong>
-        The 2050 projected values assume no additional efficiency policy intervention beyond
-        what existed at the time of the IEA report. They do not reflect MEPS improvements
-        adopted since 2018. The chart therefore quantifies the <em>challenge</em>, not the
+        The 2050 projected values are the IEA Baseline Scenario: policies in place or announced
+        by 2018 and modest efficiency gains. They do not reflect MEPS improvements adopted
+        since 2018. The chart therefore quantifies the <em>challenge</em>, not the
         current trajectory.
       </div>
       <div class="limitation">
         <strong>Mixed baseline years:</strong>
         China's baseline year is 2017; all other countries use 2016. This minor inconsistency
-        reflects the underlying IEA source data and is noted in the chart tooltip.
+        reflects the underlying IEA source data.
       </div>
       <div class="limitation">
         <strong>Regional aggregate (Middle East):</strong>
         The "Middle East (avg)" entry is a regional average, not a single country. Constituent
-        country values vary significantly across the MENA region. It is included because the
-        IEA 2018 report did not disaggregate individual MENA country figures.
+        country values vary significantly across the region. It is the regional value shown
+        in the IEA 2018 peak-load figure.
       </div>
       <div class="limitation">
         <strong>Peak vs. average load:</strong>
@@ -636,8 +637,8 @@
       </div>
       <div class="limitation">
         <strong>Coincidence factor uncertainty:</strong>
-        The coincidence factor — what fraction of installed ACs run simultaneously at
-        system peak — is the least certain input in the IEA model and varies with climate,
+        The coincidence factor (what fraction of installed ACs run simultaneously at
+        system peak) is the least certain input in the IEA model and varies with climate,
         building type, and consumer behaviour. Country-level estimates are not individually
         disclosed in the published report.
       </div>
@@ -648,9 +649,9 @@
     <p>
       <strong>CoolProgress</strong> is developed by
       <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
-      in partnership with CLASP, IEA, SEforALL, UNEP, GIZ Proklima, and Cool Coalition.
+      using published data from the sources cited on this page.
     </p>
-    <p class="meth-version">Chart methodology v1.2 &middot; April 2026</p>
+    <p class="meth-version">Chart methodology v1.3 &middot; December 2026</p>
   </footer>
 
 </div>

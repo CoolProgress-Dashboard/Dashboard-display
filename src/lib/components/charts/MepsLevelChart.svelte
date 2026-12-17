@@ -176,8 +176,12 @@
       const color = getCountryColor(code);
       const name = getCountryName(code);
 
-      const historicalPoints = data.filter((d: any) => !d.is_projected);
-      const projectedPoints = data.filter((d: any) => d.is_projected);
+      // Regionally approved standards (SADC, EAC) are not national law yet
+      // (only Mauritius enforces nationally), so draw them dashed like other
+      // not-yet-effective points (ME-38).
+      const isRegionalOnly = (d: any) => String(d.status ?? '').includes('regional_approved');
+      const historicalPoints = data.filter((d: any) => !d.is_projected && !isRegionalOnly(d));
+      const projectedPoints = data.filter((d: any) => d.is_projected || isRegionalOnly(d));
 
       // Points converted from a full-load metric (fixed-speed EER approximation)
       // or estimated from an unpublished baseline get a hollow marker so they
@@ -287,6 +291,11 @@
           const point = Array.isArray(params.data) ? params.data : params.data?.value;
           if (!point || !Array.isArray(point)) return '';
           const [year, val] = point;
+          // Reference lines are flat two-point series spanning the axis; their
+          // tooltip must not show the axis start year as if it were a date.
+          if (refLines.some(l => l.label === params.seriesName)) {
+            return `<strong>${params.seriesName}</strong><br/>Reference level, not a national standard`;
+          }
           const seriesName = params.seriesName.replace(' (projected)', '');
           const isProjected = params.seriesName.includes('projected');
 
@@ -298,7 +307,9 @@
             : undefined;
           const e = entry as any;
 
-          const statusTag = e?.status?.includes('endorsed')
+          const statusTag = e?.status?.includes('regional_approved')
+            ? 'regionally approved, not yet national law (only Mauritius enforces nationally)'
+            : e?.status?.includes('endorsed')
             ? 'endorsed regional target, not in-force MEPS'
             : e?.status?.includes('estimated')
               ? 'estimated, thresholds not yet published'
@@ -477,7 +488,7 @@
     </div>
     <span class="chart-subtitle">
       {#if selectedAppliance === 'AC'}
-        National metrics converted to ISO 16358-1 CSPF equivalents (Park et al. 2020), source-verified July 2026
+        National MEPS converted to approximate ISO 16358-1 CSPF (mainly Park et al. 2020; see methodology). Hollow markers = approximations or estimates.
       {:else if selectedAppliance === 'Refrigerator'}
         Index relative to the U4E/SADC reference line (lower = more stringent). Only jurisdictions regulating on an index metric are shown
       {:else}
@@ -542,7 +553,7 @@
         <span class="meps-legend-line solid"></span> Currently Effective
       </span>
       <span class="meps-legend-item">
-        <span class="meps-legend-line dashed"></span> Adopted — future effective date
+        <span class="meps-legend-line dashed"></span> Adopted, future effective date, or regionally approved only
       </span>
       {#if selectedAppliance === 'AC'}
         <span class="meps-legend-item">

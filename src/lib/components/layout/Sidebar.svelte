@@ -8,7 +8,14 @@
   export let countries: Country[] = [];
 
   // Active view comes from the URL
-  $: activeView = $page.url.pathname.split('/').at(-1) ?? 'overview';
+  // filter(Boolean) so a trailing slash (/dashboard/meps/) still marks the right item
+  $: activeView = $page.url.pathname.split('/').filter(Boolean).at(-1) ?? 'progress';
+  // Feedback link carries the page the user came from (FB-02)
+  const FEEDBACK_SOURCES = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy', 'news'];
+  $: feedbackFrom = activeView === 'feedback'
+    ? ($page.url.searchParams.get('from') ?? '')
+    : (FEEDBACK_SOURCES.includes(activeView) ? activeView : '');
+  $: feedbackHref = feedbackFrom ? `/dashboard/feedback?from=${encodeURIComponent(feedbackFrom)}` : '/dashboard/feedback';
   $: selectedCountry = $page.url.searchParams.get('country') ?? '';
 
   function handleCountryChange(e: Event) {
@@ -74,7 +81,7 @@
 
   <div class="nav-section nav-section-partners">
     <a
-      href="/dashboard/feedback"
+      href={feedbackHref}
       class="nav-btn nav-item nav-item-feedback"
       class:active={activeView === 'feedback'}
       data-view="feedback"
@@ -84,7 +91,7 @@
     </a>
   </div>
 
-  <!-- Cool News — fixed widget pinned to the bottom of the left pane; hidden on the news page itself -->
+  <!-- Cool News: fixed widget pinned to the bottom of the left pane; hidden on the news page itself -->
   {#if activeView !== 'news'}
     <a
       href="/dashboard/news"
@@ -135,7 +142,7 @@
     --nav-bg: #1a6b5a12;
   }
 
-  /* Cool News — fixed light widget pinned to the bottom of the left pane */
+  /* Cool News: fixed light widget pinned to the bottom of the left pane */
   .cool-news-widget {
     margin: auto 0.75rem 0.9rem;
     display: block;

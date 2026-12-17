@@ -1,16 +1,16 @@
 <script lang="ts">
-  // Methodology index — publicly accessible
+  // Methodology index: publicly accessible
 </script>
 
 <svelte:head>
-  <title>Methodology | CoolProgress Dashboard</title>
-  <meta name="description" content="Chart methodology documentation for the CoolProgress Dashboard — MEPS Stringency, Appliance Growth, and Peak Electricity Load." />
+  <title>Methodology | CoolProgress</title>
+  <meta name="description" content="Chart methodology documentation for the CoolProgress Dashboard: Progress, MEPS Stringency, Appliance Growth, Emissions Map and Peak Electricity Load." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
 
 <div class="methodology-index">
   <div class="nav-row">
-    <a href="/dashboard/overview" class="back-link" on:click|preventDefault={() => { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard/overview'; } }}>
+    <a href="/dashboard/progress" class="back-link">
       <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
     </a>
   </div>
@@ -23,6 +23,18 @@
   </header>
 
   <div class="chart-cards">
+
+    <a href="/methodology/progress" class="chart-card">
+      <div class="card-icon" style="background: rgba(21,128,61,0.1); color: #15803d;">
+        <i class="fa-solid fa-gauge-high"></i>
+      </div>
+      <div class="card-body">
+        <div class="card-eyebrow">Progress</div>
+        <h2>Inverter Share and Refrigerant GWP</h2>
+        <p>JRAIA household split AC data, demand weighting, AR6 GWP mapping, and what the global figures do and do not cover.</p>
+        <span class="card-link">Read methodology <i class="fa-solid fa-arrow-right"></i></span>
+      </div>
+    </a>
 
     <a href="/methodology/meps-stringency" class="chart-card">
       <div class="card-icon" style="background: rgba(61,107,107,0.1); color: #3D6B6B;">
@@ -78,7 +90,7 @@
     <p>
       <strong>CoolProgress</strong> is developed by
       <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
-      in partnership with CLASP, IEA, UNEP U4E, and GIZ Proklima.
+      using published data from the sources cited on each page.
     </p>
   </footer>
 </div>

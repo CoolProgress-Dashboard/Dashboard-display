@@ -1,18 +1,12 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import { VIEW_META } from '$lib/components/shared/config';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
-  import { pillarContent } from '$lib/data/pillar-content';
   import { partners, globalCoolingPledge } from '$lib/data/partner-data';
-  import PillarHeader from '$lib/components/shared/PillarHeader.svelte';
-  import PillarInsight from '$lib/components/shared/PillarInsight.svelte';
-  import FurtherReading from '$lib/components/shared/FurtherReading.svelte';
-  import {
-    ACCESS_ALL_YEARS
-  } from '$lib/components/shared/config';
+  import { ACCESS_ALL_YEARS } from '$lib/components/shared/config';
   import type { AccessRecord, AccessForecastRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
-  import { SEQ, CAT, CHROME, NO_DATA, rgba } from '$lib/components/shared/colors';
+  import { NO_DATA } from '$lib/components/shared/colors';
 
   // -------------------------------------------------------
   // Props
@@ -28,9 +22,15 @@
   /** SEforALL country-level high-risk % data (data.accessCountryPct) */
   export let accessCountryPct: AccessCountryPct[] = [];
 
-  // PCT lookup keyed by country_code — rebuilt reactively whenever prop changes
+  // High-risk share keyed by country_code, rebuilt reactively whenever prop changes.
+  // Only countries with a value are included, so a true 0% (e.g. Bhutan) is kept
+  // distinct from "no data" (countries outside the SEforALL 77).
   let pctLookup: Record<string, number> = {};
-  $: pctLookup = Object.fromEntries(accessCountryPct.map(r => [r.country_code, r.pct_at_risk ?? 0]));
+  $: pctLookup = Object.fromEntries(
+    accessCountryPct
+      .filter(r => r.pct_at_risk != null && !isNaN(Number(r.pct_at_risk)))
+      .map(r => [r.country_code, Number(r.pct_at_risk)])
+  );
 
   // Exposed apply function — assigned after D3 init so reactive block can call it
   let _applyCountry: ((code: string | null) => void) | null = null;
@@ -44,29 +44,26 @@
   // -------------------------------------------------------
   // Static config / story content
   // -------------------------------------------------------
-  const meta = VIEW_META.access;
-  const accessContent = pillarContent.access;
-
   const accessStats = [
     {
       value: '1B+',
-      label: 'people at high risk of inadequate cooling',
-      context: 'Just over 1 billion people are at high risk of a lack of access to crucial cooling solutions across 77 countries analyzed. Source: SEforALL Chilling Prospects 2025.'
+      label: 'people at high risk from lack of cooling (2024, 77 countries)',
+      context: 'Just over 1 billion people (1.005 billion in 2024) are at high risk of a lack of access to crucial cooling solutions across 77 countries analysed. Source: SEforALL Chilling Prospects 2025.'
     },
     {
       value: '2.83B',
-      label: 'people at medium risk — the "double burden"',
+      label: 'people at medium risk (2024), the "double burden"',
       context: 'The medium-risk group faces a double burden: unaffordable quality cooling leaves them exposed to heat, while cheaper inefficient options risk locking in a high-emissions trajectory. Source: SEforALL Chilling Prospects 2025.'
     },
     {
       value: '1.05B',
       label: 'people forecast at high risk by 2030',
-      context: 'Under a business-as-usual scenario, approximately 1.05 billion people will remain at high risk by 2030 — around 50 million more than in 2024 — as population growth outpaces access gains. Source: SEforALL Chilling Prospects 2025.'
+      context: 'Under a business-as-usual scenario, approximately 1.05 billion people will remain at high risk by 2030, around 50 million more than in 2024, as population growth outpaces access gains. Source: SEforALL Chilling Prospects 2025.'
     },
     {
       value: '512M',
       label: 'women among those at highest risk',
-      context: 'Women make up 512 million of those at high risk — slightly more than men (492M). Women face compounded vulnerability through higher care burdens, poorly built homes, and intersecting inequalities in services and employment. Source: SEforALL Chilling Prospects 2025.'
+      context: 'Women make up 512 million of the 1.0 billion people at high risk in 2024 (men 492 million). Women face compounded vulnerability through higher care burdens, poorly built homes, and intersecting inequalities in services and employment. Source: SEforALL Chilling Prospects 2025.'
     }
   ];
 
@@ -74,19 +71,19 @@
     {
       icon: 'fa-earth-americas',
       title: 'Cooling Access Map',
-      description: 'Explore which countries face the largest cooling access gaps by population at risk',
+      description: 'Explore which countries have the largest share of their population at high risk',
       color: '#C25B33'
     },
     {
       icon: 'fa-chart-area',
       title: '2022\u20132030 Timeline',
-      description: 'Historical and projected view of population at risk, stacked by risk level from 2022\u20132030',
+      description: 'Population by risk level, 2022\u20132030: SEforALL data to 2024, HEAT projection after',
       color: '#D4A843'
     },
     {
       icon: 'fa-map-location-dot',
       title: 'Country Deep-Dive',
-      description: 'Click any country for detailed cooling gap breakdown by income group and risk level',
+      description: 'Click any country for its breakdown by risk level and gender',
       color: '#2D7D5A'
     }
   ];
@@ -100,7 +97,6 @@
   // Reveal animation state
   // -------------------------------------------------------
   let revealed = false;
-  let showAdvancedFilters = false;
 
   // -------------------------------------------------------
   // ISO numeric → alpha-3 code mapping (complete)
@@ -152,27 +148,33 @@
   // -------------------------------------------------------
   // onMount: load scripts, init map, timeline, event wiring
   // -------------------------------------------------------
-  // Cast needed because Svelte's types don't allow async onMount + cleanup together,
-  // but the runtime correctly handles this pattern.
-  (onMount as (fn: () => Promise<() => void>) => void)(async () => {
+  // onMount stays synchronous so Svelte receives the cleanup function (an async
+  // onMount returns a Promise and its cleanup never runs). The async setup lives in
+  // initAccess(), and its teardown is wired into the synchronous cleanup below.
+  onMount(() => {
+    let destroyed = false;
+    let teardown: (() => void) | null = null;
+
     // ---- reveal animation ----
     const revealTimer = setTimeout(() => { revealed = true; }, 150);
 
-    // ---- load D3 + TopoJSON from CDN ----
-    const loadScript = (src: string) =>
-      new Promise<void>((resolve, reject) => {
-        const existing = document.querySelector(`script[src="${src}"]`);
-        if (existing && (existing as HTMLScriptElement & { dataset: DOMStringMap }).dataset.loaded) {
-          resolve(); return;
-        }
-        const script = (existing || document.createElement('script')) as HTMLScriptElement;
-        script.src = src;
-        script.async = true;
-        script.onload = () => { (script as any).dataset.loaded = 'true'; resolve(); };
-        script.onerror = () => reject(new Error(`Failed to load ${src}`));
-        if (!existing) document.head.appendChild(script);
-      });
+    initAccess()
+      .then(fn => {
+        if (destroyed) fn();
+        else teardown = fn;
+      })
+      .catch(err => console.error('Access pillar init error:', err));
 
+    return () => {
+      destroyed = true;
+      clearTimeout(revealTimer);
+      _applyCountry = null;
+      if (teardown) { teardown(); teardown = null; }
+    };
+
+    async function initAccess(): Promise<() => void> {
+
+    // ---- load D3 + TopoJSON + ECharts ----
     const [d3Mod, topojsonMod] = await Promise.all([
       import('d3'),
       import('topojson-client')
@@ -181,6 +183,7 @@
     const d3 = d3Mod;
     const topojson = topojsonMod;
     const echarts = await import('echarts');
+    if (destroyed) return () => {};
 
     // -------------------------------------------------------
     // Filter state (local to this component)
@@ -225,12 +228,23 @@
       return isNaN(num) ? String(id) : String(num);
     }
 
-    function getColorByPct(pct: number): string {
-      if (pct <= 0) return NO_DATA;
+    function getColorByPct(pct: number | undefined): string {
+      if (pct == null || isNaN(pct)) return NO_DATA;
       if (pct < PCT_THRESHOLDS[0]) return PCT_COLORS[0];
       if (pct < PCT_THRESHOLDS[1]) return PCT_COLORS[1];
       if (pct < PCT_THRESHOLDS[2]) return PCT_COLORS[2];
       return PCT_COLORS[3];
+    }
+
+    const fmtM = (v: number) =>
+      `${(v / 1e6).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+
+    /** High-risk population for a country: pct_at_risk x national_pop, else 2024 High-risk records */
+    function getHighRiskPop(code: string): number | null {
+      const s = accessCountryPct.find(r => r.country_code === code);
+      if (s?.pct_at_risk != null && s?.national_pop) return s.pct_at_risk * s.national_pop;
+      const recs = accessData.filter(r => r.country_code === code && r.year === 2024 && r.impact_level === 'High');
+      return recs.length ? recs.reduce((sum, r) => sum + (r.population_without_cooling || 0), 0) : null;
     }
 
     /** Aggregate population_without_cooling by country for current filters */
@@ -288,6 +302,12 @@
       setWidth('access-progress-medium', (counts.moderate / total) * 100);
       setWidth('access-progress-high', (counts.high / total) * 100);
       setWidth('access-progress-critical', (counts.critical / total) * 100);
+      const bar = document.getElementById('access-progress-bar');
+      if (bar) {
+        const desc = `Countries by share of population at high risk: ${counts.low} under 5%, ${counts.moderate} at 5 to 30%, ${counts.high} at 30 to 50%, ${counts.critical} over 50%`;
+        bar.setAttribute('aria-label', desc);
+        bar.title = desc;
+      }
     }
 
     // -------------------------------------------------------
@@ -380,17 +400,7 @@
         .attr('height', height)
         .attr('fill', 'transparent')
         .style('cursor', 'pointer')
-        .on('click', () => {
-          selectedCountry = null;
-          highlightAccessCountry(null);
-          updateAccessViewingBadge();
-          showGlobalAccessDetail();
-          syncAccessPanelVisibility();
-          // Propagate reset to page-level global filter if available
-          if (typeof (window as any).__dashboardClearCountry === 'function') {
-            (window as any).__dashboardClearCountry();
-          }
-        });
+        .on('click', () => resetToGlobal());
 
       try {
         const world = await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
@@ -407,21 +417,26 @@
           .attr('fill', (d: any) => {
             const code = countryIdToCode[normalizeId(d.id)];
             if (!code) return NO_DATA;
-            return getColorByPct(pctLookup[code] ?? 0);
+            return getColorByPct(pctLookup[code]);
           })
           .on('mouseover', (event: MouseEvent, d: any) => {
             const code = countryIdToCode[normalizeId(d.id)];
             if (!code) return;
             const country = countries.find(c => c.country_code === code);
             const summary = accessCountryPct.find(r => r.country_code === code);
-            const totalM = summary?.total_at_risk ? `${(summary.total_at_risk / 1e6).toFixed(1)}M` : 'No data';
-            const pct = pctLookup[code] ?? 0;
+            const pct = pctLookup[code];
+            const highPop = getHighRiskPop(code);
             const tt = getTooltip();
             if (!tt) return;
-            tt.innerHTML = `
+            const hasData = pct != null || highPop != null || !!summary?.total_at_risk;
+            tt.innerHTML = hasData ? `
               <strong>${country?.country_name || code}</strong><br>
-              <span style="font-weight:600;">At risk: ${totalM}${pct > 0 ? ` (${(pct * 100).toFixed(1)}% of population)` : ''}</span><br>
-              <span style="color:#94a3b8;font-size:0.8em;">Click for breakdown by risk level</span>
+              <span style="font-weight:600;">High risk: ${highPop != null ? fmtM(highPop) : 'n/a'}${pct != null ? ` (${(pct * 100).toFixed(1)}% of population)` : ''}</span><br>
+              ${summary?.total_at_risk ? `<span style="font-size:0.85em;">All risk groups: ${fmtM(summary.total_at_risk)}</span><br>` : ''}
+              <span style="color:#94a3b8;font-size:0.8em;">Click for breakdown by risk level and gender</span>
+            ` : `
+              <strong>${country?.country_name || code}</strong><br>
+              <span style="color:#94a3b8;font-size:0.85em;">No data: not among the 77 countries in SEforALL Chilling Prospects</span>
             `;
             tt.style.opacity = '1';
             tt.style.left = (event.pageX + 10) + 'px';
@@ -449,6 +464,12 @@
         updateAccessViewingBadge();
       } catch (error) {
         console.error('Access map error:', error);
+        if (accessMapSvg) { accessMapSvg.remove(); accessMapSvg = null; }
+        container.innerHTML = `
+          <div role="alert" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:200px;color:#64748b;font-size:0.85rem;text-align:center;padding:1rem;">
+            <i class="fa-solid fa-triangle-exclamation" style="color:#C25B33;font-size:1.4rem;margin-bottom:0.5rem;"></i>
+            The map could not be loaded. Please check your connection and reload the page.
+          </div>`;
       }
     }
 
@@ -464,7 +485,7 @@
         .attr('fill', function(this: any) {
           const code = d3.select(this).attr('data-code');
           if (!code) return NO_DATA;
-          return getColorByPct(pctLookup[code] ?? 0);
+          return getColorByPct(pctLookup[code]);
         });
 
       updateAccessLegend();
@@ -532,19 +553,36 @@
         accessImpactLevels.includes(lvl) && seriesData[lvl].some(v => v > 0)
       );
 
+      // Empty state: all risk levels unticked (AC-17)
+      if (activeRisks.length === 0) {
+        setChart('chart-access-timeline', {
+          xAxis: { show: false }, yAxis: { show: false }, series: [],
+          graphic: [{
+            type: 'text', left: 'center', top: 'middle',
+            style: { text: 'Select at least one risk level below to show the chart.', fill: '#64748b', fontSize: 13, fontWeight: 600 }
+          }]
+        });
+        return;
+      }
+
       setChart('chart-access-timeline', {
         tooltip: {
           trigger: 'axis',
           formatter: function(params: any) {
             const yr = params[0].axisValue;
             const isProjected = Number(yr) > 2024;
-            let html = `<strong>${yr}</strong>${isProjected ? ' <em style="color:#94a3b8">(projected)</em>' : ''}<br/>`;
+            let html = `<strong>${yr}</strong>${isProjected ? ' <em style="color:#94a3b8">(HEAT projection)</em>' : ''}<br/>`;
             let total = 0;
+            let high: number | null = null;
+            const fmt = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
             params.forEach((p: any) => {
               total += p.value;
-              html += `${p.marker} ${p.seriesName}: <strong>${p.value.toFixed(0)}M</strong><br/>`;
+              if (p.seriesName === 'High') high = p.value;
+              html += `${p.marker} ${p.seriesName} risk: <strong>${fmt(p.value)}M</strong><br/>`;
             });
-            html += `<hr style="margin:4px 0;border-color:#e2e8f0"/><strong>Total: ${total.toFixed(0)}M</strong>`;
+            const label = params.length === 3 ? 'All risk groups' : 'Selected risk groups';
+            html += `<hr style="margin:4px 0;border-color:#e2e8f0"/><strong>${label}: ${fmt(total)}M</strong>`;
+            if (high != null && params.length > 1) html += ` (of which high risk ${fmt(high)}M)`;
             return html;
           }
         },
@@ -589,7 +627,7 @@
               xAxis: '2024',
               lineStyle: { color: '#94a3b8', type: 'dashed', width: 1.5 },
               label: {
-                formatter: 'Historical | Forecast',
+                formatter: 'Historical | Projected',
                 position: 'insideEndTop',
                 fontSize: 9,
                 color: '#94a3b8'
@@ -623,6 +661,31 @@
       if (!accessDetail) return;
 
       const countryData = [...accessData, ...accessForecast].filter(r => r.country_code === code);
+      const countrySummary = accessCountryPct.find(r => r.country_code === code);
+
+      const backButton = `
+        <button type="button" class="access-back-global" data-action="access-back-global"
+          style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:600;color:#0369a1;background:transparent;border:1px solid rgba(3,105,161,0.35);border-radius:999px;padding:0.25rem 0.7rem;cursor:pointer;">
+          <i class="fa-solid fa-arrow-left"></i> Back to global view
+        </button>`;
+
+      // Countries outside the SEforALL 77: say so instead of "0.0M at risk ... 0%" (AC-14)
+      if (countryData.length === 0 && !countrySummary) {
+        if (accessCountryStackedChart) { accessCountryStackedChart.dispose(); accessCountryStackedChart = null; }
+        if (accessCountryPieChart) { accessCountryPieChart.dispose(); accessCountryPieChart = null; }
+        accessDetail.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+            <h4 style="color:#8B5E3C;font-size:1.1rem;margin:0;display:flex;align-items:center;gap:0.5rem;">
+              <i class="fa-solid fa-flag" style="color:#D4A843;"></i>
+              ${country.country_name}
+            </h4>
+            ${backButton}
+          </div>
+          <p style="font-size:0.85rem;color:#64748b;margin:0;">No data: ${country.country_name} is not among the 77 countries analysed in SEforALL Chilling Prospects 2025.</p>
+        `;
+        wireBackButton(accessDetail);
+        return;
+      }
 
       // Low first → High last so High renders on top of the stack
       const riskLevels = ['Low', 'Medium', 'High'];
@@ -649,60 +712,69 @@
         return { category: lvl, value: total, color: SEFORALL_RISK_COLORS[lvl] };
       }).filter(cb => cb.value > 0);
 
-      const currentYearTotal = currentYearData.reduce((sum, r) => sum + (r.population_without_cooling || 0), 0);
+      const allGroupsTotal = countrySummary?.total_at_risk
+        ?? currentYearData.reduce((sum, r) => sum + (r.population_without_cooling || 0), 0);
+      const highRiskPop = getHighRiskPop(code);
+      const highPct = pctLookup[code];
+
+      // Trend on HIGH risk only, 2022 to 2024 (Low risk can access cooling, so it is not "at risk")
       const baselineYear = 2022;
-      const baselineTotal = countryData
-        .filter(r => r.year === baselineYear)
+      const highIn = (year: number) => countryData
+        .filter(r => r.year === year && r.impact_level === 'High')
         .reduce((sum, r) => sum + (r.population_without_cooling || 0), 0);
-      const changePercent = baselineTotal > 0
-        ? ((currentYearTotal - baselineTotal) / baselineTotal * 100).toFixed(1)
-        : '0';
-      const changeColor = Number(changePercent) > 0 ? '#C25B33' : '#2D7D5A';
-      const changeIcon = Number(changePercent) > 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+      const highBaseline = highIn(baselineYear);
+      const highCurrent = highIn(2024);
+      const hasTrend = highBaseline > 0;
+      const changeNum = hasTrend ? (highCurrent - highBaseline) / highBaseline * 100 : 0;
+      const changePercent = Math.abs(changeNum).toFixed(1);
+      const changeColor = changeNum > 0 ? '#C25B33' : '#2D7D5A';
+      const changeIcon = changeNum > 0 ? 'fa-arrow-up' : changeNum < 0 ? 'fa-arrow-down' : 'fa-minus';
       const region = country.region || 'Global South';
-      const trendDirection = Number(changePercent) > 0 ? 'increased' : 'decreased';
+      const trendDirection = changeNum > 0 ? 'increased' : changeNum < 0 ? 'decreased' : 'not changed';
       const dominantRisk = categoryBreakdown.reduce(
         (max, c) => c.value > max.value ? c : max,
         { category: '', value: 0 }
       ).category;
-      const trendDescription = `Population without cooling access has ${trendDirection} by ${Math.abs(Number(changePercent))}% since ${baselineYear}.`;
+      const trendDescription = hasTrend
+        ? (changeNum === 0
+          ? `The number of people at high risk has not changed since ${baselineYear} (2022 to 2024).`
+          : `The number of people at high risk has ${trendDirection} by ${changePercent}% since ${baselineYear} (2022 to 2024).`)
+        : 'No high-risk population is recorded for this country in 2022, so no trend is shown.';
       const breakdownDescription = dominantRisk
         ? `The highest concentration is in the <strong style="color:${SEFORALL_RISK_COLORS[dominantRisk] || '#C5443A'}">${dominantRisk} risk</strong> category.`
         : '';
 
       accessDetail.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
           <h4 style="color: #8B5E3C; font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
             <i class="fa-solid fa-flag" style="color: #D4A843;"></i>
             ${country.country_name}
             <span style="font-size: 0.75rem; font-weight: 400; color: #64748b; margin-left: 0.5rem;">${region}</span>
           </h4>
-          <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; align-items: center;">
             <span style="font-size: 0.8rem; color: #C25B33; font-weight: 600;">
               <i class="fa-solid fa-users" style="margin-right: 0.25rem;"></i>
-              ${(currentYearTotal / 1e6).toFixed(1)}M at risk${(() => {
-                const s = accessCountryPct.find(r => r.country_code === code);
-                return s?.pct_at_risk ? ` (${(s.pct_at_risk * 100).toFixed(1)}% of population)` : '';
-              })()}
+              ${highRiskPop != null ? `${fmtM(highRiskPop)} at high risk${highPct != null ? ` (${(highPct * 100).toFixed(1)}% of population)` : ''}; ` : ''}${fmtM(allGroupsTotal)} across all risk groups
             </span>
-            <span style="font-size: 0.8rem; color: ${changeColor}; font-weight: 500;">
+            ${hasTrend ? `<span style="font-size: 0.8rem; color: ${changeColor}; font-weight: 500;">
               <i class="fa-solid ${changeIcon}" style="margin-right: 0.25rem;"></i>
-              ${Math.abs(Number(changePercent))}% since ${baselineYear}
-            </span>
+              High risk ${changeNum > 0 ? '+' : changeNum < 0 ? '-' : ''}${changePercent}% since ${baselineYear}
+            </span>` : ''}
+            ${backButton}
           </div>
         </div>
         <div class="country-charts-grid">
           <div class="chart-box" style="background: transparent; border: none; border-top: 1px solid rgba(0,0,0,0.06); padding: 0.75rem 0;">
             <div style="font-size: 0.75rem; font-weight: 600; color: #8B5E3C; margin-bottom: 0.5rem;">
               <i class="fa-solid fa-chart-area" style="margin-right: 0.3rem; color: #D4A843;"></i>
-              Population at Risk Over Time
+              Population by risk level over time
             </div>
             <div class="access-stacked-chart" style="width: 100%; height: 200px;"></div>
           </div>
           <div class="chart-box" style="background: transparent; border: none; border-top: 1px solid rgba(0,0,0,0.06); padding: 0.75rem 0;">
             <div style="font-size: 0.75rem; font-weight: 600; color: #8B5E3C; margin-bottom: 0.5rem;">
               <i class="fa-solid fa-venus-mars" style="margin-right: 0.3rem; color: #D4A843;"></i>
-              2024 Gender Breakdown
+              2024 gender split, all risk groups
             </div>
             <div class="access-gender-chart" style="width: 100%; height: 200px;"></div>
           </div>
@@ -715,11 +787,13 @@
           <p style="font-size: 0.85rem; color: #6B4423; line-height: 1.6; margin: 0;">
             ${trendDescription} ${breakdownDescription}
             <span style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">
-              <em>Data: SEforALL Chilling Prospects (historical)</em>
+              <em>Data: SEforALL Chilling Prospects 2025 (2022 to 2024); 2025 to 2030 projection (HEAT)</em>
             </span>
           </p>
         </div>
       `;
+
+      wireBackButton(accessDetail);
 
       // Render ECharts inside the newly-created DOM nodes
       setTimeout(() => {
@@ -772,7 +846,7 @@
                 markLine: {
                   silent: true,
                   symbol: 'none',
-                  data: [{ xAxis: '2024', lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 }, label: { show: false } }]
+                  data: [{ xAxis: '2024', lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 }, label: { show: true, formatter: 'Historical | Projected', position: 'insideEndTop', fontSize: 9, color: '#94a3b8' } }]
                 }
               } : {})
             })),
@@ -846,6 +920,22 @@
           genderContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No gender data available</div>';
         }
       }, 100);
+    }
+
+    function resetToGlobal() {
+      selectedCountry = null;
+      highlightAccessCountry(null);
+      updateAccessViewingBadge();
+      showGlobalAccessDetail();
+      syncAccessPanelVisibility();
+      if (typeof (window as any).__dashboardClearCountry === 'function') {
+        (window as any).__dashboardClearCountry();
+      }
+    }
+
+    function wireBackButton(root: HTMLElement) {
+      root.querySelector<HTMLButtonElement>('[data-action="access-back-global"]')
+        ?.addEventListener('click', resetToGlobal);
     }
 
     function showGlobalAccessDetail() {
@@ -951,10 +1041,9 @@
       if (_initialCountry) applyCountry(_initialCountry);
 
     // -------------------------------------------------------
-    // Cleanup
+    // Teardown (called from the synchronous onMount cleanup)
     // -------------------------------------------------------
     return () => {
-      clearTimeout(revealTimer);
       window.removeEventListener('resize', onWindowResize);
       delete (window as any).__accessRenderTimeline;
       delete (window as any).__accessUpdateView;
@@ -969,11 +1058,13 @@
         accessMapSvg = null;
       }
     };
+    }
   });
 </script>
 
 <section id="view-access" class="view-section" class:active>
   <div class="pillar-stack">
+    <PageLanding view="access" />
 
     <!-- ═══ Ch01 THE CHALLENGE ═══ -->
     <div class="access-narrative-section" class:revealed>
@@ -999,12 +1090,12 @@
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-heart-crack"></i></div>
           <h4 class="access-impact-title">The Human Cost</h4>
-          <p class="access-impact-body">Heat is now the leading weather-related cause of death. In the Global South, where data is often under-reported, the impact is most severe in dense informal settlements that act as heat traps — particularly for the elderly, young children, and outdoor workers.</p>
+          <p class="access-impact-body">Heat is now the leading weather-related cause of death. In the Global South, where data is often under-reported, the impact is most severe in dense informal settlements that act as heat traps, particularly for the elderly, young children, and outdoor workers.</p>
         </div>
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-briefcase"></i></div>
           <h4 class="access-impact-title">Economic Fragility</h4>
-          <p class="access-impact-body">Heat stress is a direct threat to global labour. The ILO estimates that by 2030, the world could lose 2.2% of total working hours — equivalent to 80 million full-time jobs — due to extreme heat, concentrated in agriculture and construction across South Asia and Africa.</p>
+          <p class="access-impact-body">Heat stress is a direct threat to global labour. The ILO estimates that by 2030, the world could lose 2.2% of total working hours (equivalent to 80 million full-time jobs) due to extreme heat, concentrated in agriculture and construction across South Asia and Africa.</p>
         </div>
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-temperature-low"></i></div>
@@ -1029,15 +1120,15 @@
           <p class="access-humidity-sub">Heat alone does not tell the full story. The combination of high heat and high humidity is what kills.</p>
         </div>
       </div>
-      <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate — and the body loses its ability to regulate temperature. At a wet-bulb temperature of around 35°C (a combination of roughly 46°C air temperature at 50% humidity, or lower temperatures at higher humidity), the human body cannot survive outdoors for more than a few hours, even in shade. This threshold is being crossed more frequently in South Asia, the Persian Gulf, and parts of sub-Saharan Africa.</p>
-      <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated — areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
+      <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate and the body loses its ability to regulate temperature. At a wet-bulb temperature of around 35°C (a combination of roughly 46°C air temperature at 50% humidity, or lower temperatures at higher humidity), the human body cannot survive outdoors for more than a few hours, even in shade. This threshold is being crossed more frequently in South Asia, the Persian Gulf, and parts of sub-Saharan Africa.</p>
+      <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated: areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
     </aside>
 
     <!-- ═══ Ch02 WHO IS MOST AFFECTED ═══ -->
     <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">Who Is Most Affected</span>
       <h2 data-topic="Groups at risk" class="access-section-title">Three groups face distinct but interconnected cooling risks.</h2>
-      <p class="access-body-text">The Chilling Prospects framework identifies populations by their level of risk and the nature of the cooling challenge they face. Understanding each group is essential — because the solutions are different.</p>
+      <p class="access-body-text">The Chilling Prospects framework identifies populations by their level of risk and the nature of the cooling challenge they face. Understanding each group is essential, because the solutions are different.</p>
 
       <div class="access-risk-groups">
         <div class="access-risk-group access-risk-high">
@@ -1045,27 +1136,27 @@
             <span class="access-risk-badge" style="background:#C5443A;">HIGH RISK</span>
             <strong>1 billion+ people</strong>
           </div>
-          <p>The rural and urban poor who cannot afford or access any cooling solution. This group faces the most severe and immediate threat from extreme heat — to their health, food security, and livelihoods. Over 309 million are among the rural poor; 695 million among the urban poor.</p>
+          <p>The rural and urban poor who cannot afford or access any cooling solution. This group faces the most severe and immediate threat from extreme heat to their health, food security, and livelihoods. Over 309 million are among the rural poor; 695 million among the urban poor.</p>
         </div>
         <div class="access-risk-group access-risk-medium">
           <div class="access-risk-group-header">
             <span class="access-risk-badge" style="background:#C9921A;">MEDIUM RISK</span>
             <strong>2.83 billion people</strong>
           </div>
-          <p>Lower-middle-income households who face a <strong>double burden</strong>: quality cooling solutions remain unaffordable, leaving them exposed to heat — but the cheaper, inefficient options available risk locking in a high-emissions trajectory for decades.</p>
+          <p>Lower-middle-income households who face a <strong>double burden</strong>: quality cooling solutions remain unaffordable, leaving them exposed to heat, but the cheaper, inefficient options available risk locking in a high-emissions trajectory for decades.</p>
         </div>
         <div class="access-risk-group access-risk-low">
           <div class="access-risk-group-header">
             <span class="access-risk-badge" style="background:#2D7D32;">LOW RISK</span>
             <strong>1.2 billion people</strong>
           </div>
-          <p>Middle-income households who can access efficient cooling solutions today. As heat extremes increase globally, this group must be supported by policy and technology to make sustainable choices — or they will drive significant emissions growth.</p>
+          <p>Middle-income households who can access efficient cooling solutions today. As heat extremes increase globally, this group must be supported by policy and technology to make sustainable choices, or they will drive significant emissions growth.</p>
         </div>
       </div>
 
       <aside class="access-trajectory-callout">
         <i class="fa-solid fa-arrow-trend-up" style="color:#C5443A; font-size:1.1rem; flex-shrink:0;"></i>
-        <p><strong>The trajectory is heading in the wrong direction.</strong> Under a business-as-usual scenario, 1.05 billion people will remain at high risk by 2030 — approximately 50 million more than in 2024. Population growth is outpacing progress on energy access and affordability, particularly in urban areas where the urban poor at high risk are projected to grow by 7% to 744 million people.</p>
+        <p><strong>The trajectory is heading in the wrong direction.</strong> Under a business-as-usual scenario, 1.05 billion people will remain at high risk by 2030, approximately 50 million more than in 2024. Population growth is outpacing progress on energy access and affordability, particularly in urban areas, where the number of urban poor at high risk keeps rising.</p>
       </aside>
 
       <div class="access-highlights-grid">
@@ -1102,15 +1193,16 @@
         <span class="viewing-pill">Viewing: <strong id="access-viewing">Global</strong></span>
       </div>
       <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem; padding: 0 0.5rem;">
-        Population lacking sustainable cooling access (millions). Click a country for details.
+        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country for details.
       </div>
-      <p class="chart-hint">Hover over a country to see the population at risk and risk level breakdown. Click a country to explore income group and time-series detail.</p>
+      <p class="chart-hint">Hover over a country to see its high-risk population and share. Click a country for its breakdown by risk level and gender over time.</p>
       <div id="access-map-container" class="map-surface"></div>
       <div class="legend legend-row">
-        <span class="legend-label">Map — % of population at risk:</span>
+        <span class="legend-label">Map: % of population at high risk (2024):</span>
         <div id="access-legend" class="legend-items"></div>
       </div>
-      <div class="progress-bar access-progress">
+      <div class="access-progress-caption" style="font-size:0.72rem;color:#64748b;font-weight:600;margin:0.25rem 0;">Countries by high-risk share (same bands as the map)</div>
+      <div class="progress-bar access-progress" id="access-progress-bar" role="img" aria-label="Countries by share of population at high risk">
         <span class="progress-segment access-low" id="access-progress-low"></span>
         <span class="progress-segment access-medium" id="access-progress-medium"></span>
         <span class="progress-segment access-high" id="access-progress-high"></span>
@@ -1122,24 +1214,24 @@
         <div class="chart-card-header" style="padding: 0.75rem 1rem; border-bottom: none;">
           <h3 style="font-size: 0.88rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.4rem; margin: 0;">
             <i class="fa-solid fa-chart-area" style="color: #D4A843;"></i>
-            Population at Risk: 2022&ndash;2030
+            Population by Cooling Risk Level: 2022&ndash;2030
           </h3>
           <p style="font-size: 0.72rem; color: #334155; font-weight: 600; margin: 0.2rem 0 0;">
-            SEforALL Chilling Prospects data &middot; Stacked by risk level &middot; Forecast to 2030
+            2022&ndash;2024: SEforALL Chilling Prospects 2025 &middot; 2025&ndash;2030: HEAT projection based on SEforALL data (not SEforALL's official forecast)
           </p>
         </div>
         <div class="chart-card-body">
-          <p class="chart-hint">Map shows high-risk population only. Use the filter below to adjust the timeline chart.</p>
+          <p class="chart-hint">Map colours show the high-risk share only. The timeline below stacks all three risk groups; use the filter to adjust it.</p>
           <div id="chart-access-timeline" class="chart-surface" style="width: 100%; height: 280px; min-height: 280px;"></div>
         </div>
       </div>
 
-      <!-- Risk Level filter — below the timeline chart -->
+      <!-- Risk Level filter, below the timeline chart -->
       <div class="access-checkboxes" id="access-filters-panel">
         <div class="checkbox-group">
           <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.7rem;color:#94a3b8;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
           <div class="checkbox-items" id="access-impact-checks">
-            <label class="tick-box" title="HIGH RISK: Populations facing the most severe cooling vulnerability — lack of energy access, extreme poverty, high exposure to dangerous heat."><input type="checkbox" value="High" checked /><span class="tick-mark risk-high"></span>High</label>
+            <label class="tick-box" title="HIGH RISK: Populations facing the most severe cooling vulnerability: lack of energy access, extreme poverty, high exposure to dangerous heat."><input type="checkbox" value="High" checked /><span class="tick-mark risk-high"></span>High</label>
             <label class="tick-box" title="MEDIUM RISK: Populations on the brink of purchasing inefficient cooling devices; at risk of locking into high-emissions solutions without access to efficient alternatives."><input type="checkbox" value="Medium" checked /><span class="tick-mark risk-medium"></span>Medium</label>
             <label class="tick-box" title="LOW RISK: Populations with growing access to cooling but still facing affordability and efficiency challenges."><input type="checkbox" value="Low" checked /><span class="tick-mark risk-low"></span>Low</label>
           </div>
@@ -1163,7 +1255,7 @@
     <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">The Way Forward</span>
       <h2 data-topic="Cooling for all" class="access-section-title">Sustainable Cooling for All: Fast Enough to Matter</h2>
-      <p class="access-body-text">Closing the global cooling access gap sustainably requires a comprehensive and systemic shift. Economic growth alone will not be sufficient to bridge the gap for the poorest households. SEforALL organises sustainable cooling solutions into <strong>five approaches in order of priority</strong> — from protecting the most vulnerable today, to building systemic conditions for long-term impact — delivered across four solution types. Source: <a href="https://www.seforall.org/chilling-prospects-2020/sustainable-cooling-solutions" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL Sustainable Cooling Solutions</a></p>
+      <p class="access-body-text">Closing the global cooling access gap sustainably requires a comprehensive and systemic shift. Economic growth alone will not be sufficient to bridge the gap for the poorest households. SEforALL organises sustainable cooling solutions into <strong>five approaches in order of priority</strong>, from protecting the most vulnerable today to building systemic conditions for long-term impact, delivered across four solution types. Source: <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL #ThisIsCool Sustainable Cooling Solutions</a></p>
 
       <!-- 5 approaches as a visual flow -->
       <div class="sol-approach-flow">
@@ -1171,28 +1263,28 @@
           <div class="sol-approach-num" style="background:#2D7D32;">1</div>
           <div class="sol-approach-icon" style="color:#2D7D32;"><i class="fa-solid fa-shield-halved"></i></div>
           <h4 class="sol-approach-title" style="color:#2D7D32;">Protect</h4>
-          <p class="sol-approach-desc">Reduce vulnerability to heat with cooling solutions that are <strong>affordable, safe and reliable</strong> — prioritising people, businesses, and governments most at risk.</p>
+          <p class="sol-approach-desc">Reduce vulnerability to heat with cooling solutions that are <strong>affordable, safe and reliable</strong>, prioritising people, businesses, and governments most at risk.</p>
         </div>
         <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
         <div class="sol-approach-step">
           <div class="sol-approach-num" style="background:#0369a1;">2</div>
           <div class="sol-approach-icon" style="color:#0369a1;"><i class="fa-solid fa-leaf"></i></div>
           <h4 class="sol-approach-title" style="color:#0369a1;">Reduce</h4>
-          <p class="sol-approach-desc">Lower demand for active cooling through <strong>passive design, urban planning, and nature-based solutions</strong> — water, trees, earth, and traditional low-tech approaches.</p>
+          <p class="sol-approach-desc">Lower demand for active cooling through <strong>passive design, urban planning, and nature-based solutions</strong>: water, trees, earth, and traditional low-tech approaches.</p>
         </div>
         <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
         <div class="sol-approach-step">
           <div class="sol-approach-num" style="background:#7C3AED;">3</div>
           <div class="sol-approach-icon" style="color:#7C3AED;"><i class="fa-solid fa-rotate"></i></div>
           <h4 class="sol-approach-title" style="color:#7C3AED;">Shift</h4>
-          <p class="sol-approach-desc">Change the approach to achieve emissions savings — <strong>renewable energy, natural refrigerants</strong>, and conservation measures that transform how cooling is delivered.</p>
+          <p class="sol-approach-desc">Change the approach to achieve emissions savings: <strong>renewable energy, natural refrigerants</strong>, and conservation measures that transform how cooling is delivered.</p>
         </div>
         <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
         <div class="sol-approach-step">
           <div class="sol-approach-num" style="background:#B8860B;">4</div>
           <div class="sol-approach-icon" style="color:#B8860B;"><i class="fa-solid fa-gauge-high"></i></div>
           <h4 class="sol-approach-title" style="color:#B8860B;">Improve</h4>
-          <p class="sol-approach-desc">Pure <strong>efficiency measures</strong> — delivering the same cooling with less energy through MEPS, energy labels, and best-available-technology standards.</p>
+          <p class="sol-approach-desc">Pure <strong>efficiency measures</strong>, delivering the same cooling with less energy through MEPS, energy labels, and best-available-technology standards.</p>
         </div>
         <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
         <div class="sol-approach-step">
@@ -1209,7 +1301,7 @@
         <div class="access-impact-card">
           <div class="access-impact-icon" style="background:rgba(3,105,161,0.1);color:#0369a1;"><i class="fa-solid fa-microchip"></i></div>
           <h4 class="access-impact-title">Technology</h4>
-          <p class="access-impact-body"><strong>Nature-based &amp; passive:</strong> water, trees, plants, earth — traditional low-tech and modern high-tech approaches. <strong>Active:</strong> fans, air conditioners, refrigerators, and district cooling systems — varying in efficiency and refrigerant type.</p>
+          <p class="access-impact-body"><strong>Nature-based &amp; passive:</strong> water, trees, plants, earth, with traditional low-tech and modern high-tech approaches. <strong>Active:</strong> fans, air conditioners, refrigerators, and district cooling systems, varying in efficiency and refrigerant type.</p>
         </div>
         <div class="access-impact-card">
           <div class="access-impact-icon" style="background:rgba(22,163,74,0.1);color:#15803d;"><i class="fa-solid fa-briefcase"></i></div>
@@ -1224,22 +1316,22 @@
         <div class="access-impact-card">
           <div class="access-impact-icon" style="background:rgba(184,134,11,0.1);color:#B8860B;"><i class="fa-solid fa-coins"></i></div>
           <h4 class="access-impact-title">Financial</h4>
-          <p class="access-impact-body"><strong>Finance:</strong> loans enabling access to sustainable technology. <strong>Fiscal:</strong> tax credits, energy and carbon pricing, import duties and subsidy reform. <strong>Funding:</strong> grants and rebates that require no repayment — critical for reaching the poorest households.</p>
+          <p class="access-impact-body"><strong>Finance:</strong> loans enabling access to sustainable technology. <strong>Fiscal:</strong> tax credits, energy and carbon pricing, import duties and subsidy reform. <strong>Funding:</strong> grants and rebates that require no repayment, critical for reaching the poorest households.</p>
         </div>
       </div>
 
-      <p class="access-body-text" style="margin-top: 1rem;">A rights-based approach to cooling recognises that access is a prerequisite for health, food security, and economic participation. By integrating these solutions into NDCs and national development plans, we can break the cycle of emissions and heat — ensuring that cooling is sustainable, equitable, and fast enough to matter.</p>
+      <p class="access-body-text" style="margin-top: 1rem;">A rights-based approach to cooling recognises that access is a prerequisite for health, food security, and economic participation. By integrating these solutions into NDCs and national development plans, we can break the cycle of emissions and heat, ensuring that cooling is sustainable, equitable, and fast enough to matter.</p>
 
       <div class="sol-thisiscool">
         <i class="fa-solid fa-circle-check" style="color:#2D7D32; flex-shrink:0;"></i>
-        <p>The <strong>#ThisIsCool</strong> solutions directory helps communities find the best sustainable cooling solutions matched to their specific context and needs. <a href="https://www.seforall.org/chilling-prospects-2020/sustainable-cooling-solutions" target="_blank" rel="noopener noreferrer">Explore solutions on SEforALL →</a></p>
+        <p>The <strong>#ThisIsCool</strong> solutions directory helps communities find the best sustainable cooling solutions matched to their specific context and needs. <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">Explore solutions on #ThisIsCool →</a></p>
       </div>
 
       <div class="access-pledge-badge">
         <div class="pledge-icon"><i class="fa-solid fa-handshake-angle"></i></div>
         <div class="pledge-content">
           <strong>Global Cooling Pledge Alignment</strong>
-          <span>Target: {globalCoolingPledge.targetEmissionReduction} from BAU &middot; Expand sustainable cooling access</span>
+          <span>Target: at least 68% below 2022 levels by 2050 &middot; Expand sustainable cooling access</span>
         </div>
         <a href={globalCoolingPledge.progressReportUrl} target="_blank" rel="noopener noreferrer" class="pledge-link">Progress Report</a>
       </div>
@@ -1253,15 +1345,15 @@
       <div class="access-resources-grid">
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Chilling Prospects Series (SEforALL)</strong>
-          <span class="access-resource-desc">The definitive annual tracker of cooling access gaps across 77 countries — identifying who is at risk, where, and why. Includes the 2025 data release and all previous editions.</span>
+          <span class="access-resource-desc">The definitive annual tracker of cooling access gaps across 77 countries, identifying who is at risk, where, and why. Includes the 2025 data release and all previous editions.</span>
         </a>
         <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer" class="access-resource-card">
-          <strong class="access-resource-title">#ThisIsCool — Sustainable Cooling Solutions Tool</strong>
+          <strong class="access-resource-title">#ThisIsCool: Sustainable Cooling Solutions Tool</strong>
           <span class="access-resource-desc">SEforALL's interactive directory of sustainable cooling solutions. Find the best options matched to community context across Technology, Services, Policy, and Financial solution types.</span>
         </a>
         <a href="https://documents1.worldbank.org/curated/en/099053124150533090/pdf/P174321194a3b10131a1ee1c550a837e664.pdf" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">World Bank: Sustainable Cooling in Off-Grid Rural Areas</strong>
-          <span class="access-resource-desc">World Bank / ESMAP report on the nexus between energy access and clean cooling in off-grid rural communities — cold chains, solar cooling, and financing pathways for the most underserved populations.</span>
+          <span class="access-resource-desc">World Bank / ESMAP report on the nexus between energy access and clean cooling in off-grid rural communities: cold chains, solar cooling, and financing pathways for the most underserved populations.</span>
         </a>
         <a href="https://aseanenergy.org/publications/roadmap-for-extreme-heat-protection-through-passive-cooling-in-asean-region/" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">UNEP/ASEAN: Roadmap for Extreme Heat Protection</strong>

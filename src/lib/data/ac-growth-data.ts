@@ -65,39 +65,39 @@ export const acStockData: ACStockDataPoint[] = [
   },
   {
     year: 2025,
-    stockMillions: 3100,
+    stockMillions: 2420,
     isProjected: false,
-    source: 'CCC: ~3.1B units (2024/25 boundary)',
+    source: 'IEA Future of Cooling: about 2.4 billion in 2025',
   },
   {
     year: 2030,
-    stockMillions: 4000,
+    stockMillions: 3050,
     isProjected: true,
-    source: 'IEA baseline scenario',
+    source: 'IEA baseline scenario, interpolated',
   },
   {
     year: 2035,
-    stockMillions: 4500,
+    stockMillions: 3680,
     isProjected: true,
     source: 'IEA baseline scenario, interpolated',
   },
   {
     year: 2040,
-    stockMillions: 5000,
+    stockMillions: 4320,
     isProjected: true,
-    source: 'IEA baseline scenario',
+    source: 'IEA baseline scenario, interpolated',
   },
   {
     year: 2045,
-    stockMillions: 5800,
+    stockMillions: 4950,
     isProjected: true,
     source: 'IEA baseline scenario, interpolated',
   },
   {
     year: 2050,
-    stockMillions: 6542,
+    stockMillions: 5580,
     isProjected: true,
-    source: 'CCC: 6,542.38M units projected for 2050',
+    source: 'IEA Future of Cooling: 5.6 billion projected for 2050',
   },
 ];
 
@@ -113,7 +113,7 @@ export const acMilestones: ACMilestone[] = [
     year: 2016,
     label: 'Kigali Amendment',
     description:
-      'Amendment to the Montreal Protocol to phase down hydrofluorocarbons (HFCs) by 80-85% by 2047. Could avoid 0.5 degrees C warming by 2100.',
+      'Amendment to the Montreal Protocol to phase down hydrofluorocarbons (HFCs) by 80 to 85% by 2047. Could avoid 0.3 to 0.5 degrees C of warming by 2100 (WMO/UNEP 2022).',
   },
   {
     year: 2018,
@@ -125,23 +125,23 @@ export const acMilestones: ACMilestone[] = [
     year: 2023,
     label: 'COP28 Global Cooling Pledge',
     description:
-      '66 nations signed the Global Cooling Pledge at COP28 Dubai, committing to reduce cooling-related emissions 68% by 2050 and raise AC efficiency 50%.',
+      'At launch (COP28 Dubai), 66 nations signed the Global Cooling Pledge, committing to cut cooling-related emissions at least 68% below 2022 levels by 2050 and raise the efficiency of new ACs 50% by 2030.',
   },
   {
     year: 2025,
-    label: '3 Billion ACs',
+    label: 'About 2.4 Billion ACs',
     description:
-      'Global AC stock surpassed 3 billion units — 3,099 million units installed worldwide.',
+      'IEA estimates about 2.4 billion air conditioners of all types in use in 2025, rising to 5.6 billion by 2050.',
   },
 ];
 
 // Summary statistics
 export const acGrowthSummary = {
-  totalStockToday: '3.1 billion',
-  totalStock2050: '6.5 billion',
-  growthFactor: '2.1x from today to 2050',
-  growthFrom1990: '11.4x from 1990 to 2050',
-  newUnitsNeeded: '~3.4 billion additional units by 2050',
+  totalStockToday: 'about 2.4 billion',
+  totalStock2050: '5.6 billion',
+  growthFactor: 'about 2.3x from today to 2050',
+  growthFrom1990: 'about 10x from 1990 to 2050',
+  newUnitsNeeded: 'about 3 billion additional units by 2050',
   acsSoldPerSecond: 10,
   householdOwnership2050: '2/3 of global households',
   topThreeMarkets: 'China, India, and Indonesia (50% of 2050 total)',

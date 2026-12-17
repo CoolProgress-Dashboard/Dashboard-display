@@ -4,10 +4,24 @@
  * so the Header component never renders empty/undefined content.
  */
 import { describe, it, expect } from 'vitest';
-import { VIEW_META } from '$lib/components/shared/config';
+// $env/static/public is aliased to src/tests/stubs/env-static-public.ts in vitest.config.ts
 
+import { VIEW_META, PILLAR_INFO, CLASP_DATASET_VERSION, CLASP_LOADED_AT } from '$lib/components/shared/config';
+
+// Views that keep a VIEW_META entry (legacy Header copy and page metadata)
 const ALL_VIEWS = ['overview', 'emissions', 'meps', 'kigali', 'access', 'policy'];
 const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy'];
+// Every page that can open the pillar info modal
+const INFO_VIEWS = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy'];
+const SIDEBAR_NAMES: Record<string, string> = {
+  progress: 'Progress',
+  overview: 'Strategic Summary',
+  emissions: 'Emissions',
+  meps: 'Product Efficiency',
+  kigali: 'Refrigerant Transition',
+  access: 'Access & Vulnerability',
+  policy: 'National Plans & Commitments'
+};
 
 describe('VIEW_META config', () => {
   it('has an entry for every dashboard view', () => {
@@ -57,5 +71,34 @@ describe('VIEW_META config', () => {
 
   it('overview is NOT in pillar views', () => {
     expect(PILLAR_VIEWS).not.toContain('overview');
+  });
+
+  it('has no em dashes in user-facing copy', () => {
+    for (const view of ALL_VIEWS) {
+      const m = VIEW_META[view];
+      expect(`${m.headline} ${m.subhead} ${m.methodology ?? ''}`).not.toContain('—');
+    }
+  });
+});
+
+describe('PILLAR_INFO config', () => {
+  it('has a non-empty entry for every page with an info modal', () => {
+    for (const view of INFO_VIEWS) {
+      expect(PILLAR_INFO[view], `PILLAR_INFO missing "${view}"`).toBeTruthy();
+      expect(PILLAR_INFO[view].body.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('titles match the sidebar names', () => {
+    for (const view of INFO_VIEWS) {
+      expect(PILLAR_INFO[view].title).toBe(SIDEBAR_NAMES[view]);
+    }
+  });
+});
+
+describe('CLASP dataset labels (EM-30)', () => {
+  it('never use the placeholder "unknown"', () => {
+    expect(CLASP_DATASET_VERSION).not.toBe('unknown');
+    expect(CLASP_LOADED_AT).not.toBe('unknown');
   });
 });

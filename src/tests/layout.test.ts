@@ -16,8 +16,12 @@ const DASHBOARD = resolve('./src/routes/(protected)/dashboard');
 const layoutPath = resolve(DASHBOARD, '+layout.svelte');
 const layout = readFileSync(layoutPath, 'utf-8');
 
-// ─── Mirror the visibility logic from +layout.svelte ──────────────────────────
-const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy'];
+// ─── Read the visibility list straight from +layout.svelte ────────────────────
+// Every current view renders its own heading, so the shared Header must stay
+// hidden on all of them (otherwise a stale headline and a second h1 appear).
+const CURRENT_VIEWS = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy', 'news', 'feedback'];
+const match = layout.match(/const PILLAR_VIEWS = \[([^\]]*)\]/);
+const PILLAR_VIEWS: string[] = match ? (match[1].match(/'([^']+)'/g) ?? []).map((v) => v.slice(1, -1)) : [];
 const headerVisible = (view: string) => !PILLAR_VIEWS.includes(view);
 
 // ─── Layout file structure ─────────────────────────────────────────────────────
@@ -31,9 +35,13 @@ describe('Dashboard +layout.svelte structure', () => {
     expect(layout).toContain("'$lib/components/shared/config'");
   });
 
-  it('renders <Header> with a visible prop', () => {
+  it('renders <Header> only when headerVisible and a VIEW_META entry exist', () => {
     expect(layout).toContain('<Header');
-    expect(layout).toContain('visible={headerVisible}');
+    expect(layout).toContain('{#if headerVisible && viewMeta}');
+  });
+
+  it('does not fall back to the overview VIEW_META for unknown views', () => {
+    expect(layout).not.toMatch(/VIEW_META\[currentView\]\s*\?\?/);
   });
 
   it('passes headline from viewMeta to Header', () => {
@@ -65,12 +73,12 @@ describe('Dashboard +layout.svelte structure', () => {
 
 // ─── Header visibility logic ──────────────────────────────────────────────────
 describe('Layout header visibility logic', () => {
-  it('Header is visible on the overview view', () => {
-    expect(headerVisible('overview')).toBe(true);
+  it('finds the PILLAR_VIEWS list in +layout.svelte', () => {
+    expect(PILLAR_VIEWS.length).toBeGreaterThan(0);
   });
 
-  it.each(PILLAR_VIEWS)(
-    'Header is hidden on the %s pillar view (pillar has its own story card)',
+  it.each(CURRENT_VIEWS)(
+    'Header is hidden on the %s view (the page has its own heading)',
     (view) => {
       expect(headerVisible(view)).toBe(false);
     }

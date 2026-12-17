@@ -61,13 +61,13 @@ export const partners: Partner[] = [
     description:
       'UNEP-hosted platform uniting 100+ governments, cities, businesses, and civil society to accelerate the transition to clean, efficient, and accessible cooling.',
     keyContribution:
-      'Manages the Global Cooling Pledge (74 countries) aiming to reduce cooling-related emissions 68% by 2050 relative to 2022 levels and increase average AC efficiency 50%.',
+      'Manages the Global Cooling Pledge (76 countries, Oct 2026), which aims to cut cooling-related emissions at least 68% below 2022 levels by 2050 and raise the average efficiency of new ACs 50% by 2030.',
     keyReport: 'Global Cooling Pledge Progress Dashboard',
     keyReportUrl:
       'https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard',
     category: 'policy',
     resources: [
-      { label: 'Global Cooling Pledge', url: 'https://coolcoalition.org/global-cooling-pledge/', icon: 'fa-earth-americas', description: '74 nations committed to cooling transition' },
+      { label: 'Global Cooling Pledge', url: 'https://coolcoalition.org/global-cooling-pledge/', icon: 'fa-earth-americas', description: '76 countries and 291 cities committed (Oct 2026)' },
       { label: 'GCP Progress Dashboard', url: 'https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard', icon: 'fa-chart-line', description: 'Live tracking of pledge implementation' },
       { label: 'Cool Coalition Resources', url: 'https://coolcoalition.org/knowledge-hub/', icon: 'fa-folder-open', description: 'Policy briefs, case studies, and guidance documents' },
     ],
@@ -114,7 +114,6 @@ export const partners: Partner[] = [
     category: 'research',
     resources: [
       { label: 'The Future of Cooling', url: 'https://www.iea.org/reports/the-future-of-cooling', icon: 'fa-chart-line', description: 'Definitive 2018 study on global cooling demand growth' },
-      { label: 'Space Cooling Tracker', url: 'https://www.iea.org/energy-system/buildings/space-cooling', icon: 'fa-temperature-low', description: 'Real-time tracking of cooling energy demand' },
       { label: 'World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025', icon: 'fa-book-open', description: 'STEPS grid decarbonization projections used in DECARB' },
       { label: 'Electricity 2025', url: 'https://www.iea.org/reports/electricity-2025', icon: 'fa-bolt', description: 'Grid emission intensity trends and projections' },
     ],
@@ -124,7 +123,7 @@ export const partners: Partner[] = [
     name: 'Deutsche Gesellschaft für Internationale Zusammenarbeit - GIZ Proklima',
     fullName: 'Deutsche Gesellschaft fuer Internationale Zusammenarbeit - Proklima',
     tagline: 'Promoting eco-friendly and sustainable cooling technologies worldwide',
-    website: 'https://www.giz.de/en/worldwide/71271.html',
+    website: 'https://www.green-cooling-initiative.org/about-us',
     coolingUrl: 'https://www.green-cooling-initiative.org/',
     logoPath: '/images/giz-logo.png',
     logoPlaceholder: 'giz',
@@ -137,7 +136,7 @@ export const partners: Partner[] = [
     category: 'data',
     resources: [
       { label: 'Green Cooling Initiative', url: 'https://www.green-cooling-initiative.org/', icon: 'fa-leaf', description: 'Country data, policy tracker, and technology guidance' },
-      { label: 'RAC Technician Training', url: 'https://www.giz.de/en/worldwide/71271.html', icon: 'fa-graduation-cap', description: '600,000+ technicians trained in natural refrigerants' },
+      { label: 'RAC Technician Training', url: 'https://www.green-cooling-initiative.org/cool-training', icon: 'fa-graduation-cap', description: '600,000+ technicians trained in natural refrigerants' },
     ],
   },
   {
@@ -176,7 +175,7 @@ export const partners: Partner[] = [
     description:
       'A philanthropic initiative coordinating funding and action across the cooling sector. Aims to reduce cumulative CO2 emissions by 100 Gt and expand access to clean cooling by 2050.',
     keyContribution:
-      'Coordinated the Global Cooling Watch, mobilized 74 national governments for the Global Cooling Pledge at COP28, and has already exceeded 5 of its 20 indicator targets by mid-2024.',
+      'Coordinated the Global Cooling Watch, helped mobilise more than 60 national governments for the Global Cooling Pledge at COP28 (76 countries by Oct 2026), and has already exceeded 5 of its 20 indicator targets by mid-2024.',
     keyReport: 'Global Cooling Watch 2023',
     keyReportUrl:
       'https://www.cleancoolingcollaborative.org/report/global-cooling-watch-2023/',
@@ -192,7 +191,7 @@ export const partners: Partner[] = [
     fullName: 'UNEP Ozone Secretariat',
     tagline: 'Protecting the ozone layer and phasing down climate-warming HFCs',
     website: 'https://ozone.unep.org',
-    coolingUrl: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016',
+    coolingUrl: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed',
     logoPath: '/images/unep.png',
     logoPlaceholder: 'unep-ozone',
     description:
@@ -200,10 +199,10 @@ export const partners: Partner[] = [
     keyContribution:
       'Maintains the definitive database on Kigali Amendment ratification, HFC baselines, and Article 7 consumption data for all parties.',
     keyReport: 'Kigali Amendment Status',
-    keyReportUrl: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016',
+    keyReportUrl: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed',
     category: 'policy',
     resources: [
-      { label: 'Kigali Amendment', url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016', icon: 'fa-file-contract', description: 'Official amendment text and ratification status' },
+      { label: 'Kigali Amendment', url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed', icon: 'fa-file-contract', description: 'Official amendment text and ratification status' },
       { label: 'OzonAction', url: 'https://www.unep.org/ozonaction/', icon: 'fa-leaf', description: 'Compliance assistance for developing countries' },
       { label: 'Country Profiles', url: 'https://ozone.unep.org/countries', icon: 'fa-earth-americas', description: 'Per-country ODS and HFC consumption data' },
     ],
@@ -232,7 +231,7 @@ export const partners: Partner[] = [
   {
     id: 'lbnl',
     name: 'Lawrence Berkeley National Laboratory - LBNL',
-    fullName: 'Lawrence Berkeley National Laboratory — Energy Technologies Area',
+    fullName: 'Lawrence Berkeley National Laboratory, Energy Technologies Area',
     tagline: 'Science-based technical foundations for global appliance efficiency policy',
     website: 'https://eta.lbl.gov',
     coolingUrl: 'https://cooling.lbl.gov',
@@ -262,11 +261,11 @@ export const partners: Partner[] = [
         label: 'BUENAS Methodology',
         url: 'https://www.clasp.ngo/wp-content/uploads/2021/01/BottomUp-Energy-Analysis-System-BUENAS-Methodology-and-Results.pdf',
         icon: 'fa-chart-bar',
-        description: 'Bottom-Up Energy Analysis System — global MEPS savings model',
+        description: 'Bottom-Up Energy Analysis System: global MEPS savings model',
       },
       {
         label: 'International Energy Studies',
-        url: 'https://eta.lbl.gov/research-development/area/appliance-energy-standards',
+        url: 'https://eta-publications.lbl.gov/organization/energy-efficiency-studies-department',
         icon: 'fa-earth-americas',
         description: 'Appliance efficiency research for international policy',
       },
@@ -305,14 +304,17 @@ export const getPartnersByCategory = (category: Partner['category']): Partner[] 
 export const globalCoolingPledge = {
   name: 'Global Cooling Pledge',
   launchedAt: 'COP28 Dubai, December 2023',
-  signatoryCountries: 74,
+  signatoryCountries: 76, // coolcoalition.org, 26 Oct 2026 (291 cities)
   nonStateActors: 60,
-  targetEmissionReduction: '68% by 2050',
-  targetEfficiencyIncrease: '50% average AC efficiency',
-  countriesIncludingCoolingInNDCs: 37,
-  countriesWithMEPS: 49, // 69% of signatories
-  countriesWithBuildingCodes: 40, // 56% of signatories
+  targetEmissionReduction: 'at least 68% below 2022 levels by 2050',
+  targetEfficiencyIncrease: '+50% efficiency of new ACs by 2030',
+  // Progress indicators: GCP Progress Report, Nov 2025 (base: 72 signatories reporting)
+  progressBase: 72,
+  countriesIncludingCoolingInNDCs: 50,
+  countriesWithMEPS: 53, // room-AC MEPS
+  countriesWithBuildingCodes: 30, // building codes supporting passive cooling
+  countriesWithNCAP: 25,
   progressReportUrl:
-    'https://coolcoalition.org/global-cooling-pledge/',
-  source: 'Cool Coalition Global Cooling Pledge Progress Report, November 2024',
+    'https://coolcoalition.org/download/file/0edaf9a8-4d39-4043-8a7d-58104a25bfdf%3Ffilename%3DGlobal%20Cooling%20Pledge%20Progress%20Report%202025_0.pdf',
+  source: 'Cool Coalition Global Cooling Pledge Progress Report, November 2025',
 };

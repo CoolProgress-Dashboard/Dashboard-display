@@ -100,7 +100,7 @@ const fansBAU: ApplianceTimeseriesPoint[] = [
   { year: 2005, appliance: 'Fans', stockMillions: 2434, energyTwh: 232, indirectEmissionMt: 130, directEmissionMt: 0, totalEmissionMt: 130, scenario: 'BAU', isProjected: false, source: 'CLASP + LBNL/DOE', sourceUrl: 'https://www.clasp.ngo/' },
   { year: 2010, appliance: 'Fans', stockMillions: 2720, energyTwh: 261, indirectEmissionMt: 150, directEmissionMt: 0, totalEmissionMt: 150, scenario: 'BAU', isProjected: false, source: 'CLASP + LBNL/DOE', sourceUrl: 'https://www.clasp.ngo/' },
   { year: 2015, appliance: 'Fans', stockMillions: 3044, energyTwh: 298, indirectEmissionMt: 175, directEmissionMt: 0, totalEmissionMt: 175, scenario: 'BAU', isProjected: false, source: 'CLASP + IEA/LBNL', sourceUrl: 'https://www.clasp.ngo/' },
-  { year: 2020, appliance: 'Fans', stockMillions: 3415, energyTwh: 344, indirectEmissionMt: 190, directEmissionMt: 0, totalEmissionMt: 190, scenario: 'BAU', isProjected: false, source: 'CLASP + IEA/LBNL', sourceUrl: 'https://www.iea.org/energy-system/buildings/space-cooling' },
+  { year: 2020, appliance: 'Fans', stockMillions: 3415, energyTwh: 344, indirectEmissionMt: 190, directEmissionMt: 0, totalEmissionMt: 190, scenario: 'BAU', isProjected: false, source: 'CLASP + IEA/LBNL', sourceUrl: 'https://www.iea.org/reports/the-future-of-cooling' },
   { year: 2025, appliance: 'Fans', stockMillions: 3819, energyTwh: 396, indirectEmissionMt: 220, directEmissionMt: 0, totalEmissionMt: 220, scenario: 'BAU', isProjected: false, source: 'CLASP + IEA/LBNL projection', sourceUrl: 'https://www.clasp.ngo/' },
   { year: 2030, appliance: 'Fans', stockMillions: 4146, energyTwh: 439, indirectEmissionMt: 260, directEmissionMt: 0, totalEmissionMt: 260, scenario: 'BAU', isProjected: true, source: 'CLASP + IEA/LBNL projection', sourceUrl: 'https://www.clasp.ngo/' },
   { year: 2035, appliance: 'Fans', stockMillions: 4378, energyTwh: 469, indirectEmissionMt: 300, directEmissionMt: 0, totalEmissionMt: 300, scenario: 'BAU', isProjected: true, source: 'CLASP + IEA/LBNL projection', sourceUrl: 'https://www.clasp.ngo/' },
@@ -243,10 +243,10 @@ export const applianceTimeseriesData: ApplianceTimeseriesPoint[] = [
 
 export const applianceMilestones: ApplianceMilestone[] = [
   { year: 1987, label: 'Montreal Protocol', description: 'International treaty to phase out ozone-depleting substances (CFCs, HCFCs) used as refrigerants.', appliance: 'All' },
-  { year: 2016, label: 'Kigali Amendment', description: 'Amendment to phase down HFCs by 80-85% by 2047. Could avoid 0.5\u00B0C warming by 2100.', appliance: 'All' },
+  { year: 2016, label: 'Kigali Amendment', description: 'Amendment to phase down HFCs by 80 to 85% by 2047. Could avoid 0.3 to 0.5\u00B0C of warming by 2100 (WMO/UNEP 2022).', appliance: 'All' },
   { year: 2018, label: 'IEA Future of Cooling', description: 'Landmark IEA report projecting global AC stock to reach 5.6B by 2050.', appliance: 'AC' },
-  { year: 2023, label: 'COP28 Global Cooling Pledge', description: '66 nations committed to reducing cooling emissions 68% by 2050 and raising AC efficiency 50%.', appliance: 'All' },
-  { year: 2025, label: '3 Billion ACs', description: 'Global AC stock surpassed 3 billion units — 3,099 million units installed worldwide.', appliance: 'AC' },
+  { year: 2023, label: 'COP28 Global Cooling Pledge', description: 'At launch (COP28), 66 nations signed, committing to cut cooling emissions at least 68% below 2022 levels by 2050 and raise the efficiency of new ACs 50% by 2030.', appliance: 'All' },
+  { year: 2025, label: 'About 2.4 Billion ACs', description: 'IEA estimates about 2.4 billion air conditioners of all types in use in 2025, rising to 5.6 billion by 2050. The AC series in this chart covers residential split ACs only.', appliance: 'AC' },
 ];
 
 // Appliance display metadata
@@ -267,17 +267,17 @@ export const METRIC_META: Record<MetricKey, { label: string; unit: string; yAxis
 // Summary for subtitle - updated with real research data
 export const applianceSummaries: Record<ApplianceType, Record<MetricKey, { today: string; by2050: string; highlight: string; highlightIcon: string }>> = {
   AC: {
-    stock: { today: '3.1 billion', by2050: '6.5 billion', highlight: '10 ACs sold every second', highlightIcon: 'fa-solid fa-arrow-trend-up' },
+    stock: { today: '1.4 billion', by2050: '3.0 billion', highlight: '10 ACs sold every second worldwide (IEA)', highlightIcon: 'fa-solid fa-arrow-trend-up' },
     energy: { today: '1,972 TWh', by2050: '6,095 TWh', highlight: '3.1x growth in energy demand', highlightIcon: 'fa-solid fa-bolt' },
     emissions: { today: '1,741 Mt', by2050: '4,940 Mt', highlight: 'Largest cooling emitter', highlightIcon: 'fa-solid fa-smog' },
   },
   DomRef: {
-    stock: { today: '2.7 billion', by2050: '3.9 billion', highlight: 'Most widespread cooling appliance', highlightIcon: 'fa-solid fa-house' },
-    energy: { today: '1,012 TWh', by2050: '1,458 TWh', highlight: '65% energy savings possible', highlightIcon: 'fa-solid fa-leaf' },
-    emissions: { today: '440 Mt', by2050: '649 Mt', highlight: 'Refrigerant transition key', highlightIcon: 'fa-solid fa-droplet' },
+    stock: { today: '2.5 billion', by2050: '3.7 billion', highlight: 'Found in most homes worldwide', highlightIcon: 'fa-solid fa-house' },
+    energy: { today: '1,012 TWh', by2050: '1,458 TWh', highlight: 'About 30% energy savings with global benchmark standards (CLASP)', highlightIcon: 'fa-solid fa-leaf' },
+    emissions: { today: '440 Mt', by2050: '649 Mt', highlight: 'Efficiency matters most (refrigerant already low-GWP)', highlightIcon: 'fa-solid fa-droplet' },
   },
   Fans: {
-    stock: { today: '3.8 billion', by2050: '4.9 billion', highlight: 'Most units globally', highlightIcon: 'fa-solid fa-arrow-trend-up' },
+    stock: { today: '3.5 billion', by2050: '4.5 billion', highlight: 'Most units globally', highlightIcon: 'fa-solid fa-arrow-trend-up' },
     energy: { today: '396 TWh', by2050: '529 TWh', highlight: 'No direct emissions (no refrigerant)', highlightIcon: 'fa-solid fa-check-circle' },
     emissions: { today: '220 Mt', by2050: '420 Mt', highlight: 'Indirect emissions only', highlightIcon: 'fa-solid fa-plug' },
   },

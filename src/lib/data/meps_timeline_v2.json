@@ -131,7 +131,7 @@
     "standard_version": "FY2010 standard in force until FY2026", "is_projected": false,
     "source": "METI / ECCJ", "status": "in_force",
     "conversion": "ISO CSPF = 1.735 x exp(0.220 x APF)", "conversion_source": "Park et al. 2020, Table B1",
-    "source_url": "https://www.meti.go.jp/press/2022/05/20220531003/20220531003.html",
+    "source_url": "https://www.eccj.or.jp/top_runner/",
     "notes": "Flat continuation point; next standard promulgated 31 May 2022 with FY2027 target."
   },
   {
@@ -140,7 +140,7 @@
     "standard_version": "Top Runner FY2027 target, wall-mounted <=2.8 kW non-cold-region (Category I)", "is_projected": true,
     "source": "METI", "status": "adopted_future",
     "conversion": "ISO CSPF = 1.735 x exp(0.220 x APF)", "conversion_source": "Park et al. 2020, Table B1",
-    "source_url": "https://www.meti.go.jp/press/2022/05/20220531003/20220531003.html",
+    "source_url": "https://www.eccj.or.jp/top_runner/",
     "notes": "Fleet-average target; >2.8 kW formula E = 6.84 - 0.210 x (A - 2.8), capped 6.6."
   },
   {
@@ -212,7 +212,7 @@
     "standard_version": "SASO 2663:2025 Table 1, variable-speed split; in force 23 Nov 2026", "is_projected": true,
     "source": "SASO", "status": "adopted_future",
     "conversion": "CSPF = SASO SEER / 3.412 (exact, SASO cl. 3.36)", "conversion_source": "SASO DRAFT 2663 clause 3.36",
-    "source_url": "https://www.saso.gov.sa/ar/Laws-And-Regulations/public_multimedia/Documents/SASO%20DRAFT%202663-0000.pdf",
+    "source_url": "https://www.iea.org/policies/8944-saso-26632018-meps-small-air-conditioners",
     "notes": "First seasonal MEPS. Fixed-speed split: SEER 10.10-10.30 = CSPF 2.96-3.02. Effective date from single secondary source (jqccn.com); confirm."
   },
   {
@@ -465,7 +465,7 @@
     "standard_version": "EAS 1214:2025 Phase 1 (gazetted 2 Jul 2025)", "is_projected": false,
     "source": "EAC / U4E", "status": "regional_approved",
     "conversion": "Index = 100 / R (probable, pending confirmation of numeric tables)", "conversion_source": "EACREEE / EELA announcements",
-    "source_url": "https://www.eacreee.org/article/eac-adopts-minimum-energy-performance-standards-cooling-appliances",
+    "source_url": "https://www.iea.org/policies/30434",
     "notes": "U4E/LBNL-drafted like SADC; numeric tables not yet retrieved."
   },
   {
@@ -474,7 +474,7 @@
     "standard_version": "EAS 1214:2025 Phase 2 (2027)", "is_projected": true,
     "source": "EAC / U4E", "status": "adopted_future",
     "conversion": "Index = 100 / R (probable, pending confirmation)", "conversion_source": "EACREEE / EELA announcements",
-    "source_url": "https://www.eacreee.org/article/eac-adopts-minimum-energy-performance-standards-cooling-appliances",
+    "source_url": "https://www.iea.org/policies/30434",
     "notes": ""
   },
   {

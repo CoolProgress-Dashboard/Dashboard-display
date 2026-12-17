@@ -78,7 +78,7 @@ export const partnerLinks: PartnerLink[] = [
 	// Treaties and Agreements
 	{
 		mention: 'Kigali Amendment',
-		url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016',
+		url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed',
 		label: 'Kigali Amendment to the Montreal Protocol'
 	},
 	{
@@ -88,7 +88,7 @@ export const partnerLinks: PartnerLink[] = [
 	},
 	{
 		mention: 'Global Cooling Pledge',
-		url: 'https://www.cop28.com/en/global-cooling-pledge',
+		url: 'https://www.coolcoalition.org/global-cooling-pledge/',
 		label: 'Global Cooling Pledge (COP28)'
 	},
 	{

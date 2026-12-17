@@ -43,7 +43,7 @@
             result += `${p.marker} ${p.seriesName}: ${p.value.toLocaleString()} Mt<br/>`;
             total += p.value;
           });
-          result += `<strong>Total: ${total.toLocaleString()} Mt CO₂e cumulative</strong>`;
+          result += `<strong>Total: ${total.toLocaleString()} Mt CO₂ cumulative (indirect)</strong>`;
           return result;
         }
       },

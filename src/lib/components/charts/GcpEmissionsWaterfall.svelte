@@ -166,17 +166,26 @@
     };
   }
 
-  onMount(async () => {
-    const echarts = await import('echarts');
-    chartInstance = echarts.init(chartContainer);
-    chartInstance.setOption(buildOption());
+  // Synchronous onMount so Svelte receives the cleanup (an async onMount returns a
+  // Promise and its cleanup never runs, leaking the ECharts instance and observer).
+  onMount(() => {
+    let destroyed = false;
+    let resizeObserver: ResizeObserver | null = null;
 
-    const resizeObserver = new ResizeObserver(() => chartInstance?.resize());
-    resizeObserver.observe(chartContainer);
+    import('echarts').then((echarts) => {
+      if (destroyed || !chartContainer) return;
+      chartInstance = echarts.init(chartContainer);
+      chartInstance.setOption(buildOption());
+      resizeObserver = new ResizeObserver(() => chartInstance?.resize());
+      resizeObserver.observe(chartContainer);
+    });
 
     return () => {
-      resizeObserver.disconnect();
+      destroyed = true;
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       chartInstance?.dispose();
+      chartInstance = null;
     };
   });
 </script>

@@ -363,6 +363,9 @@ select {
 }
 
 .main-content .view-section {
+  /* Never shrink to fit the viewport: .main-content is the one scroller, so the page
+     must keep its full height (a shrunk section became its own tiny scroll box) */
+  flex-shrink: 0;
   padding: 1rem 1.5rem 1.5rem;
   min-width: 0; /* Ensure grid children compute width correctly */
   width: 100%;

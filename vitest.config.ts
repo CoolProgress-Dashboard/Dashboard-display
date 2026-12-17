@@ -18,7 +18,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      $lib: resolve('./src/lib')
+      $lib: resolve('./src/lib'),
+      '$env/static/public': resolve('./src/tests/stubs/env-static-public.ts')
     }
   }
 });

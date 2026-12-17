@@ -3,7 +3,7 @@
 //   - IEA Future of Cooling (2018): https://www.iea.org/reports/the-future-of-cooling
 //   - IEA chart: https://www.iea.org/data-and-statistics/charts/share-of-cooling-in-electricity-system-peak-loads-in-selected-countries-region-baseline-and-cooling-scenario
 //   - CCC The Challenge: https://www.cleancoolingcollaborative.org/the-challenge/
-//   - IEA MENA electricity: https://www.iea.org/news/electricity-demand-is-surging-across-the-middle-east-and-north-africa
+//   - IEA MENA electricity: https://www.iea.org/news/electricity-demand-is-surging-across-the-middle-east-and-north-africa-driven-by-cooling-and-desalination-needs
 
 export interface PeakLoadEntry {
   country: string;

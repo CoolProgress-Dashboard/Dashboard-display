@@ -5,30 +5,37 @@
 
   export let data: PageData;
 
-  // Compute region/equipment summaries from MEPS records
+  // Region/equipment summaries from MEPS records. The instrument (MEPS vs
+  // label) lives in policy_instrument; requirement_type holds
+  // Mandatory/Voluntary, so it must not be used here (ME-35). Counts are
+  // unique countries, matching the pillar's own classification.
+  const isMeps = (r: { policy_instrument?: string | null }) =>
+    !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
+  const isLabel = (r: { policy_instrument?: string | null }) => !!r.policy_instrument?.includes('Label');
+
   $: mepsRegionData = (() => {
-    const regionMap = new Map<string, { meps: number; labels: number; total: number }>();
+    const regionMap = new Map<string, { meps: Set<string>; labels: Set<string>; all: Set<string> }>();
     (data.meps ?? []).forEach((r) => {
       if (!r.region) return;
-      if (!regionMap.has(r.region)) regionMap.set(r.region, { meps: 0, labels: 0, total: 0 });
+      if (!regionMap.has(r.region)) regionMap.set(r.region, { meps: new Set(), labels: new Set(), all: new Set() });
       const entry = regionMap.get(r.region)!;
-      entry.total++;
-      if (r.requirement_type === 'MEPS') entry.meps++;
-      if (r.requirement_type === 'Label') entry.labels++;
+      entry.all.add(r.country_code);
+      if (isMeps(r)) entry.meps.add(r.country_code);
+      if (isLabel(r)) entry.labels.add(r.country_code);
     });
-    return Array.from(regionMap.entries()).map(([name, v]) => ({ name, ...v }));
+    return Array.from(regionMap.entries()).map(([name, v]) => ({ name, meps: v.meps.size, labels: v.labels.size, total: v.all.size }));
   })();
 
   $: mepsEquipmentData = (() => {
-    const typeMap = new Map<string, { meps: number; labels: number }>();
+    const typeMap = new Map<string, { meps: Set<string>; labels: Set<string> }>();
     (data.meps ?? []).forEach((r) => {
       if (!r.equipment_type) return;
-      if (!typeMap.has(r.equipment_type)) typeMap.set(r.equipment_type, { meps: 0, labels: 0 });
+      if (!typeMap.has(r.equipment_type)) typeMap.set(r.equipment_type, { meps: new Set(), labels: new Set() });
       const entry = typeMap.get(r.equipment_type)!;
-      if (r.requirement_type === 'MEPS') entry.meps++;
-      if (r.requirement_type === 'Label') entry.labels++;
+      if (isMeps(r)) entry.meps.add(r.country_code);
+      if (isLabel(r)) entry.labels.add(r.country_code);
     });
-    return Array.from(typeMap.entries()).map(([type, v]) => ({ type, ...v }));
+    return Array.from(typeMap.entries()).map(([type, v]) => ({ type, meps: v.meps.size, labels: v.labels.size }));
   })();
 </script>
 

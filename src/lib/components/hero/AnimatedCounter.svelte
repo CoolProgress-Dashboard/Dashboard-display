@@ -6,17 +6,18 @@
   Props:
     value    - Display string like "7%", "1.2B", "3x", "66+"
     label    - Short description below the number
-    context  - Longer explanatory text shown on hover
+    context  - Longer explanatory text shown on hover or keyboard focus
     duration - Animation duration in ms (default 2000)
 
   The component parses the numeric part and suffix from `value`,
-  animates from 0 to the number, then appends the suffix.
+  animates from 0 to the number, then snaps to the exact original value.
+  Decimals follow the input precision. Respects prefers-reduced-motion.
 
   Usage:
     <AnimatedCounter value="7%" label="of global GHG emissions" context="Cooling accounts for..." />
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
 
   export let value: string | number;
   export let unit: string = '';
@@ -30,93 +31,129 @@
   // Use description as tooltip if context not provided
   $: tooltipText = context || description;
 
-  // Parse numeric part and suffix from value string
-  // e.g. "7%" -> { num: 7, suffix: "%" }
-  // "1.2B" -> { num: 1.2, suffix: "B" }
-  // "66+" -> { num: 66, suffix: "+" }
-  // "3x" -> { num: 3, suffix: "x" }
-  function parseValue(raw: string): { num: number; suffix: string; prefix: string } {
+  type Parsed = { num: number; suffix: string; prefix: string; decimals: number; valid: boolean };
+
+  // Parse prefix, numeric part and suffix from value string
+  // e.g. "7%" -> { num: 7, suffix: "%" }, "2.83B" -> { num: 2.83, suffix: "B", decimals: 2 }
+  // "66+" -> { num: 66, suffix: "+" }, "$1,200M" -> { prefix: "$", num: 1200, suffix: "M" }
+  function parseValue(raw: string): Parsed {
     const trimmed = raw.trim();
-    // Check for leading non-numeric characters (like currency symbols)
-    const prefixMatch = trimmed.match(/^([^0-9.-]*)/);
-    const prefix = prefixMatch ? prefixMatch[1] : '';
-    const rest = trimmed.slice(prefix.length);
-    const match = rest.match(/^([0-9]*\.?[0-9]+)(.*)/);
+    const match = trimmed.match(/^([^0-9-]*?)(-?[0-9][0-9,]*(?:\.[0-9]+)?|-?\.[0-9]+)(.*)$/s);
     if (match) {
-      return { num: parseFloat(match[1]), suffix: match[2], prefix };
+      const numStr = match[2].replace(/,/g, '');
+      const dot = numStr.indexOf('.');
+      return {
+        prefix: match[1],
+        num: parseFloat(numStr),
+        suffix: match[3],
+        decimals: dot >= 0 ? numStr.length - dot - 1 : 0,
+        valid: true
+      };
     }
-    return { num: 0, suffix: trimmed, prefix: '' };
+    return { num: 0, suffix: '', prefix: '', decimals: 0, valid: false };
   }
 
-  // If value is a number, use unit prop as suffix; otherwise parse string
-  const rawStr = typeof value === 'number' ? `${value}${unit}` : String(value);
-  const parsed = parseValue(rawStr);
-  const targetNum = parsed.num;
-  const suffix = parsed.suffix;
-  const prefix = parsed.prefix;
+  // Reactive: re-parse whenever value or unit changes
+  $: rawStr = typeof value === 'number' ? `${value}${unit}` : String(value ?? '');
+  $: parsed = parseValue(rawStr);
 
-  // Auto-detect decimals
-  const decimals = targetNum % 1 !== 0 ? 1 : 0;
-
-  let displayValue = `${prefix}0${suffix}`;
+  let displayValue = '';
   let visible = false;
+  let mounted = false;
   let containerEl: HTMLElement;
+  let rafId: number | null = null;
+  let observer: IntersectionObserver | null = null;
 
   function easeOutExpo(t: number): number {
-    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
   }
 
-  function formatNumber(n: number): string {
-    if (n >= 1000) {
-      return n.toLocaleString('en-US', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
+  function formatNumber(n: number, decimals: number): string {
+    return n.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: Math.abs(n) >= 1000
+    });
+  }
+
+  // Exact final string: the original value text, never a rounded or partial frame
+  function finalString(p: Parsed): string {
+    return p.valid ? `${p.prefix}${formatNumber(p.num, p.decimals)}${p.suffix}` : rawStr;
+  }
+
+  function prefersReducedMotion(): boolean {
+    return typeof window !== 'undefined' && !!window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function cancel() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
-    return n.toFixed(decimals);
   }
 
-  function animate() {
+  function animate(p: Parsed) {
+    cancel();
+    const end = finalString(p);
+    if (!p.valid || prefersReducedMotion() || duration <= 0) {
+      displayValue = end;
+      return;
+    }
     const start = performance.now();
-
     function tick(now: number) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = easeOutExpo(progress);
-      const current = eased * targetNum;
-      displayValue = `${prefix}${formatNumber(current)}${suffix}`;
-
-      if (progress < 1) {
-        requestAnimationFrame(tick);
+      const progress = Math.min((now - start) / duration, 1);
+      if (progress >= 1) {
+        displayValue = end; // snap exactly to the final value
+        rafId = null;
+        return;
       }
+      const current = easeOutExpo(progress) * p.num;
+      displayValue = `${p.prefix}${formatNumber(current, p.decimals)}${p.suffix}`;
+      rafId = requestAnimationFrame(tick);
     }
-
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
+    // Safety net: if frames are throttled (background tab), still land on the final value
+    setTimeout(() => {
+      if (displayValue !== end && rafId !== null) {
+        cancel();
+        displayValue = end;
+      }
+    }, duration + 100);
   }
+
+  // Before it is visible, show the start state; once visible, any value change re-animates
+  $: if (!visible) displayValue = parsed.valid ? `${parsed.prefix}${formatNumber(0, parsed.decimals)}${parsed.suffix}` : rawStr;
+  $: if (mounted && visible) animate(parsed);
 
   onMount(() => {
-    const observer = new IntersectionObserver(
+    mounted = true;
+    if (typeof IntersectionObserver === 'undefined' || prefersReducedMotion()) {
+      visible = true;
+      return;
+    }
+    observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting && !visible) {
             visible = true;
-            animate();
-            observer.disconnect();
+            observer?.disconnect();
           }
         }
       },
       { threshold: 0.3 }
     );
+    if (containerEl) observer.observe(containerEl);
+  });
 
-    if (containerEl) {
-      observer.observe(containerEl);
-    }
-
-    return () => observer.disconnect();
+  onDestroy(() => {
+    cancel();
+    observer?.disconnect();
   });
 
   let showTooltip = false;
   let tooltipBelow = false;
+  const tooltipId = `counter-tip-${Math.random().toString(36).slice(2, 9)}`;
 
   function handleEnter() {
     if (containerEl) {
@@ -125,25 +162,45 @@
     }
     showTooltip = true;
   }
+
+  function handleLeave() {
+    showTooltip = false;
+  }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') showTooltip = false;
+  }
 </script>
 
+<!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->
 <div
   class="counter-card"
   class:visible
   bind:this={containerEl}
   on:mouseenter={handleEnter}
-  on:mouseleave={() => (showTooltip = false)}
+  on:mouseleave={handleLeave}
+  on:focus={handleEnter}
+  on:blur={handleLeave}
+  on:keydown={handleKeydown}
+  tabindex={tooltipText ? 0 : undefined}
   role="group"
-  aria-label="{label}: {value}"
+  aria-label="{label}: {finalString(parsed)}"
+  aria-describedby={tooltipText ? tooltipId : undefined}
 >
-  <div class="counter-display">{displayValue}</div>
-  <div class="counter-label">{label}</div>
+  <div class="counter-display" aria-hidden="true">{displayValue}</div>
+  <div class="counter-label" aria-hidden="true">{label}</div>
 
-  {#if showTooltip && tooltipText}
-    <div class="counter-tooltip" class:tooltip-below={tooltipBelow} role="tooltip">
+  {#if tooltipText}
+    <div
+      id={tooltipId}
+      class="counter-tooltip"
+      class:tooltip-below={tooltipBelow}
+      class:tooltip-hidden={!showTooltip}
+      role="tooltip"
+    >
       <p>{tooltipText}</p>
       {#if source}
-        <p class="tooltip-source">Source: {#if sourceUrl}<a href={sourceUrl} target="_blank" rel="noreferrer">{source}</a>{:else}{source}{/if}</p>
+        <p class="tooltip-source">Source: {#if sourceUrl}<a href={sourceUrl} target="_blank" rel="noreferrer" tabindex={showTooltip ? 0 : -1}>{source}</a>{:else}{source}{/if}</p>
       {/if}
     </div>
   {/if}
@@ -179,7 +236,13 @@
     translate: 0 0;
   }
 
-  .counter-card:hover {
+  .counter-card:focus-visible {
+    outline: 2px solid #8BC34A;
+    outline-offset: 3px;
+  }
+
+  .counter-card:hover,
+  .counter-card:focus-within {
     background: rgba(255, 255, 255, 0.15);
     transform: translateY(-2px);
     z-index: 100;
@@ -228,6 +291,11 @@
     backdrop-filter: none !important;
   }
 
+  /* kept in the DOM for aria-describedby, visually hidden until hover/focus */
+  .counter-tooltip.tooltip-hidden {
+    display: none;
+  }
+
   .counter-tooltip::before {
     content: '';
     position: absolute;
@@ -270,6 +338,17 @@
     color: #8BC34A;
     text-decoration: none;
     font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .counter-card {
+      transition: none;
+      opacity: 1;
+      translate: 0 0;
+    }
+    .counter-tooltip {
+      animation: none;
+    }
   }
 
   @media (max-width: 768px) {

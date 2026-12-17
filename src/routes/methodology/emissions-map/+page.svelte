@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-  <title>Emissions Map: Data Methodology | CoolProgress</title>
+  <title>Emissions Map: Methodology | CoolProgress</title>
   <meta name="description" content="How the CoolProgress emissions map estimates direct (refrigerant) and indirect (electricity) cooling emissions per country, the data sources used, and how reliable the figures are." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
@@ -11,7 +11,7 @@
 <div class="methodology-page">
   <header class="meth-header">
     <div class="nav-row">
-      <a href="/dashboard/emissions" class="back-link" on:click|preventDefault={() => { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard/emissions'; } }}><i class="fa-solid fa-arrow-left"></i> Back to Emissions Pillar</a>
+      <a href="/dashboard/emissions" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Emissions Pillar</a>
     </div>
     <h1>Emissions Map: Data Methodology</h1>
     <p class="meth-subtitle">
@@ -19,7 +19,7 @@
       where the refrigerant (HFC) figures come from, and how far they can be relied on.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-shield-check"></i> Last updated: October 2026
+      <i class="fa-solid fa-circle-check"></i> Last updated: October 2026
     </div>
   </header>
 
@@ -28,7 +28,7 @@
     <h2><i class="fa-solid fa-earth-americas"></i> What the Map Shows</h2>
     <p>
       Each country is shaded by its estimated <strong>annual</strong> cooling emissions in the selected year,
-      in megatonnes of CO₂-equivalent per year (Mt CO₂/yr). The map can show direct emissions, indirect
+      in megatonnes of CO₂-equivalent per year (Mt CO₂e/yr). The map can show direct emissions, indirect
       emissions, or their total.
     </p>
     <div class="metric-grid">
@@ -65,17 +65,8 @@
           </a>
         </div>
       </div>
-      <p><strong>Supabase table:</strong> <code>global_model_subcool</code></p>
       <p><strong>Coverage:</strong> 176 countries · annual values, shown on the map for 2020 to 2050 · two subsectors (split residential air conditioners, domestic refrigeration) · scenarios Business as Usual (BAU), Kigali Implementation (KIP) and Kigali+ (KIP_PLUS)</p>
-      <table class="col-table">
-        <thead>
-          <tr><th>Column</th><th>Used for</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>direct_emission_mt</code></td><td>Direct emissions (refrigerant), Mt CO₂e/yr</td></tr>
-          <tr><td><code>indirect_emission_mt</code></td><td>Indirect emissions (electricity), Mt CO₂/yr</td></tr>
-        </tbody>
-      </table>
+      <p><strong>Metrics used:</strong> direct emissions (refrigerant), Mt CO₂e/yr; indirect emissions (electricity), Mt CO₂/yr.</p>
     </div>
 
     <div class="source-block">
@@ -88,7 +79,7 @@
           </a>
         </div>
       </div>
-      <p><strong>Supabase table:</strong> <code>clasp_energy_consumption</code></p>
+      <p><strong>Coverage:</strong> three appliance types (Air Conditioners, Refrigerators, Fans) · annual values · Business as Usual (BAU), Global Benchmark (GB) and Best Available Technology (BAT) efficiency scenarios.</p>
       <p class="note">
         <i class="fa-solid fa-circle-info"></i>
         The CLASP view shows <strong>indirect emissions only</strong>. CLASP does not model refrigerant leaks,
@@ -119,7 +110,7 @@
 
     <div class="formula-card">
       <div class="formula">
-        Country total = Σ subsectors (direct_emission_mt + indirect_emission_mt)
+        Country total = Σ subsectors (direct emissions + indirect emissions)
       </div>
     </div>
   </section>

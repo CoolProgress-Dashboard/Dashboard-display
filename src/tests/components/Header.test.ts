@@ -20,26 +20,24 @@ describe('Header component', () => {
       expect(getByText('Test Subhead')).toBeInTheDocument();
     });
 
-    it('sets display:flex on .story-box when visible=true', () => {
+    it('renders the .story-box when visible=true', () => {
       const { container } = render(Header, {
         props: { headline: 'Test', visible: true }
       });
-      const box = container.querySelector('.story-box') as HTMLElement;
-      expect(box.style.display).toBe('flex');
+      expect(container.querySelector('.story-box')).toBeInTheDocument();
     });
 
-    it('sets display:none on .story-box when visible=false', () => {
+    it('does not render the .story-box (or its h1) when visible=false', () => {
       const { container } = render(Header, {
         props: { headline: 'Test', visible: false }
       });
-      const box = container.querySelector('.story-box') as HTMLElement;
-      expect(box.style.display).toBe('none');
+      expect(container.querySelector('.story-box')).toBeNull();
+      expect(container.querySelector('h1')).toBeNull();
     });
 
     it('is visible by default (no visible prop needed)', () => {
       const { container } = render(Header, { props: { headline: 'Test' } });
-      const box = container.querySelector('.story-box') as HTMLElement;
-      expect(box.style.display).toBe('flex');
+      expect(container.querySelector('.story-box')).toBeInTheDocument();
     });
   });
 
@@ -156,9 +154,11 @@ describe('Header component', () => {
       expect(container.querySelector('.story-meta')).toBeInTheDocument();
     });
 
-    it('renders #last-updated element', () => {
-      const { container } = render(Header, { props: { headline: 'Test' } });
-      expect(container.querySelector('#last-updated')).toBeInTheDocument();
+    it('does not use an em dash before the source links', () => {
+      const { container } = render(Header, {
+        props: { headline: 'Test', methodology: 'm', sources: [{ name: 'A', url: 'https://a.example' }] }
+      });
+      expect(container.querySelector('.story-sources')?.textContent).not.toContain('—');
     });
   });
 });

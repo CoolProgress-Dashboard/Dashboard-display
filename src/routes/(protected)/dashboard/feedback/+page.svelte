@@ -2,8 +2,15 @@
   import { page } from '$app/stores';
   import { supabaseBrowser } from '$lib/supabase/client';
 
-  // Pre-fill current pillar from URL (e.g. /dashboard/emissions → "emissions")
+  // Pre-fill current pillar from URL (e.g. /dashboard/feedback?from=emissions)
   $: referringPillar = $page.url.searchParams.get('from') ?? 'not specified';
+  const KNOWN_VIEWS = ['progress', 'overview', 'emissions', 'meps', 'kigali', 'access', 'policy', 'news'];
+  $: backHref = KNOWN_VIEWS.includes(referringPillar) ? `/dashboard/${referringPillar}` : '/dashboard/progress';
+
+  // Logged-in users: take name and email from the session instead of asking again
+  $: sessionUser = ($page.data as any)?.session?.user ?? null;
+  $: sessionEmail = (sessionUser?.email as string | undefined) ?? '';
+  $: sessionName = ((sessionUser?.user_metadata?.full_name ?? sessionUser?.user_metadata?.name) as string | undefined) ?? '';
 
   // Form state
   let q1Rating = '';
@@ -26,8 +33,8 @@
     errorMsg = '';
 
     const { error } = await (supabaseBrowser as any).from('feedback').insert({
-      user_name: userName || null,
-      user_email: userEmail || null,
+      user_name: sessionName || userName || null,
+      user_email: sessionEmail || userEmail || null,
       current_pillar: referringPillar,
       q1_rating: q1Rating || null,
       q1_comment: q1Comment || null,
@@ -64,7 +71,7 @@
       <div>
         <h1 class="fb-title">Share Your Feedback</h1>
         <p class="fb-subtitle">
-          Help us improve CoolProgress — your input shapes what gets built next.
+          Help us improve CoolProgress. Your input shapes what gets built next.
         </p>
       </div>
     </div>
@@ -77,7 +84,7 @@
         </div>
         <h2>Thank you!</h2>
         <p>Your feedback has been recorded. We read every submission.</p>
-        <a href="/dashboard/overview" class="btn-primary">
+        <a href={backHref} class="btn-primary">
           <i class="fa-solid fa-arrow-left"></i>
           Back to dashboard
         </a>
@@ -86,7 +93,13 @@
     {:else}
       <form on:submit|preventDefault={handleSubmit}>
 
-        <!-- Identity row: name + email -->
+        {#if sessionEmail}
+          <p class="fb-signed-in">
+            <i class="fa-solid fa-user"></i>
+            Submitting as <strong>{sessionEmail}</strong>
+          </p>
+        {:else}
+        <!-- Identity row: name + email (only when no session is available) -->
         <div class="fb-identity-row">
           <div class="fb-field">
             <label for="fb-name">
@@ -113,19 +126,20 @@
             />
           </div>
         </div>
+        {/if}
 
         <div class="fb-divider"></div>
 
         <!-- Q1 -->
         <div class="fb-question">
-          <div class="q-label">
+          <div class="q-label" id="fb-q1-label">
             <span class="q-num">1</span>
             Does the dashboard give you a useful overview of where the cooling transition stands globally?
           </div>
-          <div class="radio-group">
+          <div class="radio-group" role="radiogroup" aria-labelledby="fb-q1-label">
             {#each ['Yes', 'Partially', 'No'] as opt}
               <label class="radio-pill" class:selected={q1Rating === opt}>
-                <input type="radio" name="q1" value={opt} bind:group={q1Rating} hidden />
+                <input type="radio" name="q1" value={opt} bind:group={q1Rating} class="sr-only" />
                 {opt}
               </label>
             {/each}
@@ -141,21 +155,21 @@
 
         <!-- Q2 -->
         <div class="fb-question">
-          <div class="q-label">
+          <div class="q-label" id="fb-q2-label">
             <span class="q-num">2</span>
-            Does it accurately represent and reference the work being done by partners in your area?
+            Are the data and the sources cited accurate and well referenced for your area of work?
           </div>
-          <div class="radio-group">
+          <div class="radio-group" role="radiogroup" aria-labelledby="fb-q2-label">
             {#each ['Yes', 'Partially', 'No'] as opt}
               <label class="radio-pill" class:selected={q2Rating === opt}>
-                <input type="radio" name="q2" value={opt} bind:group={q2Rating} hidden />
+                <input type="radio" name="q2" value={opt} bind:group={q2Rating} class="sr-only" />
                 {opt}
               </label>
             {/each}
           </div>
           {#if q2Rating}
             <textarea
-              placeholder="Which partners or regions feel under-represented? (optional)"
+              placeholder="Which sources, topics or regions feel missing or under-represented? (optional)"
               rows="3"
               bind:value={q2Comment}
             ></textarea>
@@ -166,7 +180,7 @@
         <div class="fb-question">
           <div class="q-label">
             <span class="q-num">3</span>
-            Is anything important missing from the picture — a theme, region, or data dimension?
+            Is anything important missing from the picture, such as a theme, region, or data dimension?
           </div>
           <textarea
             placeholder="e.g. district cooling, specific country data, passive cooling…"
@@ -182,7 +196,7 @@
             Do you spot any data points or framing that look incorrect or out of date?
           </div>
           <textarea
-            placeholder="Please be as specific as possible — section, chart, or number…"
+            placeholder="Please be as specific as possible: section, chart, or number…"
             rows="4"
             bind:value={q4Incorrect}
           ></textarea>
@@ -192,7 +206,7 @@
         <div class="fb-question">
           <div class="q-label">
             <span class="q-num">5</span>
-            What would make this most useful for your work — or for communicating progress to decision-makers?
+            What would make this most useful for your work, or for communicating progress to decision-makers?
           </div>
           <textarea
             placeholder="e.g. export options, deeper country drilldowns, policy comparison tables…"
@@ -219,7 +233,7 @@
         {/if}
 
         <div class="fb-actions">
-          <a href="/dashboard/overview" class="btn-ghost">Cancel</a>
+          <a href={backHref} class="btn-ghost">Cancel</a>
           <button
             type="submit"
             class="btn-primary"
@@ -392,6 +406,7 @@
   }
 
   .radio-pill {
+    position: relative;
     padding: 0.4rem 1rem;
     border: 1.5px solid #e2e8f0;
     border-radius: 99px;
@@ -406,6 +421,34 @@
   .radio-pill:hover {
     border-color: #3D6B6B;
     color: #3D6B6B;
+  }
+
+  .radio-pill:focus-within {
+    outline: 2px solid #3D6B6B;
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .fb-signed-in {
+    font-size: 0.85rem;
+    color: #475569;
+    margin: 0 0 0.5rem;
+  }
+
+  .fb-signed-in i {
+    color: #3D6B6B;
+    margin-right: 0.35rem;
   }
 
   .radio-pill.selected {

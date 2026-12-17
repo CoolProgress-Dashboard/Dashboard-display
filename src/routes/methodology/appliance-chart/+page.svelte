@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Appliance Growth Chart methodology — publicly accessible
+  // Appliance Growth Chart methodology: publicly accessible
 </script>
 
 <svelte:head>
-  <title>Appliance Growth Chart — Data Methodology | CoolProgress</title>
+  <title>Appliance Growth Chart: Methodology | CoolProgress</title>
   <meta name="description" content="Data sources and methodology for the Global Appliance Growth Chart: how CLASP Mepsy and GCI/HEAT data are combined to show stock, energy, and emissions." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
@@ -11,15 +11,15 @@
 <div class="methodology-page">
   <header class="meth-header">
     <div class="nav-row">
-      <a href="/dashboard/emissions" class="back-link" on:click|preventDefault={() => { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard/emissions'; } }}><i class="fa-solid fa-arrow-left"></i> Back to Emissions Pillar</a>
+      <a href="/dashboard/emissions" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Emissions Pillar</a>
     </div>
-    <h1>Appliance Growth Chart — Data Methodology</h1>
+    <h1>Appliance Growth Chart: Data Methodology</h1>
     <p class="meth-subtitle">
       How the Global Appliance Stock, Energy, and Emissions chart is built from
       two primary data sources: CLASP Mepsy and the Green Cooling Initiative (GCI/HEAT).
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-shield-check"></i> Last updated: April 2026
+      <i class="fa-solid fa-circle-check"></i> Last updated: December 2026
     </div>
   </header>
 
@@ -44,7 +44,7 @@
       <div class="metric-card">
         <div class="metric-icon"><i class="fa-solid fa-smog"></i></div>
         <h3>Emissions (Mt CO₂e)</h3>
-        <p>Total greenhouse gas emissions — direct (refrigerant leaks) plus indirect (electricity grid) — in megatonnes of CO₂-equivalent per year.</p>
+        <p>Total greenhouse gas emissions, direct (refrigerant leaks) plus indirect (electricity grid), in megatonnes of CO₂-equivalent per year.</p>
       </div>
     </div>
   </section>
@@ -52,7 +52,10 @@
   <!-- Data Sources -->
   <section class="meth-section" id="sources">
     <h2><i class="fa-solid fa-database"></i> Data Sources</h2>
-    <p>All chart data is aggregated live from two Supabase tables at page load. No data is hardcoded.</p>
+    <p>
+      Chart data is aggregated from the two sources below when the page loads. If the live data cannot be
+      loaded, the chart falls back to a stored copy of the same series, so values can lag the latest refresh.
+    </p>
 
     <div class="source-block">
       <div class="source-header clasp-header">
@@ -64,34 +67,33 @@
           </a>
         </div>
       </div>
-      <p><strong>Supabase table:</strong> <code>clasp_energy_consumption</code></p>
-      <p><strong>Coverage:</strong> 2020–2050 · 5-year intervals · 3 appliance types · country-level rows summed globally</p>
+      <p><strong>Coverage:</strong> annual values, 2020 to 2050 · three appliance types (Air Conditioners, Refrigerators, Fans) · country rows summed globally, EU regional aggregate excluded to avoid double counting its member states</p>
       <table class="col-table">
         <thead>
-          <tr><th>Column</th><th>Used for</th><th>Scenario</th></tr>
+          <tr><th>Metric</th><th>Used for</th><th>Scenario</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td><code>appliance_units_in_use</code></td>
-            <td>Stock (Units) — divided by 1,000,000 to convert to millions</td>
-            <td>BAU only (stock does not vary by efficiency scenario)</td>
+            <td>Appliances in use</td>
+            <td>Stock (units), converted to millions</td>
+            <td>Business as Usual only (stock does not vary by efficiency scenario)</td>
           </tr>
           <tr>
-            <td><code>bau_final_energy_twh</code></td>
+            <td>Final energy use</td>
             <td>Energy (TWh)</td>
-            <td>BAU</td>
+            <td>Business as Usual</td>
           </tr>
           <tr>
-            <td><code>bau_co2_mt</code></td>
-            <td>Indirect Emissions (Mt CO₂e)</td>
-            <td>BAU</td>
+            <td>Emissions from electricity use</td>
+            <td>Indirect emissions (Mt CO₂)</td>
+            <td>Business as Usual</td>
           </tr>
         </tbody>
       </table>
       <p class="note">
         <i class="fa-solid fa-circle-info"></i>
         CLASP models <strong>indirect emissions only</strong> (electricity grid carbon). It does not cover direct refrigerant emissions.
-        Appliance names are mapped: "Air Conditioning" → AC · "Refrigerator-Freezers" → DomRef · "Ceiling and Portable Fans" → Fans.
+        CLASP names its appliances "Air Conditioning", "Refrigerator-Freezers" and "Ceiling and Portable Fans"; the chart calls them Air Conditioners, Refrigerators and Fans.
       </p>
     </div>
 
@@ -106,25 +108,25 @@
           </a>
         </div>
       </div>
-      <p><strong>Supabase table:</strong> <code>global_model_subcool</code></p>
-      <p><strong>Coverage:</strong> 2020–2050 · 5-year intervals · 2 subsectors · country-level rows summed globally</p>
+      <p><strong>Coverage:</strong> annual values, 2020 to 2050 · two subsectors (split residential air conditioners, domestic refrigeration) · country rows summed globally</p>
       <table class="col-table">
         <thead>
-          <tr><th>Column</th><th>Used for</th><th>Filter</th></tr>
+          <tr><th>Metric</th><th>Used for</th><th>Scenario</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td><code>direct_emission_mt</code></td>
-            <td>Direct Emissions (Mt CO₂e) — refrigerant leaks</td>
-            <td><code>scenario_name = 'BAU'</code></td>
+            <td>Direct (refrigerant) emissions</td>
+            <td>Direct emissions (Mt CO₂e), refrigerant leaks</td>
+            <td>Business as Usual</td>
           </tr>
         </tbody>
       </table>
       <p class="note">
         <i class="fa-solid fa-circle-info"></i>
-        GCI/HEAT models <strong>direct emissions only</strong> (refrigerant leaks from cooling equipment).
-        Subsectors are mapped: "Split residential air conditioners" → AC · "Domestic refrigeration" → DomRef.
-        <strong>Fans carry zero direct emissions</strong> — they use no refrigerant and are not modelled by GCI/HEAT.
+        The GCI/HEAT model provides both direct (refrigerant) and indirect (electricity) emissions; the emissions map
+        uses both. <strong>This chart takes only the direct emissions from GCI/HEAT</strong> and the indirect emissions
+        from CLASP, so the two sources are not double counted.
+        Fans carry zero direct emissions: they use no refrigerant and are not modelled by GCI/HEAT.
       </p>
     </div>
   </section>
@@ -133,9 +135,7 @@
   <section class="meth-section" id="combination">
     <h2><i class="fa-solid fa-code-merge"></i> How the Two Sources Are Combined</h2>
     <p>
-      Aggregation runs client-side in <code>buildApplianceTimeseries()</code> inside
-      <code>src/lib/services/dashboard-data.ts</code>. The join key is
-      <strong>(appliance_type, year)</strong> — no country-level detail is retained in the chart.
+      Values are summed per appliance type and year. No country-level detail is retained in the chart.
     </p>
 
     <div class="formula-card">
@@ -148,39 +148,34 @@
       <thead>
         <tr>
           <th>Chart metric</th>
-          <th>Source table</th>
-          <th>Column(s) aggregated</th>
+          <th>Source</th>
           <th>Operation</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Stock (M units)</td>
-          <td>CLASP <code>clasp_energy_consumption</code></td>
-          <td><code>appliance_units_in_use</code></td>
-          <td>SUM all countries ÷ 1,000,000</td>
+          <td>CLASP Mepsy, appliances in use</td>
+          <td>Sum of all countries, divided by 1,000,000</td>
         </tr>
         <tr>
           <td>Energy (TWh)</td>
-          <td>CLASP <code>clasp_energy_consumption</code></td>
-          <td><code>bau_final_energy_twh</code></td>
-          <td>SUM all countries</td>
+          <td>CLASP Mepsy, final energy use</td>
+          <td>Sum of all countries</td>
         </tr>
         <tr>
           <td>Indirect emissions (Mt)</td>
-          <td>CLASP <code>clasp_energy_consumption</code></td>
-          <td><code>bau_co2_mt</code></td>
-          <td>SUM all countries</td>
+          <td>CLASP Mepsy, emissions from electricity use</td>
+          <td>Sum of all countries</td>
         </tr>
         <tr>
           <td>Direct emissions (Mt)</td>
-          <td>GCI/HEAT <code>global_model_subcool</code></td>
-          <td><code>direct_emission_mt</code> where <code>scenario_name='BAU'</code></td>
-          <td>SUM all countries, map subsectors → appliance</td>
+          <td>GCI/HEAT, Business as Usual</td>
+          <td>Sum of all countries, subsectors mapped to appliance types</td>
         </tr>
         <tr class="total-row">
           <td><strong>Total emissions (Mt)</strong></td>
-          <td colspan="2"><em>Computed</em></td>
+          <td><em>Computed</em></td>
           <td>Indirect + Direct</td>
         </tr>
       </tbody>
@@ -192,28 +187,28 @@
     <h2><i class="fa-solid fa-triangle-exclamation"></i> Coverage & Known Limitations</h2>
     <ul class="limit-list">
       <li>
-        <strong>Time range:</strong> Data shown from 2020 to 2050 in 5-year intervals.
-        CLASP and GCI/HEAT both provide 5-year projections; ECharts interpolates visually between points.
+        <strong>Time range:</strong> both sources provide annual values. The chart samples every fifth
+        year from 2020 to 2050 and draws lines between those points.
       </li>
       <li>
-        <strong>Appliance coverage:</strong> AC, Domestic Refrigerators, and Fans.
+        <strong>Appliance coverage:</strong> Air Conditioners, Refrigerators, and Fans.
         Commercial refrigeration and commercial cooling equipment are not included.
       </li>
       <li>
-        <strong>Direct emissions for Fans:</strong> Set to zero — fans use no refrigerant
+        <strong>Direct emissions for Fans:</strong> set to zero, because fans use no refrigerant
         and are not modelled by GCI/HEAT.
       </li>
       <li>
-        <strong>Stock units:</strong> <code>appliance_units_in_use</code> in the CLASP table
-        is stored in individual units (not millions). The chart divides by 1,000,000 before display.
+        <strong>EU aggregate:</strong> the CLASP data includes an EU regional row alongside its member
+        states; it is excluded so the EU is not counted twice.
       </li>
       <li>
         <strong>Grid emission factors:</strong> CLASP uses country-specific static grid emission
-        factors. Future grid decarbonisation is not reflected in the BAU energy or indirect
+        factors. Future grid decarbonisation is not reflected in the Business as Usual energy or indirect
         emissions figures.
       </li>
       <li>
-        <strong>Country coverage:</strong> Aggregation sums all countries present in each table.
+        <strong>Country coverage:</strong> aggregation sums all countries present in each source.
         Countries not covered by CLASP or GCI/HEAT are excluded from the global total.
       </li>
     </ul>

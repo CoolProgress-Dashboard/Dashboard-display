@@ -6,6 +6,11 @@
 
   export let peakLoadData: PeakLoadRecord[] = [];
 
+  // Rows that do not appear in the IEA Future of Cooling peak-load figures
+  // (Fig 1.12 / 3.10). Shown as estimates, not IEA values (ME-39, NU-25, B45, B51, B52).
+  const NON_IEA = new Set(['Saudi Arabia', 'Nigeria', 'Japan']);
+  const displayName = (c: string) => (NON_IEA.has(c) ? `${c} (est.)` : c);
+
   let chartContainer: HTMLElement;
   let chartInstance: any;
 
@@ -24,9 +29,7 @@
     const avgRecord = peakLoadData.find(d => d.is_global_avg);
     const avgPercent = avgRecord ? avgRecord.baseline_percent : hardcodedAvg.percent;
 
-    const countries = peakLoadData.length > 0
-      ? sorted.map((d: any) => d.country)
-      : sorted.map((d: any) => d.country);
+    const countries = sorted.map((d: any) => displayName(d.country));
     const baseline = peakLoadData.length > 0
       ? sorted.map((d: any) => d.baseline_percent)
       : sorted.map((d: any) => d.baselinePercent);
@@ -40,7 +43,7 @@
         axisPointer: { type: 'shadow' },
         formatter: (params: any[]) => {
           const country = params[0].name;
-          const entry = (sorted as any[]).find((d: any) => d.country === country);
+          const entry = (sorted as any[]).find((d: any) => displayName(d.country) === country);
           let html = `<strong>${country}</strong><br/>`;
           for (const p of params) {
             html += `${p.marker} ${p.seriesName}: <strong>${p.value}%</strong><br/>`;
@@ -50,13 +53,17 @@
             const pp = entry.projected_percent ?? entry.projectedPercent ?? 0;
             const growth = pp - bp;
             html += `<span style="color:#52B788">Growth: +${growth} pp</span><br/>`;
-            if (entry.source) html += `<span style="color:#999;font-size:11px">${entry.source}</span>`;
+            if (NON_IEA.has(entry.country)) {
+              html += `<span style="color:#b45309;font-size:11px">Estimate, not IEA: not shown in the IEA Future of Cooling peak-load figures</span>`;
+            } else if (entry.source) {
+              html += `<span style="color:#999;font-size:11px">${entry.source}</span>`;
+            }
           }
           return html;
         }
       },
       legend: {
-        data: ['Baseline (2016-2018)', 'Projected (2050)'],
+        data: ['Baseline (2016; China 2017)', 'Projected 2050 (IEA Baseline Scenario)'],
         bottom: 0,
         textStyle: { fontSize: 11, color: CHROME.AXIS_LABEL }
       },
@@ -93,7 +100,7 @@
       },
       series: [
         {
-          name: 'Baseline (2016-2018)',
+          name: 'Baseline (2016; China 2017)',
           type: 'bar',
           data: baseline,
           barWidth: '30%',
@@ -125,7 +132,7 @@
           }
         },
         {
-          name: 'Projected (2050)',
+          name: 'Projected 2050 (IEA Baseline Scenario)',
           type: 'bar',
           data: projected,
           barWidth: '30%',
@@ -163,7 +170,7 @@
       Share of Cooling in Peak Electricity Load
     </div>
     <span class="chart-subtitle">
-      Baseline vs. 2050 projections by country (IEA)
+      2016 vs 2050 under current and announced policies (IEA, 2018). "(est.)" marks estimates that are not IEA values
     </span>
   </div>
   <div class="chart-container" bind:this={chartContainer}></div>

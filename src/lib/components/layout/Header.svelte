@@ -8,7 +8,8 @@
   export let onPillarInfoClick: () => void = () => {};
 </script>
 
-<div class="story-box" style:display={visible ? 'flex' : 'none'}>
+{#if visible}
+<div class="story-box">
   <div class="story-content">
     <h1 id="page-headline">{headline}</h1>
     <p id="page-subhead">{subhead}</p>
@@ -18,7 +19,7 @@
         <span>{methodology}</span>
         {#if sources.length > 0}
           <span class="story-sources">
-            &mdash;
+            Sources:
             {#each sources as src, i}
               <a href={src.url} target="_blank" rel="noopener noreferrer">{src.name}</a>{#if i < sources.length - 1},{/if}
             {/each}
@@ -36,3 +37,4 @@
     {/if}
   </div>
 </div>
+{/if}
