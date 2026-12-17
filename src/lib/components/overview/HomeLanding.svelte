@@ -9,6 +9,10 @@
   import { partnerNews, NEWS_LAST_UPDATED, SECTION_META } from '$lib/data/partner-news';
 
   export let active = true;
+  // Embedded at the top of the Progress page (Manuel, 17 Dec: no separate Home page)
+  export let embedded = false;
+  // false = pillar cards and recent events only (the Progress page has its own hero)
+  export let hero = true;
 
   // Recent events: newest first, highlights and upcoming events only, three items
   const recent = [...partnerNews]
@@ -22,10 +26,11 @@
   const pages: SitePage[] = PILLAR_PAGES;
 </script>
 
-<section id="view-home" class="view-section" class:active>
+<svelte:element this={embedded ? 'div' : 'section'} id="view-home" class={embedded ? 'home-embedded' : 'view-section'} class:active>
   <div class="home">
 
     <!-- 1 · What CoolProgress is -->
+    {#if hero}
     <header class="home-hero">
       <span class="home-eyebrow">Welcome to CoolProgress</span>
       <h1>Tracking how the world is cutting the climate impact of cooling, and where it still falls short.</h1>
@@ -43,21 +48,22 @@
           </span>
           <i class="fa-solid fa-arrow-right home-way-arrow"></i>
         </a>
-        <a class="home-way" href="/dashboard/{PROGRESS_PAGE.view}" style="--c: {PROGRESS_PAGE.color}">
+        <a class="home-way" href={embedded ? '#topic=inverter-share' : '/dashboard/' + PROGRESS_PAGE.view} style="--c: {PROGRESS_PAGE.color}">
           <i class="fa-solid {PROGRESS_PAGE.icon}"></i>
           <span>
-            <strong>See the progress</strong>
+            <strong>{embedded ? 'See the progress below' : 'See the progress'}</strong>
             <small>{PROGRESS_PAGE.question}</small>
           </span>
           <i class="fa-solid fa-arrow-right home-way-arrow"></i>
         </a>
       </div>
     </header>
+    {/if}
 
     <div class="home-grid">
       <!-- 2 · Pillars and their topics -->
       <div class="home-pillars">
-        <h2 class="home-h2">Or go straight to a topic</h2>
+        <h2 class="home-h2" data-topic={embedded ? 'Explore the dashboard' : undefined}>{hero ? 'Or go straight to a topic' : 'Explore the dashboard'}</h2>
         <p class="home-sub">Five pillars, each answering one question. Pick a pillar, or jump straight to a topic inside it.</p>
         <ol class="home-cards">
           {#each pages as p, i (p.view)}
@@ -102,7 +108,7 @@
       </aside>
     </div>
   </div>
-</section>
+</svelte:element>
 
 <style>
   .home { max-width: 1240px; margin: 0 auto; }

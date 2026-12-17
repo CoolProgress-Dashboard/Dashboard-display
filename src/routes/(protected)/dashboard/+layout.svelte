@@ -18,11 +18,11 @@
   $: currentView = $page.url.pathname.split('/').at(-1) ?? 'overview';
 
   // Header is hidden for pillar views — each pillar has its own story card
-  const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy', 'overview', 'news', 'progress', 'home'];
+  const PILLAR_VIEWS = ['emissions', 'meps', 'kigali', 'access', 'policy', 'overview', 'news', 'progress'];
 
   // Accent colour of the current page for the "On this page" bar
   const PAGE_COLORS: Record<string, string> = {
-    home: '#0f3b5c', overview: '#0369a1', progress: '#15803d', emissions: '#dc2626', meps: '#d97706',
+    overview: '#0369a1', progress: '#15803d', emissions: '#dc2626', meps: '#d97706',
     kigali: '#0891b2', access: '#2D7D5A', policy: '#7c3aed',
   };
   $: pageColor = PAGE_COLORS[currentView] ?? '#0369a1';

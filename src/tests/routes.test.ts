@@ -102,9 +102,9 @@ describe('+layout.ts data loader', () => {
     }
   });
 
-  it('redirects to /dashboard/home (landing page) from root', () => {
+  it('redirects to /dashboard/progress (landing page) from root', () => {
     const c = readFileSync(resolve(DASHBOARD, '+page.ts'), 'utf-8');
-    expect(c).toContain('/dashboard/home');
+    expect(c).toContain('/dashboard/progress');
     expect(c).toContain('redirect');
   });
 });
