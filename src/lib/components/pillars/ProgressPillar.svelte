@@ -579,10 +579,11 @@
     color: var(--topic); border-bottom: 3px solid var(--topic);
   }
   .pg-topic-intro { font-size: 0.95rem; color: #334155; line-height: 1.6; margin: 0 0 1.5rem; max-width: 900px; }
-  .pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 0; }
+  /* Two charts per row (Manuel, 18 Dec) */
+  .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 0; }
   .pg-cell { min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
-  .pg-grid > .pg-cell:nth-child(3n + 1) { padding-left: 0; border-left: none; }
-  .pg-grid > .pg-cell:nth-child(3n) { padding-right: 0; }
+  .pg-grid > .pg-cell:nth-child(2n + 1) { padding-left: 0; border-left: none; }
+  .pg-grid > .pg-cell:nth-child(2n) { padding-right: 0; }
   .pg-chart-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.01em; }
   .pg-chart-title::before {
     content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;

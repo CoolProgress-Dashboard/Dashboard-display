@@ -11,10 +11,9 @@
 
 <section id="view-overview" class="view-section" class:active>
   <div class="overview-single-col">
-    <PageLanding view="overview" />
-
-    <!-- ═══ UNIFIED FLOWING NARRATIVE ═══ -->
+    <!-- ═══ UNIFIED FLOWING NARRATIVE: landing and story share one blue panel ═══ -->
     <div class="overview-flow">
+      <PageLanding view="overview" />
 
       <!-- 1 · HERO — dark navy -->
       <div class="flow-hero">
