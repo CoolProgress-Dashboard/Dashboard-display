@@ -10,7 +10,19 @@
 
 <section class="auth">
   <h1>Sign in</h1>
-  <p>Use your email and password.</p>
+  <p>Use your HEAT Microsoft 365 account or email and password.</p>
+  <form method="POST" action="?/sign-in-microsoft" class="oauth-form">
+    <button type="submit" class="ms-btn">
+      <svg class="ms-icon" viewBox="0 0 21 21" width="18" height="18" aria-hidden="true">
+        <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+        <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+        <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+        <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+      </svg>
+      Sign in with Microsoft 365
+    </button>
+  </form>
+  <div class="divider"><span>or use email and password</span></div>
   <form method="POST" action="?/sign-in" use:enhance>
     <label>
       Email
@@ -66,6 +78,39 @@
   button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+  .oauth-form {
+    margin-top: 1.25rem;
+  }
+  .ms-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background: #ffffff;
+    color: #1b1c1f;
+    border: 1px solid #d9d2c5;
+  }
+  .ms-btn:hover {
+    background: #f8f7f4;
+  }
+  .ms-icon {
+    flex-shrink: 0;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
   }
   .message {
     margin-top: 1rem;

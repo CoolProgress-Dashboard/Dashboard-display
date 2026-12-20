@@ -974,6 +974,7 @@
       <span class="ns-eyebrow">Find a Plan</span>
       <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
       <p class="ns-body ncap-lookup-help">Search any country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent plan under another name, its status, year and a link to the plan. The colours match the NCAP map. Where no link is held yet, the Climate Policy Radar search finds the source.</p>
+      <p class="ns-body" style="font-size:0.82rem;color:#0369a1;font-weight:600;margin-top:-0.35rem;margin-bottom:0.85rem;">Living register: updated as countries publish National Cooling Action Plans or submit updates under the Global Cooling Pledge.</p>
       <NcapLookup {ncap} {countries} />
     </div>
 
