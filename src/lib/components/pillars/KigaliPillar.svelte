@@ -1161,14 +1161,14 @@
       <div class="k-card-grid-2" style="margin-top:1rem;">
         <div class="k-card">
           <strong class="k-card-title">Where the boundaries come from</strong>
-          <p class="k-card-body"><strong>2,500:</strong> the EU F-Gas Regulation bans refrigerants at or above this GWP for servicing refrigeration equipment. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (tightening to 150 from 2029), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
+          <p class="k-card-body"><strong>2,500:</strong> the EU F-Gas Regulation bans refrigerants at or above this GWP for servicing refrigeration equipment. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (tightening to 150 from 2029, followed by a complete ban on fluorinated gases for new single split ACs below 12 kW from 2035 where natural-refrigerant alternatives such as R-290 exist), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
         </div>
         <div class="k-card">
           <strong class="k-card-title">Why the low end matters</strong>
           <p class="k-card-body">A refrigerant marketed as "low GWP" can still be hundreds of times more warming than CO₂: R-32 is a big improvement on R-410A, but at 675 it sits in the medium band, a transition step, not the end point. Ultra-low-GWP refrigerants are the long-term target. Whatever the refrigerant, lifecycle management (preventing leaks, recovering gas at servicing and at end of life) cuts emissions from the equipment already installed.</p>
         </div>
       </div>
-      <p class="k-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment. Other assessment reports give slightly different numbers. Sources:
+      <p class="k-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the Progress page market average uses IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
         <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">EU F-Gas Regulation 2024/573</a> ·
         <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">US EPA AIM Act</a> ·
         <a href="https://ww2.arb.ca.gov/our-work/programs/sb-1206-and-ab-663/about" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">CARB SB 1206</a>
@@ -1637,7 +1637,7 @@
       <div class="k-card-grid-2">
         <div class="k-card k-resource-card">
           <strong class="k-card-title">EU F-Gas Regulation (2024/573)</strong>
-          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, with GWP limits &lt;150 for most small split ACs by 2027/2029. Entered into force March 2024.</p>
+          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, sets GWP limits &lt;150 for most small split ACs by 2027/2029, and introduces a complete HFC elimination for new single split ACs below 12 kW from 2035. Entered into force March 2024.</p>
           <a href="https://eia-international.org/report/a-concise-guide-to-eu-phase-out-of-hydrofluorocarbon-super-pollutants/" target="_blank" rel="noopener noreferrer" class="k-resource-link">EIA plain-language guide <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <a href="https://eia-international.org/wp-content/uploads/2026-EIA-A-Concise-Guide-to-the-EU-F-Gas-Regulation-SINGLE-PAGES.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Download PDF <i class="fa-solid fa-file-pdf"></i></a>
           <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Full legal text <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
@@ -1720,6 +1720,28 @@
           <strong class="k-card-title">GIZ Proklima: Fit for Green Cooling</strong>
           <p class="k-card-body">Modular training structure covering safe handling of natural refrigerants (CO₂, Ammonia, Hydrocarbons) for technicians and trainers worldwide.</p>
           <a href="https://www.green-cooling-initiative.org/green-cooling/fit-for-green-cooling" target="_blank" rel="noopener noreferrer" class="k-resource-link">Fit for Green Cooling <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="k-card k-resource-card">
+          <strong class="k-card-title">China: HFC Quotas &amp; R-290 Scale-Up</strong>
+          <p class="k-card-body">China started national MEE HFC production and import quotas in January 2024 while preparing its Kigali implementation plan (no 750 GWP split-AC cap yet), and surpassed 10 million R-290 room ACs sold by end 2024.</p>
+          <a href="https://www.mee.gov.cn/zcwj/zcjd/202504/t20250430_1118737.shtml" target="_blank" rel="noopener noreferrer" class="k-resource-link">MEE announcement <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <a href="https://doi.org/10.1038/s41612-025-01289-1" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Peking University study <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="k-card k-resource-card">
+          <strong class="k-card-title">ASEAN Centre for Energy &amp; ASEAN SHINE</strong>
+          <p class="k-card-body">Regional cooling efficiency and refrigerant transition coordination across Southeast Asian member states, linking MEPS harmonisation with climate-friendly cooling.</p>
+          <a href="https://aseanenergy.org/" target="_blank" rel="noopener noreferrer" class="k-resource-link">ASEAN Centre for Energy <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <a href="https://aseanshine.org/" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">ASEAN SHINE <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="k-card k-resource-card">
+          <strong class="k-card-title">India Cooling Action Plan (ICAP) &amp; Ozone Cell</strong>
+          <p class="k-card-body">India's national framework linking cooling demand growth, appliance efficiency standards, servicing capacity and the Kigali HFC phase-down schedule.</p>
+          <a href="https://ozonecell.nic.in/" target="_blank" rel="noopener noreferrer" class="k-resource-link">Ozone Cell (MoEFCC) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+        <div class="k-card k-resource-card">
+          <strong class="k-card-title">Multilateral Fund: Kigali Implementation Plans (KIPs)</strong>
+          <p class="k-card-body">Approved national HFC phase-down plans and project funding across Article 5 developing countries, supporting sector conversions and servicing.</p>
+          <a href="https://www.multilateralfund.org/" target="_blank" rel="noopener noreferrer" class="k-resource-link">Multilateral Fund <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
       </div>
 

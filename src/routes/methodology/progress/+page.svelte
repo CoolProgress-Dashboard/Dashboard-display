@@ -54,9 +54,9 @@
     <h2><i class="fa-solid fa-calculator"></i> How Values Are Calculated</h2>
     <ol class="limit-list">
       <li><strong>Regions:</strong> each JRAIA region is shown on its own. Regions are grouped by geography, not ranked.</li>
-      <li><strong>Global view:</strong> the same set of regions is used every year so years are compared like for like. Regional values are weighted by JRAIA regional AC demand.</li>
-      <li><strong>Refrigerant GWP:</strong> JRAIA reports refrigerant classes, not individual gases. Each class is mapped to a representative GWP100 (IPCC AR6) and the shares are averaged.</li>
-      <li><strong>Years shown:</strong> each chart shows a few years (the earliest, a middle year and a recent year); the page notes which years are shown and why.</li>
+      <li><strong>Global view:</strong> the same 7 regions are used every year so years are compared like for like. Regional values are weighted by JRAIA regional AC demand (including the June 2019 edition actual weights for 2017, enabling the 2017 to 2024 global inverter series covering ~91% of JRAIA world residential AC demand).</li>
+      <li><strong>Refrigerant GWP:</strong> JRAIA reports refrigerant classes, not individual gases. Each class is mapped to a representative GWP100 using IPCC AR6 values (A2L as R-32 = 771, other HFCs as R-410A = 2,256, HCFCs as R-22 = 1,960) and the shares are averaged. Note: Kigali Amendment legal baselines and schedules use IPCC AR4 GWP100 (R-32 = 675, R-410A = 2,088, R-454B = 466 AR4 / 531 AR6).</li>
+      <li><strong>Years shown:</strong> each chart shows three snapshot years (the earliest, a middle year and the better of the two latest years); the other latest year is always stated under the chart.</li>
     </ol>
   </section>
 
@@ -68,6 +68,7 @@
       <li><strong>Approximate GWP mapping:</strong> mapping refrigerant classes to one GWP each is approximate.</li>
       <li><strong>Other market universes:</strong> national sources (for example ChinaIOL for China) count different units and can give different shares. They are not corrections of JRAIA.</li>
       <li><strong>Gaps are not zeros:</strong> a missing value means JRAIA did not publish it.</li>
+      <li><strong>Validation roadmap (Dec 2026 peer call):</strong> the target gold standard matches official national product registries (such as India BEE-CEAMA, Brazil Inmetro PBE, EU EPREL, US ENERGY STAR/AHRI, and China CEL) with calendar-year sell-out data using IPCC AR6 GWPs.</li>
     </ul>
   </section>
 

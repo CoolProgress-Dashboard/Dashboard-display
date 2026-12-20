@@ -141,16 +141,52 @@ export const loadRefrigerantBankData = async (
   );
 };
 
+// Verified JRAIA 2017 actual regional room AC demand weights (thousand units)
+// Source: JRAIA, Estimates of World Air Conditioner Demand (2019 edition, S4-2019; World total 96,405k).
+// Staged in sql/jraia_2017_demand_weights_2026-12-20.sql; enriched on this branch so 2017 global
+// weighting works without mutating production Supabase before merge to main.
+export const JRAIA_2017_DEMAND_K: Record<string, number> = {
+  CHN: 43487,
+  JPN: 8924,
+  ASIA_EX_JPCN: 15983,
+  EUR: 5943,
+  MEA: 4422,
+  NAM: 8133,
+  OCE: 1097,
+  LAC: 6089,
+  AFR: 2327,
+};
+
+export function applyJraia2017DemandWeights(
+  rows: import('./dashboard-types').JraiaRegionalRecord[]
+): import('./dashboard-types').JraiaRegionalRecord[] {
+  return rows.map((row) => {
+    if (
+      row.year === 2017 &&
+      row.region_ac_demand_thousand_units == null &&
+      JRAIA_2017_DEMAND_K[row.region_code] != null
+    ) {
+      return {
+        ...row,
+        region_ac_demand_thousand_units: JRAIA_2017_DEMAND_K[row.region_code],
+        units_value_kind: row.units_value_kind ?? 'actual',
+      };
+    }
+    return row;
+  });
+}
+
 // Loads JRAIA regional inverter and refrigerant-class series (split room ACs, 54 rows).
 export const loadJraiaRegionalData = async (
   url: string,
   key: string
 ): Promise<import('./dashboard-types').JraiaRegionalRecord[]> => {
-  return safeFetch<import('./dashboard-types').JraiaRegionalRecord>(
+  const rows = await safeFetch<import('./dashboard-types').JraiaRegionalRecord>(
     url, key, 'jraia_inverter_refrigerant_regional',
     'id,year,region_code,region_name,equipment_group,inverter_pct,a2l_pct,hfc_pct,hcfc_pct,others_pct,avg_gwp_ar6,region_ac_demand_thousand_units,units_value_kind,is_published,source_edition,source_url,notes',
     '&equipment_group=eq.RAC%20Split-Type'
   );
+  return applyJraia2017DemandWeights(rows);
 };
 
 // Loads only the columns needed for the Kigali direct-emissions chart.

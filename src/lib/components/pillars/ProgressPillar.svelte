@@ -4,6 +4,7 @@
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
   import { CAT, SEQ, CHROME } from '$lib/components/shared/colors';
+  import { partnerNews } from '$lib/data/partner-news';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
   export let active = true;
@@ -20,7 +21,8 @@
     { code: 'EUR',          label: 'Europe' },
     { code: 'LAC',          label: 'Latin America' },
     { code: 'MEA',          label: 'Middle East' },
-    { code: 'NAM',          label: 'North America' },
+    { code: 'NAM',          label: 'North America',
+      note: 'Context: JRAIA North America residential AC demand is about 84% window-type in 2024, while these shares cover split-type units only. The US AIM Act 700 GWP limit took effect in January 2025, after the 2024 data shown here; CLASP also notes some fixed-speed reversion in Mexico.' },
     { code: 'OCE',          label: 'Oceania' },
   ];
   const regionLabel = (code: string) => REGIONS.find(r => r.code === code)?.label ?? code;
@@ -122,11 +124,17 @@
     const val = (r: JraiaRegionalRecord) => (key === 'avg_gwp_ar6' || key === 'inverter_pct' ? Number(r[key] ?? 0) : sharesOf(r)[key]);
     return rs.reduce((s, r) => s + val(r) * Number(r.region_ac_demand_thousand_units), 0) / w;
   }
+  const weightedDemandK = (regions: string[], year: number): number =>
+    regions.reduce((s, c) => s + Number(row(c, year)?.region_ac_demand_thousand_units ?? 0), 0);
   $: gInvAvail = yearsWhere(gRegions, allYears, hasInv);
   $: gGwpAvail = yearsWhere(gRegions, allYears, hasGwp);
   $: gInvPick = pickYears(gInvAvail, y => weighted(gRegions, y, 'inverter_pct'), true);
   $: gGwpPick = pickYears(gGwpAvail, y => weighted(gRegions, y, 'avg_gwp_ar6'), false);
-  $: gInv = gInvPick.years.map(y => ({ year: y, inverter: weighted(gRegions, y, 'inverter_pct') }));
+  $: gInv = gInvPick.years.map(y => ({
+    year: y,
+    inverter: weighted(gRegions, y, 'inverter_pct'),
+    demandK: weightedDemandK(gRegions, y),
+  }));
   $: gGwp = gGwpPick.years.map(y => ({ year: y, gwp: weighted(gRegions, y, 'avg_gwp_ar6') }));
   // Mix uses the GWP years: only years with the A2L split (and so an average GWP) are shown
   $: gMix = gGwpPick.years.map(y => ({
@@ -183,8 +191,10 @@
       && CLASSES.every(c => same(gwpAll, x => sharesOf(x)[c.key])) && same(gwpAll, x => num(x.avg_gwp_ar6));
     const lead = gwpAll[0] ? sharesOf(gwpAll[0]) : null;
     const mainClass = lead ? CLASSES.reduce((a, c) => (lead[c.key] > lead[a.key] ? c : a)) : null;
+    const latestInvVal = inv.length ? num(inv[inv.length - 1].inverter_pct) : null;
+    const alreadySwitched = latestInvVal != null && latestInvVal >= 95;
     return {
-      ...r, inv, mix, missing, editions, flat,
+      ...r, inv, mix, missing, editions, flat, alreadySwitched,
       flatInv: flat ? `${fmt(num(invAll[0].inverter_pct))}% inverter in every year from ${invAll[0].year} to ${invAll[invAll.length - 1].year}.` : '',
       flatGwp: flat && mainClass && lead
         ? `${fmt(lead[mainClass.key])}% ${mainClass.name.split(' ')[0]} refrigerant, average GWP ${fmt(num(gwpAll[0].avg_gwp_ar6))}, in every year from ${gwpAll[0].year} to ${gwpAll[gwpAll.length - 1].year}.`
@@ -243,13 +253,14 @@
   const swatch = (c: string) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></span>`;
 
   // Inverter vs fixed speed, stacked to 100%; estimates get a dashed outline
-  function inverterOption(points: { label: string; inv: number; est: boolean; note?: string }[]) {
+  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[]) {
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
         formatter: (ps: any[]) => {
           const p = points[ps[0].dataIndex];
           return `<b>${p.label.replace('\n', ' ')}</b><br/>${swatch(INVERTER)}Inverter: <b>${fmt(p.inv)}%</b><br/>${swatch(FIXED)}Fixed speed: <b>${fmt(100 - p.inv)}%</b>`
+            + (p.demandK != null ? `<br/>JRAIA estimated demand: <b>${fmt(p.demandK / 1000, 1)}M units</b> (weighting basis only)` : '')
             + (p.note ? `<br/><span style="color:#94a3b8">${p.note}</span>` : '');
         },
       },
@@ -318,12 +329,19 @@
     };
   }
 
-  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false })));
+  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })));
   $: gMixOpt = mixOption(gMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
   $: gGwpOpt = gwpOption(gGwp, gGwpChange);
 
   const regionInvOpt = (r: RegionData) =>
-    inverterOption(r.inv.map(x => ({ label: yearLabel(x), inv: Number(x.inverter_pct), est: isEst(x), note: x.source_edition ?? '' })));
+    inverterOption(r.inv.map(x => ({
+      label: yearLabel(x),
+      inv: Number(x.inverter_pct),
+      est: isEst(x),
+      demandK: num(x.region_ac_demand_thousand_units),
+      note: x.source_edition ?? '',
+    })));
+  const recentNews = partnerNews.filter(n => n.section === 'headlines').slice(0, 3);
   const regionMixOpt = (r: RegionData) =>
     mixOption(r.mix.map(x => ({ label: yearLabel(x), shares: sharesOf(x), est: isEst(x), gwp: num(x.avg_gwp_ar6) })));
 
@@ -388,7 +406,12 @@
           </div>
           {#each shown as r (r.code)}
             <div class="pg-cell">
-              <h3 class="pg-chart-title">{r.label}</h3>
+              <div class="pg-title-row">
+                <h3 class="pg-chart-title">{r.label}</h3>
+                {#if r.alreadySwitched}
+                  <span class="pg-switched-badge">Already switched (95%+)</span>
+                {/if}
+              </div>
               {#if r.flat}
                 <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatInv}</span></p>
               {:else}
@@ -400,13 +423,14 @@
           {/each}
         </div>
         <details class="pg-notes-panel">
-          <summary><i class="fa-solid fa-circle-info"></i> Notes on these charts, including what other sources say about China</summary>
+          <summary><i class="fa-solid fa-circle-info"></i> Notes on these charts, including China and North America</summary>
           <div class="pg-notes-body">
             <div>
               <h4>How to read the charts</h4>
               <p>Each chart shows three years: the earliest year with data, a year in between, and the better of the two latest years. The other latest year is printed under the chart, for example "2024: 88%". Regions are grouped by geography, not ranked. The global chart uses the same {gRegions.length} regions in every year, weighted by each region's air conditioner demand.</p>
-              <h4>China context</h4>
+              <h4>China and North America context</h4>
               <p>{REGIONS.find(r => r.code === 'CHN')?.note}</p>
+              <p>{REGIONS.find(r => r.code === 'NAM')?.note}</p>
             </div>
             <div>
               <h4>China: what other sources say</h4>
@@ -416,7 +440,8 @@
                 {/each}
               </ul>
               <p>Domestic sales were already almost fully inverter by 2022{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
-                {#if chnLatest}JRAIA counts {fmt(Number(chnLatest.region_ac_demand_thousand_units) / 1000, 1)} million units for China in {chnLatest.year}; ChinaIOL counts 104.4 million domestic shipments in 2024.{/if}
+                In 2024, AVC retail monitoring also reported Grade 1 efficiency shares rising to 91.6% offline and 86.5% online under GB 21455-2019, making a domestic fixed-speed rebound unlikely.
+                {#if chnLatest}For 2024 market size, JRAIA counts {fmt(Number(chnLatest.region_ac_demand_thousand_units) / 1000, 1)} million residential units in China, compared with 59.8 million in AVC all-channel retail and 104.4 million domestic shipments in ChinaIOL.{/if}
                 We have asked JRAIA whether its China figures include exports.</p>
             </div>
           </div>
@@ -482,6 +507,34 @@
 
     {/if}
 
+    <!-- ═══ RECENT COOLING DEVELOPMENTS (OV-25 visibility on default landing page) ═══ -->
+    <div class="chapter-card" class:revealed>
+      <div class="pg-news-head">
+        <div>
+          <span class="pg-eyebrow" style="margin-bottom:6px;">Cool News</span>
+          <h2 data-topic="Recent developments" class="pg-section-title" style="margin-bottom:0;">Recent Cooling Developments</h2>
+        </div>
+        <a href="/dashboard/news" class="pg-news-all">All updates (latest CCC digest: September 2026) <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="pg-news-strip">
+        {#each recentNews as item (item.id)}
+          <article class="pg-news-card">
+            <div class="pg-news-meta">
+              <i class="fa-solid {item.icon}" style="color:{item.color}"></i>
+              <span>{item.dateLabel ?? item.date}</span>
+            </div>
+            <h3 class="pg-news-title">{item.headline}</h3>
+            <p class="pg-news-summary">{item.summary}</p>
+            {#if item.links.length}
+              <a href={item.links[0].url} target="_blank" rel="noopener noreferrer" class="pg-news-link">
+                {item.links[0].label} <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            {/if}
+          </article>
+        {/each}
+      </div>
+    </div>
+
     <!-- ═══ ABOUT THE DATA ═══ -->
     <div class="chapter-card" class:revealed>
       <span class="pg-eyebrow">About the Data</span>
@@ -491,7 +544,7 @@
           <i class="fa-solid fa-database"></i>
           <div>
             <strong>Source.</strong> JRAIA, <em>Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type</em>
-            (editions 2017, July 2024 and August 2026), split room AC column. Latest edition used for each year. Values are JRAIA industry estimates, not government statistics.
+            (editions 2017, July 2024 and August 2026; 2017 regional demand weights from the June 2019 edition), split room AC column. Latest edition used for each year. Values are JRAIA industry estimates, not government statistics.
           </div>
         </div>
         <div class="pg-note">
@@ -513,6 +566,14 @@
           <div>
             <strong>Gaps.</strong> JRAIA does not publish these shares for Africa or Latin America, and skipped 2018 to 2020. The 2025 values are JRAIA estimates without North America and are held back until actual values are published.
             Gaps are shown as gaps, never as zero or interpolated values. There is no country level data.
+          </div>
+        </div>
+        <div class="pg-note">
+          <i class="fa-solid fa-earth-africa"></i>
+          <div>
+            <strong>What public studies show for Africa and Latin America (outside JRAIA).</strong>
+            In Latin America and the Caribbean, <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's February 2026 regional study</a> covers 11 countries; its market sizing draws on licensed BSRIA research and is not charted here pending partner alignment.
+            In Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP (2020, 10 African countries, 2018 snapshot)</a> indicate wide variation across markets and high remaining HCFC-22 and fixed-speed shares. Both regions remain outside the 7-region JRAIA weighted average until open, comparable series are agreed with partners.
           </div>
         </div>
       </div>
@@ -588,6 +649,22 @@
   .pg-chart-title::before {
     content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;
   }
+  .pg-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  .pg-switched-badge {
+    display: inline-flex; align-items: center; padding: 0.12rem 0.55rem; border-radius: 999px;
+    background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  }
+  .pg-news-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+  .pg-news-all { font-size: 0.85rem; font-weight: 700; color: #0369a1; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .pg-news-all:hover { text-decoration: underline; }
+  .pg-news-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .pg-news-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .pg-news-meta { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 700; color: #64748b; }
+  .pg-news-title { font-size: 0.92rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.35; }
+  .pg-news-summary { font-size: 0.82rem; color: #475569; margin: 0; line-height: 1.45; flex: 1; }
+  .pg-news-link { font-size: 0.78rem; font-weight: 700; color: #0369a1; text-decoration: none; margin-top: 0.15rem; }
+  .pg-news-link:hover { text-decoration: underline; }
+  @media (max-width: 900px) { .pg-news-strip { grid-template-columns: 1fr; } }
   .pg-chart-sub { font-size: 0.78rem; color: #64748b; margin: 0.1rem 0 0.25rem; }
   .pg-scope { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--topic) 10%, #fff); color: var(--topic); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; vertical-align: 1px; }
   .pg-explain { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 2rem; align-items: center; margin: 0 0 2rem; padding: 0 0 1.75rem; border-bottom: 1px solid #e2e8f0; }
