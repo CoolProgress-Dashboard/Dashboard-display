@@ -57,14 +57,12 @@
                 <span class="landing-from">{f.from}<small>{f.fromYear ?? ''}</small></span>
                 <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                 <span class="landing-fact-num">{f.value}<small>{f.toYear ?? ''}</small></span>
-                {#if f.delta}<span class="landing-delta">{f.delta}</span>{/if}
               </span>
             {:else}
               <span class="landing-fact-num">{f.value}</span>
             {/if}
-            {#if f.bar}
-              <span class="landing-bar" style="--from: {f.bar[0]}%; --to: {f.bar[1]}%" aria-hidden="true"><span></span><em></em></span>
-            {/if}
+            <!-- change pill sits beside the bar, so it never wraps under the figures -->
+            {#if f.bar || f.delta}<span class="landing-bar-row">{#if f.bar}<span class="landing-bar" style="--from: {f.bar[0]}%; --to: {f.bar[1]}%" aria-hidden="true"><span></span><em></em></span>{/if}{#if f.delta}<span class="landing-delta">{f.delta}</span>{/if}</span>{/if}
             <span class="landing-fact-label">{f.label}</span>
             {#if f.source}<span class="landing-fact-src">{f.source}</span>{/if}
           </div>
@@ -152,11 +150,13 @@
   .landing-fact-label { font-size: 0.92rem; color: #1e293b; line-height: 1.5; }
   /* Start value, arrow, today's value and the change: the figure shows movement, not a single number */
   .landing-kicker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ct); margin-bottom: 0.5rem; }
-  .landing-kicker i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, #fff); font-size: 1.05rem; }
+  .landing-kicker i { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, #fff); font-size: 1.05rem; }
   .landing-move { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 0.7rem; }
   .landing-move small { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: #64748b; margin-top: 0.3rem; }
   .landing-from { font-size: 1.5rem; font-weight: 800; color: #94a3b8; line-height: 1; font-variant-numeric: tabular-nums; }
   .landing-move > i { color: var(--c); font-size: 1.1rem; align-self: center; }
+  .landing-bar-row { display: flex; align-items: center; gap: 0.75rem; min-height: 1.8rem; }
+  .landing-bar-row .landing-bar { flex: 1; min-width: 0; margin: 0; }
   .landing-delta { align-self: center; font-size: 0.82rem; font-weight: 800; color: #fff; background: var(--ct); border-radius: 999px; padding: 0.25rem 0.7rem; white-space: nowrap; }
   /* Bar runs from the start value to today's value when the page opens; the tick marks the start */
   .landing-bar { position: relative; display: block; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); margin: 0.5rem 0 0.25rem; overflow: hidden; }
