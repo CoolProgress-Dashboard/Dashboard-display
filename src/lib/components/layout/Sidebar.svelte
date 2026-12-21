@@ -112,19 +112,28 @@
 </aside>
 
 <style>
-  /* Anchor nav links styled like the old nav buttons */
+  /* The left pane reads as a pane: soft grey ground and a clear edge (Dietram, 21 Dec 2026) */
+  .sidebar-left {
+    background: #f1f5f9;
+    border-right: 1px solid #cbd5e1;
+  }
+
+  /* Anchor nav links styled like the old nav buttons; always bold, heavier when selected */
   .nav-btn {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     text-decoration: none;
     color: var(--nav-color, #334155);
+    font-weight: 600;
   }
 
   /* Per-pillar active state using CSS variable set via inline style */
   .nav-btn.active {
-    background: var(--nav-bg, rgba(6, 147, 227, 0.08)) !important;
+    background: #ffffff !important;
     color: var(--nav-color, #0369a1) !important;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
 
   .nav-btn.active .nav-icon {

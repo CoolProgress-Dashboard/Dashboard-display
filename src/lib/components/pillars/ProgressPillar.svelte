@@ -404,6 +404,10 @@
             <div class="pg-chart" use:chart={gInvOpt}></div>
             {#if gInvPick.skipped != null}<p class="pg-latest">{gInvPick.skipped}: {fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%</p>{/if}
           </div>
+        </div>
+        <details class="pg-regions">
+          <summary><i class="fa-solid fa-earth-americas"></i> <span>By region: {shown.map(r => r.label).join(', ')}</span> <i class="fa-solid fa-chevron-down pg-regions-caret"></i></summary>
+          <div class="pg-grid">
           {#each shown as r (r.code)}
             <div class="pg-cell">
               <div class="pg-title-row">
@@ -421,7 +425,8 @@
               {/if}
             </div>
           {/each}
-        </div>
+          </div>
+        </details>
         <details class="pg-notes-panel">
           <summary><i class="fa-solid fa-circle-info"></i> Notes on these charts, including China and North America</summary>
           <div class="pg-notes-body">
@@ -464,6 +469,10 @@
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={gMixOpt}></div>
           </div>
+        </div>
+        <details class="pg-regions">
+          <summary><i class="fa-solid fa-earth-americas"></i> <span>By region: {shown.map(r => r.label).join(', ')}</span> <i class="fa-solid fa-chevron-down pg-regions-caret"></i></summary>
+          <div class="pg-grid">
           {#each shown as r (r.code)}
             <div class="pg-cell">
               <h3 class="pg-chart-title">{r.label}</h3>
@@ -484,7 +493,8 @@
               {/if}
             </div>
           {/each}
-        </div>
+          </div>
+        </details>
         <details class="pg-notes-panel">
           <summary><i class="fa-solid fa-circle-info"></i> Notes on these charts, including what other sources say about China</summary>
           <div class="pg-notes-body">
@@ -695,6 +705,17 @@
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
 
   /* ── Notes under each topic: collapsed, so the charts stay clean ── */
+  /* Regional charts fold away behind the global ones (Dietram, 21 Dec 2026) */
+  .pg-regions { margin-top: 1.5rem; }
+  .pg-grid > .pg-cell:only-child { grid-column: 1 / -1; }
+  .pg-regions > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 0.9rem; font-weight: 700; color: #334155; }
+  .pg-regions > summary::-webkit-details-marker { display: none; }
+  .pg-regions > summary > span { flex: 1; }
+  .pg-regions > summary i:first-child { color: var(--topic); }
+  .pg-regions > summary:hover { border-color: var(--topic); color: #0f172a; }
+  .pg-regions-caret { transition: transform 0.2s ease; }
+  .pg-regions[open] .pg-regions-caret { transform: rotate(180deg); }
+  .pg-regions[open] > summary { margin-bottom: 1.5rem; }
   .pg-notes-panel { margin-top: 1.75rem; border-top: 1px solid #e2e8f0; padding-top: 0.75rem; }
   .pg-notes-panel summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: #475569; list-style: none; }
   .pg-notes-panel summary::-webkit-details-marker { display: none; }
