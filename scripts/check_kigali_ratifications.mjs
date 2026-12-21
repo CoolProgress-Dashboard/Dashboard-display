@@ -27,6 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SUPABASE_URL = 'https://hcpmdkkavtadgugrqohl.supabase.co';
 const UNEP_URL = 'https://ozone.unep.org/all-ratifications';
 const FIX = process.argv.includes('--fix');
+const QUEUE = process.argv.includes('--queue');
 
 function anonKeyFromEnvFile() {
   try {
@@ -44,8 +45,8 @@ if (!READ_KEY) {
   console.error('Error: no Supabase key (set SUPABASE_SERVICE_KEY or keep PUBLIC_SUPABASE_ANON_KEY in .env)');
   process.exit(1);
 }
-if (FIX && !SERVICE_KEY) {
-  console.error('Error: --fix requires SUPABASE_SERVICE_KEY (anon key cannot write)');
+if ((FIX || QUEUE) && !SERVICE_KEY) {
+  console.error('Error: --fix and --queue require SUPABASE_SERVICE_KEY (anon key cannot write)');
   process.exit(1);
 }
 
@@ -129,6 +130,18 @@ async function fetchSupabase(path) {
   return res.json();
 }
 
+// --queue: put each new find into the Cool News approval queue (news_candidates).
+// Reviewers approve on /dashboard/news/review. Duplicates are ignored via dedupe_key.
+async function queueCandidates(rows) {
+  if (!rows.length) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/news_candidates?on_conflict=dedupe_key`, {
+    method: 'POST',
+    headers: { ...sbHeaders(SERVICE_KEY), Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(rows),
+  });
+  console.log(`Queued ${rows.length} candidate(s) for review: ${res.ok ? 'ok' : `FAILED ${res.status} ${await res.text()}`}`);
+}
+
 async function main() {
   console.log('Fetching UNEP Ozone Secretariat ratification table...');
   const { parties, totalsRowCount } = await fetchUnepRatifications();
@@ -180,6 +193,16 @@ async function main() {
   }
   if (!missingInDb.length && !extraInDb.size && !unmatched.length) {
     console.log('\nIn sync: kip table matches UNEP.');
+  }
+
+  if (QUEUE) {
+    await queueCandidates(missingInDb.map((m) => ({
+      dedupe_key: `kigali:${m.code}`, category: 'kigali',
+      headline: `${m.name} ratifies the Kigali Amendment`,
+      summary: `The UNEP Ozone Secretariat lists the ratification with date ${m.date}.`,
+      source_label: 'UNEP Ozone Secretariat', source_url: UNEP_URL, event_date: m.date,
+      score: 9, score_reason: 'New Kigali party: changes the ratification count on the Refrigerant Transition page.',
+    })));
   }
 
   if (FIX && missingInDb.length) {

@@ -1,5 +1,29 @@
 <script lang="ts">
-  import { partnerNews, NEWS_LAST_UPDATED } from '$lib/data/partner-news';
+  import { onMount } from 'svelte';
+  import { partnerNews, NEWS_LAST_UPDATED, type NewsItem } from '$lib/data/partner-news';
+  import { supabaseBrowser } from '$lib/supabase/client';
+
+  // Items approved on /dashboard/news/review come first, ahead of the weekly digest
+  const CATEGORY_STYLE: Record<string, [string, string]> = {
+    kigali: ['fa-flask', '#0891b2'], pledge: ['fa-handshake', '#7c3aed'],
+    ncap: ['fa-scale-balanced', '#7c3aed'], news: ['fa-newspaper', '#0369a1']
+  };
+  let approved: NewsItem[] = [];
+  let canReview = false;
+  onMount(async () => {
+    const db = supabaseBrowser as any; // news tables are not in the generated types yet
+    const [cand, rev] = await Promise.all([
+      db.from('news_candidates').select('*').eq('status', 'approved').order('reviewed_at', { ascending: false }),
+      db.from('news_reviewers').select('email').limit(1)
+    ]);
+    approved = (cand.data ?? []).map((c: any) => ({
+      id: c.id, section: 'headlines', icon: (CATEGORY_STYLE[c.category] ?? CATEGORY_STYLE.news)[0],
+      color: (CATEGORY_STYLE[c.category] ?? CATEGORY_STYLE.news)[1], date: c.event_date ?? '',
+      headline: c.headline, summary: c.summary ?? '', links: [{ label: c.source_label, url: c.source_url }]
+    }));
+    canReview = (rev.data ?? []).length > 0;
+  });
+  $: allNews = [...approved, ...partnerNews];
 
   // Format an ISO date (YYYY-MM-DD) as e.g. "6 Sep 2026"
   function formatNewsDate(iso: string): string {
@@ -17,10 +41,11 @@
       <h1 class="news-page-title">Cool News</h1>
       <p class="news-page-sub">Interesting stories from around the world of cooling</p>
       <p class="news-page-updated">Last updated {formatNewsDate(NEWS_LAST_UPDATED)}</p>
+      {#if canReview}<p><a href="/dashboard/news/review">Review new items waiting for approval</a></p>{/if}
     </header>
 
     <div class="news-list">
-      {#each partnerNews as item (item.id)}
+      {#each allNews as item (item.id)}
         <article class="news-item" style="--c: {item.color}">
           <span class="news-ico"><i class="fa-solid {item.icon}"></i></span>
           <div class="news-body">
