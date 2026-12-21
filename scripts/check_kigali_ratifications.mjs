@@ -202,6 +202,7 @@ async function main() {
       summary: `The UNEP Ozone Secretariat lists the ratification with date ${m.date}.`,
       source_label: 'UNEP Ozone Secretariat', source_url: UNEP_URL, event_date: m.date,
       score: 9, score_reason: 'New Kigali party: changes the ratification count on the Refrigerant Transition page.',
+      confidence: 95, site_update: `Mark ${m.name ?? m.code} as a Kigali party on the Refrigerant Transition page.`,
     })));
   }
 

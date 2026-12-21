@@ -196,6 +196,7 @@ async function main() {
       summary: 'The Cool Coalition members directory now lists this country as a signatory.',
       source_label: 'Cool Coalition', source_url: MEMBERS_URL,
       score: 8, score_reason: 'New pledge signatory: changes the count on the National Plans and Commitments page.',
+      confidence: 95, site_update: `Add ${m.name ?? m.code} to the Global Cooling Pledge signatories on the National Plans and Commitments page.`,
     })));
   }
 
