@@ -4,7 +4,9 @@
 // on that page's section title, otherwise the link cannot find the section.
 // Figures are taken from the text already on each page, with the same sources.
 
-export interface LandingFact { value: string; label: string; source: string }
+// from/delta/bar are optional: with them the landing shows the move from the start value to today's value.
+// bar = [start, today] as percent of the bar width.
+export interface LandingFact { value: string; label: string; source: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number] }
 export interface LandingSection { topic: string; title: string; text: string }
 
 export interface SitePage {
