@@ -253,7 +253,10 @@
   const swatch = (c: string) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></span>`;
 
   // Inverter vs fixed speed, stacked to 100%; estimates get a dashed outline
-  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[]) {
+  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[], headline = false) {
+    // headline (global chart): wide bars and an arrow with the change from the first to the last year shown
+    const barMaxWidth = headline ? 130 : 52;
+    const rise = headline && points.length > 1 ? Math.round(points[points.length - 1].inv) - Math.round(points[0].inv) : null;
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
@@ -269,9 +272,15 @@
       xAxis: axisCat(points.map(p => p.label)),
       yAxis: axisPct,
       series: [
-        { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth: 52, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] }, label: segLabel(),
-          data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined })) },
-        { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth: 52, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
+        { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
+          label: headline ? { ...segLabel(), fontSize: 20, fontWeight: 900 } : segLabel(),
+          data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined })),
+          markLine: rise == null ? undefined : {
+            silent: true, symbol: ['circle', 'arrow'], symbolSize: 9, lineStyle: { type: 'solid', color: '#0f172a', width: 2 },
+            label: { position: 'middle', formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
+            data: [[{ coord: [0, points[0].inv] }, { coord: [points.length - 1, points[points.length - 1].inv] }]],
+          } },
+        { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
           data: points.map(p => ({ value: 100 - p.inv, itemStyle: p.est ? dashed : undefined })) },
       ],
     };
@@ -329,7 +338,7 @@
     };
   }
 
-  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })));
+  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })), true);
   $: gMixOpt = mixOption(gMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
   $: gGwpOpt = gwpOption(gGwp, gGwpChange);
 
@@ -348,18 +357,28 @@
   // Live figures for the landing section
   $: landingFacts = loading ? [] : [
     ...(gInvFirst && gInvLast ? [{
+      from: `${fmt(gInvFirst.inverter)}%`, fromYear: gInvFirst.year, toYear: gInvLast.year,
+      delta: `${gInvLast.inverter >= gInvFirst.inverter ? '+' : ''}${Math.round(gInvLast.inverter) - Math.round(gInvFirst.inverter)} points`,
+      bar: [gInvFirst.inverter, gInvLast.inverter] as [number, number],
       value: `${fmt(gInvLast.inverter)}%`,
-      label: `of new household split ACs were inverter units in ${gInvLast.year}, ${Math.round(gInvLast.inverter) >= Math.round(gInvFirst.inverter) ? 'up' : 'down'} from ${fmt(gInvFirst.inverter)}% in ${gInvFirst.year}` + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
+      icon: 'fa-bolt', kicker: 'Inverter units',
+      label: 'of new household split ACs run on an efficient inverter drive' + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
       source: 'JRAIA, demand weighted',
     }] : []),
     ...(gGwpFirst && gGwpLast ? [{
+      from: fmt(gGwpFirst.gwp), fromYear: gGwpFirst.year, toYear: gGwpLast.year,
+      delta: `${(gGwpChange ?? 0) > 0 ? '+' : ''}${fmt(gGwpChange ?? 0)}%`,
+      bar: [100, (gGwpLast.gwp / gGwpFirst.gwp) * 100] as [number, number],
       value: fmt(gGwpLast.gwp),
-      label: `average refrigerant GWP in ${gGwpLast.year}, ${(gGwpChange ?? 0) <= 0 ? 'down' : 'up'} ${fmt(Math.abs(gGwpChange ?? 0))}% since ${gGwpFirst.year}; lower is better` + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
+      icon: 'fa-flask', kicker: 'Refrigerant climate impact',
+      label: 'average global warming potential of the refrigerant; lower is better' + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
       source: 'JRAIA, IPCC AR6 GWP100',
     }] : []),
     ...(coveragePct != null ? [{
+      bar: [0, coveragePct] as [number, number],
       value: `~${fmt(coveragePct)}%`,
-      label: `of world room AC demand covered by the ${gRegions.length} JRAIA regions; Africa and Latin America are not published`,
+      icon: 'fa-earth-americas', kicker: 'Market covered',
+      label: `of world room AC demand, in ${gRegions.length} regions; Africa and Latin America are not published`,
       source: 'JRAIA',
     }] : []),
   ];
@@ -401,7 +420,7 @@
           <div class="pg-cell">
             <h3 class="pg-chart-title">Global</h3>
             <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by AC demand</p>
-            <div class="pg-chart" use:chart={gInvOpt}></div>
+            <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
             {#if gInvPick.skipped != null}<p class="pg-latest">{gInvPick.skipped}: {fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%</p>{/if}
           </div>
         </div>
@@ -686,6 +705,8 @@
   .pg-explain-src { font-size: 0.72rem; color: #64748b; }
   @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } .pg-explain-stat { padding-left: 1rem; } }
   .pg-chart { width: 100%; height: 290px; }
+  /* The single global chart: taller and not stretched over the whole page width, so the bars carry the message */
+  .pg-chart-headline { height: 360px; max-width: 860px; }
   .pg-flat { display: flex; gap: 0.6rem; align-items: baseline; font-size: 1rem; color: #1e293b; line-height: 1.6; margin: 0.25rem 0 0; max-width: 900px; }
   .pg-flat i { color: var(--topic, #15803d); }
   .pg-latest { font-size: 0.78rem; color: #475569; margin: 0.35rem 0 0; }

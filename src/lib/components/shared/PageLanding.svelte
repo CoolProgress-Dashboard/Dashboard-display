@@ -51,7 +51,20 @@
       <div class="landing-facts">
         {#each shownFacts as f}
           <div class="landing-fact">
-            <span class="landing-fact-num">{f.value}</span>
+            {#if f.kicker}<span class="landing-kicker">{#if f.icon}<i class="fa-solid {f.icon}" aria-hidden="true"></i>{/if}{f.kicker}</span>{/if}
+            {#if f.from}
+              <span class="landing-move">
+                <span class="landing-from">{f.from}<small>{f.fromYear ?? ''}</small></span>
+                <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                <span class="landing-fact-num">{f.value}<small>{f.toYear ?? ''}</small></span>
+                {#if f.delta}<span class="landing-delta">{f.delta}</span>{/if}
+              </span>
+            {:else}
+              <span class="landing-fact-num">{f.value}</span>
+            {/if}
+            {#if f.bar}
+              <span class="landing-bar" style="--from: {f.bar[0]}%; --to: {f.bar[1]}%" aria-hidden="true"><span></span><em></em></span>
+            {/if}
             <span class="landing-fact-label">{f.label}</span>
             {#if f.source}<span class="landing-fact-src">{f.source}</span>{/if}
           </div>
@@ -137,6 +150,20 @@
     font-variant-numeric: tabular-nums;
   }
   .landing-fact-label { font-size: 0.92rem; color: #1e293b; line-height: 1.5; }
+  /* Start value, arrow, today's value and the change: the figure shows movement, not a single number */
+  .landing-kicker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ct); margin-bottom: 0.5rem; }
+  .landing-kicker i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, #fff); font-size: 1.05rem; }
+  .landing-move { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 0.7rem; }
+  .landing-move small { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: #64748b; margin-top: 0.3rem; }
+  .landing-from { font-size: 1.5rem; font-weight: 800; color: #94a3b8; line-height: 1; font-variant-numeric: tabular-nums; }
+  .landing-move > i { color: var(--c); font-size: 1.1rem; align-self: center; }
+  .landing-delta { align-self: center; font-size: 0.82rem; font-weight: 800; color: #fff; background: var(--ct); border-radius: 999px; padding: 0.25rem 0.7rem; white-space: nowrap; }
+  /* Bar runs from the start value to today's value when the page opens; the tick marks the start */
+  .landing-bar { position: relative; display: block; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); margin: 0.5rem 0 0.25rem; overflow: hidden; }
+  .landing-bar span { display: block; height: 100%; width: var(--to); border-radius: 999px; background: var(--c); animation: landing-bar-move 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+  .landing-bar em { position: absolute; top: 0; bottom: 0; left: var(--from); width: 2px; background: #0f172a; opacity: 0.55; }
+  @keyframes landing-bar-move { from { width: var(--from); } to { width: var(--to); } }
+  @media (prefers-reduced-motion: reduce) { .landing-bar span { animation: none; } }
   .landing-fact-src { font-size: 0.75rem; color: #64748b; }
 
   .landing-note { font-size: 0.8rem; color: #64748b; margin: 22px 0 0; }
