@@ -299,7 +299,6 @@
         </div>
         {#if record?.plan_name}<div class="nl-plan">{record.plan_name}</div>{/if}
         {#if integratedNote}<p class="nl-note">{integratedNote.charAt(0).toUpperCase() + integratedNote.slice(1)}</p>{/if}
-        {#if record?.remarks}<p class="nl-note">{record.remarks}</p>{/if}
         {#if category === 'unconfirmed'}
           <p class="nl-note">This country is listed in our plan table without a year or status, so its status is being checked.</p>
         {/if}
