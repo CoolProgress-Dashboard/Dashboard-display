@@ -51,6 +51,7 @@
       <div class="landing-facts">
         {#each shownFacts as f}
           <div class="landing-fact">
+            {#if f.kicker}<span class="landing-kicker">{#if f.icon}<i class="fa-solid {f.icon}" aria-hidden="true"></i>{/if}{f.kicker}</span>{/if}
             {#if f.from}
               <span class="landing-move">
                 <span class="landing-from">{f.from}<small>{f.fromYear ?? ''}</small></span>
@@ -150,6 +151,8 @@
   }
   .landing-fact-label { font-size: 0.92rem; color: #1e293b; line-height: 1.5; }
   /* Start value, arrow, today's value and the change: the figure shows movement, not a single number */
+  .landing-kicker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ct); margin-bottom: 0.5rem; }
+  .landing-kicker i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, #fff); font-size: 1.05rem; }
   .landing-move { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 0.7rem; }
   .landing-move small { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: #64748b; margin-top: 0.3rem; }
   .landing-from { font-size: 1.5rem; font-weight: 800; color: #94a3b8; line-height: 1; font-variant-numeric: tabular-nums; }

@@ -361,7 +361,8 @@
       delta: `${gInvLast.inverter >= gInvFirst.inverter ? '+' : ''}${Math.round(gInvLast.inverter) - Math.round(gInvFirst.inverter)} points`,
       bar: [gInvFirst.inverter, gInvLast.inverter] as [number, number],
       value: `${fmt(gInvLast.inverter)}%`,
-      label: `of new household split ACs were inverter units in ${gInvLast.year}, ${Math.round(gInvLast.inverter) >= Math.round(gInvFirst.inverter) ? 'up' : 'down'} from ${fmt(gInvFirst.inverter)}% in ${gInvFirst.year}` + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
+      icon: 'fa-bolt', kicker: 'Inverter units',
+      label: 'of new household split ACs run on an efficient inverter drive' + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
       source: 'JRAIA, demand weighted',
     }] : []),
     ...(gGwpFirst && gGwpLast ? [{
@@ -369,13 +370,15 @@
       delta: `${(gGwpChange ?? 0) > 0 ? '+' : ''}${fmt(gGwpChange ?? 0)}%`,
       bar: [100, (gGwpLast.gwp / gGwpFirst.gwp) * 100] as [number, number],
       value: fmt(gGwpLast.gwp),
-      label: `average refrigerant GWP in ${gGwpLast.year}, ${(gGwpChange ?? 0) <= 0 ? 'down' : 'up'} ${fmt(Math.abs(gGwpChange ?? 0))}% since ${gGwpFirst.year}; lower is better` + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
+      icon: 'fa-flask', kicker: 'Refrigerant climate impact',
+      label: 'average global warming potential of the refrigerant; lower is better' + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
       source: 'JRAIA, IPCC AR6 GWP100',
     }] : []),
     ...(coveragePct != null ? [{
       bar: [0, coveragePct] as [number, number],
       value: `~${fmt(coveragePct)}%`,
-      label: `of world room AC demand covered by the ${gRegions.length} JRAIA regions; Africa and Latin America are not published`,
+      icon: 'fa-earth-americas', kicker: 'Market covered',
+      label: `of world room AC demand, in ${gRegions.length} regions; Africa and Latin America are not published`,
       source: 'JRAIA',
     }] : []),
   ];
