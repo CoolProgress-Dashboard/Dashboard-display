@@ -277,7 +277,7 @@
           data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined })),
           markLine: rise == null ? undefined : {
             silent: true, symbol: ['circle', 'arrow'], symbolSize: 9, lineStyle: { type: 'solid', color: '#0f172a', width: 2 },
-            label: { position: 'middle', formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
+            label: { position: 'middle', distance: 20, formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
             data: [[{ coord: [0, points[0].inv] }, { coord: [points.length - 1, points[points.length - 1].inv] }]],
           } },
         { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
