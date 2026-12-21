@@ -7,11 +7,11 @@
       icon: 'fa-people-group',
       color: '#2D7D5A',
       label: 'Access to Cooling',
-      description: 'Ensuring cooling for all as a fundamental human right and a life-saving necessity.',
+      description: 'Cooling for all, as a life-saving necessity.',
       bullets: [
-        'More than 1 billion people face life-threatening heat without adequate cooling',
-        'Leapfrogging to efficient, affordable technology bridges the equity gap',
-        'Cold chains for food and medicine are as critical as household cooling'
+        'Over 1 billion people lack adequate cooling',
+        'Efficient, affordable units close the equity gap',
+        'Cold chains for food and medicine matter as much'
       ],
       route: 'access',
       pillarName: '4. Access & Vulnerability',
@@ -22,11 +22,11 @@
       icon: 'fa-building',
       color: '#64748b',
       label: 'Building & Passive Cooling',
-      description: 'Thermally focused building designs (insulation, shading, ventilation, and cool roofs) cut cooling demand at the source while enhancing thermal comfort.',
+      description: 'Insulation, shading, ventilation and cool roofs cut cooling demand at the source.',
       bullets: [
-        'Passive measures lower indoor temperatures by about 2.2°C on average and save about 29% of cooling energy, at near-zero operating cost (UNEP Global Cooling Watch 2025)',
-        'Essential for new construction in fast-urbanising hot-climate regions',
-        'First and most cost-effective step in the cooling hierarchy'
+        'About 2.2°C cooler indoors and 29% less cooling energy (UNEP Global Cooling Watch 2025)',
+        'Essential for new buildings in fast-growing hot cities',
+        'The first and cheapest step'
       ],
       route: null,
       pillarName: null,
@@ -37,11 +37,11 @@
       icon: 'fa-snowflake',
       color: '#5A8FC2',
       label: 'Climate Friendly Refrigerants',
-      description: 'Moving to low- and ultra-low-GWP refrigerants under the Kigali Amendment, and managing them across their lifecycle: a strategic shift that can avoid up to 0.5°C of warming by 2100.',
+      description: 'Low-GWP refrigerants under the Kigali Amendment can avoid up to 0.5°C of warming by 2100.',
       bullets: [
-        'HFC refrigerants are hundreds to thousands of times more warming than CO₂ per kilogram over 100 years (R-32: 675, R-410A: 2,088; IPCC AR4)',
-        'The shift is from high-GWP HFCs, through medium-GWP options such as R-32 (<750), to low-GWP (<150) and ultra-low-GWP (<10) alternatives such as R-290 and R-600a',
-        'Lifecycle management, from leak prevention to end-of-life recovery, is as important as the refrigerant choice'
+        'HFCs warm far more than CO₂ per kilogram (R-32: 675, R-410A: 2,088; IPCC AR4)',
+        'From high-GWP HFCs via R-32 (<750) to R-290 and R-600a (<10)',
+        'Leak prevention and end-of-life recovery matter as much'
       ],
       route: 'kigali',
       pillarName: '3. Refrigerant Transition',
@@ -52,11 +52,11 @@
       icon: 'fa-bolt',
       color: '#D4A843',
       label: 'Energy Efficient Products',
-      description: 'Shielding global energy grids by ensuring every unit sold meets a high-efficiency standard.',
+      description: 'Every unit sold meets a high efficiency standard, which protects power grids.',
       bullets: [
-        'The best ACs on sale are up to 5 times as efficient as the least efficient (IEA, 2018)',
-        'Minimum energy performance standards (MEPS) and energy labels close the efficiency gap across markets',
-        'Prevents a 10 to 15 year lock-in of inefficient stock in growing markets'
+        'The best ACs are up to 5 times as efficient as the worst (IEA, 2018)',
+        'Minimum standards (MEPS) and labels close the gap',
+        'Avoids 10 to 15 years of inefficient stock'
       ],
       route: 'meps',
       pillarName: '2. Product Efficiency',
@@ -69,7 +69,7 @@
   <div class="way-forward-header">
     <span class="way-forward-eyebrow">The Way Forward</span>
     <h2 class="way-forward-title">Four Levers for Sustainable Cooling</h2>
-    <p class="way-forward-subtitle">Progress on all four levers is needed to stay on the sustainable pathway. The five dashboard pillars track them: 1. Emissions shows their combined effect, while 2. Product Efficiency, 3. Refrigerant Transition, 4. Access &amp; Vulnerability and 5. National Plans &amp; Commitments follow each lever and the plans behind it.</p>
+    <p class="way-forward-subtitle">All four levers are needed to stay on the sustainable pathway. The dashboard pillars track each one; 1. Emissions shows their combined effect.</p>
   </div>
 
   <div class="way-forward-grid">
@@ -102,11 +102,11 @@
   .way-forward-section {
     background: transparent;
     border-radius: 0;
-    padding: 56px 64px;
+    padding: 40px 64px;
   }
 
   .way-forward-header {
-    margin-bottom: 40px;
+    margin-bottom: 24px;
   }
 
   .way-forward-eyebrow {
@@ -146,11 +146,11 @@
   }
 
   .way-item {
-    padding: 0 32px 40px;
+    padding: 0 28px 24px;
     border-right: 1px solid rgba(0,0,0,0.07);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     transition: background 0.2s ease;
     position: relative;
     overflow: hidden;
@@ -203,7 +203,7 @@
     font-size: 0.92rem;
     font-weight: 500;
     color: #1e293b;
-    line-height: 1.7;
+    line-height: 1.5;
     margin: 0;
   }
 
