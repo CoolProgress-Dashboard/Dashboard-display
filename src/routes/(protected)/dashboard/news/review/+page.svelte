@@ -10,7 +10,8 @@
     id: string; category: string; headline: string; summary: string | null;
     source_label: string; source_url: string; event_date: string | null;
     score: number | null; score_reason: string | null; confidence: number | null;
-    site_update: string | null; site_update_done: boolean;
+    site_update: string | null; site_update_done: boolean; site_update_done_by: string | null;
+    reviewed_at: string | null;
     status: 'pending' | 'approved' | 'rejected'; reviewed_by: string | null;
   };
   const CATEGORY_LABELS: Record<string, string> = {
@@ -19,23 +20,27 @@
 
   let items: Candidate[] = [];
   let canReview = false;
+  let isMaintainer = false; // HEAT: backup approver, works the website update log
+  let copied = '';
   let loading = true;
   let errorMsg = '';
 
   $: email = (($page.data as any)?.session?.user?.email as string | undefined) ?? '';
   $: pending = items.filter((i) => i.status === 'pending');
   $: decided = items.filter((i) => i.status !== 'pending');
-  // Approved items that also need a change on the website itself
-  $: siteTodo = items.filter((i) => i.status === 'approved' && i.site_update && !i.site_update_done);
+  // Approved items that also need a change on the website itself, open ones first
+  $: siteLog = items.filter((i) => i.status === 'approved' && i.site_update).sort((a, b) => Number(a.site_update_done) - Number(b.site_update_done));
+  $: siteOpen = siteLog.filter((i) => !i.site_update_done).length;
 
   onMount(async () => {
     const [cand, rev] = await Promise.all([
       db.from('news_candidates').select('*').order('score', { ascending: false }).order('created_at', { ascending: false }),
-      db.from('news_reviewers').select('email').limit(1)
+      db.from('news_reviewers').select('role').limit(1)
     ]);
     if (cand.error) errorMsg = cand.error.message;
     items = cand.data ?? [];
     canReview = (rev.data ?? []).length > 0;
+    isMaintainer = rev.data?.[0]?.role === 'maintainer';
     loading = false;
   });
 
@@ -51,9 +56,22 @@
   }
 
   async function siteDone(item: Candidate) {
-    const { error } = await db.from('news_candidates').update({ site_update_done: true }).eq('id', item.id);
+    const change = { site_update_done: true, site_update_done_by: email, site_update_done_at: new Date().toISOString() };
+    const { error } = await db.from('news_candidates').update(change).eq('id', item.id);
     if (error) { errorMsg = error.message; return; }
-    items = items.map((i) => (i.id === item.id ? { ...i, site_update_done: true } : i));
+    items = items.map((i) => (i.id === item.id ? { ...i, ...change } : i));
+  }
+
+  // Ready-to-paste instruction for the coding assistant that makes the change in the dashboard repository
+  const sitePrompt = (i: Candidate) =>
+    `In the Cool Progress dashboard repository (CoolProgress-Dashboard/Dashboard-display), make this change: ${i.site_update}\n` +
+    `Reason: "${i.headline}"${i.event_date ? ` (${formatDate(i.event_date)})` : ''}. Source: ${i.source_label}, ${i.source_url}\n` +
+    `First open the source and confirm the fact. Then update the data, and every count, map and table that depends on it. ` +
+    `Run the build, open a pull request, and list what you changed and what you could not verify.`;
+
+  async function copyPrompt(i: Candidate) {
+    await navigator.clipboard.writeText(sitePrompt(i));
+    copied = i.id;
   }
 
   const formatDate = (iso: string | null) => {
@@ -77,14 +95,22 @@
     {#if errorMsg}<p class="rv-error" role="alert">{errorMsg}</p>{/if}
     {#if !canReview}<p class="rv-note">You can see the queue. Editing and approving are limited to the named reviewers.</p>{/if}
 
-    {#if siteTodo.length}
+    {#if isMaintainer && siteLog.length}
       <div class="rv-alert" role="status">
-        <h2><i class="fa-solid fa-triangle-exclamation"></i> Website updates to do ({siteTodo.length})</h2>
-        <p>These approved items also change a figure, map or table on the dashboard. For the HEAT team (Manuel Prieto Garcia, Dietram Oppelt).</p>
-        {#each siteTodo as item (item.id)}
-          <div class="rv-alert-row">
-            <span><strong>{item.headline}</strong><br />{item.site_update}</span>
-            {#if canReview}<button on:click={() => siteDone(item)}>Mark as done</button>{/if}
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> Website update log ({siteOpen} open)</h2>
+        <p>Approved news that also changes a figure, map or table on the dashboard. Only the HEAT team sees this list. Copy the prompt into your coding assistant to make the change.</p>
+        {#each siteLog as item (item.id)}
+          <div class="rv-log" class:done={item.site_update_done}>
+            <div class="rv-log-head">
+              <span><strong>{item.headline}</strong><br /><small>Approved by {item.reviewed_by ?? 'unknown'}{item.reviewed_at ? ` on ${formatDate(item.reviewed_at.slice(0, 10))}` : ''}{item.site_update_done ? ` · done by ${item.site_update_done_by ?? 'unknown'}` : ''}</small></span>
+              {#if !item.site_update_done}
+                <span class="rv-log-btns">
+                  <button on:click={() => copyPrompt(item)}><i class="fa-regular fa-copy"></i> {copied === item.id ? 'Copied' : 'Copy prompt'}</button>
+                  <button on:click={() => siteDone(item)}>Mark as done</button>
+                </span>
+              {:else}<span class="rv-status ok">Done</span>{/if}
+            </div>
+            {#if !item.site_update_done}<pre>{sitePrompt(item)}</pre>{/if}
           </div>
         {/each}
       </div>
@@ -116,7 +142,7 @@
             <a href={item.source_url} target="_blank" rel="noopener noreferrer">{item.source_label} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           </div>
           {#if item.score_reason}<p class="rv-reason"><strong>Why it matters:</strong> {item.score_reason}</p>{/if}
-          {#if item.site_update}<p class="rv-site"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Also needs a website update:</strong> {item.site_update} The HEAT team is alerted when you approve.</p>{/if}
+          {#if item.site_update}<p class="rv-site"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Also needs a website update:</strong> {item.site_update} The HEAT team takes care of this after you approve.</p>{/if}
         </div>
         {#if canReview}
           <div class="rv-actions">
@@ -181,7 +207,12 @@
   .rv-alert { margin-top: 1.5rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 1rem 1.1rem; }
   .rv-alert h2 { margin: 0 0 0.3rem; color: #9a3412; }
   .rv-alert p { margin: 0 0 0.6rem; font-size: 0.88rem; color: #7c2d12; }
-  .rv-alert-row { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-top: 1px solid #fed7aa; font-size: 0.9rem; color: #431407; }
+  .rv-log { padding: 0.7rem 0; border-top: 1px solid #fed7aa; font-size: 0.9rem; color: #431407; }
+  .rv-log.done { opacity: 0.65; }
+  .rv-log-head { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+  .rv-log-head small { color: #9a3412; }
+  .rv-log-btns { display: flex; gap: 0.4rem; flex: none; }
+  .rv-log pre { margin: 0.5rem 0 0; padding: 0.6rem 0.75rem; background: #fff; border: 1px solid #fed7aa; border-radius: 8px; font-size: 0.78rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; color: #334155; }
   .rv-error { color: #dc2626; font-weight: 600; }
   .rv-note { color: #64748b; font-size: 0.9rem; }
   @media (max-width: 700px) { .rv-item { flex-direction: column; } .rv-actions { flex-direction: row; } }
