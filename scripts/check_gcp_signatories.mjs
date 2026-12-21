@@ -30,6 +30,7 @@ const MEMBERS_URL = 'https://coolcoalition.org/members';
 const PLEDGE_URL = 'https://coolcoalition.org/global-cooling-pledge/';
 const UA = 'CoolProgress-Dashboard signatory check';
 const FIX = process.argv.includes('--fix');
+const QUEUE = process.argv.includes('--queue');
 
 function anonKeyFromEnvFile() {
   try {
@@ -47,8 +48,8 @@ if (!READ_KEY) {
   console.error('Error: no Supabase key available');
   process.exit(1);
 }
-if (FIX && !SERVICE_KEY) {
-  console.error('Error: --fix requires SUPABASE_SERVICE_KEY');
+if ((FIX || QUEUE) && !SERVICE_KEY) {
+  console.error('Error: --fix and --queue require SUPABASE_SERVICE_KEY');
   process.exit(1);
 }
 
@@ -127,6 +128,18 @@ async function fetchSupabase(path) {
   return res.json();
 }
 
+// --queue: put each new find into the Cool News approval queue (news_candidates).
+// Reviewers approve on /dashboard/news/review. Duplicates are ignored via dedupe_key.
+async function queueCandidates(rows) {
+  if (!rows.length) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/news_candidates?on_conflict=dedupe_key`, {
+    method: 'POST',
+    headers: { ...sbHeaders(SERVICE_KEY), Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(rows),
+  });
+  console.log(`Queued ${rows.length} candidate(s) for review: ${res.ok ? 'ok' : `FAILED ${res.status} ${await res.text()}`}`);
+}
+
 async function main() {
   console.log('Fetching Cool Coalition members directory...');
   const names = await fetchSignatoryNames();
@@ -175,6 +188,17 @@ async function main() {
     console.log('(Check aliases before assuming these are wrong.)');
   }
   if (!missingInDb.length && !extraInDb.size && !unmatched.length) console.log('\nIn sync.');
+
+  if (QUEUE) {
+    await queueCandidates(missingInDb.map((m) => ({
+      dedupe_key: `pledge:${m.code}`, category: 'pledge',
+      headline: `${m.name} joins the Global Cooling Pledge`,
+      summary: 'The Cool Coalition members directory now lists this country as a signatory.',
+      source_label: 'Cool Coalition', source_url: MEMBERS_URL,
+      score: 8, score_reason: 'New pledge signatory: changes the count on the National Plans and Commitments page.',
+      confidence: 95, site_update: `Add ${m.name ?? m.code} to the Global Cooling Pledge signatories on the National Plans and Commitments page.`,
+    })));
+  }
 
   if (FIX && missingInDb.length) {
     console.log('\nApplying fixes (signatory=1)...');
