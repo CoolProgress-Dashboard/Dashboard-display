@@ -1,5 +1,6 @@
 <script lang="ts">
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
+  import PillarProgressStrip from '$lib/components/shared/PillarProgressStrip.svelte';
   import { onMount } from 'svelte';
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
@@ -432,6 +433,14 @@
       source: 'JRAIA',
     }] : []),
   ];
+  // Live JRAIA figures for the Efficiency and Refrigerant cards of the landing strip
+  $: stripInverter = !loading && gInvFirst && gInvLast ? {
+    from: `${fmt(gInvFirst.inverter)}%`, fromYear: gInvFirst.year,
+    to: `${fmt(gInvEst?.value ?? gInvLast.inverter)}%`, toYear: gInvEst?.year ?? gInvLast.year, est: !!gInvEst,
+  } : null;
+  $: stripGwp = !loading && gGwpFirst && gGwpLast ? {
+    from: fmt(gGwpFirst.gwp), fromYear: gGwpFirst.year, to: fmt(gGwpLast.gwp), toYear: gGwpLast.year,
+  } : null;
 
   onMount(() => {
     const t = setTimeout(() => (revealed = true), 150);
@@ -445,7 +454,10 @@
 
 <section id="view-progress" class="view-section" class:active>
   <div class="pillar-stack">
-    <!-- ═══ LANDING: what this page answers, the live figures, a guide to the sections ═══ -->
+    <!-- ═══ LANDING: the five pillars, one phrase and two progress figures each (22 Dec 2026) ═══ -->
+    <PillarProgressStrip inverter={stripInverter} gwp={stripGwp} />
+
+    <!-- ═══ PROGRESS PAGE: what this page answers, the live figures, a guide to the sections ═══ -->
     <PageLanding view="progress" facts={landingFacts}
       note={loading ? 'Loading the latest figures…' : 'Draft for internal review. Public JRAIA data only, not yet cleared for publication.'} />
 
