@@ -1123,9 +1123,9 @@
         </div>
       </div>
       <p class="k-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the Progress page market average uses IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
+        <a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk05/202311/W020231107360722528476.pdf" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">China MEE 2024 HFC quota plan</a> ·
         <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">EU F-Gas Regulation 2024/573</a> ·
-        <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">US EPA AIM Act</a> ·
-        <a href="https://ww2.arb.ca.gov/our-work/programs/sb-1206-and-ab-663/about" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">CARB SB 1206</a>
+        <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">US EPA AIM Act</a>
       </p>
     </div>
 
@@ -1588,6 +1588,24 @@
       <h2 data-topic="Resources" class="k-title">Resources on the Refrigerant Transition</h2>
       <p class="k-body">Regulations, technical guidance, and country-level data on HFC phase-down, natural refrigerants, and lifecycle management, curated for policymakers, procurement teams, and industry.</p>
 
+      <!-- Worked example: China HFC quotas (figures read from MEE plans for 2024 and 2027, CHEAA for 2026) -->
+      <div class="k-card" style="margin-bottom:1rem;">
+        <strong class="k-card-title">Worked example: China's HFC quotas</strong>
+        <p class="k-card-body">China's Ministry of Ecology and Environment (MEE) sets yearly HFC production, domestic use and import quotas by gas and by company. Under Kigali, China's HFC production and use are frozen at their baseline from 2024. The 2024 plan sets the controlled-use production quota at the baseline of 1.853 billion tCO₂e, the domestic-use production quota at 0.895 billion tCO₂e and the import quota at 0.01 billion tCO₂e. The October 2026 release (the 2027 plan) keeps all three totals the same as in 2026.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin:0.5rem 0 0.75rem;">
+          <div style="flex:1 1 9rem;background:#f1f5f9;border-radius:8px;padding:0.6rem 0.75rem;"><div style="font-size:1.1rem;font-weight:700;color:#0f172a;">1.853 bn tCO₂e</div><div style="font-size:0.75rem;color:#64748b;">Production quota, 2024 and 2027 (same total)</div></div>
+          <div style="flex:1 1 9rem;background:#f1f5f9;border-radius:8px;padding:0.6rem 0.75rem;"><div style="font-size:1.1rem;font-weight:700;color:#0f172a;">0.895 bn tCO₂e</div><div style="font-size:0.75rem;color:#64748b;">Domestic-use production quota, 2024 and 2027</div></div>
+          <div style="flex:1 1 9rem;background:#f1f5f9;border-radius:8px;padding:0.6rem 0.75rem;"><div style="font-size:1.1rem;font-weight:700;color:#0f172a;">0.01 bn tCO₂e</div><div style="font-size:0.75rem;color:#64748b;">Import quota, 2024 and 2027</div></div>
+          <div style="flex:1 1 9rem;background:#f1f5f9;border-radius:8px;padding:0.6rem 0.75rem;"><div style="font-size:1.1rem;font-weight:700;color:#0f172a;">797,845 t</div><div style="font-size:0.75rem;color:#64748b;">2026 production quotas, up 5,963 t on 2025 (CHEAA)</div></div>
+        </div>
+        <p class="k-card-body">For 2026, CHEAA reports HFC-32 quotas up 1,171 t and HFC-134a up 3,242 t. The 2027 plan adds 150 t of HFC-236fa for semiconductor gases. The totals in tCO₂e stay flat because the cap is a freeze, while the tonnes shift between gases.</p>
+        <a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk05/202311/W020231107360722528476.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link">MEE 2024 plan (PDF, Chinese) <i class="fa-solid fa-file-pdf"></i></a>
+        <a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk05/202610/W020261019356998263126.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">MEE October 2026 release (PDF, Chinese) <i class="fa-solid fa-file-pdf"></i></a>
+        <a href="https://en.cheaa.org/contents/483/13080.html" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">CHEAA English summary <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a href="https://www.mee.gov.cn/zcwj/zcjd/202504/t20250430_1118737.shtml" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">MEE announcement <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a href="https://doi.org/10.1038/s41612-025-01289-1" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Peking University study <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      </div>
+
       <div class="k-card-grid-2">
         <div class="k-card k-resource-card">
           <strong class="k-card-title">EU F-Gas Regulation (2024/573)</strong>
@@ -1619,10 +1637,10 @@
           <a href="https://www.epa.gov/hfcs/hfc-data-hub" target="_blank" rel="noopener noreferrer" class="k-resource-link">EPA HFC Data Hub <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
-          <strong class="k-card-title">New York Part 494 and California SB 1206</strong>
-          <p class="k-card-body">New York's Part 494 sets a GWP limit below 10 by 2034/2035 for almost all new cooling equipment, using 20-year GWP metrics. California's SB 1206 (2022) directs the state to transition away from HFCs to ultra-low-GWP (below 10) or no-GWP alternatives by 2035. Together, two of the most ambitious sub-national targets globally.</p>
-          <a href="https://dec.ny.gov/regulatory/regulations/proposed-emergency-recently-adopted-regulations/climate-change" target="_blank" rel="noopener noreferrer" class="k-resource-link">NY DEC regulation <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-          <a href="https://ww2.arb.ca.gov/our-work/programs/sb-1206-and-ab-663/about" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">CARB: SB 1206 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <strong class="k-card-title">Elsewhere: California and New York state rules</strong>
+          <p class="k-card-body">US states add their own HFC limits on top of federal rules.</p>
+        <a href="https://ww2.arb.ca.gov/our-work/programs/sb-1206-and-ab-663/about" target="_blank" rel="noopener noreferrer" class="k-resource-link">California CARB <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a href="https://dec.ny.gov/regulatory/regulations/proposed-emergency-recently-adopted-regulations/climate-change" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">New York DEC <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
           <strong class="k-card-title">Multilateral Fund: Country Programme Data</strong>
@@ -1676,21 +1694,16 @@
           <a href="https://www.green-cooling-initiative.org/green-cooling/fit-for-green-cooling" target="_blank" rel="noopener noreferrer" class="k-resource-link">Fit for Green Cooling <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
-          <strong class="k-card-title">China: HFC Quotas &amp; R-290 Scale-Up</strong>
-          <p class="k-card-body">China started national MEE HFC production and import quotas in January 2024 while preparing its Kigali implementation plan (no 750 GWP split-AC cap yet), and surpassed 10 million R-290 room ACs sold by end 2024.</p>
-          <a href="https://www.mee.gov.cn/zcwj/zcjd/202504/t20250430_1118737.shtml" target="_blank" rel="noopener noreferrer" class="k-resource-link">MEE announcement <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-          <a href="https://doi.org/10.1038/s41612-025-01289-1" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Peking University study <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-        </div>
-        <div class="k-card k-resource-card">
           <strong class="k-card-title">ASEAN Centre for Energy &amp; ASEAN SHINE</strong>
           <p class="k-card-body">Regional cooling efficiency and refrigerant transition coordination across Southeast Asian member states, linking MEPS harmonisation with climate-friendly cooling.</p>
           <a href="https://aseanenergy.org/" target="_blank" rel="noopener noreferrer" class="k-resource-link">ASEAN Centre for Energy <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <a href="https://aseanshine.org/" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">ASEAN SHINE <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
-          <strong class="k-card-title">India Cooling Action Plan (ICAP) &amp; Ozone Cell</strong>
-          <p class="k-card-body">India's national framework linking cooling demand growth, appliance efficiency standards, servicing capacity and the Kigali HFC phase-down schedule.</p>
-          <a href="https://ozonecell.nic.in/" target="_blank" rel="noopener noreferrer" class="k-resource-link">Ozone Cell (MoEFCC) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <strong class="k-card-title">India: Ozone Cell and Cooling Action Plan (ICAP)</strong>
+          <p class="k-card-body">India's national framework linking cooling demand growth, appliance efficiency standards, servicing capacity and the Kigali HFC phase-down schedule. India is in Article 5 Group 2: its HFC freeze is in 2028, with a first 10% step in 2032 and an 85% cut by 2047, from a 2024 to 2026 baseline.</p>
+        <a href="https://ozonecell.nic.in/wp-content/uploads/2024/09/1-26th-edition-of-The-Montreal-Protocol-India%E2%80%99s-Success-Story.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link">The Montreal Protocol: India's Success Story, 26th edition (2024) <i class="fa-solid fa-file-pdf"></i></a>
+        <a href="https://ozonecell.nic.in/" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Ozone Cell (MoEFCC) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
           <strong class="k-card-title">Multilateral Fund: Kigali Implementation Plans (KIPs)</strong>

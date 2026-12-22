@@ -63,7 +63,7 @@ export const SITE_PAGES: SitePage[] = [
       { topic: 'Country emissions', title: 'Country emissions', text: 'A map of direct and indirect cooling emissions. Click a country for its breakdown by appliance and source.' },
       { topic: 'Breaking the cycle', title: 'Breaking the cycle', text: 'The three moves that bend the curve: low-GWP refrigerants, efficient equipment and clean electricity.' },
       { topic: 'Scenario pathways', title: 'Scenario pathways', text: 'Business as usual against best standards and best technology, 2025 to 2050.' },
-      { topic: 'Appliance growth', title: 'Appliance growth', text: 'How many ACs, fridges and fans will be in use, and the energy and emissions that come with them.' },
+      { topic: 'Appliance growth', title: 'Appliance growth', text: 'The energy and emissions that come with growing numbers of ACs, fridges and fans.' },
       { topic: 'Resources', title: 'Resources', text: 'Reports and tools on cooling and climate for further reading.' },
     ],
   },

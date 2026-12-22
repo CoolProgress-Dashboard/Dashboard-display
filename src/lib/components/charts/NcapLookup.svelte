@@ -187,7 +187,8 @@
 
   $: hasDoc = isHttpUrl(record?.document_url);
   $: hasSource = isHttpUrl(record?.source_url);
-  $: planHref = hasDoc ? (record?.document_url ?? '').trim() : hasSource ? (record?.source_url ?? '').trim() : '';
+  // Only the plan document itself is linked; news and partner pages are named, not linked
+  $: planHref = hasDoc ? (record?.document_url ?? '').trim() : '';
 
   // What today's data says about the document when no URL is stored yet
   $: docNote = (() => {
@@ -304,8 +305,10 @@
         {/if}
         {#if planHref}
           <a class="nl-open" href={planHref} target="_blank" rel="noopener noreferrer">
-            Open the plan{hasDoc ? '' : ' (source page)'} <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            Open the plan <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
+        {:else if !docNote && (category === 'ncap' || category === 'development')}
+          <p class="nl-doc-note">No public document of the plan yet.</p>
         {/if}
         {#if docNote}<p class="nl-doc-note">{docNote}</p>{/if}
         {#if (hasSource && hasDoc) || record?.source_name || verified}
@@ -313,7 +316,7 @@
             {#if hasSource && hasDoc}
               <a href={record?.source_url} target="_blank" rel="noopener noreferrer">Source{record?.source_name ? `: ${record.source_name}` : ''}</a>
             {:else if record?.source_name}
-              <span>Source: {record.source_name}</span>
+              <span>Status reported by: {record.source_name}</span>
             {/if}
             {#if verified}<span>Verified {verified}</span>{/if}
           </p>

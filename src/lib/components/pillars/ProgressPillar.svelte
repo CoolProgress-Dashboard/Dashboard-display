@@ -57,6 +57,8 @@
       url: 'https://www.chinaiol.com/News/Content/202305/60_44434.html' },
   ];
   const CHINA_GWP_CHECK = [
+    { src: 'CHEAA (China Household Electrical Appliances Association)', scope: 'room AC market, by refrigerant', vals: 'R-32 70.9%, R-410A 27.1% (2024); more than 10 million R-290 units produced and sold by end 2024',
+      url: 'https://en.cheaa.org/contents/483/12579.html' },
     { src: 'ChinaIOL', scope: 'household AC, R-32 share', vals: '70.4% (2023), 76.9% (2024)',
       url: 'http://www.chinaiol.com/News/Content/202503/46_57721.html' },
     { src: 'Ministry of Ecology and Environment', scope: 'R-290 (GWP near 0) ACs', vals: 'more than 10 million produced and sold by end 2024',
@@ -150,14 +152,45 @@
   // HEAT estimate for the year left out above: JRAIA's shares, with China's replaced by its home-market share.
   // ChinaIOL reports above 97% for the end of 2022; held at 97% because no later open figure exists (assumption).
   const CHINA_HOME_INVERTER = 97;
-  const withChinaHome = (y: number) => {
+  const withChinaHome = (y: number, regions: string[] = gRegions) => {
     const chn = row('CHN', y);
-    return weighted(gRegions, y, 'inverter_pct')
-      + (CHINA_HOME_INVERTER - Number(chn?.inverter_pct)) * Number(chn?.region_ac_demand_thousand_units) / weightedDemandK(gRegions, y);
+    return weighted(regions, y, 'inverter_pct')
+      + (CHINA_HOME_INVERTER - Number(chn?.inverter_pct)) * Number(chn?.region_ac_demand_thousand_units) / weightedDemandK(regions, y);
   };
-  $: gInvEst = gInvPick.newer != null && gInvPick.best != null && gRegions.includes('CHN')
-    ? { year: gInvPick.newer, value: withChinaHome(gInvPick.newer), jraia: weighted(gRegions, gInvPick.newer, 'inverter_pct'), prevYear: gInvPick.best, prev: withChinaHome(gInvPick.best) }
+  const inverterEstimate = (regions: string[], pick: Pick) => pick.newer != null && pick.best != null && regions.includes('CHN')
+    ? { year: pick.newer, value: withChinaHome(pick.newer, regions), jraia: weighted(regions, pick.newer, 'inverter_pct'), prevYear: pick.best, prev: withChinaHome(pick.best, regions) }
     : null;
+  $: gInvEst = inverterEstimate(gRegions, gInvPick);
+
+  // ── ASIA: China, Japan and the rest of Asia, same method as the global section ─────
+  // Objective: the page leads with Asia, where about 7 in 10 room ACs are sold.
+  // Misread: Asia here is only the three JRAIA Asian regions, not every Asian country; no country level data.
+  // Proof: same JRAIA rows, same demand weights, same year picking, same China 97% HEAT estimate as the global chart.
+  // Live check (JRAIA rows as loaded in Dec 2026): JRAIA inverter about 79% (2021), 84% (2023), 83% (2024);
+  // 2024 HEAT estimate with China at 97% about 88%. Average GWP about 1,202 (2021)
+  // to about 1,052 (2024), about -12%. Asia is about 69.5% of world room AC demand in 2024 (78.9M of 113.5M units).
+  const ASIA = ['CHN', 'JPN', 'ASIA_EX_JPCN'];
+  $: aInvAvail = yearsWhere(ASIA, allYears, hasInv);
+  $: aGwpAvail = yearsWhere(ASIA, allYears, hasGwp);
+  $: aInvPick = pickYears(aInvAvail, y => weighted(ASIA, y, 'inverter_pct'), true);
+  $: aGwpPick = pickYears(aGwpAvail, y => weighted(ASIA, y, 'avg_gwp_ar6'), false);
+  $: aInv = invYears(aInvPick).map(y => ({ year: y, inverter: weighted(ASIA, y, 'inverter_pct'), demandK: weightedDemandK(ASIA, y) }));
+  $: aGwp = aGwpPick.years.map(y => ({ year: y, gwp: weighted(ASIA, y, 'avg_gwp_ar6') }));
+  $: aMix = aGwpPick.years.map(y => ({
+    year: y,
+    shares: Object.fromEntries(CLASSES.map(c => [c.key, weighted(ASIA, y, c.key)])) as Shares,
+    gwp: weighted(ASIA, y, 'avg_gwp_ar6'),
+  }));
+  $: aInvEst = inverterEstimate(ASIA, aInvPick);
+  // Asia's share of world room AC demand in the latest year (denominator: every region JRAIA reports that year)
+  $: asiaShareYear = aInvPick.latest;
+  $: asiaShare = (() => {
+    if (asiaShareYear == null) return null;
+    const yr = inScope.filter(r => r.year === asiaShareYear && r.region_ac_demand_thousand_units != null);
+    const all = yr.reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
+    const asia = yr.filter(r => ASIA.includes(r.region_code)).reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
+    return all ? { pct: (asia / all) * 100, asiaM: asia / 1000, allM: all / 1000 } : null;
+  })();
   const pctChange = (a: number, b: number) => ((Math.round(b) - Math.round(a)) / Math.round(a)) * 100;
   $: gGwpFirst = gGwp[0];
   $: gGwpLast = gGwp.find(g => g.year === gGwpPick.best);
@@ -350,6 +383,14 @@
   $: gMixOpt = mixOption(gMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
   $: gGwpOpt = gwpOption(gGwp, gGwpChange, gGwp.findIndex(g => g.year === gGwpPick.best));
 
+  $: aGwpChange = aGwp[0] && aGwp.find(g => g.year === aGwpPick.best) ? pctChange(aGwp[0].gwp, aGwp.find(g => g.year === aGwpPick.best)!.gwp) : null;
+  $: aInvOpt = inverterOption([
+    ...aInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
+    ...(aInvEst ? [{ label: `${aInvEst.year}*\nHEAT estimate`, inv: aInvEst.value, est: true, note: `JRAIA publishes ${fmt(aInvEst.jraia)}%` }] : []),
+  ], true, aInv.findIndex(g => g.year === aInvPick.best));
+  $: aMixOpt = mixOption(aMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
+  $: aGwpOpt = gwpOption(aGwp, aGwpChange, aGwp.findIndex(g => g.year === aGwpPick.best));
+
   const regionInvOpt = (r: RegionData) =>
     inverterOption(r.inv.map(x => ({
       label: yearLabel(x),
@@ -414,6 +455,9 @@
       <div class="chapter-card" id="topic-inverter" class:revealed style="--topic: {INVERTER}">
         <p data-topic="Inverter share" class="pg-col-head"><i class="fa-solid fa-bolt"></i> 1 · Inverter penetration rate</p>
         <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
+        {#if asiaShare}
+          <p class="pg-asia-line"><strong>Asia buys about {Math.round(asiaShare.pct / 10)} in 10 of the world's room ACs.</strong> In {asiaShareYear}, JRAIA counts {fmt(asiaShare.asiaM, 1)}M of {fmt(asiaShare.allM, 1)}M units ({fmt(asiaShare.pct, 1)}%) in China, Japan and the rest of Asia.</p>
+        {/if}
         <div class="pg-explain">
           <div class="pg-explain-text">
             <p><strong>Why inverters matter.</strong> A fixed-speed air conditioner works like a light switch: the compressor runs at full power, stops, and starts again. An inverter works like a dimmer: a variable-speed drive slows the compressor down once the room is cool and keeps it running gently, avoiding the wasteful start-stop cycle.</p>
@@ -431,6 +475,12 @@
             <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by AC demand</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
             {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {CHINA_HOME_INVERTER}% for China: ChinaIOL reported above 97% for units sold in China at the end of 2022, and we assume no change since. By the same method, {gInvEst.prevYear} is also {fmt(gInvEst.prev)}%.</p>{/if}
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Asia</h3>
+            <p class="pg-chart-sub">Household split ACs, China, Japan and rest of Asia, weighted by AC demand</p>
+            <div class="pg-chart pg-chart-headline" use:chart={aInvOpt}></div>
+            {#if aInvEst}<p class="pg-est"><strong>* {aInvEst.year} is a HEAT estimate,</strong> built the same way as the global one, with {CHINA_HOME_INVERTER}% for China. JRAIA publishes {fmt(aInvEst.jraia)}% for Asia.</p>{/if}
           </div>
         </div>
         <details class="pg-regions">
@@ -500,6 +550,16 @@
             <h3 class="pg-chart-title">Global: refrigerant class mix</h3>
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={gMixOpt}></div>
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Asia: average GWP</h3>
+            <p class="pg-chart-sub">Household split ACs, China, Japan and rest of Asia, demand weighted, GWP100 (IPCC AR6)</p>
+            <div class="pg-chart" use:chart={aGwpOpt}></div>
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">Asia: refrigerant class mix</h3>
+            <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
+            <div class="pg-chart" use:chart={aMixOpt}></div>
           </div>
         </div>
         <details class="pg-regions">
@@ -629,7 +689,7 @@
             Regions: {gRegions.map(regionLabel).sort().join(', ')}.
             {#if !gInvAvail.includes(2017)}2017 is not shown because regional demand weights for 2017 are not loaded for all {gRegions.length} regions.{/if}</p>
           <p><strong>China cross-check.</strong> Suggested by partners at the 1 December 2026 peer validation call (LBNL, Energy Foundation China, CLASP).
-            ChinaIOL figures are free headline figures, cited as 来源：产业在线 (ChinaIOL); they cover a different market universe from JRAIA and are shown as text only, not charted.</p>
+            CHEAA (China Household Electrical Appliances Association) gives the room AC market by refrigerant. ChinaIOL figures are free headline figures, cited as 来源：产业在线 (ChinaIOL); they cover a different market universe from JRAIA and are shown as text only, not charted.</p>
           <ul>
             {#each shown as r (r.code)}
               <li><strong>{r.label}.</strong> Editions: {r.editions.join(', ')}.{#if r.missing.length} Not published for {r.missing.join(', ')}.{/if}</li>
@@ -717,6 +777,8 @@
   .pg-explain-label { font-size: 0.88rem; color: #334155; line-height: 1.4; }
   .pg-explain-src { font-size: 0.72rem; color: #64748b; }
   @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } .pg-explain-stat { padding-left: 1rem; } }
+  .pg-asia-line { font-size: 1.05rem; color: #1e293b; line-height: 1.55; margin: 0 0 1.5rem; max-width: 900px; }
+  .pg-asia-line strong { color: var(--topic); }
   .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; max-width: 860px; }
   .pg-chart { width: 100%; height: 290px; }
   /* The single global chart: taller and not stretched over the whole page width, so the bars carry the message */

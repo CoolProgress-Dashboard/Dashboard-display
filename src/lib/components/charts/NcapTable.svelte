@@ -82,10 +82,8 @@
             <td class="nt-doc">
               {#if isHttpUrl(r.document_url)}
                 <a href={r.document_url} target="_blank" rel="noopener">Open <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-              {:else if isHttpUrl(r.source_url)}
-                <a class="nt-src" href={r.source_url} target="_blank" rel="noopener">Source <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
               {:else}
-                <span class="nt-none">Not yet linked</span>
+                <span class="nt-none">No public document yet</span>
               {/if}
             </td>
           </tr>
@@ -93,7 +91,7 @@
       </tbody>
     </table>
   </div>
-  <p class="nt-note">"Open" links to the plan document or an official record of it. "Source" links to the news or report that confirms the status where no document is public yet. {NCAP_LABELS.equivalent}: a national plan under another name that explicitly covers cooling.</p>
+  <p class="nt-note">"Open" links to the plan document itself. Where a plan is not published yet, no link is shown; its status comes from the government, UN agency or partner reports named in the country search above. {NCAP_LABELS.equivalent}: a national plan under another name that explicitly covers cooling.</p>
 </div>
 
 <style>

@@ -89,6 +89,61 @@
     }
   ];
 
+  // Heat and health in Asia: every figure below was read in the linked government or publisher source
+  const asiaHeatEvidence = [
+    {
+      country: 'Japan',
+      figures: [
+        '10,857 heatstroke emergency transports in one week (13 to 19 July 2026): 62.0% were aged 65 or older and 41.7% happened at home.',
+        '77,638 transports from May to September 2026, against 100,510 in the same months of 2025.'
+      ],
+      publisher: 'Fire and Disaster Management Agency (FDMA)',
+      year: '2026',
+      linkLabel: 'FDMA heatstroke statistics',
+      url: 'https://www.fdma.go.jp/disaster/heatstroke/post3.html'
+    },
+    {
+      country: 'South Korea',
+      figures: [
+        '4,459 heat illness cases and 29 estimated deaths reported by participating emergency rooms from 15 May to 24 September 2025.'
+      ],
+      publisher: 'Korea Disease Control and Prevention Agency (KDCA)',
+      year: '2025',
+      linkLabel: 'KDCA surveillance report',
+      url: 'https://www.kdca.go.kr/bbs/kdca/258/265697/download.do'
+    },
+    {
+      country: 'Pakistan',
+      figures: [
+        'Seven districts forecast to face heatwaves in May and June 2024: five in Sindh and two in Punjab.'
+      ],
+      publisher: 'National Disaster Management Authority (NDMA)',
+      year: '2024',
+      linkLabel: 'Heatwave Guidelines 2024',
+      url: 'https://ndma.gov.pk/public/storage/publications/July2024/oxTpPKvfpQjxCZTrLiuv.pdf'
+    },
+    {
+      country: 'India',
+      figures: [
+        'Of 37 heat action plans reviewed, only 2 present vulnerability assessments and only 11 discuss funding sources.'
+      ],
+      publisher: 'Centre for Policy Research',
+      year: '2023',
+      linkLabel: 'How is India adapting to heatwaves?',
+      url: 'https://cprindia.org/wp-content/uploads/2023/03/Heat-Report_Final_27March-23.pdf'
+    },
+    {
+      country: 'Southeast Asia',
+      figures: [
+        'A regional roadmap on passive cooling to protect women, children, older people and low income communities from extreme heat in ASEAN cities.'
+      ],
+      publisher: 'ASEAN Centre for Energy with UNEP',
+      year: '2026',
+      linkLabel: 'Roadmap for Extreme Heat Protection',
+      url: 'https://aseanenergy.org/publications/roadmap-for-extreme-heat-protection-through-passive-cooling-in-asean-region/'
+    }
+  ];
+
   const accessPartnerIds = ['ccc', 'se4all', 'cool-coalition', 'heat'];
   const accessPartners = accessPartnerIds
     .map(id => partners.find(p => p.id === id))
@@ -1134,6 +1189,26 @@
       <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated: areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
     </aside>
 
+    <!-- DATA: Heat and health in Asia (government and publisher evidence) -->
+    <div class="access-narrative-section" class:revealed>
+      <span class="access-eyebrow">Evidence from Asia</span>
+      <h2 data-topic="Heat and health in Asia" class="access-section-title">Heat and health in Asia</h2>
+      <p class="access-body-text">Governments across Asia now publish heat health data and heat plans. These are the figures they report.</p>
+
+      <div class="access-asia-grid">
+        {#each asiaHeatEvidence as item (item.country)}
+          <div class="access-asia-card">
+            <h4 class="access-asia-country">{item.country}</h4>
+            {#each item.figures as fig}
+              <p class="access-asia-figure">{fig}</p>
+            {/each}
+            <span class="access-asia-meta">{item.publisher}, {item.year}</span>
+            <a href={item.url} target="_blank" rel="noopener noreferrer" class="access-asia-link">{item.linkLabel} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        {/each}
+      </div>
+    </div>
+
     <!-- ═══ Ch02 WHO IS MOST AFFECTED ═══ -->
     <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
       <span class="access-eyebrow">Who Is Most Affected</span>
@@ -1369,6 +1444,26 @@
           <strong class="access-resource-title">UNEP/ASEAN: Roadmap for Extreme Heat Protection</strong>
           <span class="access-resource-desc">Technical roadmap for a "Passive First" design philosophy demonstrating 20–50% cooling energy savings from natural ventilation and reflective surfaces.</span>
         </a>
+        <a href="https://www.adb.org/publications/sustainable-cooling-without-warming" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">ADB: Sustainable Cooling</strong>
+          <span class="access-resource-desc">Asian Development Bank publication on delivering cooling in Asia without adding to warming.</span>
+        </a>
+        <a href="https://www.fdma.go.jp/disaster/heatstroke/post3.html" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">Japan FDMA: Heatstroke Emergency Transport Statistics</strong>
+          <span class="access-resource-desc">Weekly and seasonal heatstroke transport data by age and place, published by the Fire and Disaster Management Agency since 2008.</span>
+        </a>
+        <a href="https://www.kdca.go.kr/bbs/kdca/258/265697/download.do" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">Korea KDCA: Heat Illness Surveillance</strong>
+          <span class="access-resource-desc">Emergency room surveillance of heat related illness and deaths, published by the Korea Disease Control and Prevention Agency.</span>
+        </a>
+        <a href="https://ndma.gov.pk/public/storage/publications/July2024/oxTpPKvfpQjxCZTrLiuv.pdf" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">Pakistan NDMA: Heatwave Guidelines 2024</strong>
+          <span class="access-resource-desc">National heatwave action plan with district forecasts, early warning and roles and responsibilities.</span>
+        </a>
+        <a href="https://cprindia.org/wp-content/uploads/2023/03/Heat-Report_Final_27March-23.pdf" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">CPR: How is India adapting to heatwaves?</strong>
+          <span class="access-resource-desc">First critical review of 37 Indian heat action plans, covering targeting, funding, legal basis and transparency.</span>
+        </a>
         <a href="https://www.unep.org/resources/report/beating-heat-sustainable-cooling-handbook-cities" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Cool Coalition: Beating the Heat Handbook</strong>
           <span class="access-resource-desc">Encyclopedia of 80 case studies covering cool roofs, green corridors, and shading strategies that reduce the urban heat island effect.</span>
@@ -1510,6 +1605,57 @@
     .card-panel { padding-left: 24px; padding-right: 24px; }
     .country-card-inline { padding-left: 24px; padding-right: 24px; }
     .access-humidity-card { margin: 0 24px; padding: 1.2rem 0 1.2rem 1rem; }
+  }
+
+  /* ===========================
+     HEAT AND HEALTH IN ASIA
+     =========================== */
+  .access-asia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 28px 0 8px;
+  }
+
+  .access-asia-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    padding: 20px 0;
+  }
+
+  .access-asia-country {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .access-asia-figure {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #1e293b;
+    line-height: 1.6;
+  }
+
+  .access-asia-meta {
+    font-size: 0.78rem;
+    color: #475569;
+  }
+
+  .access-asia-link {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0369a1;
+    text-decoration: none;
+  }
+
+  .access-asia-link:hover { color: #0284c7; }
+
+  @media (max-width: 600px) {
+    .access-asia-grid { grid-template-columns: 1fr; }
   }
 
   /* ===========================

@@ -38,6 +38,7 @@
   const GCP_CITIES = 291;
   const GCP_PROGRESS_REPORT_URL = 'https://coolcoalition.org/download/file/0edaf9a8-4d39-4043-8a7d-58104a25bfdf%3Ffilename%3DGlobal%20Cooling%20Pledge%20Progress%20Report%202025_0.pdf';
 
+
   // NDC 3.0 figures derived from the CLASP tracker table (PO-15, PO-16, PO-25; facts 21 and 22)
   function ndcShare(rows: any[], type: string, category: string) {
     const sel = rows.filter((n: any) => n.ndc_type === type && n.category === category && n.mention_status !== 'No NDC submitted');
@@ -409,13 +410,13 @@
             <i class="fa-solid fa-location-dot" style="font-size: 0.9rem;"></i>
             ${country.country_name || code}
           </div>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 0.6rem;">
-            <div class="policy-status-box" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.25rem;padding:0.5rem 0;border:none;border-top:1px solid rgba(0,0,0,0.06);background:transparent;">
+          <div class="pc-boxes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 0.6rem;">
+            <div class="policy-status-box pc-gcp" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.25rem;padding:0.5rem 0;border:none;border-top:1px solid rgba(0,0,0,0.06);background:transparent;">
               <i class="fa-solid fa-handshake" style="color: ${hasGCP ? '#6BADA0' : '#94a3b8'}; font-size: 1.5rem;"></i>
               <div style="font-weight: 700; color: ${hasGCP ? '#4A9088' : '#64748b'};">GCP</div>
               <div style="font-size: 0.75rem; color: #64748b;">${hasGCP ? 'Signatory' : 'Not signed'}</div>
             </div>
-            <div class="policy-status-box" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.25rem;padding:0.5rem 0;border:none;border-top:1px solid rgba(0,0,0,0.06);background:transparent;">
+            <div class="policy-status-box pc-ncap" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.25rem;padding:0.5rem 0;border:none;border-top:1px solid rgba(0,0,0,0.06);background:transparent;">
               <i class="fa-solid fa-file-shield" style="color: ${ncapIconColor}; font-size: 1.5rem;"></i>
               <div style="font-weight: 700; color: ${hasNcap ? '#3B5A8B' : '#94a3b8'};">${ncapCat === 'equivalent' ? 'Cooling plan' : 'NCAP'}</div>
               <div style="font-size: 0.75rem; color: #64748b;">${ncapText}</div>
@@ -739,6 +740,19 @@
         cleanupFns.push(() => sectionObserver?.disconnect());
       }
 
+      // ── Tab panels: each map tab shows only its own information under the map ──
+      // Pledge tab: no NCAP search; NCAP tab: no pledge box or pledge chart.
+      // Direct style changes, because these clicks run outside Svelte's reactivity.
+      function setPolicyTabPanels(mapType: string) {
+        const isNcap = mapType === 'NCAP';
+        const lookup = document.getElementById('policy-ncap-lookup');
+        const pledgeChart = document.getElementById('policy-pledge-chart');
+        const detail = document.getElementById('policy-country-detail');
+        if (lookup) lookup.style.display = isNcap ? '' : 'none';
+        if (pledgeChart) pledgeChart.style.display = isNcap ? 'none' : '';
+        if (detail) detail.dataset.mode = isNcap ? 'ncap' : 'gcp';
+      }
+
       // ── Event handlers: policy map tabs ───────────────────────────────────
       const policyTabHandlers: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
       document.querySelectorAll<HTMLButtonElement>('.policy-map-tab').forEach(btn => {
@@ -748,6 +762,7 @@
           btn.setAttribute('aria-pressed', 'true');
           const mapType = btn.dataset.map ?? 'gcp';
           updatePolicyMap(mapType);
+          setPolicyTabPanels(mapType);
 
           updatePolicyChartsForMapType(mapType);
         };
@@ -977,7 +992,7 @@
     </div>
 
     <!-- ═══ NCAP LOOKUP (PO-28): directly under the map, like the MEPS lookup. Follows map clicks via ?country= ═══ -->
-    <div class="chapter-card" class:revealed>
+    <div class="chapter-card" class:revealed id="policy-ncap-lookup" style="display:none;">
       <span class="ns-eyebrow">Find a Plan</span>
       <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
       <p class="ns-body ncap-lookup-help">Search any country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent plan under another name, its status, year and a link to the plan. The colours match the NCAP map. Where no link is held yet, the Climate Policy Radar search finds the source.</p>
@@ -985,7 +1000,7 @@
       <NcapLookup {ncap} {countries} />
     </div>
 
-    <div class="country-card-inline" id="policy-country-detail">
+    <div class="country-card-inline" id="policy-country-detail" data-mode="gcp">
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
@@ -995,9 +1010,11 @@
       </div>
     </div>
 
-    {#if pledgeCountry}
-      <CountryPledgeChart {...pledgeCountry} />
-    {/if}
+    <div id="policy-pledge-chart">
+      {#if pledgeCountry}
+        <CountryPledgeChart {...pledgeCountry} />
+      {/if}
+    </div>
 
     <div class="charts-section" style="padding-top: 1.25rem;">
       <div id="policy-charts-container"></div>
@@ -1121,6 +1138,26 @@
         <a href="https://openknowledge.worldbank.org/handle/10986/37038" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>World Bank Urban Heat Handbook</strong>
           <p>Guidance for city planners on managing urban heat islands and integrating cooling into urban development strategies.</p>
+        </a>
+        <a href="https://ozonecell.nic.in/home-page/india-cooling-action-plan/" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>India Cooling Action Plan (2019)</strong>
+          <p>India's 20 year cooling plan, covering demand, refrigerants and energy efficiency.</p>
+        </a>
+        <a href="https://ncsd.moe.gov.kh/sites/default/files/2023-05/Cambodia%20National%20Cooling%20Action%20Plan.pdf" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>Cambodia National Cooling Action Plan (2022)</strong>
+          <p>Cambodia's plan for efficient, low emission cooling to 2040.</p>
+        </a>
+        <a href="https://www.unescap.org/news/indonesia-sets-path-climate-friendly-cooling-national-cooling-action-plan" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>Indonesia I-NCAP (2024)</strong>
+          <p>UNESCAP summary of Indonesia's national cooling action plan.</p>
+        </a>
+        <a href="https://www.energytransitionpartnership.org/wp-content/uploads/2025/08/20250729_Final_National-Cooling-Action-Plan_rev_clean_EN.pdf" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>Viet Nam National Cooling Action Plan (2025)</strong>
+          <p>Full plan text, with scenarios and measures to 2045 and 2050.</p>
+        </a>
+        <a href="https://iifiir.org/en/news/viet-nam-national-cooling-action-plan-targets-97-reduction-in-refrigeration-emissions-by-2045" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>IIR: Viet Nam plan targets a 97% cut in refrigeration emissions by 2045</strong>
+          <p>International Institute of Refrigeration news item on the Viet Nam plan.</p>
         </a>
       </div>
 
@@ -1797,4 +1834,8 @@
     .pledge-featured-stats { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
     .pledge-stat-sep { display: none; }
   }
+  /* Country box under the map shows only the active tab's status (set by setPolicyTabPanels) */
+  :global(#policy-country-detail[data-mode="gcp"] .pc-ncap),
+  :global(#policy-country-detail[data-mode="ncap"] .pc-gcp) { display: none !important; }
+  :global(#policy-country-detail[data-mode] .pc-boxes) { grid-template-columns: 1fr !important; }
 </style>

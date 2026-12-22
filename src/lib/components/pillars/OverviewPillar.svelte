@@ -247,6 +247,13 @@
           </a>
         {/each}
       </div>
+      <!-- Asian perspectives -->
+      <p style="margin: 0.6rem 0 0; font-size: 0.72rem; color: #64748b; text-align: center;">
+        Asian perspectives:
+        <a href="https://aseanenergy.org/publications/roadmap-for-extreme-heat-protection-through-passive-cooling-in-asean-region" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy, Roadmap for Extreme Heat Protection Through Passive Cooling in ASEAN Region (2026)</a>
+        and
+        <a href="https://www.adb.org/publications/sustainable-cooling-without-warming" target="_blank" rel="noopener noreferrer">Asian Development Bank, Sustainable Cooling: How to Cool the World Without Warming the Planet</a>.
+      </p>
     </div>
 
   </div>

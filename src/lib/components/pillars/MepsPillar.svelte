@@ -72,6 +72,67 @@
     }
   ];
 
+  // Asia programme cards. Facts checked against the linked source; an empty
+  // fact means it could not be verified, so only name and link are shown.
+  const asiaProgrammes: Array<{ country: string; programme: string; fact: string; source: string; url: string }> = [
+    {
+      country: 'Singapore',
+      programme: 'NEA Mandatory Energy Labelling and MEPS',
+      fact: 'Between 2015 and 2024 the average efficiency of air conditioners improved by 61% and of refrigerators by 45%, saving households over S$560 million a year (NEA, June 2026).',
+      source: 'NEA',
+      url: 'https://www.nea.gov.sg/media/news/news/index/regulations-strengthened-to-encourage-more-energy-efficient-purchases'
+    },
+    {
+      country: 'India',
+      programme: 'BEE Standards and Labelling (star labels)',
+      fact: 'Star labelling began in May 2006. Room air conditioners and frost-free refrigerators are among the appliances with mandatory labels.',
+      source: 'Bureau of Energy Efficiency',
+      url: 'https://beeindia.gov.in/show_content.php?level=1&lid=322&ls_id=372'
+    },
+    {
+      country: 'Indonesia',
+      programme: 'ESDM SKEM (AC MEPS and star rating)',
+      fact: 'AC efficiency is set in CSPF. A 2023 Ministerial Decision sets a minimum CSPF of 3.4 and a star rating of up to 4 stars.',
+      source: 'ESDM',
+      url: 'https://www.esdm.go.id/en/media-center/news-archives/tingkatkan-efisiensi-energi-pemerintah-terus-perbarui-nilai-skem'
+    },
+    {
+      country: 'Thailand',
+      programme: 'EGAT Energy Efficiency Label No. 5 (air conditioners)',
+      fact: 'A voluntary label that EGAT has run for over 30 years.',
+      source: 'EGAT',
+      url: 'https://www.egat.co.th/home/en/?p=19566'
+    },
+    {
+      country: 'South Korea',
+      programme: 'Energy Efficiency Grade Label',
+      fact: 'A mandatory label with grades 1 to 5, adopted in 1993 and applied together with MEPS.',
+      source: 'CLASP Policy Resource Center',
+      url: 'https://cprc-clasp.ngo/policies/energy-efficiency-grade-label-air-conditioners'
+    },
+    {
+      country: 'Japan',
+      programme: 'Top Runner Programme (ECCJ)',
+      fact: 'Target standards for home air conditioners were set in 2006 and extended to commercial units in 2008.',
+      source: 'ECCJ',
+      url: 'https://www.eccj.or.jp/top_runner/'
+    },
+    {
+      country: 'Philippines',
+      programme: 'DOE Philippine Energy Labelling Programme',
+      fact: '',
+      source: 'Philippine Energy Plan 2023 to 2050, Vol. II',
+      url: 'https://doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20%28Volume%20II%29.pdf'
+    },
+    {
+      country: 'ASEAN',
+      programme: 'Harmonised air conditioner MEPS',
+      fact: 'The regional MEPS, introduced in 2020, set CSPF 3.08 for models under 3.52 kW cooling capacity.',
+      source: 'ASEAN Centre for Energy',
+      url: 'https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications'
+    }
+  ];
+
   // Filter MEPS-relevant partners: CCC first, HEAT last
   const mepsPartnerIds = ['ccc', 'clasp', 'u4e', 'iea', 'giz', 'heat'];
   const mepsPartners = mepsPartnerIds
@@ -1050,6 +1111,20 @@
           </div>
         </div>
       </div>
+
+      <!-- Asia's efficiency programmes: one compact card per programme -->
+      <h3 class="meps-regional-title" style="margin-top:2rem;font-size:1.2rem;font-weight:800;color:#1e293b;">Asia's efficiency programmes</h3>
+      <p style="margin:0.25rem 0 0.9rem;font-size:0.9rem;color:#475569;">Most room ACs are made and sold in Asia. These national and regional programmes set the bar for them.</p>
+      <div class="meps-asia-grid">
+        {#each asiaProgrammes as prog}
+          <div class="meps-asia-card">
+            <span class="meps-asia-country">{prog.country}</span>
+            <strong class="meps-asia-programme">{prog.programme}</strong>
+            {#if prog.fact}<p class="meps-asia-fact">{prog.fact}</p>{/if}
+            <a class="meps-asia-link" href={prog.url} target="_blank" rel="noopener noreferrer">{prog.source} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        {/each}
+      </div>
     </div>
 
     <!-- ═══ MAP INTRO ═══ -->
@@ -1309,11 +1384,25 @@
             <p class="meps-resource-desc">Interactive tool providing a "how-to" for implementing MEPS and labelling schemes, including quality infrastructure requirements.</p>
           </div>
         </a>
-        <a href="https://www.aceee.org/sites/default/files/pdfs/gebs-103019.pdf" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+        <a href="https://www.nea.gov.sg/media/news/news/index/regulations-strengthened-to-encourage-more-energy-efficient-purchases" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-bolt"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">ACEEE: Grid-Interactive Efficient Building Programs</strong>
-            <p class="meps-resource-desc">ACEEE review (2019) of utility programmes that pair energy efficiency with demand flexibility in buildings to ease peak demand on the grid.</p>
+            <strong class="meps-resource-title">Singapore NEA: Regulations Strengthened (June 2026)</strong>
+            <p class="meps-resource-desc">NEA announcement on tighter MEPS and labelling, with the measured gains in air conditioner and refrigerator efficiency from 2015 to 2024.</p>
+          </div>
+        </a>
+        <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+          <div class="meps-resource-icon"><i class="fa-solid fa-earth-asia"></i></div>
+          <div class="meps-resource-body">
+            <strong class="meps-resource-title">ASEAN Centre for Energy: Harmonised AC Standards</strong>
+            <p class="meps-resource-desc">Progress, challenges and economic implications of harmonising air conditioner MEPS across ASEAN member states.</p>
+          </div>
+        </a>
+        <a href="https://beeindia.gov.in/show_content.php?level=1&lid=322&ls_id=372" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+          <div class="meps-resource-icon"><i class="fa-solid fa-star-half-stroke"></i></div>
+          <div class="meps-resource-body">
+            <strong class="meps-resource-title">India BEE: Standards and Labelling Programme</strong>
+            <p class="meps-resource-desc">Official page of India's Bureau of Energy Efficiency on its star labelling scheme, with the list of appliances covered.</p>
           </div>
         </a>
         <a href="https://www.cleanenergyministerial.org/initiatives-campaigns/super-efficient-equipment-and-deployment-sead-initiative/" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
@@ -2144,6 +2233,30 @@
   }
   .meps-inverter-pointer i { color: #15803d; }
   .meps-inverter-pointer a { color: #15803d; font-weight: 700; }
+
+  /* ===========================
+     ASIA PROGRAMMES STRIP
+     =========================== */
+  .meps-asia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 1.25rem 0 0;
+  }
+  .meps-asia-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-top: 3px solid #0369a1;
+    background: #f8fafc;
+    border-radius: 0 0 6px 6px;
+    min-width: 0;
+  }
+  .meps-asia-country { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0369a1; }
+  .meps-asia-programme { font-size: 0.88rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
+  .meps-asia-fact { font-size: 0.78rem; color: #475569; line-height: 1.55; margin: 0; }
+  .meps-asia-link { margin-top: auto; padding-top: 4px; font-size: 0.75rem; font-weight: 600; color: #0369a1; overflow-wrap: anywhere; }
 
   /* ===========================
      RESOURCES GRID — 2-column card grid

@@ -1463,16 +1463,12 @@
         <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Household Refrigerators</span>
         <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Household Fans</span>
       </div>
-      <h2 data-topic="Appliance growth" class="ep-section-title">Global Appliance Stock &amp; Emissions Trajectory</h2>
+      <h2 data-topic="Appliance growth" class="ep-section-title">Global Appliance Energy &amp; Emissions Trajectory</h2>
       <p class="ep-body">Select an appliance type (AC, Refrigerators, Fans) and a metric to explore projected growth through 2050.
-        Toggle between <strong>stock (units)</strong>, <strong>energy demand (TWh)</strong> and <strong>emissions</strong>, both indirect (electricity) and direct (refrigerant leaks).</p>
+        Toggle between <strong>energy demand (TWh)</strong> and <strong>emissions</strong>, both indirect (electricity) and direct (refrigerant leaks).</p>
       <p class="ep-chart-addl-note">
         <i class="fa-solid fa-lightbulb" style="color:#0369a1;margin-right:0.4rem;"></i>
         <strong>Additional context:</strong> Use the Emissions Trajectory chart above alongside this view to understand how appliance-level efficiency gains translate into global emission reductions over time.
-      </p>
-      <p class="ep-chart-addl-note">
-        <i class="fa-solid fa-circle-info" style="color:#0369a1;margin-right:0.4rem;"></i>
-        <strong>On scope:</strong> the AC series here counts CLASP-modelled residential split air conditioners (about 1.4 billion in 2025, rising to about 3.0 billion by 2050). That is narrower than the IEA estimate of about 2.4 billion air conditioners of all types in use in 2025, rising to 5.6 billion by 2050 (IEA, The Future of Cooling). The two figures measure different things and are not in conflict.
       </p>
       <ApplianceGrowthChart
         applianceTimeseries={computedApplianceTimeseries}
@@ -1579,6 +1575,39 @@
           <div class="ep-resource-content">
             <strong class="ep-resource-title">CLASP Policy Resource Center (CPRC)</strong>
             <span class="ep-resource-desc">Comprehensive database of appliance energy efficiency policies worldwide: MEPS, labels and procurement standards by country and appliance type.</span>
+          </div>
+        </a>
+
+        <!-- Asian perspectives -->
+        <a href="https://www.ceew.in/publications/refrigerant-lifecycle-management-circular-economy-for-sustainable-cooling-india" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
+          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
+          <div class="ep-resource-content">
+            <strong class="ep-resource-title">CEEW (India): Activating Circular Economy for Sustainable Cooling (2023)</strong>
+            <span class="ep-resource-desc">Indian study on refrigerant lifecycle management and a circular economy approach to sustainable cooling.</span>
+          </div>
+        </a>
+
+        <a href="https://www.ceew.in/publications/air-conditioner-technician-demand-and-Sustainability" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
+          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
+          <div class="ep-resource-content">
+            <strong class="ep-resource-title">CEEW (India): Formalising Air Conditioner Technician Training and Certification (2025)</strong>
+            <span class="ep-resource-desc">Indian study on training and certifying air conditioner technicians, who handle refrigerants and installation quality.</span>
+          </div>
+        </a>
+
+        <a href="https://www.energytransitionpartnership.org/wp-content/uploads/2025/08/20250729_Final_National-Cooling-Action-Plan_rev_clean_EN.pdf" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
+          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
+          <div class="ep-resource-content">
+            <strong class="ep-resource-title">Viet Nam National Cooling Action Plan (2025)</strong>
+            <span class="ep-resource-desc">Targets a 97% cut in refrigeration-sector emissions by 2045, as reported by the International Institute of Refrigeration.</span>
+          </div>
+        </a>
+
+        <a href="https://www.caixinglobal.com/2025-11-13/china-breaks-global-power-use-records-amid-heat-and-recovery-102382036.html" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
+          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
+          <div class="ep-resource-content">
+            <strong class="ep-resource-title">China Electricity Council and NEA, via Caixin</strong>
+            <span class="ep-resource-desc">Summer 2025 power use records in China, driven by home cooling. Household electricity use rose 18% year on year in July.</span>
           </div>
         </a>
       </div>

@@ -61,7 +61,8 @@
   let echartsLib: any;
 
   let selectedAppliance: ApplianceType | 'All' = 'AC';
-  let selectedMetric: MetricKey = 'stock';
+  // Stock (units) is no longer offered (removed Dec 2026); energy is the default view
+  let selectedMetric: MetricKey = 'energy';
 
   const applianceOptions: { key: ApplianceType | 'All'; label: string }[] = [
     { key: 'AC', label: 'Household AC' },
@@ -71,7 +72,6 @@
   ];
 
   const metricOptions: { key: MetricKey; label: string }[] = [
-    { key: 'stock', label: 'Stock (Units)' },
     { key: 'energy', label: 'Energy (TWh)' },
     { key: 'emissions', label: 'Emissions (Mt CO\u2082e)' },
   ];
@@ -501,7 +501,7 @@
 
   <div class="chart-data-coverage">
     <span class="coverage-label">Data coverage:</span>
-    <span class="coverage-item"><strong>Stock (units) &amp; Energy (TWh)</strong>: CLASP Mepsy · Household AC, Household Refrigerators, Household Fans</span>
+    <span class="coverage-item"><strong>Energy (TWh)</strong>: CLASP Mepsy · Household AC, Household Refrigerators, Household Fans</span>
     <span class="coverage-sep">·</span>
     <span class="coverage-item"><strong>Indirect emissions</strong>: CLASP Mepsy · all three appliances</span>
     <span class="coverage-sep">·</span>
