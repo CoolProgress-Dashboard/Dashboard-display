@@ -56,7 +56,7 @@
       <li><strong>Regions:</strong> each JRAIA region is shown on its own. Regions are grouped by geography, not ranked.</li>
       <li><strong>Global view:</strong> the same 7 regions are used every year so years are compared like for like. Regional values are weighted by JRAIA regional AC demand (including the June 2019 edition actual weights for 2017, enabling the 2017 to 2024 global inverter series covering ~91% of JRAIA world residential AC demand).</li>
       <li><strong>Refrigerant GWP:</strong> JRAIA reports refrigerant classes, not individual gases. Each class is mapped to a representative GWP100 using IPCC AR6 values (A2L as R-32 = 771, other HFCs as R-410A = 2,256, HCFCs as R-22 = 1,960) and the shares are averaged. Note: Kigali Amendment legal baselines and schedules use IPCC AR4 GWP100 (R-32 = 675, R-410A = 2,088, R-454B = 466 AR4 / 531 AR6).</li>
-      <li><strong>Years shown:</strong> each chart shows three snapshot years (the earliest, a middle year and the better of the two latest years); the other latest year is always stated under the chart.</li>
+      <li><strong>Years shown:</strong> each chart shows the earliest year, a middle year and the better of the two latest years. If the latest year is the weaker one, it follows as a fourth bar in the refrigerant charts and is left out of the inverter charts while JRAIA's 2024 figure for China is under review. The global inverter chart shows a HEAT estimate for that year, with China at 97% (ChinaIOL, home market, end of 2022, assumed unchanged); arrows run to the better year, and the inverter headline figure is this estimate, marked with an asterisk.</li>
     </ol>
   </section>
 

@@ -42,6 +42,9 @@
     return cols;
   }
 
+  // Pledge target: at least 68% below 2022
+  const PLEDGE_GT = Math.round((waterfall.scenarios[0].direct + waterfall.scenarios[0].indirect) * 0.32 * 10) / 10;
+
   function buildOption() {
     const cols = buildColumns();
     const categories = cols.map((c) => (c.kind === 'pillar' ? c.label : ''));
@@ -77,6 +80,13 @@
         data: data.__base,
         barWidth: '58%',
         silent: true,
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          data: [{ yAxis: PLEDGE_GT }],
+          lineStyle: { color: '#0f172a', type: 'dashed', width: 1.5 },
+          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: 12, fontWeight: 700, lineHeight: 15, color: '#0f172a' },
+        },
       },
       ...seriesNames.map((name) => ({
         name,
@@ -157,7 +167,7 @@
       yAxis: {
         type: 'value',
         name: 'Emissions (Gt CO₂e)',
-        nameTextStyle: { fontSize: 12, color: '#334155', fontWeight: 600 },
+        nameTextStyle: { fontSize: 12, color: '#334155', fontWeight: 600, align: 'left' },
         max: 10,
         axisLabel: { fontSize: 12, color: '#334155' },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
@@ -198,11 +208,16 @@
     </div>
     <span class="chart-subtitle">
       Global cooling-related emissions in Gt CO&#8322;e. Without measures, emissions more than double by 2050;
-      best cooling measures plus zero-carbon electricity bring them to near zero.
+      best cooling measures plus zero-carbon electricity bring them to near zero. The dashed line is the pledge target, at least 68% below 2022. Select a country on the map further down to see what 68% would mean there.
     </span>
   </div>
 
   <div class="chart-container" bind:this={chartContainer}></div>
+
+  <p class="chart-note">
+    <strong>Why 9.0 here and 7.2 on the Strategic Summary?</strong> The 9.0 Gt is a 2050 without any cooling measures. With business-as-usual measures this chart reaches 6.1 Gt.
+    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both.
+  </p>
 
   <div class="chart-source">
     Source:
@@ -216,6 +231,8 @@
     padding: 1rem 1.25rem;
     margin-top: 1rem;
   }
+
+  .chart-note { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.5rem 0; max-width: 900px; }
 
   .chart-header {
     margin-bottom: 0.5rem;

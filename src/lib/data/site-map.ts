@@ -39,13 +39,9 @@ export const SITE_PAGES: SitePage[] = [
   {
     view: 'overview', label: 'Strategic Summary', icon: 'fa-compass', color: '#0369a1',
     eyebrow: 'Strategic Summary',
-    title: 'Why cooling matters, and where the biggest opportunities are.',
-    intro: 'Start here for the big picture: where cooling emissions come from, how much of them can be avoided, and how the five pillars of this dashboard fit together.',
-    facts: [
-      { value: '100 Gt', label: 'CO₂e that super-efficient room air conditioners could avoid, cumulative to 2050', source: 'RMI, Solving the Global Cooling Challenge' },
-      { value: '~70%', label: 'of cooling emissions come from electricity, ~30% from refrigerant leaks', source: 'UNEP Ozone Secretariat, GCI' },
-      { value: '68%', label: 'Global Cooling Pledge target: cooling emissions at least 68% below 2022 levels by 2050', source: 'Cool Coalition' },
-    ],
+    title: 'Cooling emissions could almost double by 2050, or almost disappear.',
+    intro: 'What happens depends on three things: the equipment we buy, the refrigerant inside it and the electricity that runs it. This page explains the choice, and the five pillars track how the world is doing.',
+    facts: [], // the opening chart (CoolingChoiceChart) carries the key figures
     sections: [
       { topic: 'Emission sources', title: 'Where emissions come from', text: 'The two sources of cooling emissions, electricity and refrigerant leaks, and the two-pronged approach needed to cut both.' },
       { topic: 'The opportunity', title: 'The opportunity', text: 'What efficient equipment and climate-friendly refrigerants could save in emissions, energy and money by 2050.' },
@@ -59,7 +55,7 @@ export const SITE_PAGES: SitePage[] = [
     intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page shows both, country by country, and how different policy pathways bend the curve to 2050.',
     facts: [
       { value: '~70 / 30', label: 'split between indirect (electricity) and direct (refrigerant) emissions', source: 'UNEP Ozone Secretariat, GCI' },
-      { value: '3 billion', label: 'more room air conditioners by 2050, from about 2.4 billion in use today to 5.6 billion', source: 'IEA' },
+      { value: '3 billion', label: 'more air conditioners of all types by 2050, from about 2.4 billion in use today to 5.6 billion in total', source: 'IEA' },
       { value: '210 to 460 Gt', label: 'CO₂e avoidable by 2060 with efficient, climate-friendly cooling, 4 to 8 years of global emissions', source: 'UNEP and IEA (2020)' },
     ],
     sections: [

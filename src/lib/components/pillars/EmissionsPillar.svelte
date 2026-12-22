@@ -9,7 +9,7 @@
     SUPABASE_URL, SUPABASE_KEY,
     CLASP_DATASET_VERSION, CLASP_LOADED_AT
   } from '$lib/components/shared/config';
-  import { EMISSION_APPLIANCE, ACCESS_RISK, SCENARIO, EMISSION, NO_DATA } from '$lib/components/shared/colors';
+  import { EMISSION_APPLIANCE, SCENARIO, EMISSION, NO_DATA } from '$lib/components/shared/colors';
   import { loadEmissionsHeavyData, loadApplianceChartData, buildApplianceTimeseries } from '$lib/services/dashboard-data';
   import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
@@ -285,16 +285,20 @@
       }
     }
 
-    function getEmissionsColor(value: number, maxValue: number): string {
-      if (!value || value === 0) return NO_DATA;
-      const logValue = Math.log10(value + 1);
-      const logMax = Math.log10(maxValue + 1);
-      const ratio = logValue / logMax;
-      if (ratio < 0.10) return ACCESS_RISK[1]; // Low         — light yellow
-      if (ratio < 0.35) return ACCESS_RISK[2]; // Medium      — gold
-      if (ratio < 0.55) return ACCESS_RISK[3]; // Medium-High — light orange
-      if (ratio < 0.78) return ACCESS_RISK[5]; // High        — dark terracotta
-      return ACCESS_RISK[6];                    // Very High   — deep red
+    // Fixed classes in Mt a year, so a colour means the same amount in every year and for every filter.
+    // Each step is about three times the one before: most countries sit below 10, a few above 100.
+    const EMISSION_CLASSES = [
+      { from: 0,   color: '#fff3b0', range: 'below 1' },
+      { from: 1,   color: '#fdd268', range: '1 to 3' },
+      { from: 3,   color: '#f99b3e', range: '3 to 10' },
+      { from: 10,  color: '#e4572e', range: '10 to 30' },
+      { from: 30,  color: '#ad1f23', range: '30 to 100' },
+      { from: 100, color: '#5a0a14', range: '100 and above' },
+    ];
+
+    function getEmissionsColor(value: number): string {
+      if (!value) return NO_DATA;
+      return EMISSION_CLASSES.findLast(c => value >= c.from)?.color ?? NO_DATA;
     }
 
     // ---- ECharts helpers ----
@@ -362,7 +366,7 @@
 
     // ---- map UI updates ----
 
-    function updateNewEmissionsLegend(maxValue: number) {
+    function updateNewEmissionsLegend() {
       const container = document.getElementById('emissions-legend');
       if (!container) return;
       if (noClaspAppliancesSelected()) {
@@ -374,23 +378,9 @@
         if (labelEl) labelEl.textContent = 'Annual indirect emissions (Mt CO₂/yr):';
         return;
       }
-      const thresholds = [0.10, 0.35, 0.55, 0.78, 1.0];
-      const colors = [ACCESS_RISK[1], ACCESS_RISK[2], ACCESS_RISK[3], ACCESS_RISK[5], ACCESS_RISK[6]];
-      const labels = ['Low', 'Medium', 'Medium-High', 'High', 'Very High'];
-      // Show each bin as a range using its lower and upper bounds (numbers audit A31)
-      const bound = (t: number) => Math.pow(10, t * Math.log10(maxValue + 1)) - 1;
-      const fmt = (v: number) => v < 1 ? v.toFixed(2) : v.toFixed(0);
-      container.innerHTML = thresholds.map((t, i) => {
-        const range = i === 0
-          ? `&lt;${fmt(bound(t))}`
-          : i === thresholds.length - 1
-            ? `${fmt(bound(thresholds[i - 1]))}+`
-            : `${fmt(bound(thresholds[i - 1]))} to ${fmt(bound(t))}`;
-        return `<div class="legend-item">
-          <div class="legend-color" style="background:${colors[i]}"></div>
-          ${labels[i]} (${range})
-        </div>`;
-      }).join('') + `<div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No Data</div>`;
+      container.innerHTML = [...EMISSION_CLASSES, { color: NO_DATA, range: 'No data' }].map(c =>
+        `<div class="legend-item"><div class="legend-color" style="background:${c.color}"></div>${c.range}</div>`
+      ).join('');
       // Update legend label to reflect current emission type
       const labelEl = document.getElementById('emissions-legend-label');
       if (labelEl) {
@@ -401,50 +391,29 @@
       }
     }
 
+    // Bar under the map: share of countries in each colour class
     function updateEmissionsProgress() {
-      const countryValues = getCountryValuesForMap();
-      const values = Object.values(countryValues);
-      const total = values.length;
-      const setWidth = (id: string, pct: number) => {
-        const el = document.getElementById(id);
-        if (el) el.style.width = `${pct}%`;
-      };
-      if (!total) {
-        ['emissions-progress-low', 'emissions-progress-medium', 'emissions-progress-midhigh', 'emissions-progress-high', 'emissions-progress-critical'].forEach(id => setWidth(id, 0));
-        return;
-      }
-      const maxEmissions = Math.max(...values, 0.1);
-      const counts = { low: 0, medium: 0, midhigh: 0, high: 0, critical: 0 };
-      values.forEach((v) => {
-        const logValue = Math.log10(v + 1);
-        const logMax = Math.log10(maxEmissions + 1);
-        const ratio = logMax ? logValue / logMax : 0;
-        if (ratio < 0.10)      counts.low     += 1;
-        else if (ratio < 0.35) counts.medium  += 1;
-        else if (ratio < 0.55) counts.midhigh += 1;
-        else if (ratio < 0.78) counts.high    += 1;
-        else                   counts.critical += 1;
-      });
-      setWidth('emissions-progress-low',      (counts.low      / total) * 100);
-      setWidth('emissions-progress-medium',   (counts.medium   / total) * 100);
-      setWidth('emissions-progress-midhigh',  (counts.midhigh  / total) * 100);
-      setWidth('emissions-progress-high',     (counts.high     / total) * 100);
-      setWidth('emissions-progress-critical', (counts.critical / total) * 100);
+      const bar = document.getElementById('emissions-progress');
+      if (!bar) return;
+      const colors = Object.values(getCountryValuesForMap()).filter(v => v > 0).map(getEmissionsColor);
+      bar.innerHTML = EMISSION_CLASSES.map(c => {
+        const n = colors.filter(x => x === c.color).length;
+        return `<span class="progress-segment" style="width:${colors.length ? (n / colors.length) * 100 : 0}%;background:${c.color}" title="${n} countries: ${c.range}"></span>`;
+      }).join('');
     }
 
     function updateNewEmissionsMap() {
       if (!emissionsMapSvg || !d3) return;
       const countryValues = getCountryValuesForMap();
-      const maxValue = Math.max(...Object.values(countryValues), 0.1);
       emissionsMapSvg.selectAll('.emissions-path')
         .transition()
         .duration(300)
         .attr('fill', function(this: Element) {
           const code = d3.select(this).attr('data-code');
           if (!code) return NO_DATA;
-          return getEmissionsColor(countryValues[code] || 0, maxValue);
+          return getEmissionsColor(countryValues[code] || 0);
         });
-      updateNewEmissionsLegend(maxValue);
+      updateNewEmissionsLegend();
     }
 
     // ---- tooltip ----
@@ -1017,7 +986,6 @@
         const world = await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
         const countries = topojson.feature(world, world.objects.countries);
         const countryValues = getCountryValuesForMap();
-        const maxValue = Math.max(...Object.values(countryValues), 0.1);
         emissionsMapSvg.selectAll('path')
           .data(countries.features)
           .enter()
@@ -1027,12 +995,12 @@
           .attr('data-code', (dd: any) => countryIdToCode[normalizeId(dd.id)] || '')
           .attr('fill', (dd: any) => {
             const code = countryIdToCode[normalizeId(dd.id)];
-            return getEmissionsColor(countryValues[code] || 0, maxValue);
+            return getEmissionsColor(countryValues[code] || 0);
           })
           .on('mouseover', handleEmissionsHover)
           .on('mouseout', handleOut)
           .on('click', handleClick);
-        updateNewEmissionsLegend(maxValue);
+        updateNewEmissionsLegend();
         updateEmissionsProgress();
       } catch (err) {
         console.error('Emissions map error:', err);
@@ -1357,13 +1325,7 @@
         <span class="legend-label" id="emissions-legend-label">Annual total emissions (Mt CO₂e/yr):</span>
         <div id="emissions-legend" class="legend-items"></div>
       </div>
-      <div class="progress-bar" id="emissions-progress">
-        <span class="progress-segment" id="emissions-progress-low"      style="background: #F5E4A0;"></span>
-        <span class="progress-segment" id="emissions-progress-medium"   style="background: #F5C44A;"></span>
-        <span class="progress-segment" id="emissions-progress-midhigh"  style="background: #F0A47A;"></span>
-        <span class="progress-segment" id="emissions-progress-high"     style="background: #E07850;"></span>
-        <span class="progress-segment" id="emissions-progress-critical" style="background: #8B2500;"></span>
-      </div>
+      <div class="progress-bar" id="emissions-progress"></div>
 
       <!-- Map Source Citation -->
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">

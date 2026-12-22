@@ -229,6 +229,40 @@ export const loadApplianceChartData = async (
   return { clasp, subcool };
 };
 
+export type CountryPledgeData = { start: number; bau: number; best: number; clean: number };
+
+// One country's household cooling emissions (Mt CO2e) in 2022 and 2050, for CountryPledgeChart.
+// null when one of the parts is missing, so that no partial sum is ever shown.
+export const loadCountryPledgeData = async (url: string, key: string, code: string): Promise<CountryPledgeData | null> => {
+  const where = `&country_code=eq.${encodeURIComponent(code)}&year=in.(2022,2050)`;
+  const [power, leaks] = await Promise.all([
+    safeFetch<{ year: number; bau_co2_mt: number; bat_co2_mt: number; bat_co2_nzg_mt: number }>(
+      url, key, 'clasp_energy_consumption', 'year,bau_co2_mt,bat_co2_mt,bat_co2_nzg_mt', where),
+    safeFetch<{ year: number; scenario_name: string; direct_emission_mt: number }>(
+      url, key, 'global_model_subcool', 'year,scenario_name,direct_emission_mt', where),
+  ]);
+  return sumCountryPledge(power, leaks);
+};
+
+export function sumCountryPledge(
+  power: { year: number; bau_co2_mt: number; bat_co2_mt: number; bat_co2_nzg_mt: number }[],
+  leaks: { year: number; scenario_name: string; direct_emission_mt: number }[],
+): CountryPledgeData | null {
+  const p = (y: number) => power.filter(r => r.year === y);
+  const l = (y: number, s: string) => leaks.filter(r => r.year === y && r.scenario_name === s);
+  const parts = [p(2022), p(2050), l(2022, 'BAU'), l(2050, 'BAU'), l(2050, 'KIP_PLUS')];
+  if (parts.some(x => !x.length)) return null;
+  const sum = (rows: any[], k: string) => rows.reduce((t, r) => t + Number(r[k] ?? 0), 0);
+  const plus = sum(l(2050, 'KIP_PLUS'), 'direct_emission_mt');
+  const d = {
+    start: sum(p(2022), 'bau_co2_mt') + sum(l(2022, 'BAU'), 'direct_emission_mt'),
+    bau: sum(p(2050), 'bau_co2_mt') + sum(l(2050, 'BAU'), 'direct_emission_mt'),
+    best: sum(p(2050), 'bat_co2_mt') + plus,
+    clean: sum(p(2050), 'bat_co2_nzg_mt') + plus,
+  };
+  return d.start > 0 ? d : null;
+}
+
 // Loads clasp_energy_consumption + global_model_subcool separately.
 // These tables have 27k and 34k rows respectively — parallel pagination +
 // column pruning + year filter keep this as lean as possible.

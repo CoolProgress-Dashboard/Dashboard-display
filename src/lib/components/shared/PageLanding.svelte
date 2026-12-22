@@ -10,6 +10,7 @@
     facts  - optional live figures that replace the static ones (Progress)
     onInfo - optional Methodology callback
     note   - optional small line under the figures (e.g. a draft notice)
+    slot   - optional opening chart, shown under the intro
 -->
 <script lang="ts">
   import { SITE_PAGES, sitePage, topicSlug, type LandingFact } from '$lib/data/site-map';
@@ -46,6 +47,7 @@
     </div>
     <h1 id="landing-title-{page.view}" class="landing-title">{page.title}</h1>
     <p class="landing-intro">{page.intro}</p>
+    <slot />
 
     {#if shownFacts.length}
       <div class="landing-facts">
