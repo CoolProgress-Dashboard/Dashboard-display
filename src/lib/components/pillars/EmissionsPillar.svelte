@@ -1,5 +1,6 @@
 <script lang="ts">
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
+  import { scenarioLinesOption, type ScenarioLine } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -852,7 +853,7 @@
       // BAU gets a 2023 value so the tail starts exactly at the y-axis
       const projYears = [2025, 2030, 2035, 2040, 2045, 2050];
       const bauYears  = [2023, 2025, 2030, 2035, 2040, 2045, 2050];
-      const series: any[] = [];
+      const series: ScenarioLine[] = [];
 
       const CLASP_CHART_SCENARIOS = ['BAU', 'GB', 'BAT'];
       const CLASP_LINE_COLORS: Record<string, string> = {
@@ -879,48 +880,13 @@
           const val = +filtered.reduce((total: number, r: any) => total + getClaspCO2(r, scenario), 0).toFixed(1);
           return [y, val];
         });
-        const lineColor = CLASP_LINE_COLORS[scenario] ?? SCENARIO.BAU;
-        series.push({
-          name: (CLASP_SCENARIO_NAMES as any)[scenario],
-          type: 'line',
-          smooth: true,
-          clip: true,
-          data: xyData,
-          lineStyle: { width: 2, color: lineColor },
-          itemStyle: { color: lineColor },
-          // No dot on the 2023 tail point — only on real data years
-          symbol: scenario === 'BAU'
-            ? ((_val: any, params: any) => params.dataIndex === 0 ? 'none' : 'circle')
-            : 'circle',
-          symbolSize: 5
-        });
+        series.push({ name: (CLASP_SCENARIO_NAMES as any)[scenario], color: CLASP_LINE_COLORS[scenario], data: xyData });
       });
 
-      setChart('chart-emissions-timeline-static', {
-        title: { text: '', subtext: 'Source: CLASP Mepsy Tool', subtextStyle: { fontSize: 9, color: '#94a3b8' }, left: 4, bottom: 18 },
-        tooltip: {
-          trigger: 'axis',
-          formatter: (params: any[]) => {
-            const year = params?.[0]?.axisValue;
-            let html = `<strong>${year}</strong><br/>`;
-            for (const p of params) {
-              if (p.value == null) continue;
-              const v = Array.isArray(p.value) ? p.value[1] : p.value;
-              html += `${p.marker}${p.seriesName}: <strong>${Number(v).toLocaleString()} Mt CO₂/yr</strong><br/>`;
-            }
-            return html;
-          }
-        },
-        legend: { bottom: 0, textStyle: { fontSize: 11 } },
-        grid: { left: 70, right: '4%', bottom: '15%', top: '10%', containLabel: false },
-        xAxis: {
-          type: 'value',
-          min: 2023, max: 2050,
-          axisLabel: { fontSize: 11, formatter: (v: number) => (v % 5 === 0 && v >= 2025) ? String(v) : '' }
-        },
-        yAxis: { type: 'value', name: 'Annual emissions (Mt CO₂/yr)', nameLocation: 'middle', nameGap: 45, axisLabel: { fontSize: 10 } },
-        series
-      }, echartsLib);
+      setChart('chart-emissions-timeline-static', scenarioLinesOption(series, {
+        min: 2023, max: 2050, startYear: 2025, unit: 'Mt CO₂/yr',
+        caption: 'Yearly emissions from electricity use, in million tonnes of CO₂ (Mt)',
+      }), echartsLib);
     }
 
     // ---- main view update ----

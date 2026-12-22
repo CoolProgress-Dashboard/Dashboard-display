@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import mepsTimelineJson from '$lib/data/meps_timeline_v2.json';
   import mepsLevelsJson from '$lib/data/meps_levels.json';
@@ -281,6 +282,7 @@
     const directionNote = higherIsBetter ? '' : ', lower = stricter';
 
     return {
+      textStyle: { fontFamily: CHART_FONT },
       tooltip: {
         trigger: 'item',
         // Long standard/conversion strings otherwise blow the tooltip up into
@@ -391,6 +393,7 @@
       : 'National Metric Value';
 
     return {
+      textStyle: { fontFamily: CHART_FONT },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },

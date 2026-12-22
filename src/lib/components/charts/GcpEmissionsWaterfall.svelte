@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import waterfall from '$lib/data/gcp_waterfall.json';
 
@@ -118,6 +119,7 @@
     ];
 
     return {
+      textStyle: { fontFamily: CHART_FONT },
       tooltip: {
         trigger: 'item',
         confine: true,

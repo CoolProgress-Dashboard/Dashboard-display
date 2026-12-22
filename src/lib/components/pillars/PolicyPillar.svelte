@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
@@ -511,6 +512,7 @@
         }).filter(r => r.signatories > 0).sort((a, b) => b.signatories - a.signatories);
 
         setChart('chart-gcp-by-region', {
+          textStyle: { fontFamily: CHART_FONT },
           tooltip: {
             trigger: 'axis',
             axisPointer: { type: 'shadow' },
@@ -520,16 +522,13 @@
             }
           },
           legend: { show: false },
-          grid: { left: '3%', right: '8%', bottom: '5%', top: '5%', containLabel: true },
-          xAxis: {
-            type: 'value',
-            axisLabel: { color: '#475569', fontSize: 10 },
-            splitLine: { lineStyle: { color: '#f1f5f9' } }
-          },
+          grid: { left: 0, right: 48, bottom: 4, top: 4, containLabel: true },
+          xAxis: { type: 'value', show: false }, // each bar carries its number
           yAxis: {
             type: 'category',
+            inverse: true, // largest region first
             data: gcpByRegion.map(r => r.region),
-            axisLabel: { color: '#334155', fontSize: 11, fontWeight: 500 },
+            axisLabel: { color: '#0f172a', fontSize: 14, fontWeight: 600 },
             axisLine: { show: false },
             axisTick: { show: false }
           },
@@ -538,8 +537,9 @@
               name: 'Signatories',
               type: 'bar',
               data: gcpByRegion.map(r => r.signatories),
-              itemStyle: { color: '#6BADA0', borderRadius: [0, 4, 4, 0] },
-              label: { show: true, position: 'right', color: '#334155', fontSize: 11, fontWeight: 700, formatter: (p: any) => String(p.value) }
+              barWidth: '62%',
+              itemStyle: { color: '#4A9088', borderRadius: [0, 6, 6, 0] },
+              label: { show: true, position: 'right', color: '#0f172a', fontSize: 18, fontWeight: 800, formatter: (p: any) => String(p.value) }
             }
           ]
         });

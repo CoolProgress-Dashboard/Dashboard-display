@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
   import { CLASP_DATASET_VERSION, CLASP_LOADED_AT } from '$lib/components/shared/config';
@@ -328,33 +329,47 @@
       return v.toLocaleString();
     };
 
-    // Legend items
     const legendData = series.map(s => s.name);
 
+    // Rounded top on the highest bar of a stack, and the total written on the first and the last year
+    const totals = years.map((_, i) => series.reduce((t, s) => t + (s.data[i] ?? 0), 0));
+    const top = series[series.length - 1];
+    if (top) {
+      top.itemStyle = { ...top.itemStyle, borderRadius: [4, 4, 0, 0] };
+      top.label = {
+        show: true, position: 'top', fontSize: 15, fontWeight: 800, color: '#0f172a',
+        formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? yAxisFormatter(Math.round(totals[p.dataIndex])) : ''
+      };
+    }
+
     return {
+      textStyle: { fontFamily: CHART_FONT },
       tooltip,
-      grid: { left: '8%', right: '4%', bottom: '12%', top: '8%', containLabel: true },
+      grid: { left: 8, right: 24, bottom: series.length > 1 ? 40 : 8, top: 48, containLabel: true },
       xAxis: {
         type: 'category',
         data: years.map(String),
         boundaryGap: true,
-        axisLabel: { fontSize: 10, color: CHROME.TEXT_SECONDARY },
-        axisLine: { lineStyle: { color: CHROME.SPLIT_LINE } },
-        axisTick: { alignWithLabel: true }
+        axisLabel: { fontSize: 13, fontWeight: 600, color: '#334155', interval: (_: number, y: string) => +y % ((chartContainer?.clientWidth ?? 999) < 620 ? 25 : 5) === 0 },
+        axisLine: { lineStyle: { color: CHROME.DEMARCATION } },
+        axisTick: { show: false }
       },
       yAxis: {
         type: 'value',
         name: METRIC_META[selectedMetric].yAxisLabel,
-        nameTextStyle: { fontSize: 10, color: CHROME.TEXT_SECONDARY },
-        axisLabel: { fontSize: 10, color: CHROME.TEXT_SECONDARY, formatter: yAxisFormatter },
+        splitNumber: 4,
+        nameTextStyle: { fontSize: 13, fontWeight: 700, color: '#334155', align: 'left' },
+        axisLabel: { fontSize: 12, color: CHROME.TEXT_SECONDARY, formatter: yAxisFormatter },
         splitLine: { lineStyle: { color: CHROME.SPLIT_LINE } },
         axisLine: { show: false }
       },
       series,
       legend: {
+        show: series.length > 1,
         data: legendData,
         bottom: 0,
-        textStyle: { fontSize: 11, color: CHROME.TEXT_SECONDARY }
+        icon: 'circle', itemWidth: 10, itemHeight: 10,
+        textStyle: { fontSize: 13, color: '#334155' }
       }
     };
   }

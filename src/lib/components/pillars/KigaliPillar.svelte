@@ -1,5 +1,6 @@
 <script lang="ts">
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
+  import { scenarioLinesOption, CHART_FONT, type ScenarioLine } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
@@ -592,6 +593,7 @@
       }
 
       setChart('chart-kigali-transition', {
+        textStyle: { fontFamily: CHART_FONT },
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'shadow' },
@@ -704,64 +706,16 @@
       }
       // Clear any loading message before ECharts takes over the element
       if (el && !charts['chart-kigali-direct-emissions']) el.innerHTML = '';
-      const seriesData: { name: string; data: (number | null)[]; color: string }[] = activeScenarios.map((s: string) => ({
+      const lines: ScenarioLine[] = activeScenarios.map((s: string) => ({
         name: scenarioNames[s],
-        data: rawData[s],
-        color: scenarioColors[s]
+        color: scenarioColors[s],
+        data: years.map((y, i) => [y, rawData[s][i]]).filter(d => d[1] != null) as [number, number][]
       }));
 
-      setChart('chart-kigali-direct-emissions', {
-        tooltip: {
-          trigger: 'axis',
-          formatter: function(params: any) {
-            let result = `<strong>${params[0].axisValue}</strong><br/>`;
-            const bauVal = params.find((p: any) => p.seriesName === 'Business as Usual')?.value || 0;
-            params.forEach((p: any) => {
-              if (p.value == null) return;
-              const pct = bauVal > 0 && p.seriesName !== 'Business as Usual'
-                ? ` (${((1 - p.value / bauVal) * 100).toFixed(0)}% below Business as Usual)`
-                : '';
-              result += `${p.marker} ${p.seriesName}: ${p.value.toFixed(1)} Mt CO\u2082e/yr${pct}<br/>`;
-            });
-            return result;
-          }
-        },
-        legend: {
-          data: seriesData.map((s: any) => s.name),
-          bottom: 12,
-          left: 'center',
-          textStyle: { color: '#1e293b', fontSize: 13, fontWeight: 700 },
-          padding: [5, 0, 0, 0]
-        },
-        grid: { left: '6%', right: '6%', bottom: '18%', top: '8%', containLabel: true },
-        xAxis: {
-          type: 'category',
-          data: years.map(String),
-          axisLabel: { fontSize: 13, color: '#1e293b', fontWeight: 700, interval: 0 },
-          boundaryGap: false
-        },
-        yAxis: {
-          type: 'value',
-          name: 'Annual direct emissions (Mt CO\u2082e/yr)',
-          nameTextStyle: { fontSize: 13, color: '#1e293b', fontWeight: 700 },
-          nameGap: 55,
-          axisLabel: { fontSize: 13, color: '#1e293b', fontWeight: 700 }
-        },
-        series: seriesData.map((s: any) => ({
-          name: s.name,
-          type: 'line',
-          data: s.data,
-          connectNulls: false,
-          symbol: 'circle',
-          symbolSize: 5,
-          lineStyle: { width: 2.5, color: s.color },
-          itemStyle: { color: s.color },
-          areaStyle: s.name === 'Business as Usual' ? { color: `${s.color}15` }
-                   : s.name === 'Kigali Implementation' ? { color: `${s.color}10` }
-                   : s.name === 'Kigali+ (accelerated)' ? { color: `${s.color}08` }
-                   : undefined
-        }))
-      });
+      setChart('chart-kigali-direct-emissions', scenarioLinesOption(lines, {
+        min: 2020, max: 2050, startYear: 2020, unit: 'Mt CO₂e/yr',
+        caption: 'Yearly refrigerant emissions, in million tonnes of CO₂e (Mt)',
+      }));
     }
 
     // ── updateKigaliCharts — called after filter changes ──────────────────────

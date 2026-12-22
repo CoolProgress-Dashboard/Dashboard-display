@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { peakLoadByProjected as hardcodedByProjected, globalBaselineAvg as hardcodedAvg } from '$lib/data/peak-load-data';
   import { DIV, CHROME, rgba } from '$lib/components/shared/colors';
@@ -37,7 +38,9 @@
       ? sorted.map((d: any) => d.projected_percent)
       : sorted.map((d: any) => d.projectedPercent);
 
+    const narrow = chartContainer.clientWidth < 620;
     const option = {
+      textStyle: { fontFamily: CHART_FONT },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
@@ -65,22 +68,28 @@
       legend: {
         data: ['Baseline (2016; China 2017)', 'Projected 2050 (IEA Baseline Scenario)'],
         bottom: 0,
-        textStyle: { fontSize: 11, color: CHROME.AXIS_LABEL }
+        left: narrow ? 0 : 'center',
+        orient: narrow ? 'vertical' : 'horizontal',
+        icon: 'circle', itemWidth: 10, itemHeight: 10,
+        textStyle: { fontSize: narrow ? 11 : 13, color: '#334155' }
       },
       grid: {
-        left: '3%',
-        right: '4%',
-        bottom: '15%',
-        top: '10%',
+        left: 0,
+        right: narrow ? 8 : 92,
+        bottom: narrow ? 64 : 44,
+        top: 40,
         containLabel: true
       },
       xAxis: {
         type: 'category',
         data: countries,
         axisLabel: {
-          fontSize: 10,
-          color: CHROME.AXIS_LABEL,
-          rotate: 30,
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#334155',
+          rotate: narrow ? 90 : 0,
+          width: narrow ? 110 : 84,
+          overflow: 'break',
           interval: 0
         },
         axisLine: { lineStyle: { color: '#e2e8f0' } }
@@ -88,10 +97,10 @@
       yAxis: {
         type: 'value',
         name: '% of peak load',
-        nameTextStyle: { fontSize: 10, color: CHROME.AXIS_LABEL },
+        nameTextStyle: { fontSize: 13, fontWeight: 700, color: '#334155', align: 'left' },
         max: 70,
         axisLabel: {
-          fontSize: 10,
+          fontSize: 12,
           color: CHROME.AXIS_LABEL,
           formatter: '{value}%'
         },
@@ -103,6 +112,7 @@
           name: 'Baseline (2016; China 2017)',
           type: 'bar',
           data: baseline,
+          label: { show: !narrow, position: 'top', fontSize: 12, fontWeight: 600, color: '#334155', textBorderColor: '#fff', textBorderWidth: 3, formatter: '{c}%' },
           barWidth: '30%',
           itemStyle: {
             color: {
@@ -117,14 +127,19 @@
           },
           markLine: {
             silent: true,
+            symbol: 'none',
             data: [
               {
                 yAxis: avgPercent,
                 label: {
-                  formatter: `Global avg ${avgPercent}%`,
-                  position: 'end',
-                  fontSize: 10,
-                  color: CHROME.AXIS_LABEL
+                  formatter: narrow ? `Average ${avgPercent}%` : `Global avg\n${avgPercent}%`,
+                  position: narrow ? 'insideEndTop' : 'end',
+                  lineHeight: 16,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: '#334155',
+                  textBorderColor: '#fff',
+                  textBorderWidth: 3
                 },
                 lineStyle: { type: 'dashed', color: CHROME.DEMARCATION }
               }
@@ -135,6 +150,7 @@
           name: 'Projected 2050 (IEA Baseline Scenario)',
           type: 'bar',
           data: projected,
+          label: { show: !narrow, position: 'top', fontSize: 13, fontWeight: 800, color: '#0f172a', formatter: '{c}%' },
           barWidth: '30%',
           itemStyle: {
             color: {

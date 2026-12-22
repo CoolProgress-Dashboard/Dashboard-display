@@ -27,7 +27,7 @@
   export let figures: Figure[] = [];
 
   const COLORS = [SCENARIO.BAU, '#0369a1', '#15803d'];
-  const GAP = 19; // smallest distance between two end labels, % of the chart height
+  const GAP = 23; // smallest distance between two end labels, % of the chart height
 
   $: yMax = Math.max(start, ...ends.map(e => e.gt)) * 1.11;
   $: pledge = start * (1 - 0.68);
@@ -44,7 +44,7 @@
   })();
   // Where little room is left above the axis, the target label goes above its line; a steep first line pushes the start label up
   $: pledgeAbove = y(pledge) > 92;
-  $: startLift = Math.max(26, Math.min(64, ((ends[0].gt - start) / yMax) * 75));
+  $: startLift = Math.max(16, Math.min(42, ((ends[0].gt - start) / yMax) * 47));
   $: label = `${caption}: ${f(start)} in 2022. In 2050: ${ends.map(e => `${e.name} ${f(e.gt)}`).join(', ')}. ${pledgeLabel}: ${f(pledge)}.`;
 </script>
 
@@ -59,7 +59,7 @@
         <line x1="0" x2="100" y1="100" y2="100" stroke="#94a3b8" stroke-width="1" />
         <line x1="0" x2="100" y1={y(pledge)} y2={y(pledge)} stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
         {#each ends as e, i}
-          <line x1="0" x2="100" y1={y(start)} y2={y(e.gt)} stroke={COLORS[i]} stroke-width="4" stroke-linecap="round" />
+          <line x1="0" x2="100" y1={y(start)} y2={y(e.gt)} stroke={COLORS[i]} stroke-width="3" stroke-linecap="round" />
         {/each}
       </svg>
       <span class="choice-dot" style="left:0; top:{y(start)}%; background:#0f172a"></span>
@@ -106,59 +106,59 @@
 </figure>
 
 <style>
-  .choice { margin: 34px 0 0; }
-  .choice-cap { font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 34px; }
-  .choice-row { display: grid; grid-template-columns: minmax(0, 1fr) 270px; height: 430px; margin-bottom: 44px; padding-left: 8px; }
+  .choice { margin: 28px 0 0; max-width: 900px; } /* same width as the intro text */
+  .choice-cap { font-size: 0.88rem; font-weight: 700; color: #334155; margin-bottom: 14px; }
+  .choice-row { display: grid; grid-template-columns: minmax(0, 1fr) 250px; height: 260px; margin-bottom: 38px; padding-left: 8px; }
   .choice-plot, .choice-ends { position: relative; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: choice-open 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   svg line { vector-effect: non-scaling-stroke; }
   @keyframes choice-open { from { clip-path: inset(-5% 100% -5% -2%); } to { clip-path: inset(-5% -2% -5% -2%); } }
   @media (prefers-reduced-motion: reduce) { svg { animation: none; } }
 
-  .choice-dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid #fff; box-sizing: border-box; }
-  .choice-start { position: absolute; left: 0; margin-bottom: 26px; font-size: 1rem; font-weight: 700; color: #334155; white-space: nowrap; }
-  .choice-start strong { font-size: 2.2rem; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; }
-  .choice-wedge { position: absolute; right: 5%; width: 36%; transform: translateY(-50%); text-align: right; font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
-  .choice-pledge { position: absolute; left: 0; margin-top: 6px; font-size: 0.88rem; font-weight: 700; color: #334155; }
+  .choice-dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+  .choice-start { position: absolute; left: 0; margin-bottom: 16px; font-size: 0.88rem; font-weight: 700; color: #334155; white-space: nowrap; }
+  .choice-start strong { font-size: 1.5rem; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; }
+  .choice-wedge { position: absolute; right: 5%; width: 36%; transform: translateY(-50%); text-align: right; font-size: 0.85rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
+  .choice-pledge { position: absolute; left: 0; margin-top: 4px; font-size: 0.82rem; font-weight: 700; color: #334155; }
   .choice-start, .choice-pledge { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff; } /* readable where a line crosses */
   .choice-pledge.above { transform: translateY(calc(-100% - 10px)); }
-  .choice-year { position: absolute; top: 100%; margin-top: 8px; font-size: 0.95rem; font-weight: 700; color: #334155; }
+  .choice-year { position: absolute; top: 100%; margin-top: 6px; font-size: 0.85rem; font-weight: 700; color: #334155; }
   .choice-year-end { right: 0; transform: translateX(50%); }
 
-  .choice-end { position: absolute; left: 24px; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 14px; }
+  .choice-end { position: absolute; left: 20px; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; }
   .choice-end.last { transform: translateY(-70%); }
-  .choice-end strong { font-size: 3.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: #0f172a; border-bottom: 5px solid var(--e); font-variant-numeric: tabular-nums; }
-  .choice-end b { display: block; font-size: 1rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .choice-end strong { font-size: 2rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: #0f172a; border-bottom: 3px solid var(--e); font-variant-numeric: tabular-nums; }
+  .choice-end b { display: block; font-size: 0.9rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
   .choice-start { display: flex; align-items: baseline; gap: 6px; }
-  .choice-end small { display: block; font-size: 0.85rem; color: #334155; line-height: 1.35; margin-top: 2px; }
+  .choice-end small { display: block; font-size: 0.8rem; color: #334155; line-height: 1.35; margin-top: 2px; }
 
-  .choice-no { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.8rem; font-weight: 800; font-style: normal; text-shadow: none; }
+  .choice-no { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.7rem; font-weight: 800; font-style: normal; text-shadow: none; }
   .choice-no-area { position: absolute; left: 52%; transform: translate(-50%, -50%); }
   .choice-start .choice-no { align-self: center; }
-  .choice-figs { list-style: none; margin: 22px 0 20px; padding: 20px 0 0; border-top: 1px solid rgba(0, 0, 0, 0.14); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .choice-figs { list-style: none; margin: 16px 0 14px; padding: 16px 0 0; border-top: 1px solid rgba(0, 0, 0, 0.14); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
   .choice-figs li { display: flex; flex-direction: column; gap: 6px; }
-  .choice-fig-num { display: flex; align-items: center; gap: 10px; font-size: 2.2rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; color: #0f172a; }
+  .choice-fig-num { display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; color: #0f172a; }
   .choice-fig-num .choice-no { letter-spacing: 0; }
-  .choice-fig-text { font-size: 0.95rem; line-height: 1.45; color: #0f172a; }
+  .choice-fig-text { font-size: 0.88rem; line-height: 1.45; color: #0f172a; }
   .choice-split { display: flex; gap: 2px; font-size: 0.75rem; font-weight: 700; color: #fff; }
   .choice-split span { padding: 3px 8px; background: #0369a1; border-radius: 4px 0 0 4px; }
   .choice-split span + span { flex: 1; background: #475569; border-radius: 0 4px 4px 0; padding: 3px 6px; }
 
-  .choice-point { font-size: 1.15rem; font-weight: 700; color: #0f172a; line-height: 1.5; margin: 0 0 8px; max-width: 900px; }
+  .choice-point { font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.5; margin: 0 0 8px; max-width: 900px; }
   .choice-src { font-size: 0.8rem; color: #475569; line-height: 1.5; margin: 0; }
   .choice-src a { color: #0369a1; }
 
   @media (max-width: 768px) {
     .choice-figs { grid-template-columns: 1fr; gap: 20px; }
-    .choice-row { grid-template-columns: minmax(0, 1fr) 128px; height: 400px; }
+    .choice-row { grid-template-columns: minmax(0, 1fr) 128px; height: 320px; }
     .choice-end { left: 14px; flex-direction: column; align-items: flex-start; gap: 5px; }
     .choice-end.last { transform: translateY(-62%); }
-    .choice-end strong { font-size: 1.9rem; border-bottom-width: 4px; }
+    .choice-end strong { font-size: 1.6rem; }
     .choice-end b { font-size: 0.85rem; }
     .choice-end small { display: none; }
-    .choice-cap { margin-bottom: 48px; }
+    .choice-cap { margin-bottom: 40px; }
     .choice-year-end { transform: none; }
-    .choice-start strong { font-size: 1.6rem; }
+    .choice-start strong { font-size: 1.4rem; }
     .choice-start { margin-bottom: 42px !important; flex-direction: column; gap: 0; }
     .choice-start .choice-no { align-self: flex-start; }
     /* too narrow for labels inside the chart: the end labels carry the same words */
