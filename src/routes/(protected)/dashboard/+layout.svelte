@@ -32,6 +32,7 @@
     access: 'Access & Vulnerability',
     policy: 'National Plans & Commitments',
     news: 'Cool News',
+    review: 'Cool News review',
     feedback: 'Give Feedback',
   };
   $: pageTitle = VIEW_TITLES[currentView] ? `${VIEW_TITLES[currentView]} | CoolProgress` : 'CoolProgress: Global Cooling Dashboard';
