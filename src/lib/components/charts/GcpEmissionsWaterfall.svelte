@@ -218,7 +218,7 @@
 
   <p class="chart-note">
     <strong>Why 9.0 here and 7.2 on the Strategic Summary?</strong> The 9.0 Gt is a 2050 without any cooling measures. With business-as-usual measures this chart reaches 6.1 Gt.
-    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both.
+    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
   </p>
 
   <div class="chart-source">
@@ -250,7 +250,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #64748b;
+    color: #475569;
     display: block;
     margin-top: 0.15rem;
   }
@@ -261,8 +261,8 @@
   }
 
   .chart-source {
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     text-align: right;
     margin-top: 0.4rem;
     font-style: italic;

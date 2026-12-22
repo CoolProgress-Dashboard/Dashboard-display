@@ -15,8 +15,9 @@
     </div>
     <h1>Progress: Data Methodology</h1>
     <p class="meth-subtitle">
-      How the Progress page measures observed change in the household split air conditioner market:
-      the share of inverter units and the average climate impact of the refrigerants used.
+      How CoolProgress measures observed change in the household split air conditioner market:
+      the share of inverter units and the average climate impact of the refrigerants used. The charts are on the
+      <a href="/dashboard/meps#topic=inverter-share">Product Efficiency</a> and <a href="/dashboard/kigali#topic=refrigerant-gwp">Refrigerant Transition</a> pages.
     </p>
     <div class="meth-badge">
       <i class="fa-solid fa-circle-check"></i> Last updated: December 2026
@@ -24,7 +25,7 @@
   </header>
 
   <section class="meth-section" id="overview">
-    <h2><i class="fa-solid fa-gauge-high"></i> What the Page Shows</h2>
+    <h2><i class="fa-solid fa-gauge-high"></i> What the Charts Show</h2>
     <ul class="limit-list">
       <li><strong>Inverter share:</strong> the percentage of new household split ACs sold in a year that are inverter (variable-speed) units.</li>
       <li><strong>Average refrigerant GWP:</strong> the average 100-year global warming potential (GWP100) of the refrigerants used in those new units, using IPCC AR6 values.</li>
@@ -54,16 +55,18 @@
     <h2><i class="fa-solid fa-calculator"></i> How Values Are Calculated</h2>
     <ol class="limit-list">
       <li><strong>Regions:</strong> each JRAIA region is shown on its own. Regions are grouped by geography, not ranked.</li>
-      <li><strong>Global view:</strong> the same 7 regions are used every year so years are compared like for like. Regional values are weighted by JRAIA regional AC demand (including the June 2019 edition actual weights for 2017, enabling the 2017 to 2024 global inverter series covering ~91% of JRAIA world residential AC demand).</li>
+      <li><strong>Global view:</strong> the same 7 regions are used every year so years are compared like for like. Regional values are weighted by JRAIA's demand for single split units, the same product the shares describe (editions 2019, 2024 and 2026; Japan: total, because JRAIA gives no breakdown). The regions cover about 91% of JRAIA's world demand for split units in 2024.</li>
       <li><strong>Refrigerant GWP:</strong> JRAIA reports refrigerant classes, not individual gases. Each class is mapped to a representative GWP100 using IPCC AR6 values (A2L as R-32 = 771, other HFCs as R-410A = 2,256, HCFCs as R-22 = 1,960) and the shares are averaged. Note: Kigali Amendment legal baselines and schedules use IPCC AR4 GWP100 (R-32 = 675, R-410A = 2,088, R-454B = 466 AR4 / 531 AR6).</li>
-      <li><strong>Years shown:</strong> each chart shows the earliest year, a middle year and the better of the two latest years. If the latest year is the weaker one, it follows as a fourth bar in the refrigerant charts and is left out of the inverter charts while JRAIA's 2024 figure for China is under review. The global inverter chart shows a HEAT estimate for that year, with China at 97% (ChinaIOL, home market, end of 2022, assumed unchanged); arrows run to the better year, and the inverter headline figure is this estimate, marked with an asterisk.</li>
+      <li><strong>Years shown:</strong> 2017, 2021 and 2024. JRAIA published nothing for 2018 to 2020. Arrows run from the first to the last bar.</li>
+      <li><strong>Inverter share in 2024:</strong> JRAIA's 2024 figure for China is under review, so the global, Asia and China charts show a HEAT estimate for that year, marked with an asterisk. It uses 95% for China (ChinaIOL unit counts for the home market in 2023, assumed unchanged).</li>
+      <li><strong>Average GWP in 2017:</strong> JRAIA does not separate R-32 from R-410A in that year, so the 2017 bars are a HEAT estimate, marked with an asterisk. All units in Japan count as R-32, and we assume 2.5 million R-32 units elsewhere, of which 2 million in Asia. JARN put all R-32 units ever sold outside Japan at 4 to 5 million in March 2017. With 0 to 5 million units a year, the global average would lie between about 1,920 and 2,025.</li>
     </ol>
   </section>
 
   <section class="meth-section" id="limitations">
     <h2><i class="fa-solid fa-triangle-exclamation"></i> Coverage & Known Limitations</h2>
     <ul class="limit-list">
-      <li><strong>Not world coverage:</strong> JRAIA does not publish every region (for example Africa and much of Latin America). The page states the share of JRAIA world room AC demand that the regions cover.</li>
+      <li><strong>Not world coverage:</strong> JRAIA does not publish every region (for example Africa and much of Latin America). The page states the share of JRAIA's world demand for split units that the regions cover.</li>
       <li><strong>Household split ACs only:</strong> window, portable, ducted and commercial units are not included.</li>
       <li><strong>Approximate GWP mapping:</strong> mapping refrigerant classes to one GWP each is approximate.</li>
       <li><strong>Other market universes:</strong> national sources (for example ChinaIOL for China) count different units and can give different shares. They are not corrections of JRAIA.</li>

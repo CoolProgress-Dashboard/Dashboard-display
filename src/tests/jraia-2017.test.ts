@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyJraia2017DemandWeights, JRAIA_2017_DEMAND_K } from '$lib/services/dashboard-data';
+import { applyJraia2017DemandWeights, applyJraiaSplitWeights, JRAIA_2017_DEMAND_K, JRAIA_SPLIT_DEMAND_K } from '$lib/services/dashboard-data';
 import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
 const makeRow = (
@@ -76,5 +76,25 @@ describe('applyJraia2017DemandWeights', () => {
     expect(enriched[0].region_ac_demand_thousand_units).toBe(5900);
     expect(enriched[1].region_ac_demand_thousand_units).toBeNull();
     expect(JRAIA_2017_DEMAND_K.EUR).toBe(5943);
+  });
+});
+
+describe('applyJraiaSplitWeights', () => {
+  it('weights 2024 by split units, so North America counts about 1% and the global values match the partner Excel', () => {
+    const y2024: [string, number, number][] = [
+      ['CHN', 88, 1124.44], ['JPN', 100, 771], ['ASIA_EX_JPCN', 65, 1023.45], ['EUR', 100, 800.7],
+      ['MEA', 17, 1816.5612], ['NAM', 93, 2196.6], ['OCE', 100, 860.1],
+    ];
+    const rows = applyJraiaSplitWeights(y2024.map(([c, inv, gwp]) => ({ ...makeRow(c, 2024, inv, 1), avg_gwp_ar6: gwp })));
+    const w = (r: JraiaRegionalRecord) => Number(r.split_demand_thousand_units);
+    const total = rows.reduce((s, r) => s + w(r), 0);
+    expect(total).toBe(88087);
+    expect(w(rows[5]) / total).toBeCloseTo(0.012, 3);
+    expect(rows.reduce((s, r) => s + Number(r.inverter_pct) * w(r), 0) / total).toBeCloseTo(81.78, 2);
+    expect(rows.reduce((s, r) => s + Number(r.avg_gwp_ar6) * w(r), 0) / total).toBeCloseTo(1075.1, 1);
+  });
+
+  it('2017 split units add up to the JRAIA world total', () => {
+    expect(Object.values(JRAIA_SPLIT_DEMAND_K[2017]).reduce((a, b) => a + b, 0)).toBe(79480);
   });
 });

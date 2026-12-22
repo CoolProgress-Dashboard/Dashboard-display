@@ -233,7 +233,7 @@
   }
 
   .cs-region-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: #888;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -241,7 +241,7 @@
   }
 
   .cs-meps-badge {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 0.2rem 0.5rem;
     border-radius: 999px;
@@ -273,7 +273,7 @@
   }
 
   .cs-stat-label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: #888;
     line-height: 1.3;
     font-weight: 500;
@@ -318,7 +318,7 @@
   }
 
   .cs-extra-label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: #888;
     font-weight: 500;
   }
@@ -336,7 +336,7 @@
   }
 
   .cs-meta-item {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: #666;
     display: flex;
     align-items: flex-start;
@@ -345,7 +345,7 @@
 
   .cs-meta-item i {
     color: #3D6B6B;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     margin-top: 0.15rem;
   }
 
@@ -354,7 +354,7 @@
   }
 
   .cs-source {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: #aaa;
     font-style: italic;
   }
@@ -362,7 +362,7 @@
   .cs-expand-hint {
     text-align: center;
     color: #ccc;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     transition: color 0.2s ease;
   }
 

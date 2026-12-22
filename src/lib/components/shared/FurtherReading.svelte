@@ -63,7 +63,7 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -106,7 +106,7 @@
   }
 
   .further-reading-text-link {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--fr-color);
     display: flex;
@@ -115,7 +115,7 @@
   }
 
   .further-reading-text-link i {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   @media (max-width: 600px) {

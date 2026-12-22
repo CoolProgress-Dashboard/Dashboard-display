@@ -98,7 +98,7 @@
     gap: 0.4rem;
     background: var(--pillar-color);
     color: #fff;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -107,7 +107,7 @@
   }
 
   .pillar-badge i {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     opacity: 0.9;
   }
 
@@ -116,7 +116,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--pillar-color);
     background: none;

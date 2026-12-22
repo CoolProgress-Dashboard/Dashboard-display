@@ -59,6 +59,13 @@ describe('Pillar route prop wiring', () => {
     expect(c).toContain('ProgressPillar');
   });
 
+  it('inverter and refrigerant progress sit on their pillar pages, the landing page has only the cards', () => {
+    const pillar = (f: string) => readFileSync(resolve(DASHBOARD, '../../../lib/components/pillars', f), 'utf-8');
+    expect(pillar('MepsPillar.svelte')).toContain('<JraiaProgress section="inverter" />');
+    expect(pillar('KigaliPillar.svelte')).toContain('<JraiaProgress section="refrigerant" />');
+    expect(pillar('ProgressPillar.svelte')).toContain('<JraiaProgress section="cards" />');
+  });
+
   it('meps passes mepsData, countries, peakLoadData, mepsTimeline, mepsLevels', () => {
     const c = route('meps/+page.svelte');
     expect(c).toContain('MepsPillar');

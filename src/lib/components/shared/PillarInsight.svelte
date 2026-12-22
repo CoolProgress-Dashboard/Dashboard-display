@@ -60,7 +60,7 @@
   }
 
   .pillar-insight-link {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--insight-color);
     text-decoration: none;
@@ -76,6 +76,6 @@
   }
 
   .pillar-insight-link i {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 </style>

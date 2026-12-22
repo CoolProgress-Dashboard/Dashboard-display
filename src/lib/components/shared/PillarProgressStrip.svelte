@@ -1,15 +1,17 @@
 <!--
   PillarProgressStrip.svelte
   Landing of the Progress page (Manuel, 22 Dec 2026): the five pillars side by side, each with
-  one phrase and one figure that shows where things stand, and a link to the pillar page.
-  Same look as the "Track Progress Across Five Pillars" strip on the Strategic Summary.
+  one phrase and one figure that shows the move from an earlier to a later year, and a link to the pillar page.
 
   Props:
-    inverter - live JRAIA inverter share (first year and latest or estimate), from ProgressPillar
-    gwp      - live JRAIA average refrigerant GWP (first and latest year), from ProgressPillar
+    inverter - live JRAIA inverter share (first year and latest or estimate), from JraiaProgress
+    gwp      - live JRAIA average refrigerant GWP (first and latest year), from JraiaProgress
     note     - optional small line under the strip (e.g. a draft notice)
   Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
   GCP waterfall); keep them in step with the pillar pages.
+  Access: SEforALL Chilling Prospects 2025, high-risk population in the same 77 countries, sum of
+  access_to_cooling_seeforall (impact_level High): 1,070 M in 2017, 1,005 M in 2024. 2017 matches the inverter card.
+  Emissions is the only card with a projection (2050), because no measured value after 2022 is published.
 -->
 <script lang="ts">
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
@@ -25,8 +27,8 @@
   $: pillars = [
     {
       view: 'emissions', num: '01', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5',
-      phrase: 'Cooling emissions are still rising, but today’s policies already bend the curve.',
-      stat: { value: '6.1 Gt', label: 'CO₂e from cooling by 2050 with policies already in place, against 9.0 Gt without them (4.1 Gt in 2022)' },
+      phrase: 'Cooling emissions are still rising. Today’s policies slow the growth but do not stop it.',
+      stat: { value: '4.1 → 6.1 Gt', label: 'CO₂e a year from cooling, 2022 to 2050 (projection with policies already in place; 9.0 Gt without them)' },
     },
     {
       view: 'meps', num: '02', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb',
@@ -44,13 +46,13 @@
     },
     {
       view: 'access', num: '04', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4',
-      phrase: 'Access to cooling is not keeping pace with heat.',
-      stat: { value: '1 billion+', label: 'people at high risk from lack of cooling' },
+      phrase: 'Slightly fewer people are at high risk than in 2017, but the number could rise again by 2030.',
+      stat: { value: '1.07 → 1.01 bn', label: 'people at high risk from lack of cooling in 77 countries, 2017 to 2024' },
     },
     {
       view: 'policy', num: '05', title: 'National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed', bg: '#faf5ff',
       phrase: 'More countries are committing to sustainable cooling.',
-      stat: { value: String(gcp.signatoryCountries), label: 'countries have signed the Global Cooling Pledge' },
+      stat: { value: `${gcp.signatoryCountriesAtLaunch} → ${gcp.signatoryCountries}`, label: 'countries in the Global Cooling Pledge, December 2023 to October 2026' },
     },
   ] as Pillar[];
 </script>
@@ -61,7 +63,7 @@
       <span class="pps-eyebrow">The CoolProgress Dashboard</span>
       <h2 id="pps-title" class="pps-title">Track Progress Across Five Pillars</h2>
     </div>
-    <p class="pps-sub">Real-world data on where the world stands on emissions, efficiency, refrigerant transitions, access to cooling, and plans and commitments. Select a pillar to go deeper.</p>
+    <p class="pps-sub">Cooling protects health and food, but it also causes about 7% of global greenhouse gas emissions. CoolProgress shows how fast the world is moving to cooling that is efficient, climate-friendly and within reach of everyone.</p>
   </div>
 
   <div class="pps-strip">
@@ -85,7 +87,7 @@
 </section>
 
 <style>
-  .pps { padding: 56px 64px 48px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .pps { padding: 56px 64px 24px; }
   .pps-header { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 32px; }
   .pps-header-left { display: flex; flex-direction: column; }
   .pps-eyebrow { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #0369a1; }
@@ -133,11 +135,11 @@
   .pps-label { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.3; }
   .pps-phrase { font-size: 0.92rem; font-weight: 600; color: #1e293b; line-height: 1.5; margin: 0; }
   .pps-stat { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; align-self: start; }
-  .pps-stat-value { font-size: 1.45rem; font-weight: 900; color: color-mix(in srgb, var(--dp-color) 85%, #000); letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .pps-stat-value { font-size: 1.25rem; white-space: nowrap; font-weight: 900; color: color-mix(in srgb, var(--dp-color) 85%, #000); letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .pps-stat-label { font-size: 0.8rem; color: #475569; line-height: 1.45; }
   .pps-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: var(--dp-color); margin-top: 6px; align-self: end; justify-self: start; transition: gap 0.15s ease; }
   .pps-item:hover .pps-cta { gap: 8px; }
-  .pps-cta i { font-size: 0.65rem; }
+  .pps-cta i { font-size: 0.75rem; }
   .pps-note { font-size: 0.8rem; color: #64748b; margin: 14px 0 0; }
 
   @media (max-width: 1200px) {

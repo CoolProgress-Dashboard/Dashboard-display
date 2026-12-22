@@ -60,20 +60,20 @@
   let chartInstance: any;
   let echartsLib: any;
 
-  let selectedAppliance: ApplianceType | 'All' = 'AC';
-  // Stock (units) is no longer offered (removed Dec 2026); energy is the default view
-  let selectedMetric: MetricKey = 'energy';
+  let selectedAppliance: ApplianceType | 'All' = 'All';
+  // Stock (units) is no longer offered (removed Dec 2026); emissions is the default view
+  let selectedMetric: MetricKey = 'emissions';
 
   const applianceOptions: { key: ApplianceType | 'All'; label: string }[] = [
+    { key: 'All', label: 'All Appliances' },
     { key: 'AC', label: 'Household AC' },
     { key: 'DomRef', label: 'Household Refrigerators' },
     { key: 'Fans', label: 'Household Fans' },
-    { key: 'All', label: 'All Appliances' },
   ];
 
   const metricOptions: { key: MetricKey; label: string }[] = [
-    { key: 'energy', label: 'Energy (TWh)' },
     { key: 'emissions', label: 'Emissions (Mt CO\u2082e)' },
+    { key: 'energy', label: 'Energy (TWh)' },
   ];
 
   // Reactive title
@@ -481,7 +481,7 @@
         <span>Mepsy Tool</span>
         <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
       </a>
-      <span style="font-size: 0.65rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
+      <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
         {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
       </span>
 
@@ -497,15 +497,6 @@
     </div>
 
     <a href="/methodology/appliance-chart" class="chart-meth-link">Methodology</a>
-  </div>
-
-  <div class="chart-data-coverage">
-    <span class="coverage-label">Data coverage:</span>
-    <span class="coverage-item"><strong>Energy (TWh)</strong>: CLASP Mepsy · Household AC, Household Refrigerators, Household Fans</span>
-    <span class="coverage-sep">·</span>
-    <span class="coverage-item"><strong>Indirect emissions</strong>: CLASP Mepsy · all three appliances</span>
-    <span class="coverage-sep">·</span>
-    <span class="coverage-item"><strong>Direct emissions</strong>: GCI/HEAT · AC &amp; Refrigerators only (no refrigerant data for Fans)</span>
   </div>
 </div>
 
@@ -545,7 +536,7 @@
   }
 
   .chart-highlight {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #C25B33;
     display: flex;
@@ -564,7 +555,7 @@
   }
 
   .chart-pill {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
@@ -634,8 +625,8 @@
   }
 
   .chart-source-label {
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -646,7 +637,7 @@
     gap: 0.3rem;
     text-decoration: none;
     color: #0369a1;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 500;
     transition: opacity 0.2s;
   }
@@ -673,7 +664,7 @@
   }
 
   .chart-meth-link {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #2D7D5A;
     text-decoration: none;
@@ -682,38 +673,6 @@
 
   .chart-meth-link:hover {
     text-decoration: underline;
-  }
-
-  .chart-data-coverage {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.3rem 0.45rem;
-    padding: 0.35rem 0 0;
-    margin-top: 0.25rem;
-    border-top: 1px solid #f1f5f9;
-    font-size: 0.66rem;
-    color: #94a3b8;
-    line-height: 1.5;
-  }
-
-  .coverage-label {
-    font-weight: 600;
-    color: #94a3b8;
-    white-space: nowrap;
-  }
-
-  .coverage-item {
-    color: #94a3b8;
-  }
-
-  .coverage-item strong {
-    color: #64748b;
-    font-weight: 600;
-  }
-
-  .coverage-sep {
-    color: #cbd5e1;
   }
 
 </style>

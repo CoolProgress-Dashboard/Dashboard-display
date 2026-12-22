@@ -7,7 +7,7 @@
 
   // Global inverter share of new split room AC sales, from JRAIA.
   // Same rule as the Progress page so both show the same numbers: the regions complete in the
-  // first refrigerant year, kept fixed every year, weighted by JRAIA regional AC demand.
+  // first refrigerant year, kept fixed every year, weighted by JRAIA demand for single split units.
 
   const INVERTER = CAT[0];
   const FIXED = SEQ[2];
@@ -28,15 +28,15 @@
   $: published = rows.filter(r => r.is_published);
   const row = (code: string, year: number) => published.find(r => r.region_code === code && r.year === year);
   const complete = (r: JraiaRegionalRecord | undefined) =>
-    !!r && r.avg_gwp_ar6 != null && r.inverter_pct != null && r.region_ac_demand_thousand_units != null;
+    !!r && r.avg_gwp_ar6 != null && r.inverter_pct != null && r.split_demand_thousand_units != null;
 
   $: gwpYears = [...new Set(published.filter(r => r.avg_gwp_ar6 != null).map(r => r.year))].sort((a, b) => a - b);
   $: regions = gwpYears.length ? published.filter(r => r.year === gwpYears[0] && complete(r)).map(r => r.region_code) : [];
   $: years = gwpYears.filter(y => regions.every(c => complete(row(c, y))));
   $: global = years.map(y => {
     const rs = regions.map(c => row(c, y)!);
-    const w = rs.reduce((s, r) => s + Number(r.region_ac_demand_thousand_units), 0);
-    return { year: y, inv: rs.reduce((s, r) => s + Number(r.inverter_pct) * Number(r.region_ac_demand_thousand_units), 0) / w };
+    const w = rs.reduce((s, r) => s + Number(r.split_demand_thousand_units), 0);
+    return { year: y, inv: rs.reduce((s, r) => s + Number(r.inverter_pct) * Number(r.split_demand_thousand_units), 0) / w };
   });
   $: first = global[0];
   $: last = global[global.length - 1];
@@ -114,7 +114,7 @@
       Source: JRAIA, <em>Estimates of World Air Conditioner Demand</em> (RAC split-type), {first.year} to {last.year}.
       Weighted by each region's AC demand, same {regions.length} regions every year ({regionList}).
       Not world coverage: JRAIA does not publish inverter shares for Africa or Latin America.
-      <a href="/dashboard/progress">Region by region on the Progress page</a>.
+      <a href="/dashboard/meps#topic=inverter-share">Region by region on the Product Efficiency page</a>.
     </p>
   {/if}
 </div>

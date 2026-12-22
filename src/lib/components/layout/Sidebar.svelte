@@ -32,6 +32,14 @@
 
   // Entry for the named news reviewers only; the count is refreshed on every page change
   let newsTask: NewsTask | null = null;
+  // Phones: the pane is a top bar with a menu button; it closes once the reader has picked a page or a country
+  let menuOpen = false;
+  let menuButton: HTMLButtonElement;
+  $: selectedName = countries.find(c => c.country_code === selectedCountry)?.country_name ?? '';
+  afterNavigate(() => { menuOpen = false; });
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menuOpen) { menuOpen = false; menuButton.focus(); }
+  }
   afterNavigate(async () => { newsTask = await loadNewsTask().catch(() => null); });
 
   const navLinks = [
@@ -45,12 +53,25 @@
   ];
 </script>
 
-<aside class="sidebar-left">
+<svelte:window on:keydown={onKeydown} />
+
+<aside class="sidebar-left" class:open={menuOpen}>
   <div class="sidebar-logo">
     <div class="logo-mark">
       <i class="fa-solid fa-temperature-arrow-down"></i>
     </div>
     <div class="logo-text">COOL<span>PROGRESS</span></div>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded={menuOpen}
+      bind:this={menuButton}
+      on:click={() => { menuOpen = !menuOpen; }}
+    >
+      {#if selectedName && !menuOpen}<span class="menu-country">{selectedName}</span>{/if}
+      <i class="fa-solid {menuOpen ? 'fa-xmark' : 'fa-bars'}" aria-hidden="true"></i>
+      {menuOpen ? 'Close' : 'Menu'}
+    </button>
   </div>
 
   <div class="sidebar-filters">
@@ -244,4 +265,42 @@
   }
   .cnw-all i { transition: transform 0.15s ease; }
   .cool-news-widget:hover .cnw-all i { transform: translateX(3px); }
+
+  .menu-toggle { display: none; }
+
+  /* Phones and small tablets: top bar, opened to the full pane by the menu button */
+  @media (max-width: 900px) {
+    .sidebar-left { height: 56px; overflow: hidden; position: static; border-right: 0; }
+    .sidebar-left:not(.open) > :not(.sidebar-logo) { display: none; }
+    .sidebar-left.open { position: fixed; inset: 0; height: 100dvh; overflow-y: auto; z-index: 100; }
+    .sidebar-logo { height: 56px; flex-shrink: 0; padding: 0 1rem; position: sticky; top: 0; z-index: 1; }
+    .logo-mark { width: 32px; height: 32px; border-radius: 9px; }
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 0 0.25rem;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .menu-country {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 6.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1a6b5a;
+    }
+    .filter-select { font-size: 1rem; min-height: 44px; }
+    .nav-btn { min-height: 44px; }
+  }
 </style>

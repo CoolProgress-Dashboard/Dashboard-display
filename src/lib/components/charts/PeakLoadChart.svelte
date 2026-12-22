@@ -219,7 +219,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #888;
+    color: #475569;
     display: block;
     margin-top: 0.15rem;
   }
@@ -230,7 +230,7 @@
   }
 
   .chart-source {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     color: #aaa;
     text-align: right;
     margin-top: 0.5rem;

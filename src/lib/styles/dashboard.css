@@ -1162,8 +1162,8 @@ select {
 }
 
 .chart-subtitle {
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: 0.8rem;
+  color: #475569;
   margin: -0.15rem 0 0.75rem;
 }
 
@@ -3371,11 +3371,14 @@ input[type='range']::-moz-range-thumb {
 
 @media (max-width: 900px) {
   .main-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 56px 1fr;
   }
 
-  .sidebar-left {
-    display: none;
+  /* The left pane becomes a top bar with a menu button (Sidebar.svelte) */
+  .main-content {
+    grid-row: 2;
+    height: calc(100dvh - 56px);
   }
 
   .kpi-grid {
@@ -4993,3 +4996,14 @@ input[type='range']::-moz-range-thumb {
   line-height: 1.7;
   margin: 0 0 0.85rem;
 }
+
+/* Folded background text on the pillar pages (native details element) */
+.page-fold { border-top: 1px solid #e2e8f0; }
+.page-fold:last-of-type { border-bottom: 1px solid #e2e8f0; }
+.page-fold > summary { cursor: pointer; padding: 0.85rem 0; font-size: 0.95rem; font-weight: 700; color: #0f172a; }
+.page-fold > summary:hover, .page-fold > summary:focus-visible { color: #0369a1; }
+.page-fold > div { padding: 0.25rem 0 1.5rem; }
+.page-fold ul { list-style: disc; padding-left: 1.2rem; }
+
+/* Footnotes: the CSS reset removes the numbers */
+.ep-notes, .pg-footnotes { list-style: decimal; }

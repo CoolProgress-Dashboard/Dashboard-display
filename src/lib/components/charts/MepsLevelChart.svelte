@@ -423,8 +423,8 @@
       yAxis: {
         type: 'value',
         name: yAxisName,
-        nameTextStyle: { fontSize: 12, color: '#888' },
-        axisLabel: { fontSize: 13, color: '#888' },
+        nameTextStyle: { fontSize: 12, color: '#475569' },
+        axisLabel: { fontSize: 13, color: '#475569' },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
         axisLine: { show: false },
       },
@@ -581,31 +581,31 @@
       {/if}
     </div>
     <div class="meps-adopted-note">
-      <i class="fa-solid fa-circle-info"></i>
-      Solid lines: MEPS in force. Dashed lines: adopted with a future effective date, regionally endorsed targets pending national legislation, or estimated phase-in values (see tooltips).
-      {#if selectedAppliance === 'AC'}
-        Hollow markers: approximate conversion from a full-load metric (EER) or an estimated baseline, not a measured seasonal value.
-      {/if}
+      Hollow markers and dashed lines include estimates. Point at a marker for details.
     </div>
-    {#if selectedAppliance === 'AC'}
-      <div class="meps-adopted-note">
-        <i class="fa-solid fa-earth-africa"></i>
-        U4E reference tiers depend on the climate group; use the selector above the chart (values: Model Regulation Table 5 and Annex 2 Tables 13–15, ≤4.5 kW band). U4E assigns climate groups to developing and emerging economies only (Annex 3 Table 19); industrialized countries are not covered by the model regulation. See the methodology for the country table.
-      </div>
-    {/if}
   {/if}
 
   <!-- Methodology toggle -->
   <div class="meps-methodology-toggle">
     <button class="meps-info-btn" on:click={() => showMethodology = !showMethodology}>
       <i class="fa-solid fa-circle-info"></i>
-      {showMethodology ? 'Hide' : 'Show'} {selectedAppliance === 'Refrigerator' ? 'EEI' : 'CSPF'} Harmonization Methodology
+      {showMethodology ? 'Hide' : 'Show'} how the values are compared
     </button>
   </div>
 
   {#if showMethodology}
     <div class="meps-methodology-card">
       {#if selectedAppliance === 'AC'}
+        <h4><i class="fa-solid fa-flask"></i> How to read the lines</h4>
+        <p>
+          Dashed lines are standards adopted with a future effective date, regional targets that national law has
+          not yet confirmed, or estimated phase-in values. Hollow markers are converted from a full-load metric (EER)
+          or start from an estimated baseline; they are not measured seasonal values.
+        </p>
+        <p>
+          The U4E reference lines depend on the climate group (Model Regulation Table 5 and Annex 2 Tables 13–15,
+          units up to 4.5 kW). U4E assigns climate groups to developing and emerging economies only (Annex 3 Table 19).
+        </p>
         <h4><i class="fa-solid fa-flask"></i> CSPF Harmonization Note</h4>
         <p>
           Countries use different seasonal performance metrics for air conditioners. National MEPS values are
@@ -691,7 +691,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #888;
+    color: #475569;
     display: block;
     margin-top: 0.15rem;
   }
@@ -704,7 +704,7 @@
   }
 
   .chart-pill {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
@@ -744,7 +744,7 @@
     align-items: center;
     gap: 0.25rem;
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: #555;
     transition: opacity 0.2s ease;
   }
@@ -778,7 +778,7 @@
   }
 
   .meps-climate-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #64748b;
     white-space: nowrap;
@@ -804,7 +804,7 @@
     align-items: center;
     gap: 0.3rem;
     font-size: 0.78rem;
-    color: #888;
+    color: #475569;
   }
 
   .meps-legend-line {
@@ -835,8 +835,8 @@
 
   .meps-adopted-note {
     text-align: center;
-    font-size: 0.65rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     margin-top: 0.25rem;
     font-style: italic;
     display: flex;
@@ -852,7 +852,7 @@
   }
 
   .meps-info-btn {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #2D7D5A;
     background: none;
@@ -917,7 +917,7 @@
     grid-template-columns: 1.2fr 1.5fr 0.8fr;
     gap: 0.5rem;
     padding: 0.35rem 0.6rem;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     color: #555;
     border-bottom: 1px solid #f1f5f9;
   }
@@ -930,7 +930,7 @@
     background: #f0f4f0;
     font-weight: 700;
     color: #333;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 
   .meps-conv-row:not(.header):nth-child(even) {
@@ -938,14 +938,14 @@
   }
 
   .meps-caveat {
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     font-style: italic;
     margin: 0.4rem 0 0;
   }
 
   .chart-source {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     color: #aaa;
     text-align: right;
     margin-top: 0.5rem;
