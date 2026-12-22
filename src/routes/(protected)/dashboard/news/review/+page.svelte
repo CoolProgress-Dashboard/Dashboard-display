@@ -95,6 +95,8 @@
     {#if errorMsg}<p class="rv-error" role="alert">{errorMsg}</p>{/if}
     {#if !canReview}<p class="rv-note">You can see the queue. Editing and approving are limited to the named reviewers.</p>{/if}
 
+    {#if canReview}<p class="rv-note">Signed in as {email}. {isMaintainer ? 'You can edit the news, approve as a backup, and work through the website edits.' : 'You can approve or reject the news and adjust the text.'}</p>{/if}
+
     {#if isMaintainer && siteLog.length}
       <div class="rv-alert" role="status">
         <h2><i class="fa-solid fa-triangle-exclamation"></i> Website update log ({siteOpen} open)</h2>
@@ -170,7 +172,8 @@
 </section>
 
 <style>
-  .rv { padding: 2rem clamp(1.5rem, 4vw, 4rem) 4rem; max-width: 1040px; margin: 0 auto; }
+  .rv { padding: 2rem 88px 4rem; }
+  @media (max-width: 768px) { .rv { padding: 1.5rem 44px 3rem; } }
   .rv-back { color: #0369a1; text-decoration: none; font-weight: 600; }
   h1 { font-size: 1.8rem; margin: 1rem 0; color: #0f172a; }
   h2 { font-size: 1.1rem; margin: 2rem 0 0.75rem; color: #334155; }

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
+  import { goto, afterNavigate } from '$app/navigation';
   import { FEATURED_NEWS, NEWS_COUNT } from '$lib/data/partner-news';
+  import { loadNewsTask, type NewsTask } from '$lib/services/news-role';
   import type { Country } from '$lib/services/dashboard-types';
 
   export let currentView: string = 'overview'; // kept for legacy compatibility
@@ -28,6 +29,10 @@
     }
     goto(url.toString(), { replaceState: true, noScroll: true });
   }
+
+  // Entry for the named news reviewers only; the count is refreshed on every page change
+  let newsTask: NewsTask | null = null;
+  afterNavigate(async () => { newsTask = await loadNewsTask().catch(() => null); });
 
   const navLinks = [
     { view: 'progress',  label: 'Progress',                 icon: 'fa-gauge-high',     color: '#15803d' },
@@ -80,6 +85,18 @@
   </div>
 
   <div class="nav-section nav-section-partners">
+    {#if newsTask}
+      <a
+        href="/dashboard/news/review"
+        class="nav-btn nav-item nav-item-feedback"
+        class:active={activeView === 'review'}
+        title={newsTask.title}
+      >
+        <span class="nav-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+        <span>{newsTask.label}</span>
+        {#if newsTask.open}<span class="cnw-count">{newsTask.open}</span>{/if}
+      </a>
+    {/if}
     <a
       href={feedbackHref}
       class="nav-btn nav-item nav-item-feedback"
