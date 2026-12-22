@@ -1234,7 +1234,7 @@
     align-items: center;
     justify-content: center;
     gap: 0;
-    padding: 40px 48px !important;
+    padding: 40px 64px !important;
     flex-wrap: wrap;
   }
 

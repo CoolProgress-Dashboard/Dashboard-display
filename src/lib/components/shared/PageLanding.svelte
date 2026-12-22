@@ -120,7 +120,6 @@
     letter-spacing: -0.025em;
     line-height: 1.15;
     margin: 0 0 18px;
-    max-width: 980px;
   }
   .landing-intro {
     font-size: 1.05rem;
@@ -128,7 +127,6 @@
     color: #1e293b;
     line-height: 1.75;
     margin: 0;
-    max-width: 900px;
   }
 
   /* Key figures: same pattern as the Strategic Summary stats, numbers split by thin rules */

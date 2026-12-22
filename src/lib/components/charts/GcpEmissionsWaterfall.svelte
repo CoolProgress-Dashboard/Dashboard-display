@@ -230,11 +230,11 @@
 
 <style>
   .gcp-waterfall {
-    padding: 1rem 1.25rem;
+    padding: 1rem 0;
     margin-top: 1rem;
   }
 
-  .chart-note { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.5rem 0; max-width: 900px; }
+  .chart-note { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.5rem 0; }
 
   .chart-header {
     margin-bottom: 0.5rem;
