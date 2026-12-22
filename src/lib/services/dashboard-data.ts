@@ -37,8 +37,12 @@ const fetchTable = async <T>(
   limit = 1000
 ): Promise<T[]> => {
   const batchSize = 1000;
+  // Pages are fetched in parallel. Without a fixed order the database may repeat or skip rows between pages,
+  // which silently changes every total. The view has no id, so it is sorted by the columns that identify a row.
+  const order = limit <= batchSize ? '' :
+    `&order=${table === 'v_emissions_summary' ? 'country_code,year,scenario_code,appliance_category' : 'id'}`;
   const endpoint = (offset: number) =>
-    `${url}/rest/v1/${table}?select=${columns}${filter}&limit=${batchSize}&offset=${offset}`;
+    `${url}/rest/v1/${table}?select=${columns}${filter}${order}&limit=${batchSize}&offset=${offset}`;
 
   // First request — include Prefer: count=exact so Supabase returns the total
   // row count in the Content-Range header (e.g. "0-999/15432").

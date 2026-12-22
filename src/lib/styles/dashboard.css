@@ -5007,3 +5007,20 @@ input[type='range']::-moz-range-thumb {
 
 /* Footnotes: the CSS reset removes the numbers */
 .ep-notes, .pg-footnotes { list-style: decimal; }
+
+/* Phones: one narrow side margin for every block, wherever the pillar sets its own desktop margin */
+@media (max-width: 768px) {
+  .main-content .view-section { padding-left: 0; padding-right: 0; }
+  .main-content .view-section :is(.card-panel.map-card, .meps-level-wrapper, .kigali-story-bridge, .k-section, .chapter-card, .flow-pillars, .access-narrative-section) {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .main-content .view-section .meps-level-wrapper .card-panel { padding-left: 0; padding-right: 0; }
+  .main-content .view-section .u4e-cta-box { margin-left: 20px !important; margin-right: 20px !important; padding: 1rem; flex-wrap: wrap !important; gap: 0.75rem; }
+  .main-content .view-section .u4e-cta-content { flex: 1 1 100% !important; order: 3; }
+  .main-content .view-section h2 { font-size: 1.5rem !important; line-height: 1.25 !important; }
+  .main-content .view-section :is(.map-surface, #kigali-map-container) { height: 210px !important; min-height: 0 !important; }
+  .main-content .ml-field, .main-content .ml-field select { width: 100%; min-width: 0; }
+  .policy-layer { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .policy-layer-arrow { margin-left: 0; }
+}

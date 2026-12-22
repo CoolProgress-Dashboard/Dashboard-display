@@ -869,7 +869,7 @@
         <button class="tab-btn policy-map-tab active" data-map="gcp" type="button" aria-pressed="true">Global Cooling Pledge</button>
         <button class="tab-btn policy-map-tab" data-map="NCAP" type="button" aria-pressed="false">NCAP</button>
       </div>
-      <p class="chart-hint">Hover over a country to see its pledge status and NCAP progress. Click a country to explore details.</p>
+      <p class="chart-hint">Click a country to see its pledge status and its plan.</p>
       <div id="ndc-map-container" class="map-surface"></div>
       <div class="legend legend-row">
         <span class="legend-label">Status:</span>

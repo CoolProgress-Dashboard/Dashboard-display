@@ -281,6 +281,7 @@
     // does not collide with the plot area.
     const directionNote = higherIsBetter ? '' : ', lower = stricter';
 
+    const narrow = (chartContainer?.clientWidth ?? 999) < 480;
     return {
       textStyle: { fontFamily: CHART_FONT },
       tooltip: {
@@ -340,12 +341,12 @@
       grid: { left: '6%', right: '9%', bottom: '12%', top: '8%', containLabel: true },
       xAxis: {
         type: 'value',
-        name: 'Year',
+        name: narrow ? '' : 'Year',
         nameLocation: 'end',
         nameGap: 8,
         min: minYear,
         max: maxYear,
-        interval: 5,
+        interval: narrow ? 10 : 5,
         nameTextStyle: { fontSize: 13, color: '#334155', fontWeight: 600 },
         axisLabel: { fontSize: 13, color: '#334155', fontWeight: 500, formatter: (v: number) => String(v) },
         axisLine: { lineStyle: { color: '#e2e8f0' } },

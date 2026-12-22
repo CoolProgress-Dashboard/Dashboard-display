@@ -48,6 +48,7 @@
 
   function buildOption() {
     const cols = buildColumns();
+    const narrow = (chartContainer?.clientWidth ?? 999) < 480;
     const categories = cols.map((c) => (c.kind === 'pillar' ? c.label : ''));
 
     const seriesNames = ['Direct', 'Indirect', ...waterfall.changes.map((g: any) => g.name)];
@@ -86,7 +87,7 @@
           symbol: 'none',
           data: [{ yAxis: PLEDGE_GT }],
           lineStyle: { color: '#0f172a', type: 'dashed', width: 1.5 },
-          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: 12, fontWeight: 700, lineHeight: 15, color: '#0f172a' },
+          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: narrow ? 11 : 12, ...(narrow ? { backgroundColor: 'rgba(248,250,252,0.88)', padding: [2, 3] } : {}), fontWeight: 700, lineHeight: 15, color: '#0f172a' },
         },
       },
       ...seriesNames.map((name) => ({
@@ -152,7 +153,7 @@
         textStyle: { fontSize: 11, color: '#475569' },
         data: seriesNames,
       },
-      grid: { left: '3%', right: '3%', top: '10%', bottom: '22%', containLabel: true },
+      grid: { left: '3%', right: '3%', top: '10%', bottom: narrow ? 84 : '22%', containLabel: true },
       xAxis: {
         type: 'category',
         data: categories,
@@ -160,10 +161,12 @@
         axisLine: { lineStyle: { color: '#e2e8f0' } },
         axisLabel: {
           interval: 0,
-          fontSize: 11,
+          fontSize: narrow ? 9 : 11,
+          // Phones: one word per line, so that the five labels do not run into each other
+          ...(narrow ? { formatter: (v: string) => v.replace(/[ -]/g, '\n') } : {}),
           fontWeight: 700,
           color: '#334155',
-          lineHeight: 15,
+          lineHeight: narrow ? 11 : 15,
         },
       },
       yAxis: {
@@ -276,7 +279,7 @@
 
   @media (max-width: 768px) {
     .chart-container {
-      height: 340px;
+      height: 400px;
     }
   }
 </style>

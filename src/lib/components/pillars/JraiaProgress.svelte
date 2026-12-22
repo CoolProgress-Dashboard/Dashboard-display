@@ -311,7 +311,7 @@
       xAxis: axisCat(points.map(p => p.label)),
       yAxis: axisPct,
       series: [
-        { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
+        { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '56%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
           label: headline ? { ...segLabel(), fontSize: 17, fontWeight: 900 } : segLabel(),
           data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined, label: headline && p.est ? { formatter: `${fmt(p.inv)}%*` } : undefined })),
           markLine: rise == null ? undefined : {
@@ -319,7 +319,7 @@
             label: { position: 'middle', distance: 20, formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
             data: [[{ coord: [0, points[0].inv] }, { coord: [end, points[end].inv] }]],
           } },
-        { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
+        { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '56%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
           data: points.map(p => ({ value: 100 - p.inv, itemStyle: p.est ? dashed : undefined })) },
       ],
     };

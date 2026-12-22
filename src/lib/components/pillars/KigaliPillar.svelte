@@ -565,7 +565,6 @@
         legend: {
           bottom: 0,
           left: 'center',
-          type: 'scroll',
           textStyle: { color: '#1e293b', fontSize: 12, fontWeight: 700 },
           padding: [5, 0, 0, 0]
         },
@@ -577,7 +576,7 @@
         yAxis: {
           type: 'value',
           name: yAxisName,
-          nameTextStyle: { color: '#1e293b', fontSize: 13, fontWeight: 700 },
+          nameTextStyle: { color: '#1e293b', fontSize: 13, fontWeight: 700, align: 'left' },
           ...(bankViewMode === 'share' ? { max: 100 } : {}),
           axisLabel: { formatter: yAxisFormatter, fontSize: 13, color: '#1e293b', fontWeight: 700 }
         },
