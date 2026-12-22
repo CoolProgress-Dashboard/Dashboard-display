@@ -6,7 +6,7 @@
 
 // from/delta/bar are optional: with them the landing shows the move from the start value to today's value.
 // bar = [start, today] as percent of the bar width.
-export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number] }
+export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number]; color?: string }
 export interface LandingSection { topic: string; title: string; text: string }
 
 export interface SitePage {

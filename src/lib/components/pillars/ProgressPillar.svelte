@@ -3,8 +3,9 @@
   import { onMount } from 'svelte';
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
-  import { CAT, SEQ, CHROME } from '$lib/components/shared/colors';
+  import { CAT, SEQ, CHROME, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
   import { partnerNews } from '$lib/data/partner-news';
+  import { topicSlug } from '$lib/data/site-map';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
   export let active = true;
@@ -27,12 +28,13 @@
   ];
   const regionLabel = (code: string) => REGIONS.find(r => r.code === code)?.label ?? code;
 
-  // Refrigerant classes as JRAIA reports them; "≈" names follow the average GWP mapping
+  // Refrigerant classes as JRAIA reports them; "≈" names follow the average GWP mapping.
+  // Colours = GWP ladder band of the representative gas; R-22 and R-410A are both "high", so R-22 gets a lighter tint.
   const CLASSES = [
-    { key: 'hcfc_pct',   name: 'HCFC ≈ R-22 · 1,960',  color: CAT[3] },
-    { key: 'hfc_pct',    name: 'HFC ≈ R-410A · 2,256', color: CAT[2] },
-    { key: 'a2l_pct',    name: 'A2L ≈ R-32 · 771',     color: CAT[0] },
-    { key: 'others_pct', name: 'Others',               color: CAT[5] },
+    { key: 'hcfc_pct',   name: 'HCFC ≈ R-22 · 1,960',  color: '#eda27f', text: '#3d1a08' },
+    { key: 'hfc_pct',    name: 'HFC ≈ R-410A · 2,256', color: GWP_BAND.HIGH.color, text: GWP_BAND.HIGH.text },
+    { key: 'a2l_pct',    name: 'A2L ≈ R-32 · 771',     color: GWP_BAND.MEDIUM.color, text: GWP_BAND.MEDIUM.text },
+    { key: 'others_pct', name: 'Others',               color: CHROME.TEXT_MUTED, text: '#fff' },
   ] as const;
   type ClassKey = (typeof CLASSES)[number]['key'];
   type Shares = Record<ClassKey, number>;
@@ -306,7 +308,7 @@
       series: used.map(c => ({
         name: c.name, type: 'bar', stack: 'mix', barWidth: '46%', barMaxWidth: 52,
         itemStyle: { color: c.color },
-        label: c.key === 'a2l_pct' || c.key === 'hfc_pct' || c.key === 'hcfc_pct' ? segLabel() : { show: false },
+        label: c.key === 'a2l_pct' || c.key === 'hfc_pct' || c.key === 'hcfc_pct' ? segLabel('', c.text) : { show: false },
         data: points.map(p => ({ value: p.shares[c.key], itemStyle: p.est ? dashed : undefined })),
       })),
     };
@@ -317,7 +319,7 @@
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
-        formatter: (ps: any[]) => `<b>${points[ps[0].dataIndex].year}</b><br/>Average GWP100 (AR6): <b>${fmt(ps[0].value)}</b>`,
+        formatter: (ps: any[]) => `<b>${points[ps[0].dataIndex].year}</b><br/>Average GWP100 (AR6): <b>${fmt(ps[0].value)}</b> (${gwpBandAr6(ps[0].value).name.toLowerCase()})`,
       },
       grid: { left: 4, right: 4, top: 56, bottom: 4, containLabel: true },
       xAxis: axisCat(points.map(p => String(p.year))),
@@ -326,9 +328,9 @@
         splitLine: { lineStyle: { color: '#eef2f6', type: 'dashed' } }, axisLabel: { color: '#94a3b8', fontSize: 11, formatter: (v: number) => fmt(v) },
       },
       series: [{
-        type: 'bar', barWidth: '46%', barMaxWidth: 52, itemStyle: { color: AVG_GWP, borderRadius: [4, 4, 0, 0] },
-        label: { show: true, position: 'insideTop', color: '#fff', fontSize: 12, fontWeight: 800, formatter: (p: any) => fmt(p.value) },
-        data: vals,
+        type: 'bar', barWidth: '46%', barMaxWidth: 52, itemStyle: { borderRadius: [4, 4, 0, 0] },
+        label: { show: true, position: 'insideTop', fontSize: 12, fontWeight: 800, formatter: (p: any) => fmt(p.value) },
+        data: points.map((p, i) => ({ value: vals[i], itemStyle: { color: gwpBandAr6(p.gwp).color }, label: { color: gwpBandAr6(p.gwp).text } })),
         markLine: change == null ? undefined : {
           silent: true, symbol: ['none', 'arrow'], symbolSize: 7, lineStyle: { type: 'dashed', color: '#475569', width: 1.2 },
           label: { position: 'middle', formatter: `${change > 0 ? '+' : ''}${fmt(change, 1)}%`, color: '#fff', fontWeight: 800, fontSize: 11, backgroundColor: '#334155', borderRadius: 999, padding: [3, 8] },
@@ -369,10 +371,10 @@
       from: fmt(gGwpFirst.gwp), fromYear: gGwpFirst.year, toYear: gGwpLast.year,
       delta: `${(gGwpChange ?? 0) > 0 ? '+' : ''}${fmt(gGwpChange ?? 0)}%`,
       bar: [100, (gGwpLast.gwp / gGwpFirst.gwp) * 100] as [number, number],
-      value: fmt(gGwpLast.gwp),
+      value: fmt(gGwpLast.gwp), color: gwpBandAr6(gGwpLast.gwp).color,
       icon: 'fa-flask', kicker: 'Refrigerant climate impact',
       label: 'average global warming potential of the refrigerant; lower is better' + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
-      source: 'JRAIA, IPCC AR6 GWP100',
+      source: `JRAIA, IPCC AR6 GWP100. Colour: ${gwpBandAr6(gGwpLast.gwp).name.toLowerCase()} GWP`,
     }] : []),
     ...(coveragePct != null ? [{
       bar: [0, coveragePct] as [number, number],
@@ -476,6 +478,11 @@
       <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: {AVG_GWP}">
         <p data-topic="Refrigerant GWP" class="pg-col-head"><i class="fa-solid fa-snowflake"></i> 2 · Refrigerant GWP</p>
         <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
+        <div class="pg-gwp-key">
+          <strong>GWP colours</strong>
+          {#each Object.values(GWP_BAND) as b}<span><i style="background:{b.color}"></i>{b.name} ({b.range})</span>{/each}
+          <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">What the bands mean</a>
+        </div>
         <div class="pg-grid">
           <div class="pg-cell">
             <h3 class="pg-chart-title">Global: average GWP</h3>
@@ -504,7 +511,7 @@
                   <dl class="pg-gwp-strip">
                     <dt>Average GWP</dt>
                     {#each r.mix as x (x.year)}
-                      <dd><span>{x.year}</span><b>{fmt(num(x.avg_gwp_ar6))}</b></dd>
+                      <dd><span>{x.year}</span>{#if x.avg_gwp_ar6 != null}<i style="background:{gwpBandAr6(Number(x.avg_gwp_ar6)).color}" title="{gwpBandAr6(Number(x.avg_gwp_ar6)).name} GWP"></i>{/if}<b>{fmt(num(x.avg_gwp_ar6))}</b></dd>
                     {/each}
                   </dl>
                 {/if}
@@ -520,6 +527,7 @@
             <div>
               <h4>How the average GWP is built</h4>
               <p>JRAIA reports refrigerant classes, not gases. Each class gets a representative refrigerant: A2L as R-32 (771), other HFCs as R-410A (2,256), HCFCs as R-22 (1,960), IPCC AR6 GWP100. Refrigerant charts start in 2021 because the 2017 edition does not separate A2L from other HFCs. The other latest year is printed under each chart.</p>
+              <p>The colours follow the GWP bands on the Refrigerant Transition page, which use the older AR4 values. R-32 is 675 there and counts as medium, so it is shown as medium here too, although its AR6 value is 771.</p>
             </div>
             <div>
               <h4>China: what other sources say</h4>
@@ -720,6 +728,11 @@
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
     margin: 0.25rem 0 0; font-size: 0.8rem;
   }
+  .pg-gwp-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; margin: -0.5rem 0 1.5rem; font-size: 0.8rem; color: #475569; }
+  .pg-gwp-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .pg-gwp-key a { color: #0369a1; font-weight: 700; text-decoration: none; }
+  .pg-gwp-key a:hover { text-decoration: underline; }
+  .pg-gwp-key i, .pg-gwp-strip dd i { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 3px; }
   .pg-gwp-strip dt { font-weight: 800; color: #475569; }
   .pg-gwp-strip dd { margin: 0; display: inline-flex; gap: 0.3rem; }
   .pg-gwp-strip dd span { color: #64748b; }

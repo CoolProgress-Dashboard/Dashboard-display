@@ -88,6 +88,26 @@ export const ACCESS_RISK = [
 ] as const;
 
 // ---------------------------------------------------------------------------
+// Refrigerant GWP bands: the "What does low GWP mean?" ladder, used wherever a refrigerant or GWP is coloured
+// ---------------------------------------------------------------------------
+export const GWP_BAND = {
+  VERY_HIGH: { name: 'Very high', range: '2,500 and above', color: '#b42318', text: '#fff' },
+  HIGH:      { name: 'High',      range: '750 to 2,500',    color: '#d9622b', text: '#fff' },
+  MEDIUM:    { name: 'Medium',    range: '150 to 750',      color: '#f2c14e', text: '#3d2c00' },
+  LOW:       { name: 'Low',       range: '10 to 150',       color: '#a9d18e', text: '#1f3a12' },
+  ULTRA_LOW: { name: 'Ultra-low', range: 'below 10',        color: '#2d7d5a', text: '#fff' },
+} as const;
+
+// Band of an average GWP given in IPCC AR6. The ladder is in AR4, where R-32 is 675 (medium);
+// in AR6 R-32 is 771, so the medium band runs up to and including 771 here.
+export const gwpBandAr6 = (gwp: number) =>
+  gwp >= 2500 ? GWP_BAND.VERY_HIGH
+  : Math.round(gwp) > 771 ? GWP_BAND.HIGH
+  : gwp >= 150 ? GWP_BAND.MEDIUM
+  : gwp >= 10 ? GWP_BAND.LOW
+  : GWP_BAND.ULTRA_LOW;
+
+// ---------------------------------------------------------------------------
 // Scenario colors (CLASP + HEAT)
 // ---------------------------------------------------------------------------
 export const SCENARIO = {

@@ -4,7 +4,7 @@
   import { page } from '$app/stores';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
   import { partners, globalCoolingPledge } from '$lib/data/partner-data';
-  import { SCENARIO, NO_DATA } from '$lib/components/shared/colors';
+  import { SCENARIO, NO_DATA, GWP_BAND } from '$lib/components/shared/colors';
   import { loadSubcoolGlobalSummary, loadRefrigerantBankData } from '$lib/services/dashboard-data';
   import type { RefrigerantBankRecord } from '$lib/services/dashboard-types';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
@@ -1121,35 +1121,35 @@
       </div>
       <div class="k-gwp-ladder" role="list" aria-label="Refrigerant global warming potential categories, from very high to ultra-low (the target)">
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:#b42318;--band-text:#fff;width:100%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.VERY_HIGH.color};--band-text:{GWP_BAND.VERY_HIGH.text};width:100%;">
             <span class="k-gwp-name">Very high</span>
             <span class="k-gwp-range">2,500 and above</span>
             <span class="k-gwp-eg">HFC-23 (14,800), R-404A (3,922), R-507A (3,985)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:#d9622b;--band-text:#fff;width:90%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.HIGH.color};--band-text:{GWP_BAND.HIGH.text};width:90%;">
             <span class="k-gwp-name">High</span>
             <span class="k-gwp-range">750 to 2,500</span>
             <span class="k-gwp-eg">R-410A (2,088), HCFC-22 (1,810), R-134a (1,430)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:#f2c14e;--band-text:#3d2c00;width:80%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.MEDIUM.color};--band-text:{GWP_BAND.MEDIUM.text};width:80%;">
             <span class="k-gwp-name">Medium</span>
             <span class="k-gwp-range">150 to 750</span>
             <span class="k-gwp-eg">R-32 (675), R-454B (466)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:#a9d18e;--band-text:#1f3a12;width:70%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.LOW.color};--band-text:{GWP_BAND.LOW.text};width:70%;">
             <span class="k-gwp-name">Low</span>
             <span class="k-gwp-range">10 to 150</span>
             <span class="k-gwp-eg">HFC/HFO blends such as R-454C (148)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:#2d7d5a;--band-text:#fff;width:60%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.ULTRA_LOW.color};--band-text:{GWP_BAND.ULTRA_LOW.text};width:60%;">
             <span class="k-gwp-name">Ultra-low</span>
             <span class="k-gwp-range">below 10</span>
             <span class="k-gwp-eg">R-290 propane (3), R-600a isobutane (3), R-744 CO₂ (1), R-717 ammonia (0), pure HFOs such as R-1234yf (4)</span>
