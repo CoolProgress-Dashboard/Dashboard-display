@@ -88,23 +88,26 @@
   const hasInv = (r: JraiaRegionalRecord | undefined) => !!r && r.inverter_pct != null;
   const hasGwp = (r: JraiaRegionalRecord | undefined) => !!r && r.avg_gwp_ar6 != null;
 
-  // ── THREE YEARS PER CHART ──────────────────────────────────────────────
+  // ── YEARS PER CHART ────────────────────────────────────────────────────
   // Earliest year, the better of the two latest years, and the year closest to halfway between them.
-  // The other latest year is never hidden: it is stated under the chart.
-  type Pick = { years: number[]; latest: number | null; skipped: number | null };
+  // If the latest year is the weaker one, it is a fourth bar (newer) in the refrigerant charts. The inverter charts
+  // leave it out: JRAIA's 2024 China share is under review. The global one shows a labelled HEAT estimate instead.
+  // Headline figures and arrows run from the first year to best.
+  const invYears = (p: Pick) => p.years.filter(y => y !== p.newer);
+  type Pick = { years: number[]; best: number | null; latest: number | null; newer: number | null };
   function pickYears(avail: number[], value: (y: number) => number, higherIsBetter: boolean): Pick {
     const ys = [...new Set(avail)].sort((a, b) => a - b);
-    if (ys.length <= 3) return { years: ys, latest: ys[ys.length - 1] ?? null, skipped: null };
+    if (ys.length <= 3) { const last = ys[ys.length - 1] ?? null; return { years: ys, best: last, latest: last, newer: null }; }
     const last = ys[ys.length - 1];
     const prev = ys[ys.length - 2];
     const better = higherIsBetter ? value(prev) > value(last) : value(prev) < value(last);
     const best = better ? prev : last;
-    const skipped = best === last ? null : last;
+    const newer = best === last ? null : last;
     const first = ys[0];
     const mid = (first + best) / 2;
     const between = ys.filter(y => y > first && y < best && y !== prev && y !== last);
     const middle = between.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b)[0];
-    return { years: [first, middle, best].filter(y => y != null) as number[], latest: last, skipped };
+    return { years: [first, middle, best, newer].filter(y => y != null) as number[], best, latest: last, newer };
   }
 
   // ── GLOBAL: same regions every year, weighted by JRAIA regional AC demand ─────
@@ -132,7 +135,7 @@
   $: gGwpAvail = yearsWhere(gRegions, allYears, hasGwp);
   $: gInvPick = pickYears(gInvAvail, y => weighted(gRegions, y, 'inverter_pct'), true);
   $: gGwpPick = pickYears(gGwpAvail, y => weighted(gRegions, y, 'avg_gwp_ar6'), false);
-  $: gInv = gInvPick.years.map(y => ({
+  $: gInv = invYears(gInvPick).map(y => ({
     year: y,
     inverter: weighted(gRegions, y, 'inverter_pct'),
     demandK: weightedDemandK(gRegions, y),
@@ -144,16 +147,23 @@
     shares: Object.fromEntries(CLASSES.map(c => [c.key, weighted(gRegions, y, c.key)])) as Shares,
     gwp: weighted(gRegions, y, 'avg_gwp_ar6'),
   }));
+  // HEAT estimate for the year left out above: JRAIA's shares, with China's replaced by its home-market share.
+  // ChinaIOL reports above 97% for the end of 2022; held at 97% because no later open figure exists (assumption).
+  const CHINA_HOME_INVERTER = 97;
+  const withChinaHome = (y: number) => {
+    const chn = row('CHN', y);
+    return weighted(gRegions, y, 'inverter_pct')
+      + (CHINA_HOME_INVERTER - Number(chn?.inverter_pct)) * Number(chn?.region_ac_demand_thousand_units) / weightedDemandK(gRegions, y);
+  };
+  $: gInvEst = gInvPick.newer != null && gInvPick.best != null && gRegions.includes('CHN')
+    ? { year: gInvPick.newer, value: withChinaHome(gInvPick.newer), jraia: weighted(gRegions, gInvPick.newer, 'inverter_pct'), prevYear: gInvPick.best, prev: withChinaHome(gInvPick.best) }
+    : null;
   const pctChange = (a: number, b: number) => ((Math.round(b) - Math.round(a)) / Math.round(a)) * 100;
   $: gGwpFirst = gGwp[0];
-  $: gGwpLast = gGwp[gGwp.length - 1];
+  $: gGwpLast = gGwp.find(g => g.year === gGwpPick.best);
   $: gGwpChange = gGwpFirst && gGwpLast ? pctChange(gGwpFirst.gwp, gGwpLast.gwp) : null;
   $: gInvFirst = gInv[0];
-  $: gInvLast = gInv[gInv.length - 1];
-  // The year left out (worse of the two latest) is always reported with its value
-  $: gInvSkipNote = gInvPick.skipped != null
-    ? `${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}% (the better of ${gInvPick.skipped - 1} and ${gInvPick.skipped} is shown).`
-    : '';
+  $: gInvLast = gInv.find(g => g.year === gInvPick.best);
   // Share of JRAIA world room AC demand covered by the global regions (partners asked for the gap to be stated)
   $: coverageYear = gInvPick.latest;
   $: coveragePct = (() => {
@@ -165,12 +175,9 @@
   })();
   // JRAIA China volume in the latest year, set against ChinaIOL 2024 domestic shipments (104.448 million)
   $: chnLatest = published.filter(r => r.region_code === 'CHN' && !isEst(r) && hasDemand(r)).sort((a, b) => b.year - a.year)[0];
-  $: gGwpSkipNote = gGwpPick.skipped != null
-    ? `${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))} (the better of ${gGwpPick.skipped - 1} and ${gGwpPick.skipped} is shown).`
-    : '';
 
   // ── REGION BY REGION: each region on its own, both topics ─────────────────
-  // Objective: show how each region moved, three years per chart, without comparing regions in one chart.
+  // Objective: show how each region moved, three or four years per chart, without comparing regions in one chart.
   // Misread: regions are not ranked (grouped by geography); gaps are not zeros; 2025 (JRAIA estimate) is held back.
   // Proof: JRAIA RAC split-type shares for that region only.
   $: regionData = REGIONS.map(r => {
@@ -181,10 +188,8 @@
     const invPick = pickYears(invAll.map(x => x.year), y => Number(at(y).inverter_pct), true);
     const gwpPick = pickYears(gwpAll.map(x => x.year), y => Number(at(y).avg_gwp_ar6), false);
     // Mix uses the GWP years: only years with the A2L split (and so an average GWP) are shown
-    const inv = invPick.years.map(at);
+    const inv = invYears(invPick).map(at);
     const mix = gwpPick.years.map(at);
-    const skipNote = (p: Pick, f: (x: JraiaRegionalRecord) => string) =>
-      p.skipped != null ? `${p.skipped}: ${f(at(p.skipped))} (the better of ${p.skipped - 1} and ${p.skipped} is shown).` : '';
     const missing = inScope.filter(x => x.region_code === r.code && !x.is_published).map(x => x.year).sort((a, b) => a - b);
     const editions = [...new Set([...inv, ...mix].map(x => x.source_edition).filter(Boolean))];
     // Unchanged in every year (e.g. Japan: always fully inverter and A2L): a short statement replaces the charts
@@ -193,16 +198,14 @@
       && CLASSES.every(c => same(gwpAll, x => sharesOf(x)[c.key])) && same(gwpAll, x => num(x.avg_gwp_ar6));
     const lead = gwpAll[0] ? sharesOf(gwpAll[0]) : null;
     const mainClass = lead ? CLASSES.reduce((a, c) => (lead[c.key] > lead[a.key] ? c : a)) : null;
-    const latestInvVal = inv.length ? num(inv[inv.length - 1].inverter_pct) : null;
-    const alreadySwitched = latestInvVal != null && latestInvVal >= 95;
+    const bestInvVal = invPick.best != null ? num(at(invPick.best).inverter_pct) : null;
+    const alreadySwitched = bestInvVal != null && bestInvVal >= 95;
     return {
       ...r, inv, mix, missing, editions, flat, alreadySwitched,
       flatInv: flat ? `${fmt(num(invAll[0].inverter_pct))}% inverter in every year from ${invAll[0].year} to ${invAll[invAll.length - 1].year}.` : '',
       flatGwp: flat && mainClass && lead
         ? `${fmt(lead[mainClass.key])}% ${mainClass.name.split(' ')[0]} refrigerant, average GWP ${fmt(num(gwpAll[0].avg_gwp_ar6))}, in every year from ${gwpAll[0].year} to ${gwpAll[gwpAll.length - 1].year}.`
         : '',
-      invSkip: skipNote(invPick, x => `${fmt(num(x.inverter_pct))}% inverter`),
-      gwpSkip: skipNote(gwpPick, x => `average GWP ${fmt(num(x.avg_gwp_ar6))}`),
     };
   });
   type RegionData = (typeof regionData)[number];
@@ -255,10 +258,10 @@
   const swatch = (c: string) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></span>`;
 
   // Inverter vs fixed speed, stacked to 100%; estimates get a dashed outline
-  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[], headline = false) {
-    // headline (global chart): wide bars and an arrow with the change from the first to the last year shown
+  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[], headline = false, end = points.length - 1) {
+    // headline (global chart): wide bars and an arrow with the change from the first year to bar number end
     const barMaxWidth = headline ? 130 : 52;
-    const rise = headline && points.length > 1 ? Math.round(points[points.length - 1].inv) - Math.round(points[0].inv) : null;
+    const rise = headline && points.length > 1 ? Math.round(points[end].inv) - Math.round(points[0].inv) : null;
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
@@ -276,11 +279,11 @@
       series: [
         { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
           label: headline ? { ...segLabel(), fontSize: 20, fontWeight: 900 } : segLabel(),
-          data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined })),
+          data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined, label: headline && p.est ? { formatter: `${fmt(p.inv)}%*` } : undefined })),
           markLine: rise == null ? undefined : {
             silent: true, symbol: ['circle', 'arrow'], symbolSize: 9, lineStyle: { type: 'solid', color: '#0f172a', width: 2 },
             label: { position: 'middle', distance: 20, formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
-            data: [[{ coord: [0, points[0].inv] }, { coord: [points.length - 1, points[points.length - 1].inv] }]],
+            data: [[{ coord: [0, points[0].inv] }, { coord: [end, points[end].inv] }]],
           } },
         { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '46%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
           data: points.map(p => ({ value: 100 - p.inv, itemStyle: p.est ? dashed : undefined })) },
@@ -314,7 +317,7 @@
     };
   }
 
-  function gwpOption(points: { year: number; gwp: number }[], change: number | null) {
+  function gwpOption(points: { year: number; gwp: number }[], change: number | null, end: number) {
     const vals = points.map(p => Math.round(p.gwp));
     return {
       tooltip: {
@@ -334,15 +337,18 @@
         markLine: change == null ? undefined : {
           silent: true, symbol: ['none', 'arrow'], symbolSize: 7, lineStyle: { type: 'dashed', color: '#475569', width: 1.2 },
           label: { position: 'middle', formatter: `${change > 0 ? '+' : ''}${fmt(change, 1)}%`, color: '#fff', fontWeight: 800, fontSize: 11, backgroundColor: '#334155', borderRadius: 999, padding: [3, 8] },
-          data: [[{ coord: [0, vals[0]] }, { coord: [vals.length - 1, vals[vals.length - 1]] }]],
+          data: [[{ coord: [0, vals[0]] }, { coord: [end, vals[end]] }]],
         },
       }],
     };
   }
 
-  $: gInvOpt = inverterOption(gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })), true);
+  $: gInvOpt = inverterOption([
+    ...gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
+    ...(gInvEst ? [{ label: `${gInvEst.year}*\nHEAT estimate`, inv: gInvEst.value, est: true, note: `JRAIA publishes ${fmt(gInvEst.jraia)}%` }] : []),
+  ], true, gInv.findIndex(g => g.year === gInvPick.best));
   $: gMixOpt = mixOption(gMix.map(g => ({ label: String(g.year), shares: g.shares, est: false, gwp: g.gwp })));
-  $: gGwpOpt = gwpOption(gGwp, gGwpChange);
+  $: gGwpOpt = gwpOption(gGwp, gGwpChange, gGwp.findIndex(g => g.year === gGwpPick.best));
 
   const regionInvOpt = (r: RegionData) =>
     inverterOption(r.inv.map(x => ({
@@ -359,13 +365,14 @@
   // Live figures for the landing section
   $: landingFacts = loading ? [] : [
     ...(gInvFirst && gInvLast ? [{
-      from: `${fmt(gInvFirst.inverter)}%`, fromYear: gInvFirst.year, toYear: gInvLast.year,
-      delta: `${gInvLast.inverter >= gInvFirst.inverter ? '+' : ''}${Math.round(gInvLast.inverter) - Math.round(gInvFirst.inverter)} points`,
-      bar: [gInvFirst.inverter, gInvLast.inverter] as [number, number],
-      value: `${fmt(gInvLast.inverter)}%`,
+      from: `${fmt(gInvFirst.inverter)}%`, fromYear: gInvFirst.year, toYear: gInvEst?.year ?? gInvLast.year,
+      // No "+x points" next to the estimate: the start value is JRAIA's, so the two are not like for like
+      delta: gInvEst ? undefined : `${gInvLast.inverter >= gInvFirst.inverter ? '+' : ''}${Math.round(gInvLast.inverter) - Math.round(gInvFirst.inverter)} points`,
+      bar: [gInvFirst.inverter, gInvEst?.value ?? gInvLast.inverter] as [number, number],
+      value: gInvEst ? `${fmt(gInvEst.value)}%*` : `${fmt(gInvLast.inverter)}%`,
       icon: 'fa-bolt', kicker: 'Inverter units',
-      label: 'of new household split ACs run on an efficient inverter drive' + (gInvPick.skipped != null ? ` (${gInvPick.skipped}: ${fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%)` : ''),
-      source: 'JRAIA, demand weighted',
+      label: 'of new household split ACs run on an efficient inverter drive',
+      source: gInvEst ? `* HEAT estimate. JRAIA publishes ${fmt(gInvEst.jraia)}% for ${gInvEst.year}. The ${gInvFirst.year} value is JRAIA's.` : 'JRAIA, demand weighted',
     }] : []),
     ...(gGwpFirst && gGwpLast ? [{
       from: fmt(gGwpFirst.gwp), fromYear: gGwpFirst.year, toYear: gGwpLast.year,
@@ -373,7 +380,7 @@
       bar: [100, (gGwpLast.gwp / gGwpFirst.gwp) * 100] as [number, number],
       value: fmt(gGwpLast.gwp), color: gwpBandAr6(gGwpLast.gwp).color,
       icon: 'fa-flask', kicker: 'Refrigerant climate impact',
-      label: 'average global warming potential of the refrigerant; lower is better' + (gGwpPick.skipped != null ? ` (${gGwpPick.skipped}: ${fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))})` : ''),
+      label: 'average global warming potential of the refrigerant; lower is better' + (gGwpPick.newer != null ? ` (${gGwpPick.newer}: ${fmt(weighted(gRegions, gGwpPick.newer, 'avg_gwp_ar6'))})` : ''),
       source: `JRAIA, IPCC AR6 GWP100. Colour: ${gwpBandAr6(gGwpLast.gwp).name.toLowerCase()} GWP`,
     }] : []),
     ...(coveragePct != null ? [{
@@ -415,7 +422,7 @@
           <div class="pg-explain-stat">
             <span class="pg-explain-num">25% to 30%</span>
             <span class="pg-explain-label">less energy than a comparable fixed-speed unit in real-world use</span>
-            <span class="pg-explain-src">CLASP inverter benchmarking</span>
+            <span class="pg-explain-src">Source being checked</span>
           </div>
         </div>
         <div class="pg-grid">
@@ -423,7 +430,7 @@
             <h3 class="pg-chart-title">Global</h3>
             <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by AC demand</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
-            {#if gInvPick.skipped != null}<p class="pg-latest">{gInvPick.skipped}: {fmt(weighted(gRegions, gInvPick.skipped, 'inverter_pct'))}%</p>{/if}
+            {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {CHINA_HOME_INVERTER}% for China: ChinaIOL reported above 97% for units sold in China at the end of 2022, and we assume no change since. By the same method, {gInvEst.prevYear} is also {fmt(gInvEst.prev)}%.</p>{/if}
           </div>
         </div>
         <details class="pg-regions">
@@ -442,7 +449,6 @@
               {:else}
                 <p class="pg-chart-sub">Household split ACs, share of new units sold</p>
                 <div class="pg-chart" use:chart={regionInvOpt(r)}></div>
-                {#if r.invSkip}<p class="pg-latest">{r.invSkip.split(' (')[0]}</p>{/if}
               {/if}
             </div>
           {/each}
@@ -453,7 +459,7 @@
           <div class="pg-notes-body">
             <div>
               <h4>How to read the charts</h4>
-              <p>Each chart shows three years: the earliest year with data, a year in between, and the better of the two latest years. The other latest year is printed under the chart, for example "2024: 88%". Regions are grouped by geography, not ranked. The global chart uses the same {gRegions.length} regions in every year, weighted by each region's air conditioner demand.</p>
+              <p>Each chart shows the earliest year with data, a year in between and the better of the two latest years. In the refrigerant charts, a weaker latest year follows as a fourth bar. The inverter charts by region leave it out while JRAIA's 2024 figure for China is under review, and the global chart shows a HEAT estimate instead. The arrow runs to the better year. The inverter figure at the top of the page is the HEAT estimate. Regions are grouped by geography, not ranked. The global chart uses the same {gRegions.length} regions in every year, weighted by each region's air conditioner demand.</p>
               <h4>China and North America context</h4>
               <p>{REGIONS.find(r => r.code === 'CHN')?.note}</p>
               <p>{REGIONS.find(r => r.code === 'NAM')?.note}</p>
@@ -481,6 +487,7 @@
         <div class="pg-gwp-key">
           <strong>GWP colours</strong>
           {#each Object.values(GWP_BAND) as b}<span><i style="background:{b.color}"></i>{b.name} ({b.range})</span>{/each}
+          <span>R-32 counts as medium: its GWP is 675 in IPCC AR4, the basis of these bands, and 771 in AR6, used in the charts.</span>
           <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">What the bands mean</a>
         </div>
         <div class="pg-grid">
@@ -488,7 +495,6 @@
             <h3 class="pg-chart-title">Global: average GWP</h3>
             <p class="pg-chart-sub">Household split ACs, demand weighted, GWP100 (IPCC AR6)</p>
             <div class="pg-chart" use:chart={gGwpOpt}></div>
-            {#if gGwpPick.skipped != null}<p class="pg-latest">{gGwpPick.skipped}: {fmt(weighted(gRegions, gGwpPick.skipped, 'avg_gwp_ar6'))}</p>{/if}
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">Global: refrigerant class mix</h3>
@@ -515,7 +521,6 @@
                     {/each}
                   </dl>
                 {/if}
-                {#if r.gwpSkip}<p class="pg-latest">{r.gwpSkip.split(' (')[0]}</p>{/if}
               {/if}
             </div>
           {/each}
@@ -618,7 +623,7 @@
         <div class="pg-sources">
           <h3 class="pg-sources-title">Sources</h3>
           <p><strong>All charts.</strong> {SOURCE} GWP reference: IPCC AR6 GWP100.
-            Three years per chart: the earliest year with data, a year in between, and the better of the two latest years.
+            Years per chart: the earliest year with data, a year in between and the better of the two latest years. The refrigerant charts also show the latest year if it is the weaker one; the inverter charts do not, while JRAIA's 2024 figure for China is under review. The global inverter chart shows a HEAT estimate for that year, with 97% for China.
             No JRAIA data for 2018 to 2020. The 2017 edition does not separate A2L from HFC, so refrigerant charts start in 2021. 2025 values are JRAIA estimates and are held back.</p>
           <p><strong>Global.</strong> Weights = JRAIA regional AC demand (thousand units) in the same year.
             Regions: {gRegions.map(regionLabel).sort().join(', ')}.
@@ -712,12 +717,12 @@
   .pg-explain-label { font-size: 0.88rem; color: #334155; line-height: 1.4; }
   .pg-explain-src { font-size: 0.72rem; color: #64748b; }
   @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } .pg-explain-stat { padding-left: 1rem; } }
+  .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; max-width: 860px; }
   .pg-chart { width: 100%; height: 290px; }
   /* The single global chart: taller and not stretched over the whole page width, so the bars carry the message */
   .pg-chart-headline { height: 360px; max-width: 860px; }
   .pg-flat { display: flex; gap: 0.6rem; align-items: baseline; font-size: 1rem; color: #1e293b; line-height: 1.6; margin: 0.25rem 0 0; max-width: 900px; }
   .pg-flat i { color: var(--topic, #15803d); }
-  .pg-latest { font-size: 0.78rem; color: #475569; margin: 0.35rem 0 0; }
 
 
 

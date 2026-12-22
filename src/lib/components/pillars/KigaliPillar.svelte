@@ -514,14 +514,15 @@
 
     // ── Chart render functions ────────────────────────────────────────────────
 
-    // Refrigerant color palette — grouped by family (6 minor compounds removed for clarity)
+    // Coloured by GWP band (AR4), same as the ladder on this page; two gases in one band differ in shade.
+    // 6 minor compounds removed for clarity.
     const REFR_COLORS: Record<string, string> = {
-      'HCFC-22':   '#2D7D5A',
-      'HFC-134a':  '#0369a1',
-      'HFC-32':    '#0284c7',
-      'HFC-125':   '#38bdf8',
-      'HFC-143a':  '#F4A261',
-      'HFC-152a':  '#D4A843',
+      'HCFC-22':   '#eda27f', // high, lighter: same as R-22 on the Progress page
+      'HFC-134a':  GWP_BAND.HIGH.color,
+      'HFC-32':    GWP_BAND.MEDIUM.color,
+      'HFC-125':   GWP_BAND.VERY_HIGH.color,
+      'HFC-143a':  '#7a1710', // very high, darker
+      'HFC-152a':  GWP_BAND.LOW.color,
     };
 
     // Static fallback (pre-computed A5+NA5 combined bank tonnes for 4 key years)
@@ -633,7 +634,7 @@
           type: 'bar',
           stack: 'total',
           data: displayData[r],
-          itemStyle: { color: REFR_COLORS[r] ?? '#94a3b8' },
+          itemStyle: { color: REFR_COLORS[r] ?? '#94a3b8', borderColor: '#fff', borderWidth: 1 },
           label: {
             show: false
           }
@@ -750,7 +751,6 @@
           name: s.name,
           type: 'line',
           data: s.data,
-          smooth: true,
           connectNulls: false,
           symbol: 'circle',
           symbolSize: 5,
@@ -1493,7 +1493,7 @@
       <div class="chart-card-body">
         <div id="chart-kigali-transition" class="chart-surface" style="width: 100%; height: 400px; min-height: 400px;"></div>
       </div>
-      <p class="kigali-chart-caption">HCFC-22 made up more than half of the global bank in 2015 but is declining under Montreal Protocol schedules; by 2025 HFCs together hold about 72%. HFC-32 (from 9% to 28%) and HFC-134a are rising, as AC makers move from R-22 and R-410A to R-32. R-410A appears as its two components, HFC-32 and HFC-125.</p>
+      <p class="kigali-chart-caption">HCFC-22 made up more than half of the global bank in 2015 but is declining under Montreal Protocol schedules; by 2025 HFCs together hold about 72%. HFC-32 (from 9% to 28%) and HFC-134a are rising, as AC makers move from R-22 and R-410A to R-32. R-410A appears as its two components, HFC-32 and HFC-125. Colours follow the GWP bands at the top of this page: dark red and red are very high, both oranges high, yellow medium, light green low.</p>
     </div>
 
     <!-- ═══════════════════════════════════════════════════

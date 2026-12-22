@@ -407,7 +407,7 @@
       <div class="chart-subtitle-row">
         {#if !isLoading}
           <span class="chart-subtitle">
-            From {summary.today} in 2025 to {summary.by2050} by 2050
+            From {summary.today} in 2025 to {summary.by2050} {selectedMetric === 'stock' ? 'in total ' : ''}by 2050{selectedAppliance === 'AC' && selectedMetric === 'stock' ? '. Household split ACs only (CLASP); all AC types together: about 2.4 to 5.6 billion (IEA)' : ''}
           </span>
         {/if}
         <span class="chart-highlight">

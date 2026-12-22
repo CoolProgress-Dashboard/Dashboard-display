@@ -3,12 +3,15 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
-  import { partners } from '$lib/data/partner-data';
+  import { partners, globalCoolingPledge } from '$lib/data/partner-data';
+  import CountryPledgeChart from '$lib/components/charts/CountryPledgeChart.svelte';
   import GcpEmissionsWaterfall from '$lib/components/charts/GcpEmissionsWaterfall.svelte';
   import NcapTable from '$lib/components/charts/NcapTable.svelte';
   import NcapLookup, { ncapCategoryOf, ncapFill, NCAP_COLORS, NCAP_LABELS, isHttpUrl } from '$lib/components/charts/NcapLookup.svelte';
 
   export let active: boolean = false;
+  /** selected country, for the pledge example under the country panel */
+  let pledgeCountry: { code: string; name: string; signed: boolean } | null = null;
   export let onPillarInfoClick: (() => void) | null = null;
 
   // Data props - passed from the parent dashboard page
@@ -22,10 +25,11 @@
   // Counts derived live from the Supabase tables (PO-13); the fallbacks are
   // only shown before data loads. To re-verify against the source websites,
   // run scripts/check_gcp_signatories.mjs and scripts/check_kigali_ratifications.mjs.
-  $: gcpCount = pledge.filter((p: any) => p.signatory === 1).length;
   $: kigaliCount = kigali.filter((k: any) => k.kigali_party === 1).length;
   // PO-21: if a table fails to load, show "n/a" instead of a stale hard-coded number
-  $: gcpDisplay = gcpCount > 0 ? String(gcpCount) : 'n/a';
+  // Headline = official Cool Coalition total, the same constant as the other pages. The table behind the
+  // map can lag behind it (74 of 76 in December 2026), which the regional chart states.
+  const gcpDisplay = String(globalCoolingPledge.signatoryCountries);
   $: kigaliDisplay = kigaliCount > 0 ? String(kigaliCount) : 'n/a';
   // Date of the last signatory sync (scripts/check_gcp_signatories.mjs); update it with each re-sync.
   // Canonical (numbers audit fact 16): 76 countries and 291 cities as of 26 Oct 2026.
@@ -356,13 +360,14 @@
 
       // ── Country detail panel ─────────────────────────────────────────────
       function showGlobalPolicyDetail() {
+        pledgeCountry = null;
         const container = document.querySelector('#policy-country-detail .country-detail') as HTMLElement;
         if (!container) return;
         container.innerHTML = `
           <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
             <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
             <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
-            <p style="font-size: 0.85rem;">Click on any country in the map above to view policy framework details including GCP and NCAP status.</p>
+            <p style="font-size: 0.85rem;">Click on any country in the map above to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
           </div>
         `;
       }
@@ -373,6 +378,7 @@
 
         const country = countries.find((c: any) => c.country_code === code);
         if (!country) {
+          pledgeCountry = null;
           container.innerHTML = `<p style="color:#94a3b8; font-size:0.85rem;">No data available for ${code}</p>`;
           return;
         }
@@ -384,6 +390,7 @@
         const ncapIconColor = hasNcap ? ncapFill(ncapRec) : '#94a3b8';
 
         const hasGCP = pledgeRec && pledgeRec.signatory === 1;
+        pledgeCountry = { code, name: country.country_name || code, signed: !!hasGCP };
         const ncapYear = ncapRec?.year ? ` (${ncapRec.year})` : '';
         const ncapText = ncapCat === 'ncap' ? 'Adopted' + ncapYear
           : ncapCat === 'development' ? 'In development'
@@ -555,7 +562,7 @@
               <div class="policy-chart-item" style="grid-column: 1 / -1;">
                 <p class="p-chart-eyebrow">By Region</p>
                 <h3 class="p-chart-title">Global Cooling Pledge signatories by region</h3>
-                <p class="p-chart-subtitle">${gcpSignatoryCount} countries have signed the Global Cooling Pledge since its launch at COP28 (December 2023). Cool Coalition, ${GCP_AS_OF}</p>
+                <p class="p-chart-subtitle">${gcpDisplay} countries have signed the Global Cooling Pledge since its launch at COP28 (December 2023). Cool Coalition, ${GCP_AS_OF}.${gcpSignatoryCount > 0 && gcpSignatoryCount < globalCoolingPledge.signatoryCountries ? ` The map and this chart show the ${gcpSignatoryCount} countries in our country list so far.` : ''}</p>
                 <div id="chart-gcp-by-region" class="chart-surface" style="width:100%;height:320px;min-height:320px;"></div>
               </div>
             </div>
@@ -983,10 +990,14 @@
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
           <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
-          <p style="font-size: 0.85rem;">Click on any country in the map above to view policy framework details including GCP and NCAP status.</p>
+          <p style="font-size: 0.85rem;">Click on any country in the map above to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
         </div>
       </div>
     </div>
+
+    {#if pledgeCountry}
+      <CountryPledgeChart {...pledgeCountry} />
+    {/if}
 
     <div class="charts-section" style="padding-top: 1.25rem;">
       <div id="policy-charts-container"></div>

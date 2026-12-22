@@ -361,7 +361,7 @@
         // AC: data spans ~2.9-7.4 plus reference lines up to 8.0.
         min: appliance === 'AC' ? 2 : 50,
         max: appliance === 'AC' ? 8.5 : 140,
-        nameTextStyle: { fontSize: 13, color: '#334155', fontWeight: 600 },
+        nameTextStyle: { fontSize: 13, color: '#334155', fontWeight: 600, align: 'left' },
         axisLabel: { fontSize: 13, color: '#334155', fontWeight: 500, formatter: (v: number) => appliance === 'AC' ? v.toFixed(1) : String(Math.round(v)) },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
         axisLine: { show: false },

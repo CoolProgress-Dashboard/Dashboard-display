@@ -1,5 +1,6 @@
 <script lang="ts">
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
+  import CoolingChoiceChart from '$lib/components/charts/CoolingChoiceChart.svelte';
   import { goto } from '$app/navigation';
   export let active: boolean = false;
   export let onNavigate: (pillar: string) => void = (pillar) => goto(`/dashboard/${pillar}`);
@@ -7,21 +8,27 @@
   import FourPillarFramework from '$lib/components/overview/FourPillarFramework.svelte';
   import { partners } from '$lib/data/partner-data';
   // Cool News now lives as a fixed widget in the left sidebar (see Sidebar.svelte)
+
+  // Numbered on the opening chart: where emissions come from today, what room ACs can add, what the pledge asks for
+  const KEY_FIGURES = [
+    { value: '~70% / 30%', split: 70, text: 'Today, about 70% of cooling emissions come from electricity and about 30% from refrigerant leaks.', source: 'UNEP Ozone Secretariat, GCI' },
+    { value: 'Up to 100 Gt', text: 'CO₂e that super-efficient room air conditioners alone could avoid, added up over the years to 2050.', source: 'RMI, Solving the Global Cooling Challenge. A separate study, not part of the yearly values above' },
+    { value: '68% less', text: 'The Global Cooling Pledge target for 2050, compared with 2022: from 4.1 to 1.3 Gt a year. That is 5.9 Gt a year less than business as usual.', source: 'Cool Coalition; HEAT calculation with UNEP values' },
+  ];
 </script>
 
 <section id="view-overview" class="view-section" class:active>
   <div class="overview-single-col">
-    <!-- ═══ UNIFIED FLOWING NARRATIVE: landing and story share one blue panel ═══ -->
+    <!-- ═══ UNIFIED FLOWING NARRATIVE: landing and story share one panel ═══ -->
     <div class="overview-flow">
-      <PageLanding view="overview" />
-
-      <!-- 1 · HERO — dark navy -->
-      <div class="flow-hero">
-        <div class="flow-hero-inner">
+      <!-- 1 · the chart first, then the text that explains it -->
+      <PageLanding view="overview">
+        <CoolingChoiceChart figures={KEY_FIGURES} />
+        <div class="flow-lead">
           <span class="flow-eyebrow">The Cooling Crisis</span>
           <h2 class="flow-hero-headline">Cooling is one of the most significant yet overlooked drivers of climate change.</h2>
           <p class="flow-hero-body">Cool Progress is a website designed to track how the world is addressing the climate impact of cooling, and where it still falls short.</p>
-          <p class="flow-hero-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. The IEA expects an additional 3 billion room air conditioners to come online by 2050, with India and Indonesia seeing the largest growth.</p>
+          <p class="flow-hero-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. The IEA expects about 3 billion more air conditioners of all types by 2050, from about 2.4 billion in use today to 5.6 billion in total, with India and Indonesia seeing the largest growth.</p>
           <p class="flow-hero-body">Most of this equipment runs on electricity from fossil-fuel power plants and leaks refrigerants with a high global warming potential (GWP). Rising demand therefore stresses power grids, raises the risk of outages, and feeds a warming loop that drives yet more cooling demand. At the same time, more than 1 billion people still lack the cooling they need to stay safe.</p>
           <div class="flow-stats">
             <div class="flow-stat">
@@ -32,7 +39,7 @@
             <div class="flow-stat-rule"></div>
             <div class="flow-stat">
               <span class="flow-stat-num">3 billion</span>
-              <span class="flow-stat-label">additional room air conditioners expected globally by mid-century</span>
+              <span class="flow-stat-label">more air conditioners of all types by 2050, from about 2.4 billion in use today to 5.6 billion in total</span>
               <span class="flow-stat-source"><a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA Future of Cooling</a></span>
             </div>
             <div class="flow-stat-rule"></div>
@@ -42,9 +49,9 @@
               <span class="flow-stat-source"><a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a></span>
             </div>
           </div>
-
         </div>
-      </div>
+      </PageLanding>
+
 
       <!-- 2 · EMISSION SOURCES — white, borderless -->
       <div class="flow-section">
@@ -255,10 +262,8 @@
 
   /* ─── unified flow container ────────────── */
   .overview-flow {
-    background: linear-gradient(160deg, #bfdbfe 0%, #dbeafe 30%, #e0f2fe 65%, #cffafe 100%);
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(0,0,0,0.06);
   }
 
   /* ─── shared typography ─────────────────── */
@@ -288,19 +293,13 @@
   }
 
   /* ─── 1 · HERO ──────────────────────────── */
-  .flow-hero {
-    background: transparent;
-    padding: 60px 64px 52px;
-    position: relative;
-  }
-  .flow-hero .flow-eyebrow { color: #0369a1; }
-  .flow-hero-inner { position: relative; }
+  .flow-lead { margin-top: 48px; padding-top: 40px; border-top: 1px solid rgba(0,0,0,0.12); }
   .flow-hero-headline {
-    font-size: 2.4rem;
+    font-size: 1.9rem;
     font-weight: 900;
     color: #0f172a;
-    line-height: 1.15;
-    margin: 0 0 28px;
+    line-height: 1.2;
+    margin: 0 0 20px;
     letter-spacing: -0.02em;
   }
   .flow-hero-body {
