@@ -76,10 +76,9 @@
 
 <style>
   .news-page {
-    padding: 2rem clamp(1.5rem, 4vw, 4rem) 4rem;
-    max-width: 1400px;
-    margin: 0 auto;
+    padding: 2rem 88px 4rem; /* same left and right edge as the pillar pages */
   }
+  @media (max-width: 768px) { .news-page { padding: 1.5rem 44px 3rem; } }
   .news-back {
     display: inline-flex;
     align-items: center;

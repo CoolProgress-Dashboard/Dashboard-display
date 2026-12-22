@@ -1175,7 +1175,7 @@
         <i class="fa-solid fa-chart-area"></i>
         Without action, direct refrigerant emissions from home ACs and fridges rise about 80% by 2050
       </div>
-      <div class="chart-card-header" style="padding: 1rem 1rem 0;">
+      <div class="chart-card-header" style="padding: 1rem 0 0;">
         <p class="chart-subtitle">Global direct (refrigerant) emissions under three scenarios: Business as Usual (no new policies), Kigali Implementation (the agreed HFC phase-down schedules), and Kigali+ (an accelerated transition to low-GWP refrigerants). Scenario lines diverge after 2020.</p>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
           <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
@@ -1426,7 +1426,7 @@
         <i class="fa-solid fa-chart-bar"></i>
         The refrigerant bank has tipped from HCFC-22 to HFCs
       </div>
-      <div class="chart-card-header" style="padding: 1rem 1rem 0; border-bottom: none; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+      <div class="chart-card-header" style="padding: 1rem 0 0; border-bottom: none; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
         <div class="k-bank-toggle-row">
           <button class="k-bank-toggle-btn active" data-bank-view="share" type="button" aria-pressed="true">Mass share (%)</button>
           <button class="k-bank-toggle-btn" data-bank-view="tonnes" type="button" aria-pressed="false">Bank mass (tonnes)</button>
@@ -1835,7 +1835,6 @@
     color: #1e293b;
     line-height: 1.7;
     margin: 0 0 10px;
-    max-width: 900px;
   }
 
   /* Sub-heading inside section */
@@ -2079,7 +2078,7 @@
     color: #64748b;
     font-style: italic;
     line-height: 1.6;
-    margin: 0.35rem 1.25rem 0;
+    margin: 0.35rem 0 0;
     padding-top: 0.45rem;
     border-top: 1px solid #f1f5f9;
   }

@@ -106,7 +106,7 @@
 </figure>
 
 <style>
-  .choice { margin: 28px 0 0; max-width: 900px; } /* same width as the intro text */
+  .choice { margin: 28px 0 0; }
   .choice-cap { font-size: 0.88rem; font-weight: 700; color: #334155; margin-bottom: 14px; }
   .choice-row { display: grid; grid-template-columns: minmax(0, 1fr) 250px; height: 260px; margin-bottom: 38px; padding-left: 8px; }
   .choice-plot, .choice-ends { position: relative; }
@@ -144,7 +144,7 @@
   .choice-split span { padding: 3px 8px; background: #0369a1; border-radius: 4px 0 0 4px; }
   .choice-split span + span { flex: 1; background: #475569; border-radius: 0 4px 4px 0; padding: 3px 6px; }
 
-  .choice-point { font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.5; margin: 0 0 8px; max-width: 900px; }
+  .choice-point { font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.5; margin: 0 0 8px; }
   .choice-src { font-size: 0.8rem; color: #475569; line-height: 1.5; margin: 0; }
   .choice-src a { color: #0369a1; }
 

@@ -741,7 +741,7 @@
     font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em;
     color: var(--topic); border-bottom: 3px solid var(--topic);
   }
-  .pg-topic-intro { font-size: 0.95rem; color: #334155; line-height: 1.6; margin: 0 0 1.5rem; max-width: 900px; }
+  .pg-topic-intro { font-size: 0.95rem; color: #334155; line-height: 1.6; margin: 0 0 1.5rem; }
   /* Two charts per row (Manuel, 18 Dec) */
   .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 0; }
   .pg-cell { min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
@@ -770,20 +770,20 @@
   .pg-chart-sub { font-size: 0.78rem; color: #64748b; margin: 0.1rem 0 0.25rem; }
   .pg-scope { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--topic) 10%, #fff); color: var(--topic); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; vertical-align: 1px; }
   .pg-explain { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 2rem; align-items: center; margin: 0 0 2rem; padding: 0 0 1.75rem; border-bottom: 1px solid #e2e8f0; }
-  .pg-explain-text p { font-size: 0.95rem; color: #1e293b; line-height: 1.65; margin: 0 0 0.6rem; max-width: 760px; }
+  .pg-explain-text p { font-size: 0.95rem; color: #1e293b; line-height: 1.65; margin: 0 0 0.6rem; }
   .pg-explain-text a { color: var(--topic); font-weight: 700; }
   .pg-explain-stat { display: flex; flex-direction: column; gap: 0.3rem; padding-left: 1.5rem; border-left: 3px solid var(--topic); }
   .pg-explain-num { font-size: 2.2rem; font-weight: 900; color: var(--topic); letter-spacing: -0.03em; line-height: 1; }
   .pg-explain-label { font-size: 0.88rem; color: #334155; line-height: 1.4; }
   .pg-explain-src { font-size: 0.72rem; color: #64748b; }
   @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } .pg-explain-stat { padding-left: 1rem; } }
-  .pg-asia-line { font-size: 1.05rem; color: #1e293b; line-height: 1.55; margin: 0 0 1.5rem; max-width: 900px; }
+  .pg-asia-line { font-size: 1.05rem; color: #1e293b; line-height: 1.55; margin: 0 0 1.5rem; }
   .pg-asia-line strong { color: var(--topic); }
-  .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; max-width: 860px; }
+  .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; }
   .pg-chart { width: 100%; height: 290px; }
-  /* The single global chart: taller and not stretched over the whole page width, so the bars carry the message */
-  .pg-chart-headline { height: 360px; max-width: 860px; }
-  .pg-flat { display: flex; gap: 0.6rem; align-items: baseline; font-size: 1rem; color: #1e293b; line-height: 1.6; margin: 0.25rem 0 0; max-width: 900px; }
+  /* The single global chart: taller than the regional charts */
+  .pg-chart-headline { height: 360px; }
+  .pg-flat { display: flex; gap: 0.6rem; align-items: baseline; font-size: 1rem; color: #1e293b; line-height: 1.6; margin: 0.25rem 0 0; }
   .pg-flat i { color: var(--topic, #15803d); }
 
 
@@ -863,7 +863,7 @@
 
   .pg-sources { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(0, 0, 0, 0.08); font-size: 0.8rem; color: #64748b; line-height: 1.55; }
   .pg-sources-title { font-size: 0.85rem; font-weight: 800; color: #334155; margin: 0 0 0.5rem; }
-  .pg-sources p { margin: 0 0 0.5rem; max-width: 1000px; }
+  .pg-sources p { margin: 0 0 0.5rem; }
   .pg-sources ul { margin: 0; padding-left: 1.1rem; }
   .pg-sources strong { color: #475569; }
   .pg-disclaimer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #64748b; font-style: italic; margin: 0.75rem 0 0; }

@@ -688,8 +688,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 1400px;
-  margin: 0 auto;
   width: 100%;
   min-width: 0;
   overflow-x: hidden;
@@ -4952,6 +4950,7 @@ input[type='range']::-moz-range-thumb {
   transition: opacity 0.4s ease;
 }
 .chapter-card.revealed { opacity: 1; }
+@media (max-width: 768px) { .chapter-card { padding-left: 24px; padding-right: 24px; } }
 
 .chapter-label {
   display: inline-flex;
