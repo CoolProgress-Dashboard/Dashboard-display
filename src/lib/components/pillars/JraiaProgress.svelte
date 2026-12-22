@@ -9,7 +9,6 @@
   import PillarProgressStrip from '$lib/components/shared/PillarProgressStrip.svelte';
   import { onMount } from 'svelte';
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
-  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
   import { CAT, SEQ, CHROME, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
   import { topicSlug } from '$lib/data/site-map';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
@@ -28,7 +27,7 @@
     { code: 'LAC',          label: 'Latin America' },
     { code: 'MEA',          label: 'Middle East' },
     { code: 'NAM',          label: 'North America',
-      note: 'Context: JRAIA North America residential AC demand is about 84% window-type in 2024, while these shares cover split-type units only. The US AIM Act 700 GWP limit took effect in January 2025, after the 2024 data shown here; CLASP also notes some fixed-speed reversion in Mexico.' },
+      note: 'Context: JRAIA North America residential AC demand is mostly window units, while these shares cover split-type units only. The US AIM Act 700 GWP limit took effect in January 2025, after the 2024 data shown here; CLASP also notes some fixed-speed reversion in Mexico.' },
     { code: 'OCE',          label: 'Oceania' },
   ];
 
@@ -47,7 +46,7 @@
   const FIXED = SEQ[2];
 
   // ── CHINA CROSS-CHECK (peer validation call, 1 Dec 2026: LBNL, EF China, CLASP) ──
-  // Objective: stop the JRAIA 2024 China dip (94% to 88%) being read as fixed-speed units returning.
+  // Objective: stop the JRAIA 2024 China dip being read as fixed-speed units returning.
   // Misread: these are other market universes (ChinaIOL counts about twice the units JRAIA does), not corrections of JRAIA.
   // Proof: free ChinaIOL headline figures (cited as 来源：产业在线), CLASP June 2023 (CC BY-SA 4.0), MEE 30 Apr 2025.
   const CHINA_INV_CHECK = [
@@ -133,7 +132,7 @@
     demandK: weightedDemandK(gRegions, y),
   }));
   // HEAT estimate for 2017: JRAIA gives HFC and HCFC shares but does not split R-32 from R-410A in that year.
-  // We take every unit in Japan as R-32 (LBNL, Oct 2017: R-32 dominates there; JRAIA shows 100% in 2021) and assume R-32 units elsewhere.
+  // We take every unit in Japan as R-32 (LBNL, Oct 2017: R-32 dominates there) and assume R-32 units elsewhere.
   // Bound: JARN (via IIR, 13 Mar 2017) puts all R-32 units ever sold outside Japan at 4 to 5 million, so 0 to 5 million a year gives
   // a global GWP of about 2,025 to 1,920. We use the middle, 2.5 million, and round to 50. Thailand, Indonesia, India, Vietnam and
   // Taiwan lead those markets, so 2 million of them are counted in Asia (assumption).
@@ -175,9 +174,6 @@
   // Objective: the page leads with Asia, where about 7 in 10 room ACs are sold.
   // Misread: Asia here is only the three JRAIA Asian regions, not every Asian country; no country level data.
   // Proof: same JRAIA rows, same demand weights, same years, same China home-market HEAT estimate as the global chart.
-  // Live check (JRAIA rows as loaded in Dec 2026, split-unit weights): JRAIA inverter about 80% (2021), 84% (2023), 83% (2024);
-  // 2024 HEAT estimate with China at 95% about 87%. Average GWP about 1,198 (2021)
-  // to about 1,051 (2024), about -12%. Asia is about 69.5% of world room AC demand in 2024 (78.9M of 113.5M units).
   const ASIA = ['CHN', 'JPN', 'ASIA_EX_JPCN'];
   $: aInvAvail = yearsWhere(ASIA, allYears, hasInv);
   $: aGwpAvail = yearsWhere(ASIA, allYears, hasGwp);
@@ -213,6 +209,7 @@
   })();
   // JRAIA China volume in the latest year, set against ChinaIOL 2024 domestic shipments (104.448 million)
   $: chnLatest = published.filter(r => r.region_code === 'CHN' && !isEst(r) && hasDemand(r)).sort((a, b) => b.year - a.year)[0];
+  $: chn2023 = published.find(r => r.region_code === 'CHN' && r.year === 2023);
 
   // ── REGION BY REGION: each region on its own, both topics ─────────────────
   // Objective: show how each region moved, up to three years per chart, without comparing regions in one chart.
@@ -420,7 +417,7 @@
 
   onMount(() => {
     const t = setTimeout(() => (revealed = true), 150);
-    loadJraiaRegionalData(SUPABASE_URL, SUPABASE_KEY).then(r => {
+    loadJraiaRegionalData().then(r => {
       rows = r;
       loading = false;
     });
@@ -451,7 +448,7 @@
             <h3 class="pg-chart-title">Global</h3>
             <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by demand for split units</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
-            {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {fmt(chinaHome(gInvEst.year))}% for China: ChinaIOL counted this share for units sold in China in 2023, and we assume no change since. Other Chinese sources say above 97%, which would give 86%. The earlier values are JRAIA's.</p>{/if}
+            {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from {fmt(num(chn2023?.inverter_pct))}% to {fmt(num(chnLatest?.inverter_pct))}%, which is under review. The estimate uses {fmt(chinaHome(gInvEst.year))}% for China: ChinaIOL counted this share for units sold in China in 2023, and we assume no change since. Other Chinese sources say above 97%, which would give 86%. The earlier values are JRAIA's.</p>{/if}
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">Asia</h3>
@@ -497,14 +494,14 @@
                   <li><a href={c.url} target="_blank" rel="noopener">{c.src}</a>, {c.scope}: <b>{c.vals}</b></li>
                 {/each}
               </ul>
-              <p>About 95% of domestic sales were inverter units in 2023, which is close to JRAIA's 94% for that year{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
+              <p>About 95% of domestic sales were inverter units in 2023, which is close to JRAIA's {fmt(num(chn2023?.inverter_pct))}% for that year{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
                 In 2024, AVC retail monitoring also reported Grade 1 efficiency shares rising to 91.6% offline and 86.5% online under GB 21455-2019, making a domestic fixed-speed rebound unlikely.
                 {#if chnLatest}For 2024 market size, JRAIA counts {fmt(Number(chnLatest.region_ac_demand_thousand_units) / 1000, 1)} million residential units in China, compared with 59.8 million in AVC all-channel retail and 104.4 million domestic shipments in ChinaIOL.{/if}
                 We have asked JRAIA whether its China figures include exports.</p>
             </div>
             <div>
               <h4>How we count</h4>
-              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up about 84% of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
+              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up most of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
               <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020. Its 2025 values are provisional and are held back. The arrow runs from JRAIA's 2017 value to the HEAT estimate for 2024; with JRAIA values alone the global share reaches {fmt(gInvEst?.jraia)}%.</p>
             </div>
           </div>
@@ -593,7 +590,7 @@
             </div>
             <div>
               <h4>How we count</h4>
-              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up about 84% of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
+              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up most of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
               <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020, and its 2025 values are held back. The charts by region start in 2021, because there is no 2017 split by region.</p>
             </div>
           </div>

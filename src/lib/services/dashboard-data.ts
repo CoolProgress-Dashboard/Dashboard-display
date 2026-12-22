@@ -145,69 +145,17 @@ export const loadRefrigerantBankData = async (
   );
 };
 
-// Verified JRAIA 2017 actual regional room AC demand weights (thousand units)
-// Source: JRAIA, Estimates of World Air Conditioner Demand (2019 edition, S4-2019; World total 96,405k).
-// Staged in sql/jraia_2017_demand_weights_2026-12-20.sql; enriched on this branch so 2017 global
-// weighting works without mutating production Supabase before merge to main.
-export const JRAIA_2017_DEMAND_K: Record<string, number> = {
-  CHN: 43487,
-  JPN: 8924,
-  ASIA_EX_JPCN: 15983,
-  EUR: 5943,
-  MEA: 4422,
-  NAM: 8133,
-  OCE: 1097,
-  LAC: 6089,
-  AFR: 2327,
-};
-
-// JRAIA demand for single split units (thousand units), the product group the inverter and refrigerant shares describe.
-// Used as weight for global values, so window units (84% of North America's residential demand in 2024) do not count.
-// Source: JRAIA, Estimates of World Air Conditioner Demand, editions 2019 (2017), 2024 (2021, 2022), 2026 (2023, 2024),
-// column "Split-type (single)". Japan: total, JRAIA gives no breakdown.
-export const JRAIA_SPLIT_DEMAND_K: Record<number, Record<string, number>> = {
-  2017: { CHN: 40600, JPN: 8924, ASIA_EX_JPCN: 13956, EUR: 5202, MEA: 2405, NAM: 586, OCE: 1006, LAC: 4816, AFR: 1985 },
-  2021: { CHN: 35174, JPN: 9373, ASIA_EX_JPCN: 14507, EUR: 6970, MEA: 2123, NAM: 854, OCE: 1109, LAC: 4997, AFR: 2788 },
-  2022: { CHN: 36491, JPN: 9059, ASIA_EX_JPCN: 16328, EUR: 7453, MEA: 2671, NAM: 1137, OCE: 1129, LAC: 5523, AFR: 2855 },
-  2023: { CHN: 40617, JPN: 8784, ASIA_EX_JPCN: 18531, EUR: 7480, MEA: 2492, NAM: 1038, OCE: 1034, LAC: 5803, AFR: 2949 },
-  2024: { CHN: 43844, JPN: 9354, ASIA_EX_JPCN: 21609, EUR: 7344, MEA: 3793, NAM: 1094, OCE: 1049, LAC: 6008, AFR: 3023 },
-};
-
-export const applyJraiaSplitWeights = (
-  rows: import('./dashboard-types').JraiaRegionalRecord[]
-): import('./dashboard-types').JraiaRegionalRecord[] =>
-  rows.map((row) => ({ ...row, split_demand_thousand_units: JRAIA_SPLIT_DEMAND_K[row.year]?.[row.region_code] ?? null }));
-
-export function applyJraia2017DemandWeights(
-  rows: import('./dashboard-types').JraiaRegionalRecord[]
-): import('./dashboard-types').JraiaRegionalRecord[] {
-  return rows.map((row) => {
-    if (
-      row.year === 2017 &&
-      row.region_ac_demand_thousand_units == null &&
-      JRAIA_2017_DEMAND_K[row.region_code] != null
-    ) {
-      return {
-        ...row,
-        region_ac_demand_thousand_units: JRAIA_2017_DEMAND_K[row.region_code],
-        units_value_kind: row.units_value_kind ?? 'actual',
-      };
-    }
-    return row;
-  });
-}
-
 // Loads JRAIA regional inverter and refrigerant-class series (split room ACs, 54 rows).
-export const loadJraiaRegionalData = async (
-  url: string,
-  key: string
-): Promise<import('./dashboard-types').JraiaRegionalRecord[]> => {
-  const rows = await safeFetch<import('./dashboard-types').JraiaRegionalRecord>(
-    url, key, 'jraia_inverter_refrigerant_regional',
-    'id,year,region_code,region_name,equipment_group,inverter_pct,a2l_pct,hfc_pct,hcfc_pct,others_pct,avg_gwp_ar6,region_ac_demand_thousand_units,units_value_kind,is_published,source_edition,source_url,notes',
-    '&equipment_group=eq.RAC%20Split-Type'
-  );
-  return applyJraiaSplitWeights(applyJraia2017DemandWeights(rows));
+// The table is readable for signed-in users only, so this goes through the signed-in client, not the public key.
+// JRAIA's terms for republishing are unconfirmed: keep its figures in the database, never in this public repository.
+export const loadJraiaRegionalData = async (): Promise<import('./dashboard-types').JraiaRegionalRecord[]> => {
+  const { supabaseBrowser } = await import('$lib/supabase/client');
+  const { data, error } = await (supabaseBrowser as any)
+    .from('jraia_inverter_refrigerant_regional')
+    .select('id,year,region_code,region_name,equipment_group,inverter_pct,a2l_pct,hfc_pct,hcfc_pct,others_pct,avg_gwp_ar6,region_ac_demand_thousand_units,split_demand_thousand_units,units_value_kind,is_published,source_edition,source_url,notes')
+    .eq('equipment_group', 'RAC Split-Type');
+  if (error) console.error('[Dashboard] Failed to load JRAIA data:', error.message);
+  return data ?? [];
 };
 
 // Loads only the columns needed for the Kigali direct-emissions chart.
