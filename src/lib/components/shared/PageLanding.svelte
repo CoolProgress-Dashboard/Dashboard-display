@@ -50,7 +50,7 @@
     {#if shownFacts.length}
       <div class="landing-facts">
         {#each shownFacts as f}
-          <div class="landing-fact">
+          <div class="landing-fact" style={f.color ? `--num: ${f.color}` : undefined}>
             {#if f.kicker}<span class="landing-kicker">{#if f.icon}<i class="fa-solid {f.icon}" aria-hidden="true"></i>{/if}{f.kicker}</span>{/if}
             {#if f.from}
               <span class="landing-move">
@@ -142,7 +142,7 @@
   .landing-fact-num {
     font-size: 2.6rem;
     font-weight: 900;
-    color: var(--ct);
+    color: var(--num, var(--ct));
     letter-spacing: -0.03em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -160,7 +160,7 @@
   .landing-delta { align-self: center; font-size: 0.82rem; font-weight: 800; color: #fff; background: var(--ct); border-radius: 999px; padding: 0.25rem 0.7rem; white-space: nowrap; }
   /* Bar runs from the start value to today's value when the page opens; the tick marks the start */
   .landing-bar { position: relative; display: block; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); margin: 0.5rem 0 0.25rem; overflow: hidden; }
-  .landing-bar span { display: block; height: 100%; width: var(--to); border-radius: 999px; background: var(--c); animation: landing-bar-move 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+  .landing-bar span { display: block; height: 100%; width: var(--to); border-radius: 999px; background: var(--num, var(--c)); animation: landing-bar-move 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
   .landing-bar em { position: absolute; top: 0; bottom: 0; left: var(--from); width: 2px; background: #0f172a; opacity: 0.55; }
   @keyframes landing-bar-move { from { width: var(--from); } to { width: var(--to); } }
   @media (prefers-reduced-motion: reduce) { .landing-bar span { animation: none; } }
