@@ -120,6 +120,6 @@
   .nt-doc a { color: #0369a1; font-weight: 700; text-decoration: none; }
   .nt-doc a:hover { text-decoration: underline; }
   .nt-doc a.nt-src { color: #64748b; font-weight: 600; }
-  .nt-none { color: #94a3b8; }
+  .nt-none { color: #64748b; }
   .nt-note { font-size: 0.75rem; color: #64748b; margin: 0.6rem 0 0; line-height: 1.5; }
 </style>

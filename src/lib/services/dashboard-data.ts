@@ -37,8 +37,12 @@ const fetchTable = async <T>(
   limit = 1000
 ): Promise<T[]> => {
   const batchSize = 1000;
+  // Pages are fetched in parallel. Without a fixed order the database may repeat or skip rows between pages,
+  // which silently changes every total. The view has no id, so it is sorted by the columns that identify a row.
+  const order = limit <= batchSize ? '' :
+    `&order=${table === 'v_emissions_summary' ? 'country_code,year,scenario_code,appliance_category' : 'id'}`;
   const endpoint = (offset: number) =>
-    `${url}/rest/v1/${table}?select=${columns}${filter}&limit=${batchSize}&offset=${offset}`;
+    `${url}/rest/v1/${table}?select=${columns}${filter}${order}&limit=${batchSize}&offset=${offset}`;
 
   // First request — include Prefer: count=exact so Supabase returns the total
   // row count in the Content-Range header (e.g. "0-999/15432").
@@ -157,6 +161,23 @@ export const JRAIA_2017_DEMAND_K: Record<string, number> = {
   AFR: 2327,
 };
 
+// JRAIA demand for single split units (thousand units), the product group the inverter and refrigerant shares describe.
+// Used as weight for global values, so window units (84% of North America's residential demand in 2024) do not count.
+// Source: JRAIA, Estimates of World Air Conditioner Demand, editions 2019 (2017), 2024 (2021, 2022), 2026 (2023, 2024),
+// column "Split-type (single)". Japan: total, JRAIA gives no breakdown.
+export const JRAIA_SPLIT_DEMAND_K: Record<number, Record<string, number>> = {
+  2017: { CHN: 40600, JPN: 8924, ASIA_EX_JPCN: 13956, EUR: 5202, MEA: 2405, NAM: 586, OCE: 1006, LAC: 4816, AFR: 1985 },
+  2021: { CHN: 35174, JPN: 9373, ASIA_EX_JPCN: 14507, EUR: 6970, MEA: 2123, NAM: 854, OCE: 1109, LAC: 4997, AFR: 2788 },
+  2022: { CHN: 36491, JPN: 9059, ASIA_EX_JPCN: 16328, EUR: 7453, MEA: 2671, NAM: 1137, OCE: 1129, LAC: 5523, AFR: 2855 },
+  2023: { CHN: 40617, JPN: 8784, ASIA_EX_JPCN: 18531, EUR: 7480, MEA: 2492, NAM: 1038, OCE: 1034, LAC: 5803, AFR: 2949 },
+  2024: { CHN: 43844, JPN: 9354, ASIA_EX_JPCN: 21609, EUR: 7344, MEA: 3793, NAM: 1094, OCE: 1049, LAC: 6008, AFR: 3023 },
+};
+
+export const applyJraiaSplitWeights = (
+  rows: import('./dashboard-types').JraiaRegionalRecord[]
+): import('./dashboard-types').JraiaRegionalRecord[] =>
+  rows.map((row) => ({ ...row, split_demand_thousand_units: JRAIA_SPLIT_DEMAND_K[row.year]?.[row.region_code] ?? null }));
+
 export function applyJraia2017DemandWeights(
   rows: import('./dashboard-types').JraiaRegionalRecord[]
 ): import('./dashboard-types').JraiaRegionalRecord[] {
@@ -186,7 +207,7 @@ export const loadJraiaRegionalData = async (
     'id,year,region_code,region_name,equipment_group,inverter_pct,a2l_pct,hfc_pct,hcfc_pct,others_pct,avg_gwp_ar6,region_ac_demand_thousand_units,units_value_kind,is_published,source_edition,source_url,notes',
     '&equipment_group=eq.RAC%20Split-Type'
   );
-  return applyJraia2017DemandWeights(rows);
+  return applyJraiaSplitWeights(applyJraia2017DemandWeights(rows));
 };
 
 // Loads only the columns needed for the Kigali direct-emissions chart.

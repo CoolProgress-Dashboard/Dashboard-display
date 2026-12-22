@@ -54,7 +54,6 @@
       label: 'Energy Efficient Products',
       description: 'Every unit sold meets a high efficiency standard, which protects power grids.',
       bullets: [
-        'The best ACs are up to 5 times as efficient as the worst (IEA, 2018)',
         'Minimum standards (MEPS) and labels close the gap',
         'Avoids 10 to 15 years of inefficient stock'
       ],
@@ -67,9 +66,8 @@
 
 <div class="way-forward-section">
   <div class="way-forward-header">
-    <span class="way-forward-eyebrow">The Way Forward</span>
-    <h2 class="way-forward-title">Four Levers for Sustainable Cooling</h2>
-    <p class="way-forward-subtitle">All four levers are needed to stay on the sustainable pathway. The dashboard pillars track each one; 1. Emissions shows their combined effect.</p>
+    <h2 class="way-forward-title" data-topic="Where to act">Four areas need action.</h2>
+    <p class="way-forward-subtitle">All four are needed. The Emissions page shows their combined effect.</p>
   </div>
 
   <div class="way-forward-grid">
@@ -120,7 +118,7 @@
   }
 
   .way-forward-title {
-    font-size: 1.5rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
     font-weight: 900;
     color: #0f172a;
     margin: 0 0 8px 0;
@@ -194,7 +192,7 @@
   .way-title {
     font-size: 1.1rem;
     font-weight: 800;
-    color: var(--way-color);
+    color: color-mix(in srgb, var(--way-color) 60%, #0f172a);
     margin: 0;
     line-height: 1.3;
   }
@@ -241,7 +239,7 @@
     margin-top: 4px;
     font-size: 0.84rem;
     font-weight: 700;
-    color: var(--way-color);
+    color: color-mix(in srgb, var(--way-color) 60%, #0f172a);
     text-decoration: none;
     display: inline-flex;
     align-items: center;

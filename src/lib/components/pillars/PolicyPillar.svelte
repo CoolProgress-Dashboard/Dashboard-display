@@ -3,8 +3,7 @@
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
-  import { partners, globalCoolingPledge } from '$lib/data/partner-data';
+  import { globalCoolingPledge } from '$lib/data/partner-data';
   import CountryPledgeChart from '$lib/components/charts/CountryPledgeChart.svelte';
   import GcpEmissionsWaterfall from '$lib/components/charts/GcpEmissionsWaterfall.svelte';
   import NcapTable from '$lib/components/charts/NcapTable.svelte';
@@ -55,37 +54,15 @@
   // NCAP counts from the ncap table (PO-26), same categories as the map
   $: ncapAdopted = ncap.filter((n: any) => ncapCategoryOf(n) === 'ncap').length;
   $: ncapDeveloping = ncap.filter((n: any) => ncapCategoryOf(n) === 'development').length;
+  $: landingFacts = [
+    { value: gcpDisplay, label: `countries have signed the Global Cooling Pledge (${GCP_AS_OF})`, source: 'Cool Coalition' },
+    { value: '134', label: 'countries mention cooling in their national climate or energy plans', source: 'UNEP Global Cooling Watch 2025' },
+    { value: String(ncapAdopted), label: `countries have a National Cooling Action Plan, and ${ncapDeveloping} more are developing one`, source: 'CoolProgress register, December 2026' },
+  ];
   $: ncapEquivalent = ncap.filter((n: any) => ncapCategoryOf(n) === 'equivalent').length;
 
   // Animated stat cards
-  $: policyStats = [
-    {
-      value: kigaliDisplay,
-      label: 'Parties that have ratified the Kigali Amendment (Montreal Protocol)',
-      context: `${kigaliCount} parties (countries plus the EU) have ratified the Kigali Amendment to the Montreal Protocol, creating a legally binding framework to phase down HFCs by over 80%. Source: UNEP Ozone Secretariat.`
-    },
-    {
-      value: gcpDisplay,
-      label: `Global Cooling Pledge countries (${GCP_AS_OF})`,
-      context: `${gcpDisplay} countries have signed the Global Cooling Pledge since its launch at COP28 in Dubai in December 2023, when more than 60 countries signed. Of the 72 signatories assessed in the November 2025 Progress Report, 50 reflect cooling in their Nationally Determined Contributions (NDCs) and 53 have minimum energy performance standards (MEPS) for room air conditioners. Source: Cool Coalition.`
-    },
-    {
-      value: ndc30Submitted > 0 ? String(ndc30Submitted) : 'n/a',
-      label: 'Countries that have submitted an NDC 3.0 (CLASP tracker, Oct 2026)',
-      context: `By October 2026, ${ndc30Submitted} countries had submitted NDC 3.0s. ${ndc30Ac.mentioned} of them (${ndc30Ac.pct}%) mention air conditioners, up from ${prevNdcAc.pct}% of previous NDCs, but few set concrete efficiency requirements. Source: CLASP NDC tracker (Net Zero Appliances NDC Toolkit).`
-    },
-    {
-      value: String(ncapAdopted + ncapDeveloping),
-      label: 'Countries with a National Cooling Action Plan, adopted or in development',
-      context: `As of December 2026, ${ncapAdopted} countries have published a National Cooling Action Plan and ${ncapDeveloping} more are developing one. These dedicated roadmaps link efficiency, refrigerant transition, and access goals. A further ${ncapEquivalent} countries cover cooling in national plans under another name.`
-    }
-  ];
 
-  // Policy pillar partners: Cool Coalition → CLASP NDC → Climate Policy Radar → HEAT (last)
-  const policyPartnerIds = ['cool-coalition', 'clasp', 'climate-policy-radar', 'heat'];
-  const policyPartners = policyPartnerIds
-    .map(id => partners.find(p => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => p != null);
 
   let revealed = false;
 
@@ -369,7 +346,7 @@
           <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
             <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
             <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
-            <p style="font-size: 0.85rem;">Click on any country in the map above to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
+            <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
           </div>
         `;
       }
@@ -401,7 +378,7 @@
           : ncapCat === 'unconfirmed' ? 'Status to be confirmed'
           : 'No plan on record';
         const ncapDocLink = isHttpUrl(ncapRec?.document_url)
-          ? `<a href="${escHtml(ncapRec.document_url)}" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-file-pdf" style="font-size:0.65rem;"></i> Plan document</a>`
+          ? `<a href="${escHtml(ncapRec.document_url)}" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-file-pdf" style="font-size:0.75rem;"></i> Plan document</a>`
           : '';
 
 
@@ -422,9 +399,9 @@
               <div style="font-size: 0.75rem; color: #64748b;">${ncapText}</div>
             </div>
           </div>
-          <div style="font-size: 0.7rem; color: #94a3b8; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <div style="font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: flex-end; gap: 0.75rem;">
             ${ncapDocLink}
-            <a href="https://www.coolcoalition.org" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i> Cool Coalition</a>
+            <a href="https://www.coolcoalition.org" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> Cool Coalition</a>
           </div>
         `;
       }
@@ -584,11 +561,11 @@
                 The National Cooling Action Plan data shown in the map above is tracked with the help of Climate Policy Radar, a tool that indexes national climate laws, policies, NDCs and sectoral action plans worldwide.
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
-                <a href="https://app.climatepolicyradar.org/search?q=national%20cooling%20action%20plan" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#0369a1;color:#fff;font-size:0.78rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
-                  <i class="fa-solid fa-magnifying-glass" style="font-size:0.68rem;"></i> Search NCAPs
+                <a href="https://app.climatepolicyradar.org/search?q=national%20cooling%20action%20plan" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;background:#0369a1;color:#fff;font-size:0.75rem;font-weight:700;padding:0.38rem 0.9rem;border-radius:3px;text-decoration:none;">
+                  <i class="fa-solid fa-magnifying-glass" style="font-size:0.75rem;"></i> Search NCAPs
                 </a>
-                <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.3rem;color:#0369a1;font-size:0.78rem;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);padding-bottom:1px;">
-                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.62rem;"></i> More about Climate Policy Radar
+                <a href="https://www.climatepolicyradar.org/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.3rem;color:#0369a1;font-size:0.75rem;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);padding-bottom:1px;">
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> More about Climate Policy Radar
                 </a>
               </div>
             </div>
@@ -601,7 +578,7 @@
                 <p class="p-chart-subtitle">High-income countries mostly address cooling through sector-specific regulations rather than dedicated NCAPs. National plans that explicitly cover cooling under another name are shown in blue on the map.</p>
                 <div style="display:flex;flex-direction:column;gap:0;padding:0.25rem 0 0;">
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
-                    <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">United States</div>
+                    <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">United States</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
                       <a href="https://www.epa.gov/hfcs/background-hfcs-and-aim-act" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>AIM Act (2020)</strong></a>: 85% HFC phasedown by 2036, implementing Kigali commitments.<br>
                       <a href="https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>DOE Appliance Standards</strong></a>: mandatory MEPS for AC and refrigeration.<br>
@@ -609,7 +586,7 @@
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
-                    <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">European Union</div>
+                    <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">European Union</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
                       <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>F-Gas Regulation (2024)</strong></a>: HFC phasedown ahead of Kigali schedule; ban on high-GWP refrigerants.<br>
                       <a href="https://energy-efficient-products.ec.europa.eu/ecodesign-and-energy-label_en" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>Ecodesign Regulation</strong></a>: mandatory efficiency standards for cooling equipment.<br>
@@ -617,7 +594,7 @@
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;">
-                    <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">Japan</div>
+                    <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin-bottom:0.4rem;">Japan</div>
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
                       <a href="https://www.eccj.or.jp/top_runner/" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>Top Runner Program</strong></a>: among the world's most advanced MEPS; the best-performing products set the future standard.<br>
                       <strong style="color:#1e293b;">Fluorocarbon Emissions Control Act</strong>: mandatory refrigerant recovery and lifecycle management.<br>
@@ -821,26 +798,17 @@
 
 <section id="view-policy" class="view-section" class:active>
   <div class="pillar-stack">
-    <PageLanding view="policy" />
+    <PageLanding view="policy" facts={landingFacts} />
 
-    <!-- ═══ Section 1: THE LANDSCAPE ═══ -->
-    <div class="chapter-card" class:revealed style="border-top: none;">
-      <span class="ns-eyebrow">The Landscape</span>
-      <h2 class="ns-title" data-topic="Why it matters">Cooling has historically been invisible in climate policy, but that is changing.</h2>
-      <p class="ns-body">Historically, cooling was a "blind spot" in climate policy. That changed at COP28 with the launch of the <a href="https://www.coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge</a>, a voluntary commitment by national governments to cut cooling-related emissions to at least 68% below 2022 levels by 2050, through three core areas: passive cooling, energy efficiency, and a rapid refrigerant transition. More than 60 countries signed at launch; as of {GCP_AS_OF}, {gcpDisplay} countries have signed, signalling their intention to integrate cooling into the heart of national climate strategies. {GCP_CITIES} cities have also endorsed the Pledge (Cool Coalition, {GCP_AS_OF}).</p>
-      <p class="ns-body">While many countries have signed the Pledge, very few have implemented the full regulatory framework required to reach the target emissions reduction. The gap between commitment and implementation remains the central challenge of global cooling governance.</p>
-      <p class="ns-body" style="font-size:0.88rem;padding:0.7rem 0 0.7rem 1rem;border-left:3px solid #6BADA0;color:#334155;background:transparent;">
-        <i class="fa-solid fa-circle-info" style="color:#6BADA0;margin-right:0.4rem;"></i>
-        The <strong>Kigali Amendment</strong>, the legally binding framework for phasing down HFC refrigerants, is tracked in detail under <strong>Pillar 3: Refrigerant Transition</strong>. This pillar focuses on the broader policy framework: NDCs, NCAPs, and pledge commitments.
-      </p>
-    </div>
+    <!-- THE GOAL -->
 
-    <!-- ═══ POLICY INSTRUMENT EXPLAINERS ═══ -->
     <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">Policy Instruments</span>
-      <h2 class="ns-title" data-topic="Policy instruments">Understanding National Cooling Policy Instruments</h2>
-
-      <!-- ── Global Cooling Pledge: featured block ── -->
+      <h2 class="ns-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050.</h2>
+      <p class="ns-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt, and clean electricity to 0.2 Gt. The pledge target is at most 1.3 Gt, so it needs both.</p>
+      <GcpEmissionsWaterfall />
+      <details class="page-fold">
+        <summary>What the signatories commit to</summary>
+        <div>
       <div class="pledge-featured">
         <div class="pledge-featured-header">
           <div class="pledge-featured-icon"><i class="fa-solid fa-handshake-angle"></i></div>
@@ -876,62 +844,86 @@
           </a>
         </div>
       </div>
-
-      <!-- Narrative bridge: pledge target to waterfall (PO-08) -->
-      <p class="ns-body" style="margin-top:1.1rem;">What does the 68% goal mean in practice? The waterfall below puts the pledge's headline number in context. In 2022, cooling caused about 4.1 Gt CO&#8322;e, roughly a third of it direct refrigerant emissions and two thirds from the electricity that powers the equipment. Left unmanaged, growing demand more than doubles that to 9.0 Gt by 2050. Policies already on the books trim the growth to 6.1 Gt, and today's best cooling measures, efficient appliances, low-GWP refrigerants and passive design, bring emissions down to 2.4 Gt, well below today yet still short of the pledge target of at most 1.3 Gt. Only when those measures are paired with zero-carbon electricity does the sector reach 0.2 Gt, surpassing the 68% goal and approaching full decarbonisation. The pledge, in other words, is achievable, but not through cooling policy alone: it needs the power sector to decarbonise with it.</p>
-
-      <!-- DATA: GCP emissions waterfall (PO-08): the pledge's quantified ambition -->
-      <GcpEmissionsWaterfall />
-
-      <!-- ── Key policy documents ── -->
-      <p class="ns-subhead-label">Key Policy Documents</p>
-      <div class="policy-explainer-grid">
-        <div class="policy-explainer-card">
-          <div class="policy-explainer-icon"><i class="fa-solid fa-file-contract" style="color:#0369a1;"></i></div>
-          <div>
-            <strong>NDCs (Nationally Determined Contributions)</strong>
-            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s, the current submission round, are a key moment to embed concrete cooling efficiency requirements.</p>
-          </div>
         </div>
-        <div class="policy-explainer-card">
-          <div class="policy-explainer-icon"><i class="fa-solid fa-map" style="color:#0369a1;"></i></div>
-          <div>
-            <strong>NCAPs (National Cooling Action Plans)</strong>
-            <p>NCAPs are comprehensive national strategies addressing sustainable cooling across sectors, from energy efficiency standards and refrigerant management to access for vulnerable populations. They are the primary bridge between high-level pledges and on-the-ground implementation.</p>
-          </div>
+      </details>
+    </div>
+
+
+    <!-- WHERE COUNTRIES STAND -->
+
+    <div class="chapter-card" class:revealed>
+      <h2 class="ns-title" data-topic="Where countries stand">Many countries have signed. Far fewer have the policies in place.</h2>
+      <p class="ns-body">Only 54 countries have policies in all three areas: passive cooling, efficiency standards and refrigerants (Global Cooling Watch 2025). Click a country on the map, or choose it under "Country Selected" in the menu, to see its pledge and its plan.</p>
+    </div>
+
+    <div class="card-panel map-card">
+      <div class="card-header" style="border-bottom: none;">
+        <div class="card-title" style="margin:0;font-size:inherit;line-height:inherit;">
+          <i class="fa-solid fa-scale-balanced"></i>
+          National Plans & Commitments Status by Country
         </div>
-        <div class="policy-explainer-card">
-          <div class="policy-explainer-icon"><i class="fa-solid fa-clipboard-list" style="color:#0369a1;"></i></div>
-          <div>
-            <strong>KIPs (Kigali Implementation Plans)</strong>
-            <p>KIPs are national plans detailing how Article 5 countries will implement their Kigali Amendment commitments to phase down HFC refrigerants, including timelines, financing, and technology transition pathways. Tracked in detail under Pillar 3.</p>
-          </div>
-        </div>
+        <span class="viewing-pill">Viewing: <strong id="policy-viewing">Global</strong></span>
       </div>
-
-      <div class="policy-counters">
-        {#each policyStats as stat, i}
-          <div class="policy-counter-wrapper" style="transition-delay: {200 + i * 100}ms">
-            <AnimatedCounter
-              value={stat.value}
-              label={stat.label}
-              context={stat.context}
-              duration={1800 + i * 150}
-            />
-          </div>
-        {/each}
+      <!-- TABS: GCP → NCAP (Kigali is in Kigali pillar; NDC tab removed 6 Nov, see CLASP box) -->
+      <div class="policy-tabs">
+        <button class="tab-btn policy-map-tab active" data-map="gcp" type="button" aria-pressed="true">Global Cooling Pledge</button>
+        <button class="tab-btn policy-map-tab" data-map="NCAP" type="button" aria-pressed="false">NCAP</button>
+      </div>
+      <p class="chart-hint">Click a country to see its pledge status and its plan.</p>
+      <div id="ndc-map-container" class="map-surface"></div>
+      <div class="legend legend-row">
+        <span class="legend-label">Status:</span>
+        <div id="ndc-legend" class="legend-items"></div>
+      </div>
+      <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
+      <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. Most of these are in the Global North.</p>
+        <p class="ncap-legend-foot">Grey does not mean a country has no cooling policy. Many regulate cooling through energy performance standards and refrigerant rules, covered on the MEPS and Refrigerant Transition pages.</p>
       </div>
     </div>
 
-    <!-- ═══ Section 2: WHERE THINGS STAND ═══ -->
+    <div class="chapter-card" class:revealed id="policy-ncap-lookup" style="display:none;">
+      <h2 class="ns-title">Does a country have a national cooling plan?</h2>
+      <p class="ns-body ncap-lookup-help">Search any country to see its plan, status and year. The register is updated as countries publish new plans.</p>
+      <NcapLookup {ncap} {countries} />
+    </div>
+
+    <div class="country-card-inline" id="policy-country-detail" data-mode="gcp">
+      <div class="country-detail">
+        <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
+          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
+          <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
+          <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="policy-pledge-chart">
+      {#if pledgeCountry}
+        <CountryPledgeChart {...pledgeCountry} />
+      {/if}
+    </div>
+
+    <div class="charts-section" style="padding-top: 1.25rem;">
+      <div id="policy-charts-container"></div>
+    </div>
+
     <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">Where Things Stand</span>
-      <h2 class="ns-title" data-topic="Where things stand">Cooling Policy: From Pledges to Implementation</h2>
-      <p class="ns-body">As of {GCP_AS_OF}, {gcpDisplay} countries have signed the Global Cooling Pledge, committing to cut cooling-related emissions to at least 68% below 2022 levels by 2050. Separately, the Global Cooling Watch 2025 finds that 134 countries reference cooling in their national climate or energy plans (NDCs, national adaptation plans, long-term strategies or energy plans), a broad signal of awareness that extends well beyond the Pledge signatories. Of the 72 signatories assessed in the <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">November 2025 Progress Report</a>, 50 have published NDCs that reflect cooling, showing that political endorsement does not automatically translate into binding climate commitments. Only 54 countries have policies in all three areas: passive cooling, high-efficiency standards (MEPS) and refrigerant transition (Global Cooling Watch 2025).</p>
-      <p class="ns-body">By October 2026, {ndc30Submitted} countries had submitted NDC 3.0s; {ndc30Ac.mentioned} of them ({ndc30Ac.pct}%) mention air conditioners, up from {prevNdcAc.pct}% of previous NDCs, but few set concrete efficiency requirements. For country-by-country detail on cooling and appliances in NDCs, see CLASP's <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Net Zero Appliances NDC Toolkit</a>.</p>
-      <!-- CLASP_NDC_BOX -->
-      <p class="ns-body">As of December 2026, {ncapAdopted} countries have adopted a National Cooling Action Plan (NCAP) and {ncapDeveloping} more are developing one. NCAPs are dedicated roadmaps that bridge high-level pledges and ground-level enforcement. Regional harmonisation efforts, such as ASEAN and ECOWAS efficiency standards, are also accelerating the transition beyond individual national efforts.</p>
-      <p class="ns-body">Targeted climate finance from the Montreal Protocol's Multilateral Fund and the Green Climate Fund is helping close the gap between planning and implementation across developing economies.</p>
+      <details class="page-fold">
+        <summary>All national cooling plans in one table</summary>
+        <div>
+      <p class="ns-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
+      <NcapTable {ncap} />
+        </div>
+      </details>
+    </div>
+
+
+    <!-- FROM PLEDGE TO ACTION -->
+
+    <div class="chapter-card" class:revealed>
+      <h2 class="ns-title" data-topic="From pledge to action">National plans turn promises into rules.</h2>
       <div class="policy-layers">
         <div class="policy-layer">
           <div class="policy-layer-badge commitment">Commitment</div>
@@ -957,84 +949,7 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- DATA: Policy Maps & Charts -->
-    <div class="card-panel map-card">
-      <div class="card-header" style="border-bottom: none;">
-        <h2 class="card-title" data-topic="Plans map" style="margin:0;font-size:inherit;line-height:inherit;">
-          <i class="fa-solid fa-scale-balanced"></i>
-          National Plans & Commitments Status by Country
-        </h2>
-        <span class="viewing-pill">Viewing: <strong id="policy-viewing">Global</strong></span>
-      </div>
-      <!-- TABS: GCP → NCAP (Kigali is in Kigali pillar; NDC tab removed 6 Nov, see CLASP box) -->
-      <div class="policy-tabs">
-        <button class="tab-btn policy-map-tab active" data-map="gcp" type="button" aria-pressed="true">Global Cooling Pledge</button>
-        <button class="tab-btn policy-map-tab" data-map="NCAP" type="button" aria-pressed="false">NCAP</button>
-      </div>
-      <div class="filters-help" style="font-size: 0.8rem; color: #0369a1; margin: 0.75rem 0; padding: 0.5rem 0 0.5rem 0.75rem; background: transparent; border-left: 3px solid #0369a1;">
-        <i class="fa-solid fa-sliders" style="margin-right: 0.5rem;"></i>
-        <strong>Switch tabs</strong> to explore different policy frameworks: Global Cooling Pledge signatories or National Cooling Action Plans.
-      </div>
-      <p class="chart-hint">Hover over a country to see its pledge status and NCAP progress. Click a country to explore details.</p>
-      <div id="ndc-map-container" class="map-surface"></div>
-      <div class="legend legend-row">
-        <span class="legend-label">Status:</span>
-        <div id="ndc-legend" class="legend-items"></div>
-      </div>
-      <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
-      <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
-        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
-        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. Most of these are in the Global North.</p>
-        <p class="ncap-legend-foot">Grey does not mean a country has no cooling policy. Many regulate cooling through energy performance standards and refrigerant rules, covered on the MEPS and Refrigerant Transition pages.</p>
-      </div>
-    </div>
-
-    <!-- ═══ NCAP LOOKUP (PO-28): directly under the map, like the MEPS lookup. Follows map clicks via ?country= ═══ -->
-    <div class="chapter-card" class:revealed id="policy-ncap-lookup" style="display:none;">
-      <span class="ns-eyebrow">Find a Plan</span>
-      <h2 class="ns-title" data-topic="NCAP lookup">Does a country have a national cooling plan?</h2>
-      <p class="ns-body ncap-lookup-help">Search any country to see whether it has a National Cooling Action Plan (NCAP) or an equivalent plan under another name, its status, year and a link to the plan. The colours match the NCAP map. Where no link is held yet, the Climate Policy Radar search finds the source.</p>
-      <p class="ns-body" style="font-size:0.82rem;color:#0369a1;font-weight:600;margin-top:-0.35rem;margin-bottom:0.85rem;">Living register: updated as countries publish National Cooling Action Plans or submit updates under the Global Cooling Pledge.</p>
-      <NcapLookup {ncap} {countries} />
-    </div>
-
-    <div class="country-card-inline" id="policy-country-detail" data-mode="gcp">
-      <div class="country-detail">
-        <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
-          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
-          <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
-          <p style="font-size: 0.85rem;">Click on any country in the map above to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="policy-pledge-chart">
-      {#if pledgeCountry}
-        <CountryPledgeChart {...pledgeCountry} />
-      {/if}
-    </div>
-
-    <div class="charts-section" style="padding-top: 1.25rem;">
-      <div id="policy-charts-container"></div>
-    </div>
-
-    <!-- ═══ ALL NCAPs (table). The country lookup now sits directly under the map ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">Every Plan</span>
-      <h3 class="ncap-table-title" data-topic="All plans">All national cooling plans</h3>
-      <p class="ns-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
-      <NcapTable {ncap} />
-    </div>
-
-    <!-- ═══ Section 3: THE WAY FORWARD ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">The Way Forward</span>
-      <h2 class="ns-title" data-topic="Way forward">Turning Signals into Action</h2>
-      <p class="ns-body">Effective cooling policy has transitioned from a secondary concern to a pillar of essential health and climate infrastructure, defined by three critical hallmarks: integrated governance that aligns Montreal Protocol refrigerant phase-downs with Paris Agreement NDCs, enforceable standards that mandate "passive-first" design and high-efficiency inverter technology, and a commitment to radical equity that prioritises affordable, nature-based cooling for the more than 1 billion people most vulnerable to extreme heat.</p>
-      <p class="ns-body">Moving beyond voluntary pledges, the gold standard in 2026 is an enforceable National Cooling Action Plan (NCAP) that bridges the implementation gap by unifying building codes, energy standards, and refrigerant management into a single, funded roadmap. This dashboard tracks that structural integrity, mapping the journey from high-level political signals to the rigorous, multi-pillar regulations required to ensure global cooling is both sustainable and fast enough to matter.</p>
-
+      <p class="ns-body">By October 2026, {ndc30Submitted} countries had submitted new climate plans (NDC 3.0). Of the {ndc30Ac.total} checked for air conditioners, {ndc30Ac.mentioned} ({ndc30Ac.pct}%) mention them, up from {prevNdcAc.pct}% of previous plans, but few set concrete efficiency requirements. For country-by-country detail on cooling and appliances in NDCs, see CLASP's <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Net Zero Appliances NDC Toolkit</a>.</p>
       <div class="policy-pledge-badge">
         <div class="pledge-icon"><i class="fa-solid fa-handshake-angle"></i></div>
         <div class="pledge-content">
@@ -1048,13 +963,32 @@
         </div>
         <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" class="pledge-link">Progress Report</a>
       </div>
-
-      <div class="policy-cooling-watch-link">
-        <i class="fa-solid fa-arrow-up-right-from-square" style="color: #0369a1; margin-right: 0.4rem;"></i>
-        For the latest analysis of cooling policy commitments and implementation, see the Cool Coalition's
-        <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer"><strong>Global Cooling Watch 2025</strong></a> ↗
+      <details class="page-fold">
+        <summary>NDCs, cooling plans and Kigali plans explained</summary>
+        <div>
+      <div class="policy-explainer-grid">
+        <div class="policy-explainer-card">
+          <div class="policy-explainer-icon"><i class="fa-solid fa-file-contract" style="color:#0369a1;"></i></div>
+          <div>
+            <strong>NDCs (Nationally Determined Contributions)</strong>
+            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s, the current submission round, are a key moment to embed concrete cooling efficiency requirements.</p>
+          </div>
+        </div>
+        <div class="policy-explainer-card">
+          <div class="policy-explainer-icon"><i class="fa-solid fa-map" style="color:#0369a1;"></i></div>
+          <div>
+            <strong>NCAPs (National Cooling Action Plans)</strong>
+            <p>NCAPs are comprehensive national strategies addressing sustainable cooling across sectors, from energy efficiency standards and refrigerant management to access for vulnerable populations. They are the primary bridge between high-level pledges and on-the-ground implementation.</p>
+          </div>
+        </div>
+        <div class="policy-explainer-card">
+          <div class="policy-explainer-icon"><i class="fa-solid fa-clipboard-list" style="color:#0369a1;"></i></div>
+          <div>
+            <strong>KIPs (Kigali Implementation Plans)</strong>
+            <p>KIPs are national plans detailing how Article 5 countries will implement their Kigali Amendment commitments to phase down HFC refrigerants, including timelines, financing, and technology transition pathways. Tracked in detail under Pillar 3.</p>
+          </div>
+        </div>
       </div>
-
       <div class="policy-registry-note">
         <i class="fa-solid fa-circle-info" style="color: #0369a1; margin-right: 0.4rem;"></i>
         To view a country's full NDC, visit the
@@ -1064,32 +998,11 @@
         and can also be found on the
         <a href="https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard" target="_blank" rel="noopener noreferrer"><strong>Cool Coalition GCP Progress Dashboard</strong></a>.
       </div>
-      <p class="ns-body" style="margin-top:1rem;">Ultimately, the effectiveness of the cooling transition depends on policy coherence: ensuring that NDCs, NCAPs, Kigali Amendment compliance, and the wider Global Cooling Pledge commitments function as a unified system rather than parallel tracks. For full signatory progress against all 14 Global Cooling Pledge commitments, refer to the <a href="https://coolcoalition.org/knowledge-hub/gcp-progress-dashboard" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Global Cooling Pledge Progress Dashboard</a>.</p>
-    </div>
-
-    <!-- ═══ KEY STATS BAR ═══ -->
-    <div class="chapter-card ns-stat-bar" class:revealed>
-      <div class="ns-stat-item">
-        <span class="ns-stat-num">{gcpDisplay}</span>
-        <span class="ns-stat-label">countries signed the Global Cooling Pledge ({GCP_AS_OF})</span>
-      </div>
-      <div class="ns-stat-divider"></div>
-      <div class="ns-stat-item">
-        <span class="ns-stat-num">134</span>
-        <span class="ns-stat-label">countries reference cooling in national climate or energy plans (GCW 2025)</span>
-      </div>
-      <div class="ns-stat-divider"></div>
-      <div class="ns-stat-item">
-        <span class="ns-stat-num">54</span>
-        <span class="ns-stat-label">countries have policies in all three areas: passive cooling, MEPS and refrigerant transition (GCW 2025)</span>
-      </div>
-    </div>
-
-    <!-- ═══ RESOURCES ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="ns-eyebrow">Go Deeper</span>
-      <h2 class="ns-title" data-topic="Resources">Resources on Cooling Policy</h2>
-
+        </div>
+      </details>
+      <details class="page-fold">
+        <summary>Further reading</summary>
+        <div>
       <div class="ns-resource-grid">
         <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>UNEP Global Cooling Watch 2025</strong>
@@ -1112,7 +1025,7 @@
           <p>Framework for governments to move from pledges to implementation, adapted for High-Ambient-Temperature regions.</p>
         </a>
         <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" class="ns-resource-card">
-          <strong>Global Cooling Pledge Progress Report 2025 <span style="font-size:0.72rem;font-weight:500;color:#64748b;">(November 2025)</span></strong>
+          <strong>Global Cooling Pledge Progress Report 2025 <span style="font-size:0.75rem;font-weight:500;color:#64748b;">(November 2025)</span></strong>
           <p>Accountability document providing an overview of how signatory countries are translating promises into policy.</p>
         </a>
         <a href="https://www.undp.org/publications/summary-national-cooling-action-plans" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
@@ -1160,21 +1073,8 @@
           <p>International Institute of Refrigeration news item on the Viet Nam plan.</p>
         </a>
       </div>
-
-      <div class="policy-partner-bar">
-        <div class="policy-partner-header">
-          <i class="fa-solid fa-database"></i>
-          <span class="policy-partner-title">Data Sources</span>
         </div>
-        <div class="policy-partner-logos">
-          {#each policyPartners as partner (partner.id)}
-            <a href={partner.coolingUrl} target="_blank" rel="noopener noreferrer" class="policy-partner-logo" title={partner.fullName}>
-              <img src={partner.logoPath} alt={partner.name} />
-            </a>
-          {/each}
-        </div>
-      </div>
-
+      </details>
       <div class="policy-source-footer">
         Sources:
         <a href="https://coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer">Cool Coalition</a>
@@ -1188,7 +1088,6 @@
         <a href="/methodology">Methodology</a>
       </div>
     </div>
-
   </div>
 </section>
 
@@ -1197,21 +1096,6 @@
   :global(#view-policy .chapter-card) {
     padding-top: 16px;
     padding-bottom: 16px;
-  }
-
-  /* ===========================
-     NARRATIVE SYSTEM (design system tokens)
-     =========================== */
-
-  /* Eyebrow label */
-  .ns-eyebrow {
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #0369a1;
-    display: inline-block;
-    margin-bottom: 16px;
   }
 
   /* Section title h2 */
@@ -1235,7 +1119,6 @@
   }
 
   /* PO-28: short help lines above the NCAP lookup */
-  .ncap-table-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 2rem 0 0.35rem; }
   .ncap-lookup-help {
     font-size: 0.9rem;
     color: #334155;
@@ -1264,49 +1147,6 @@
     vertical-align: -1px;
   }
   .ncap-legend-foot { color: #64748b; }
-
-  /* Stat bar */
-  .ns-stat-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    padding: 40px 64px !important;
-    flex-wrap: wrap;
-  }
-
-  .ns-stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    flex: 1;
-    min-width: 160px;
-    padding: 0 24px;
-  }
-
-  .ns-stat-num {
-    font-size: 2.6rem;
-    font-weight: 900;
-    color: #0369a1;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-
-  .ns-stat-label {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #475569;
-    line-height: 1.4;
-  }
-
-  .ns-stat-divider {
-    width: 1px;
-    height: 56px;
-    background: rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
-  }
 
   /* Resource grid */
   .ns-resource-grid {
@@ -1499,54 +1339,6 @@
     border-color: #0369a1;
   }
 
-  .ns-subhead-label {
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #64748b;
-    margin: 0 0 0.5rem;
-  }
-
-  /* ===========================
-     COUNTERS
-     =========================== */
-  .policy-counters {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-    margin: 0 0 1rem;
-  }
-
-  .policy-counter-wrapper {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-
-  .revealed .policy-counter-wrapper { opacity: 1; transform: translateY(0); }
-
-  .policy-counters :global(.counter-card) {
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    min-height: unset;
-    padding: 1rem 0;
-  }
-
-  .policy-counters :global(.counter-card:hover) {
-    background: transparent;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .policy-counters :global(.counter-display) { font-size: 1.8rem; color: #0369a1; }
-  .policy-counters :global(.counter-label) { font-size: 0.72rem; color: #0369a1; }
-  .policy-counters :global(.counter-tooltip) { background: #0f172a !important; color: #ffffff !important; z-index: 99999; box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,0,0,0.3); opacity: 1 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-
   /* ===========================
      PLEDGE BADGE
      =========================== */
@@ -1587,25 +1379,6 @@
   /* ===========================
      COOLING WATCH / REGISTRY LINKS
      =========================== */
-  .policy-cooling-watch-link {
-    font-size: 0.88rem;
-    color: #475569;
-    line-height: 1.65;
-    margin: 0.75rem 0 0.5rem;
-    padding: 0.7rem 0 0.7rem 1rem;
-    background: transparent;
-    border-radius: 0;
-    border-left: 3px solid #0369a1;
-  }
-
-  .policy-cooling-watch-link a {
-    color: #0369a1;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(3, 105, 161, 0.3);
-    transition: color 0.2s;
-  }
-
-  .policy-cooling-watch-link a:hover { color: #0c4a6e; }
 
   .policy-registry-note {
     font-size: 0.85rem;
@@ -1628,44 +1401,12 @@
   .policy-registry-note a:hover { color: #0c4a6e; }
 
   /* ===========================
-     PARTNER BAR
-     =========================== */
-  .policy-partner-bar {
-    padding: 1rem 0 0.75rem;
-    margin: 1rem 0 0.75rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.9s, transform 0.6s ease 0.9s;
-  }
-
-  .revealed .policy-partner-bar { opacity: 1; transform: translateY(0); }
-
-  .policy-partner-header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
-  .policy-partner-header > i { color: #0369a1; font-size: 0.8rem; }
-  .policy-partner-title { font-size: 0.78rem; font-weight: 700; color: #334155; }
-
-  .policy-partner-logos { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-
-  .policy-partner-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.55;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .policy-partner-logo:hover { opacity: 1; transform: translateY(-2px); }
-  .policy-partner-logo img { max-width: 80px; max-height: 32px; object-fit: contain; }
-
-  /* ===========================
      SOURCE FOOTER
      =========================== */
   .policy-source-footer {
     text-align: center;
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     padding-top: 0.5rem;
     border-top: 1px solid rgba(0, 0, 0, 0.06);
     opacity: 0;
@@ -1688,26 +1429,16 @@
      CHART ELEMENTS
      =========================== */
   .chart-hint {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #6b7280;
     margin: 0 0 8px 0;
     font-style: italic;
   }
 
-  .policy-charts-flat {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 1.5rem;
-    padding: 1.25rem 0;
-    background: transparent;
-  }
-
-  .policy-chart-item { padding: 0; }
-
   /* Chart card design tokens (consistent with other pillars)
      These use :global because the elements are injected via innerHTML */
   :global(.p-chart-eyebrow) {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1725,7 +1456,7 @@
   }
 
   :global(.p-chart-subtitle) {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #334155;
     font-weight: 600;
     margin: 0 0 0.6rem;
@@ -1733,12 +1464,6 @@
   }
 
   /* Legacy h3 fallback */
-  .policy-chart-item h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
-  }
 
 
   :global(.ncap-countries-grid) {
@@ -1768,20 +1493,6 @@
   }
 
   /* ===========================
-     COUNTRY DETAIL STATUS BOXES
-     =========================== */
-  .policy-status-box {
-    text-align: center;
-    padding: 0.75rem;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  /* ===========================
      WIDTH ALIGNMENT (64px margin system)
      =========================== */
   .card-panel {
@@ -1803,7 +1514,6 @@
      RESPONSIVE
      =========================== */
   @media (max-width: 1024px) {
-    .policy-counters { grid-template-columns: repeat(2, 1fr); }
     .policy-explainer-grid { grid-template-columns: 1fr; }
     .ns-resource-grid { grid-template-columns: 1fr; }
   }
@@ -1812,21 +1522,10 @@
     .card-panel { padding-left: 24px; padding-right: 24px; }
     .country-card-inline { padding-left: 24px; padding-right: 24px; }
     .charts-section { padding-left: 24px; padding-right: 24px; }
-    .policy-counters { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
-    .policy-counters :global(.counter-display) { font-size: 1.4rem; }
-    .policy-partner-logos { gap: 1rem; }
-    .policy-partner-logo img { max-width: 60px; max-height: 26px; }
     .policy-pledge-badge { flex-direction: column; text-align: center; gap: 0.5rem; }
-    .ns-stat-bar { padding: 28px 24px !important; }
-    .ns-stat-num { font-size: 2rem; }
-    .ns-stat-divider { width: 100%; height: 1px; margin: 12px 0; }
   }
 
   @media (max-width: 600px) {
-    .policy-counters { grid-template-columns: 1fr 1fr; }
-    .policy-counters :global(.counter-card) { min-height: 85px; padding: 0.75rem 0.5rem; }
-    .policy-counters :global(.counter-display) { font-size: 1.2rem; }
-    .policy-counters :global(.counter-label) { font-size: 0.65rem; }
     .ns-title { font-size: 1.6rem; }
     .ns-resource-grid { grid-template-columns: 1fr; }
     .ns-resource-card { padding: 20px; }

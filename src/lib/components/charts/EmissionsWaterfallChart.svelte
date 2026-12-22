@@ -147,8 +147,8 @@
   }
 
   .chart-label a {
-    font-size: 0.6rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     text-decoration: none;
     margin-left: 0.2rem;
   }

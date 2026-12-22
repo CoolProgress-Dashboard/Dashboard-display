@@ -132,7 +132,7 @@
   .choice-start { display: flex; align-items: baseline; gap: 6px; }
   .choice-end small { display: block; font-size: 0.8rem; color: #334155; line-height: 1.35; margin-top: 2px; }
 
-  .choice-no { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.7rem; font-weight: 800; font-style: normal; text-shadow: none; }
+  .choice-no { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 800; font-style: normal; text-shadow: none; }
   .choice-no-area { position: absolute; left: 52%; transform: translate(-50%, -50%); }
   .choice-start .choice-no { align-self: center; }
   .choice-figs { list-style: none; margin: 16px 0 14px; padding: 16px 0 0; border-top: 1px solid rgba(0, 0, 0, 0.14); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }

@@ -304,6 +304,7 @@ export const getPartnersByCategory = (category: Partner['category']): Partner[] 
 export const globalCoolingPledge = {
   name: 'Global Cooling Pledge',
   launchedAt: 'COP28 Dubai, December 2023',
+  signatoryCountriesAtLaunch: 63, // 5 Dec 2023, eia-international.org/news/global-cooling-pledge-is-launched-at-cop28-with-63-countries-committing-to-cut-emissions
   signatoryCountries: 76, // coolcoalition.org, 26 Oct 2026 (291 cities)
   nonStateActors: 60,
   targetEmissionReduction: 'at least 68% below 2022 levels by 2050',

@@ -450,12 +450,12 @@
     text-decoration: none;
   }
   .nl-open:hover, .nl-open:focus-visible { background: #075985; }
-  .nl-open i { font-size: 0.7rem; }
+  .nl-open i { font-size: 0.75rem; }
   .nl-doc-note { font-size: 0.85rem; color: #64748b; margin: 0.5rem 0 0; }
   .nl-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #64748b; margin: 0.6rem 0 0; }
   .nl-meta a { color: #0369a1; font-weight: 600; text-decoration: none; }
   .nl-link { display: inline-block; color: #0369a1; font-weight: 600; font-size: 0.88rem; text-decoration: none; margin-top: 0.6rem; }
-  .nl-link i { font-size: 0.6rem; }
+  .nl-link i { font-size: 0.75rem; }
   .nl-sub { font-size: 0.75rem; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.14em; margin: 1.1rem 0 0.45rem; }
   .nl-dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.12); flex-shrink: 0; }
   .nl-browse { border-top: 1px solid rgba(0, 0, 0, 0.06); margin-top: 1rem; }

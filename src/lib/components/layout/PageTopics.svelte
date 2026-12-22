@@ -46,7 +46,13 @@
   function followHash() {
     if (!pendingHash) return;
     const t = topics.find(x => slug(x.label) === pendingHash);
-    if (t) { pendingHash = ''; setTimeout(() => goTo(t), 60); }
+    if (!t) return;
+    pendingHash = '';
+    // Charts above the section load later and push it down: correct the position, unless the reader has taken over.
+    // ponytail: fixed times, use a ResizeObserver if charts ever need longer than 4 s
+    const timers = [60, 1500, 4000].map(ms => setTimeout(() => goTo(t), ms));
+    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+      window.addEventListener(e, () => timers.forEach(clearTimeout), { once: true, passive: true });
   }
 
   function updateActive() {
@@ -180,5 +186,12 @@
   @media (max-width: 768px) {
     .page-topics { padding: 0.5rem 0.75rem; }
     .pt-label { display: none; }
+  }
+  /* Phone: one row that scrolls sideways instead of several sticky rows */
+  @media (max-width: 768px) {
+    .pt-label { display: none; }
+    ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    button { white-space: nowrap; }
+    .page-topics { padding: 0.55rem 1rem; }
   }
 </style>

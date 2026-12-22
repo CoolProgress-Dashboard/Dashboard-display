@@ -3,8 +3,6 @@
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
-  import { partners, globalCoolingPledge } from '$lib/data/partner-data';
   import { ACCESS_ALL_YEARS } from '$lib/components/shared/config';
   import type { AccessRecord, AccessForecastRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
   import { NO_DATA } from '$lib/components/shared/colors';
@@ -45,49 +43,7 @@
   // -------------------------------------------------------
   // Static config / story content
   // -------------------------------------------------------
-  const accessStats = [
-    {
-      value: '1B+',
-      label: 'people at high risk from lack of cooling (2024, 77 countries)',
-      context: 'Just over 1 billion people (1.005 billion in 2024) are at high risk of a lack of access to crucial cooling solutions across 77 countries analysed. Source: SEforALL Chilling Prospects 2025.'
-    },
-    {
-      value: '2.83B',
-      label: 'people at medium risk (2024), the "double burden"',
-      context: 'The medium-risk group faces a double burden: unaffordable quality cooling leaves them exposed to heat, while cheaper inefficient options risk locking in a high-emissions trajectory. Source: SEforALL Chilling Prospects 2025.'
-    },
-    {
-      value: '1.05B',
-      label: 'people forecast at high risk by 2030',
-      context: 'Under a business-as-usual scenario, approximately 1.05 billion people will remain at high risk by 2030, around 50 million more than in 2024, as population growth outpaces access gains. Source: SEforALL Chilling Prospects 2025.'
-    },
-    {
-      value: '512M',
-      label: 'women among those at highest risk',
-      context: 'Women make up 512 million of the 1.0 billion people at high risk in 2024 (men 492 million). Women face compounded vulnerability through higher care burdens, poorly built homes, and intersecting inequalities in services and employment. Source: SEforALL Chilling Prospects 2025.'
-    }
-  ];
 
-  const chartHighlights = [
-    {
-      icon: 'fa-earth-americas',
-      title: 'Cooling Access Map',
-      description: 'Explore which countries have the largest share of their population at high risk',
-      color: '#C25B33'
-    },
-    {
-      icon: 'fa-chart-area',
-      title: '2022\u20132030 Timeline',
-      description: 'Population by risk level, 2022\u20132030: SEforALL data to 2024, HEAT projection after',
-      color: '#D4A843'
-    },
-    {
-      icon: 'fa-map-location-dot',
-      title: 'Country Deep-Dive',
-      description: 'Click any country for its breakdown by risk level and gender',
-      color: '#2D7D5A'
-    }
-  ];
 
   // Heat and health in Asia: every figure below was read in the linked government or publisher source
   const asiaHeatEvidence = [
@@ -144,10 +100,6 @@
     }
   ];
 
-  const accessPartnerIds = ['ccc', 'se4all', 'cool-coalition', 'heat'];
-  const accessPartners = accessPartnerIds
-    .map(id => partners.find(p => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => p != null);
 
   // -------------------------------------------------------
   // Reveal animation state
@@ -672,7 +624,7 @@
           areaStyle: { opacity: 0.55, color: SEFORALL_RISK_COLORS[lvl] },
           endLabel: {
             show: true, distance: 10, offset: [0, 12], lineHeight: 18,
-            formatter: () => `{v|${(seriesData[lvl][years.length - 1] / 1000).toFixed(1)} bn}\n{t|${lvl} risk}`,
+            formatter: () => `{v|${Math.round(seriesData[lvl][years.length - 1]).toLocaleString('en-US')} M}\n{t|${lvl} risk}`,
             rich: { v: { fontSize: 17, fontWeight: 800, color: '#0f172a' }, t: { fontSize: 13, fontWeight: 600, color: '#334155' } }
           },
           labelLayout: { moveOverlap: 'shiftY' },
@@ -1010,7 +962,7 @@
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
           <h4 style="color: #8B5E3C; margin-bottom: 0.5rem;">Select a Country</h4>
-          <p style="font-size: 0.85rem;">Click on any country in the map above to view cooling access gap details and population breakdown.</p>
+          <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
       `;
     }
@@ -1131,26 +1083,10 @@
   <div class="pillar-stack">
     <PageLanding view="access" />
 
-    <!-- ═══ Ch01 THE CHALLENGE ═══ -->
+    <!-- WHY IT MATTERS -->
+
     <div class="access-narrative-section" class:revealed>
-      <span class="access-eyebrow">The Challenge</span>
-      <h2 data-topic="Why it matters" class="access-section-title">Access to cooling is not a luxury, it is a human right.</h2>
-      <p class="access-body-text">As temperatures rise and the effects of extreme and prolonged heat stress become apparent, access to cooling becomes essential to address three interconnected needs: <strong>agriculture, food security and nutrition</strong>; <strong>health services</strong>; and <strong>human safety and comfort</strong>. Just over 1 billion people are at high risk of a lack of access to crucial cooling solutions across 77 countries analyzed by <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL Chilling Prospects</a>.</p>
-
-      <div class="access-counters">
-        {#each accessStats as stat, i}
-          <div class="access-counter-wrapper" style="transition-delay: {200 + i * 100}ms">
-            <AnimatedCounter
-              value={stat.value}
-              label={stat.label}
-              context={stat.context}
-              duration={1800 + i * 150}
-            />
-          </div>
-        {/each}
-      </div>
-
-      <!-- 4-card impact grid -->
+      <h2 data-topic="Why it matters" class="access-section-title">Cooling protects lives, work and food.</h2>
       <div class="access-impact-grid">
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-heart-crack"></i></div>
@@ -1170,31 +1106,19 @@
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-person-dress"></i></div>
           <h4 class="access-impact-title">Gender &amp; Vulnerability</h4>
-          <p class="access-impact-body">Women are more vulnerable to heat than men due to intersecting disparities: higher care burdens in crowded and poorly built homes; limited access to safe water and sanitation; and a higher likelihood of working in low-paid, strenuous and exploitative jobs. Of those at high risk, 512 million are women.</p>
+          <p class="access-impact-body">Women are more vulnerable to heat than men due to intersecting disparities: higher care burdens in crowded and poorly built homes; limited access to safe water and sanitation; and a higher likelihood of working in low-paid, strenuous and exploitative jobs.</p>
         </div>
       </div>
-    </div>
-
-    <!-- DATA: Why Humidity Matters -->
-    <!-- Humidity & Wet-Bulb Callout -->
-    <aside class="access-humidity-card">
-      <div class="access-humidity-header">
-        <div class="access-humidity-icon"><i class="fa-solid fa-droplet"></i></div>
+      <details class="page-fold">
+        <summary>Why humidity makes heat more dangerous</summary>
         <div>
-          <h3 class="access-humidity-title">Why Humidity Makes Heat More Dangerous</h3>
-          <p class="access-humidity-sub">Heat alone does not tell the full story. The combination of high heat and high humidity is what kills.</p>
-        </div>
-      </div>
       <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate and the body loses its ability to regulate temperature. At a wet-bulb temperature of around 35°C (a combination of roughly 46°C air temperature at 50% humidity, or lower temperatures at higher humidity), the human body cannot survive outdoors for more than a few hours, even in shade. This threshold is being crossed more frequently in South Asia, the Persian Gulf, and parts of sub-Saharan Africa.</p>
       <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated: areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
-    </aside>
-
-    <!-- DATA: Heat and health in Asia (government and publisher evidence) -->
-    <div class="access-narrative-section" class:revealed>
-      <span class="access-eyebrow">Evidence from Asia</span>
-      <h2 data-topic="Heat and health in Asia" class="access-section-title">Heat and health in Asia</h2>
-      <p class="access-body-text">Governments across Asia now publish heat health data and heat plans. These are the figures they report.</p>
-
+        </div>
+      </details>
+      <details class="page-fold">
+        <summary>Heat and health in Asia: what governments report</summary>
+        <div>
       <div class="access-asia-grid">
         {#each asiaHeatEvidence as item (item.country)}
           <div class="access-asia-card">
@@ -1207,14 +1131,15 @@
           </div>
         {/each}
       </div>
+        </div>
+      </details>
     </div>
 
-    <!-- ═══ Ch02 WHO IS MOST AFFECTED ═══ -->
-    <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
-      <span class="access-eyebrow">Who Is Most Affected</span>
-      <h2 data-topic="Groups at risk" class="access-section-title">Three groups face distinct but interconnected cooling risks.</h2>
-      <p class="access-body-text">The Chilling Prospects framework identifies populations by their level of risk and the nature of the cooling challenge they face. Understanding each group is essential, because the solutions are different.</p>
 
+    <!-- WHO IS AT RISK -->
+
+    <div class="access-narrative-section" class:revealed>
+      <h2 data-topic="Who is at risk" class="access-section-title">Three groups face different risks.</h2>
       <div class="access-risk-groups">
         <div class="access-risk-group access-risk-high">
           <div class="access-risk-group-header">
@@ -1238,55 +1163,26 @@
           <p>Middle-income households who can access efficient cooling solutions today. As heat extremes increase globally, this group must be supported by policy and technology to make sustainable choices, or they will drive significant emissions growth.</p>
         </div>
       </div>
-
-      <aside class="access-trajectory-callout">
-        <i class="fa-solid fa-arrow-trend-up" style="color:#C5443A; font-size:1.1rem; flex-shrink:0;"></i>
-        <p><strong>The trajectory is heading in the wrong direction.</strong> Under a business-as-usual scenario, 1.05 billion people will remain at high risk by 2030, approximately 50 million more than in 2024. Population growth is outpacing progress on energy access and affordability, particularly in urban areas, where the number of urban poor at high risk keeps rising.</p>
-      </aside>
-
-      <div class="access-highlights-grid">
-        {#each chartHighlights as highlight}
-          <div class="access-highlight-card">
-            <div class="access-highlight-icon" style="color: {highlight.color}">
-              <i class="fa-solid {highlight.icon}"></i>
-            </div>
-            <div class="access-highlight-text">
-              <strong>{highlight.title}</strong>
-              <span>{highlight.description}</span>
-            </div>
-          </div>
-        {/each}
-      </div>
-
-      <div class="access-cool-coalition">
-        <i class="fa-solid fa-people-group" style="color: #0369a1; margin-right: 0.5rem;"></i>
-        <span>
-          <strong>UNEP Cool Coalition</strong> unites 100+ governments, cities, and businesses for clean, efficient, accessible cooling.
-          <a href="https://coolcoalition.org/" target="_blank" rel="noopener noreferrer">Learn more</a>
-        </span>
-      </div>
     </div>
 
-    <!-- Map Card with Filters Inside -->
     <div class="card-panel map-card">
       <div class="card-header" style="border-bottom: none;">
         <div class="card-title">
           <i class="fa-solid fa-earth-americas"></i>
           Cooling Access Risk by Country
-          <span style="font-size:0.72rem;font-weight:500;color:#64748b;margin-left:0.5rem;letter-spacing:0;">Data: 2024</span>
+          <span style="font-size:0.75rem;font-weight:500;color:#64748b;margin-left:0.5rem;letter-spacing:0;">Data: 2024</span>
         </div>
         <span class="viewing-pill">Viewing: <strong id="access-viewing">Global</strong></span>
       </div>
       <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem; padding: 0 0.5rem;">
-        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country for details.
+        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country, or choose it under "Country Selected" in the menu, for details.
       </div>
-      <p class="chart-hint">Hover over a country to see its high-risk population and share. Click a country for its breakdown by risk level and gender over time.</p>
       <div id="access-map-container" class="map-surface"></div>
       <div class="legend legend-row">
         <span class="legend-label">Map: % of population at high risk (2024):</span>
         <div id="access-legend" class="legend-items"></div>
       </div>
-      <div class="access-progress-caption" style="font-size:0.72rem;color:#64748b;font-weight:600;margin:0.25rem 0;">Countries by high-risk share (same bands as the map)</div>
+      <div class="access-progress-caption" style="font-size:0.75rem;color:#64748b;font-weight:600;margin:0.25rem 0;">Countries by high-risk share (same bands as the map)</div>
       <div class="progress-bar access-progress" id="access-progress-bar" role="img" aria-label="Countries by share of population at high risk">
         <span class="progress-segment access-low" id="access-progress-low"></span>
         <span class="progress-segment access-medium" id="access-progress-medium"></span>
@@ -1301,8 +1197,8 @@
             <i class="fa-solid fa-chart-area" style="color: #D4A843;"></i>
             Population by Cooling Risk Level: 2022&ndash;2030
           </h3>
-          <p style="font-size: 0.72rem; color: #334155; font-weight: 600; margin: 0.2rem 0 0;">
-            2022&ndash;2024: SEforALL Chilling Prospects 2025 &middot; 2025&ndash;2030: HEAT projection based on SEforALL data (not SEforALL's official forecast)
+          <p style="font-size: 0.75rem; color: #334155; font-weight: 600; margin: 0.2rem 0 0;">
+            2022&ndash;2024: SEforALL Chilling Prospects 2025 &middot; 2025&ndash;2030: HEAT projection based on SEforALL data. It reaches 1,015 million people at high risk in 2030; SEforALL itself expects 1,050 million.
           </p>
         </div>
         <div class="chart-card-body">
@@ -1314,7 +1210,7 @@
       <!-- Risk Level filter, below the timeline chart -->
       <div class="access-checkboxes" id="access-filters-panel">
         <div class="checkbox-group">
-          <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.7rem;color:#94a3b8;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
+          <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.75rem;color:#94a3b8;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
           <div class="checkbox-items" id="access-impact-checks">
             <label class="tick-box" title="HIGH RISK: Populations facing the most severe cooling vulnerability: lack of energy access, extreme poverty, high exposure to dangerous heat."><input type="checkbox" value="High" checked /><span class="tick-mark risk-high"></span>High</label>
             <label class="tick-box" title="MEDIUM RISK: Populations on the brink of purchasing inefficient cooling devices; at risk of locking into high-emissions solutions without access to efficient alternatives."><input type="checkbox" value="Medium" checked /><span class="tick-mark risk-medium"></span>Medium</label>
@@ -1324,25 +1220,21 @@
       </div>
     </div>
 
-    <!-- Country Detail -->
     <div class="country-card-inline" id="access-country-detail">
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
           <h4 style="color: #8B5E3C; margin-bottom: 0.5rem;">Select a Country</h4>
-          <p style="font-size: 0.85rem;">Click on any country in the map above to view cooling access gap details and population breakdown.</p>
+          <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
       </div>
     </div>
 
-    <!-- ═══ THE WAY FORWARD ═══ -->
-    <!-- ═══ THE WAY FORWARD + SOLUTIONS ═══ -->
-    <div class="access-narrative-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
-      <span class="access-eyebrow">The Way Forward</span>
-      <h2 data-topic="Cooling for all" class="access-section-title">Sustainable Cooling for All: Fast Enough to Matter</h2>
-      <p class="access-body-text">Closing the global cooling access gap sustainably requires a comprehensive and systemic shift. Economic growth alone will not be sufficient to bridge the gap for the poorest households. SEforALL organises sustainable cooling solutions into <strong>five approaches in order of priority</strong>, from protecting the most vulnerable today to building systemic conditions for long-term impact, delivered across four solution types. Source: <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);">SEforALL #ThisIsCool Sustainable Cooling Solutions</a></p>
+    <!-- WHAT HELPS -->
 
-      <!-- 5 approaches as a visual flow -->
+    <div class="access-narrative-section" class:revealed>
+      <h2 data-topic="What helps" class="access-section-title">Protect people first, then build lasting solutions.</h2>
+      <p class="access-body-text">Economic growth alone will not close the gap for the poorest households. SEforALL orders the solutions into five approaches. The <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">#ThisIsCool directory</a> helps communities find the ones that fit.</p>
       <div class="sol-approach-flow">
         <div class="sol-approach-step">
           <div class="sol-approach-num" style="background:#2D7D32;">1</div>
@@ -1379,9 +1271,9 @@
           <p class="sol-approach-desc"><strong>Collective impact</strong> through cooperation, financing mechanisms, policy coherence, capacity building, and cross-sector partnerships.</p>
         </div>
       </div>
-
-      <!-- 4 solution type cards -->
-      <h3 class="sol-types-heading">Solutions are delivered across four types</h3>
+      <details class="page-fold">
+        <summary>Four types of solutions</summary>
+        <div>
       <div class="access-impact-grid">
         <div class="access-impact-card">
           <div class="access-impact-icon" style="background:rgba(3,105,161,0.1);color:#0369a1;"><i class="fa-solid fa-microchip"></i></div>
@@ -1404,29 +1296,11 @@
           <p class="access-impact-body"><strong>Finance:</strong> loans enabling access to sustainable technology. <strong>Fiscal:</strong> tax credits, energy and carbon pricing, import duties and subsidy reform. <strong>Funding:</strong> grants and rebates that require no repayment, critical for reaching the poorest households.</p>
         </div>
       </div>
-
-      <p class="access-body-text" style="margin-top: 1rem;">A rights-based approach to cooling recognises that access is a prerequisite for health, food security, and economic participation. By integrating these solutions into NDCs and national development plans, we can break the cycle of emissions and heat, ensuring that cooling is sustainable, equitable, and fast enough to matter.</p>
-
-      <div class="sol-thisiscool">
-        <i class="fa-solid fa-circle-check" style="color:#2D7D32; flex-shrink:0;"></i>
-        <p>The <strong>#ThisIsCool</strong> solutions directory helps communities find the best sustainable cooling solutions matched to their specific context and needs. <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">Explore solutions on #ThisIsCool →</a></p>
-      </div>
-
-      <div class="access-pledge-badge">
-        <div class="pledge-icon"><i class="fa-solid fa-handshake-angle"></i></div>
-        <div class="pledge-content">
-          <strong>Global Cooling Pledge Alignment</strong>
-          <span>Target: at least 68% below 2022 levels by 2050 &middot; Expand sustainable cooling access</span>
         </div>
-        <a href={globalCoolingPledge.progressReportUrl} target="_blank" rel="noopener noreferrer" class="pledge-link">Progress Report</a>
-      </div>
-    </div>
-
-    <!-- ═══ RESOURCES ═══ -->
-    <div class="access-narrative-section access-resources-section" style="border-top: 1px solid rgba(0,0,0,0.06);" class:revealed>
-      <span class="access-eyebrow">Go Deeper</span>
-      <h2 data-topic="Resources" class="access-section-title">Resources on Cooling Access &amp; Vulnerability</h2>
-
+      </details>
+      <details class="page-fold">
+        <summary>Further reading</summary>
+        <div>
       <div class="access-resources-grid">
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Chilling Prospects Series (SEforALL)</strong>
@@ -1481,21 +1355,8 @@
           <span class="access-resource-desc">Strategic guide for city planners on financing, designing, and regulating district cooling systems as part of a low-carbon urban transition.</span>
         </a>
       </div>
-
-      <div class="access-partner-bar">
-        <div class="access-partner-header">
-          <i class="fa-solid fa-database"></i>
-          <span class="access-partner-title">Data Sources</span>
         </div>
-        <div class="access-partner-logos">
-          {#each accessPartners as partner (partner.id)}
-            <a href={partner.coolingUrl} target="_blank" rel="noopener noreferrer" class="access-partner-logo" title={partner.fullName}>
-              <img src={partner.logoPath} alt={partner.name} />
-            </a>
-          {/each}
-        </div>
-      </div>
-
+      </details>
       <div class="access-source-footer">
         Sources:
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects</a>
@@ -1507,7 +1368,6 @@
         <a href="/methodology">Methodology</a>
       </div>
     </div>
-
   </div>
 </section>
 
@@ -1517,16 +1377,6 @@
      =========================== */
   .access-narrative-section {
     padding: 32px 64px;
-  }
-
-  .access-eyebrow {
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #0369a1;
-    display: inline-block;
-    margin-bottom: 16px;
   }
 
   .access-section-title {
@@ -1604,7 +1454,6 @@
     .access-resources-grid { grid-template-columns: 1fr; }
     .card-panel { padding-left: 24px; padding-right: 24px; }
     .country-card-inline { padding-left: 24px; padding-right: 24px; }
-    .access-humidity-card { margin: 0 24px; padding: 1.2rem 0 1.2rem 1rem; }
   }
 
   /* ===========================
@@ -1641,7 +1490,7 @@
   }
 
   .access-asia-meta {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #475569;
   }
 
@@ -1697,63 +1546,7 @@
     line-height: 1.6;
   }
 
-  /* ===========================
-     ADVANCED FILTER TOGGLE
-     =========================== */
-  /* --- Advanced filter toggle --- */
-  .access-advanced-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #0369a1;
-    background: rgba(3, 105, 161, 0.06);
-    border: 1px solid rgba(3, 105, 161, 0.2);
-    border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s ease;
-    margin-bottom: 0.5rem;
-  }
-
-  .access-advanced-toggle:hover {
-    background: rgba(3, 105, 161, 0.12);
-  }
-
   /* --- Humidity callout card --- */
-  .access-humidity-card {
-    margin: 0 64px;
-    padding: 1.4rem 0 1.4rem 1.2rem;
-    background: transparent;
-    border-radius: 0;
-    border: none;
-    border-left: 4px solid #5A8FC2;
-  }
-
-  .access-humidity-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 0.85rem;
-  }
-
-  .access-humidity-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(90, 143, 194, 0.15);
-    color: #5A8FC2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    flex-shrink: 0;
-  }
-
-  .access-humidity-title { font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0 0 0.3rem; }
-  .access-humidity-sub   { font-size: 0.82rem; color: #475569; margin: 0; line-height: 1.5; }
 
   .access-humidity-body {
     font-size: 0.83rem;
@@ -1763,7 +1556,7 @@
   }
 
   .access-humidity-note {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #64748b;
     line-height: 1.55;
     display: flex;
@@ -1774,143 +1567,6 @@
   }
 
   .access-humidity-note i { color: #5A8FC2; flex-shrink: 0; margin-top: 0.15rem; }
-
-  .access-story-hook {
-    font-size: 0.82rem;
-    color: #475569;
-    line-height: 1.65;
-    margin: 0 0 1.25rem;
-    padding: 0.75rem 0 0.75rem 1rem;
-    background: transparent;
-    border-radius: 0;
-    border-left: 3px solid #D4A843;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
-  }
-
-  .revealed .access-story-hook { opacity: 1; transform: translateY(0); }
-
-  /* Animated counters */
-  .access-counters {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-    margin: 0 0 1.25rem;
-  }
-
-  .access-counter-wrapper {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-
-  .revealed .access-counter-wrapper { opacity: 1; transform: translateY(0); }
-
-  .access-counters :global(.counter-card) {
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    min-height: unset;
-    padding: 1rem 0;
-  }
-
-  .access-counters :global(.counter-card:hover) {
-    background: transparent;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .access-counters :global(.counter-display) { font-size: 1.8rem; color: #8B5E3C; }
-  /* AC-08: was #D4A843 (light amber, ~2.5:1 on white, fails WCAG AA);
-     dark amber keeps the accent hue at >=4.5:1 for small text */
-  .access-counters :global(.counter-label) { font-size: 0.72rem; color: #8A6D1C; }
-  .access-counters :global(.counter-tooltip) { background: #0f172a !important; color: #ffffff !important; z-index: 99999; box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,0,0,0.3); opacity: 1 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-
-  /* Narrative */
-  .access-narrative {
-    margin: 0 0 1.25rem;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.6s ease 0.5s, transform 0.6s ease 0.5s;
-  }
-
-  .revealed .access-narrative { opacity: 1; transform: translateY(0); }
-
-  /* Chart highlights */
-  .access-chart-highlights {
-    margin: 0 0 1.25rem;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.6s ease 0.7s, transform 0.6s ease 0.7s;
-  }
-
-  .revealed .access-chart-highlights { opacity: 1; transform: translateY(0); }
-
-  .access-highlights-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
-  }
-
-  .access-highlight-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    padding: 0.75rem 0;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-  }
-
-  .access-highlight-card:hover {
-    opacity: 0.85;
-  }
-
-  .access-highlight-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
-
-  .access-highlight-text { display: flex; flex-direction: column; gap: 0.15rem; }
-  .access-highlight-text strong { font-size: 0.78rem; font-weight: 700; color: #0f172a; }
-  .access-highlight-text span { font-size: 0.72rem; color: #64748b; line-height: 1.4; }
-
-  /* Cooling Pledge badge */
-  .access-pledge-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    margin: 0 0 0.75rem;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.8s, transform 0.6s ease 0.8s;
-  }
-
-  .revealed .access-pledge-badge { opacity: 1; transform: translateY(0); }
-
-  .pledge-icon { font-size: 1.2rem; color: #16a34a; flex-shrink: 0; }
-  .pledge-content { flex: 1; min-width: 0; }
-  .pledge-content strong { display: block; font-size: 0.78rem; color: #15803d; margin-bottom: 0.15rem; }
-  .pledge-content span { font-size: 0.72rem; color: #4ade80; }
-
-  .pledge-link {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: #15803d;
-    text-decoration: none;
-    white-space: nowrap;
-    border-bottom: 1px dashed #86efac;
-    transition: color 0.2s;
-  }
-
-  .pledge-link:hover { color: #166534; }
 
   /* Risk groups (High / Medium / Low three-column) */
   .access-risk-groups {
@@ -1925,7 +1581,7 @@
     padding: 0.85rem 1rem;
     border-left: 4px solid transparent;
     background: #f8fafc;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #334155;
     line-height: 1.5;
   }
@@ -1943,7 +1599,7 @@
   }
 
   .access-risk-badge {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     color: #fff;
@@ -1957,27 +1613,10 @@
   .access-risk-low   { border-left-color: #2D7D32; }
 
   /* Trajectory callout */
-  .access-trajectory-callout {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    background: rgba(197,68,58,0.07);
-    border-left: 3px solid #C5443A;
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    margin: 0.5rem 0 1rem;
-    font-size: 0.78rem;
-    color: #334155;
-    line-height: 1.55;
-  }
-
-  .access-trajectory-callout p { margin: 0; }
 
   @media (max-width: 700px) {
     .access-risk-groups { grid-template-columns: 1fr; }
   }
-
-  /* ═══ SOLUTIONS SECTION ═══ */
 
   /* 5-approach horizontal flow */
   .sol-approach-flow {
@@ -2040,34 +1679,6 @@
     flex-shrink: 0;
   }
 
-  .sol-types-heading {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #334155;
-    margin: 0 0 0.75rem;
-    padding-top: 0.25rem;
-    border-top: 1px solid #f1f5f9;
-  }
-
-  .sol-thisiscool {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    margin-top: 1.25rem;
-    font-size: 0.8rem;
-    color: #334155;
-    line-height: 1.55;
-  }
-
-  .sol-thisiscool p { margin: 0; }
-
-  .sol-thisiscool a {
-    color: #0369a1;
-    font-weight: 600;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(3,105,161,0.3);
-  }
-
   @media (max-width: 700px) {
     .sol-approach-flow { flex-direction: column; align-items: stretch; }
     .sol-approach-step { flex-direction: row; text-align: left; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0; }
@@ -2075,66 +1686,6 @@
     .sol-approach-num { margin-bottom: 0; }
     .sol-approach-icon { margin-bottom: 0; font-size: 1.1rem; }
   }
-
-  /* Cool Coalition reference */
-  .access-cool-coalition {
-    display: flex;
-    align-items: center;
-    padding: 0.6rem 0;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    margin: 0 0 1rem;
-    font-size: 0.75rem;
-    color: #475569;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.85s, transform 0.6s ease 0.85s;
-  }
-
-  .revealed .access-cool-coalition { opacity: 1; transform: translateY(0); }
-
-  .access-cool-coalition strong { color: #0369a1; }
-
-  .access-cool-coalition a {
-    color: #0369a1;
-    font-weight: 600;
-    text-decoration: none;
-    border-bottom: 1px dashed #0369a1;
-  }
-
-  .access-cool-coalition a:hover { color: #0284c7; }
-
-  /* Partner bar */
-  .access-partner-bar {
-    padding: 0.75rem 0;
-    margin: 0 0 0.75rem;
-    border-top: 1px solid #f1f5f9;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.9s, transform 0.6s ease 0.9s;
-  }
-
-  .revealed .access-partner-bar { opacity: 1; transform: translateY(0); }
-
-  .access-partner-header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
-  .access-partner-header > i { color: #8B5E3C; font-size: 0.8rem; }
-  .access-partner-title { font-size: 0.78rem; font-weight: 700; color: #333; }
-
-  .access-partner-logos { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-
-  .access-partner-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.55;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .access-partner-logo:hover { opacity: 1; transform: translateY(-2px); }
-  .access-partner-logo img { max-width: 80px; max-height: 32px; object-fit: contain; }
 
   /* Align map card, country detail, and other full-width blocks to the 64px text margins */
   .card-panel {
@@ -2150,8 +1701,8 @@
   /* Source footer */
   .access-source-footer {
     text-align: center;
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     padding-top: 0.5rem;
     border-top: 1px solid #f1f5f9;
     opacity: 0;
@@ -2169,9 +1720,6 @@
 
   .access-source-footer a:hover { color: #0369a1; border-bottom-color: #0369a1; }
   .access-source-footer a:last-child { color: #0369a1; font-weight: 600; }
-
-  /* KPI panel */
-  .kpi-panel { padding: 1rem 1.25rem; }
 
   /* Pill-style filters — matching Emissions green pill aesthetic */
   .access-checkboxes {
@@ -2202,7 +1750,7 @@
     white-space: nowrap;
   }
 
-  .checkbox-label i { font-size: 0.7rem; opacity: 0.7; }
+  .checkbox-label i { font-size: 0.75rem; opacity: 0.7; }
 
   .checkbox-items {
     display: flex;
@@ -2265,35 +1813,11 @@
     vertical-align: middle;
   }
 
-  /* Responsive */
-  @media (max-width: 1024px) {
-    .access-counters { grid-template-columns: repeat(2, 1fr); }
-    .access-highlights-grid { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 768px) {
-    .access-story-card { padding: 1.25rem; }
-    .access-headline { font-size: 1.1rem; }
-    .access-story-header { flex-direction: column; gap: 0.5rem; }
-    .access-counters { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
-    .access-counters :global(.counter-display) { font-size: 1.4rem; }
-    .access-partner-logos { gap: 1rem; }
-    .access-partner-logo img { max-width: 60px; max-height: 26px; }
-    .access-pledge-badge { flex-direction: column; text-align: center; gap: 0.5rem; }
-  }
-
-  @media (max-width: 600px) {
-    .access-counters { grid-template-columns: 1fr 1fr; }
-    .access-counters :global(.counter-card) { min-height: 85px; padding: 0.75rem 0.5rem; }
-    .access-counters :global(.counter-display) { font-size: 1.2rem; }
-    .access-counters :global(.counter-label) { font-size: 0.65rem; }
-  }
-
   /* ===========================
      CHART HINT
      =========================== */
   .chart-hint {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #6b7280;
     margin: 0 0 8px 0;
     font-style: italic;

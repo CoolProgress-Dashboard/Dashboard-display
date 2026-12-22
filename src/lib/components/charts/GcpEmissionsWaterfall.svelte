@@ -48,6 +48,7 @@
 
   function buildOption() {
     const cols = buildColumns();
+    const narrow = (chartContainer?.clientWidth ?? 999) < 480;
     const categories = cols.map((c) => (c.kind === 'pillar' ? c.label : ''));
 
     const seriesNames = ['Direct', 'Indirect', ...waterfall.changes.map((g: any) => g.name)];
@@ -86,7 +87,7 @@
           symbol: 'none',
           data: [{ yAxis: PLEDGE_GT }],
           lineStyle: { color: '#0f172a', type: 'dashed', width: 1.5 },
-          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: 12, fontWeight: 700, lineHeight: 15, color: '#0f172a' },
+          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: narrow ? 11 : 12, ...(narrow ? { backgroundColor: 'rgba(248,250,252,0.88)', padding: [2, 3] } : {}), fontWeight: 700, lineHeight: 15, color: '#0f172a' },
         },
       },
       ...seriesNames.map((name) => ({
@@ -152,7 +153,7 @@
         textStyle: { fontSize: 11, color: '#475569' },
         data: seriesNames,
       },
-      grid: { left: '3%', right: '3%', top: '10%', bottom: '22%', containLabel: true },
+      grid: { left: '3%', right: '3%', top: '10%', bottom: narrow ? 84 : '22%', containLabel: true },
       xAxis: {
         type: 'category',
         data: categories,
@@ -160,10 +161,12 @@
         axisLine: { lineStyle: { color: '#e2e8f0' } },
         axisLabel: {
           interval: 0,
-          fontSize: 11,
+          fontSize: narrow ? 9 : 11,
+          // Phones: one word per line, so that the five labels do not run into each other
+          ...(narrow ? { formatter: (v: string) => v.replace(/[ -]/g, '\n') } : {}),
           fontWeight: 700,
           color: '#334155',
-          lineHeight: 15,
+          lineHeight: narrow ? 11 : 15,
         },
       },
       yAxis: {
@@ -218,7 +221,7 @@
 
   <p class="chart-note">
     <strong>Why 9.0 here and 7.2 on the Strategic Summary?</strong> The 9.0 Gt is a 2050 without any cooling measures. With business-as-usual measures this chart reaches 6.1 Gt.
-    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both.
+    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
   </p>
 
   <div class="chart-source">
@@ -250,7 +253,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #64748b;
+    color: #475569;
     display: block;
     margin-top: 0.15rem;
   }
@@ -261,8 +264,8 @@
   }
 
   .chart-source {
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     text-align: right;
     margin-top: 0.4rem;
     font-style: italic;
@@ -276,7 +279,7 @@
 
   @media (max-width: 768px) {
     .chart-container {
-      height: 340px;
+      height: 400px;
     }
   }
 </style>

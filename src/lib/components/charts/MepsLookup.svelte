@@ -97,12 +97,6 @@
   <div class="ml-head">
     <div class="ml-title"><i class="fa-solid fa-magnifying-glass"></i> Look up a country's standards</div>
     <p class="ml-sub">Pick a country and an appliance to see which energy performance standards and labels apply.</p>
-    <ul class="ml-howto">
-      <li>Choose a country from the first list and an appliance from the second. The result updates straight away.</li>
-      <li>The first line tells you whether a mandatory or voluntary MEPS and an energy label are on record, and when they were last adopted or revised.</li>
-      <li>For major markets in our MEPS review, a green box shows the MEPS level in force and any announced next step, with a link to the source.</li>
-      <li>Below that, each policy record is listed with its type, years and status, plus a link to the CLASP record where one is available.</li>
-    </ul>
   </div>
 
   <div class="ml-controls">
@@ -188,8 +182,6 @@
   .ml-title { font-weight: 800; color: #0f172a; font-size: 1.05rem; }
   .ml-title i { color: #2d7d5a; margin-right: 0.4rem; }
   .ml-sub { margin: 0.25rem 0 0; color: #475569; font-size: 0.85rem; }
-  .ml-howto { margin: 0.6rem 0 0; padding-left: 1.1rem; color: #475569; font-size: 0.82rem; line-height: 1.5; }
-  .ml-howto li + li { margin-top: 0.1rem; }
   .ml-controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
   .ml-field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; }
   .ml-field select {
@@ -208,7 +200,7 @@
   .ml-summary { font-size: 0.95rem; color: #0f172a; font-weight: 600; margin: 0 0 0.75rem; }
   .ml-empty { color: #64748b; font-size: 0.85rem; }
   .ml-level { background: #ecf6f0; border-left: 4px solid #2d7d5a; border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
-  .ml-level-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2d7d5a; }
+  .ml-level-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2d7d5a; }
   .ml-level-value { font-size: 1.3rem; font-weight: 800; color: #0f172a; }
   .ml-metric { font-size: 0.85rem; font-weight: 700; color: #334155; }
   .ml-year { font-size: 0.8rem; font-weight: 600; color: #475569; margin-left: 0.4rem; }
@@ -219,7 +211,7 @@
   .ml-rec-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.75rem; color: #475569; margin-top: 0.25rem; }
   .ml-tag { background: #f1f5f9; color: #334155; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
   .ml-link { color: #0369a1; font-weight: 600; font-size: 0.75rem; text-decoration: none; }
-  .ml-link i { font-size: 0.6rem; }
+  .ml-link i { font-size: 0.75rem; }
   .ml-caveat { margin: 1rem 0 0; font-size: 0.78rem; color: #475569; display: flex; gap: 0.45rem; align-items: flex-start; }
   .ml-caveat i { color: #b45309; margin-top: 0.15rem; }
 </style>

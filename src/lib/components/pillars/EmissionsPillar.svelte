@@ -13,10 +13,7 @@
   import { EMISSION_APPLIANCE, SCENARIO, EMISSION, NO_DATA } from '$lib/components/shared/colors';
   import { loadEmissionsHeavyData, loadApplianceChartData, buildApplianceTimeseries } from '$lib/services/dashboard-data';
   import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
-  import AnimatedCounter from '$lib/components/hero/AnimatedCounter.svelte';
   import ApplianceGrowthChart from '$lib/components/charts/ApplianceGrowthChart.svelte';
-  import { partners } from '$lib/data/partner-data';
-  import { globalCoolingPledge } from '$lib/data/partner-data';
 
   export let active: boolean = false;
   export let onPillarInfoClick: (() => void) | null = null;
@@ -45,44 +42,6 @@
     const _code = $page?.url?.searchParams?.get('country') ?? null;
     if (_applyEmissionsCountry) _applyEmissionsCountry(_code);
   }
-
-  // Animated stat cards data
-  // Stats 1–2: Combined CLASP indirect + GCI direct emissions (2025 baseline and BAU 2050),
-  //   modelled household scope only (numbers audit fact 5). Whole-sector figures (UNEP GCW 2025:
-  //   4.1 Gt 2022, 7.2 Gt 2050) are cited in the hover text so the cards do not contradict Policy.
-  // Stat 3: CLASP Mepsy — Best Available Tech (BAT) scenario vs BAU 2050 indirect savings
-  //         DB: BAU 3,177 Mt → BAT 1,274 Mt = 1,903 Mt saved = 60% reduction
-  //         (EUR regional aggregate excluded from CLASP totals to avoid double-counting EU member states)
-  // Stat 4: GCI/HEAT — Kigali Implementation (KIP) vs BAU 2050 direct emission savings
-  //         DB: BAU 601 Mt → KIP 117 Mt = 484 Mt saved = 80% reduction
-  const emissionsStats = [
-    {
-      value: '2.0',
-      label: 'Gt CO₂e/yr in 2025 from household AC, fridges and fans (modelled here)',
-      context: 'Modelled on this dashboard for household appliances only: CLASP Mepsy indirect 1,545 Mt + GCI direct refrigerant 422 Mt = 1,967 Mt CO₂e in 2025. The whole cooling sector, including commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (UNEP Global Cooling Watch 2025). Source: CLASP Mepsy + GCI/HEAT.'
-    },
-    {
-      value: '3.8',
-      label: 'Gt CO₂e/yr by 2050 under BAU, household appliances (modelled here)',
-      context: 'Modelled on this dashboard for household AC, fridges and fans: CLASP indirect 3,177 Mt + GCI direct 601 Mt = 3,778 Mt CO₂e in 2050 under business as usual. For the whole cooling sector, UNEP projects 7.2 Gt CO₂e by 2050 under business as usual (Global Cooling Watch 2025); the 9.0 Gt on the Policy page comes from the older GCW 2023 modelling with no measures. Source: CLASP Mepsy + GCI/HEAT.'
-    },
-    {
-      value: '60%',
-      label: 'lower indirect emissions in 2050 vs BAU with Best Available Tech',
-      context: 'CLASP Mepsy BAT scenario 2050: if all new appliances matched today\'s best available technology, indirect (energy-related) emissions fall from 3,177 Mt to 1,274 Mt, a saving of 1,903 Mt CO₂. Source: CLASP Mepsy Tool.'
-    },
-    {
-      value: '80%',
-      label: 'lower direct emissions in 2050 vs BAU under Kigali Implementation',
-      context: 'GCI/HEAT Kigali Implementation (KIP) scenario 2050: full Kigali Amendment phase-down reduces direct refrigerant emissions from 601 Mt (BAU) to 117 Mt, a saving of 484 Mt CO₂e. Source: GCI/HEAT Global Cooling Model.'
-    }
-  ];
-
-  // Partners: CCC first, HEAT last
-  const emissionsPartnerIds = ['ccc', 'clasp', 'u4e', 'iea', 'cool-coalition', 'heat'];
-  const emissionsPartners = emissionsPartnerIds
-    .map(id => partners.find(p => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => p != null);
 
   let revealed = false;
 
@@ -702,14 +661,14 @@
             </div>
           </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
-            <span style="font-size:0.72rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-calendar" style="color:#94a3b8;font-size:0.65rem;"></i>${localEmissionsYear}
+            <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
+              <i class="fa-solid fa-calendar" style="color:#94a3b8;font-size:0.75rem;"></i>${localEmissionsYear}
             </span>
-            <span style="font-size:0.72rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-flask" style="color:#94a3b8;font-size:0.65rem;"></i>${scenarioLabel}
+            <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
+              <i class="fa-solid fa-flask" style="color:#94a3b8;font-size:0.75rem;"></i>${scenarioLabel}
             </span>
-            <span style="font-size:0.72rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid ${emissionTypeIcon}" style="color:#94a3b8;font-size:0.65rem;"></i>${emissionTypeLabel}
+            <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
+              <i class="fa-solid ${emissionTypeIcon}" style="color:#94a3b8;font-size:0.75rem;"></i>${emissionTypeLabel}
             </span>
           </div>
         </div>
@@ -804,7 +763,7 @@
           <i class="fa-solid fa-map-location-dot" style="font-size:3rem;color:#52B788;margin-bottom:1rem;display:block;"></i>
           <h4 style="color:#0369a1;margin-bottom:0.75rem;font-size:1.1rem;">Select a Country</h4>
           <p style="font-size:0.9rem;color:#64748b;line-height:1.5;max-width:280px;margin:0 auto 1.25rem;">
-            Click on any country in the map above to view detailed emissions breakdown and trends.
+            Click a country on the map, or choose it under "Country Selected" in the menu, to view detailed emissions breakdown and trends.
           </p>
           <div style="background:linear-gradient(135deg,#EBF4F4 0%,#F5FAFA 100%);border-radius:10px;padding:1rem;border-left:3px solid #52B788;">
             <div style="font-size:0.75rem;color:#64748b;margin-bottom:0.5rem;">
@@ -821,28 +780,6 @@
     // ---- emissions charts container ----
 
     function updateEmissionsCharts(echartsLib: any) {
-      const container = document.getElementById('emissions-charts-container');
-      if (!container) return;
-      const sourceLabel = emissionsDataSource === 'clasp' ? 'CLASP (Indirect)' : 'GCI (Direct + Indirect)';
-      const sourceIcon  = emissionsDataSource === 'clasp' ? 'fa-plug-circle-bolt' : 'fa-industry';
-      const scenarioName = emissionsDataSource === 'clasp'
-        ? ((CLASP_SCENARIO_NAMES as any)[emissionsScenario] || emissionsScenario)
-        : ((HEAT_SCENARIO_NAMES  as any)[emissionsScenario] || emissionsScenario);
-      let typeHtml = '';
-      if (emissionsDataSource === 'subcool') {
-        const typeLabel = emissionsType === 'total' ? 'Total' : emissionsType === 'direct' ? 'Direct only' : 'Indirect only';
-        typeHtml = `<span class="filter-tag"><i class="fa-solid fa-arrows-split-up-and-left"></i> ${typeLabel}</span>`;
-      } else {
-        const appLabels = localEmissionsAppliances.map((a: string) => (CLASP_APPLIANCE_SHORT as any)[a] || a);
-        typeHtml = appLabels.length ? `<span class="filter-tag"><i class="fa-solid fa-fan"></i> ${appLabels.join(' · ')}</span>` : '';
-      }
-      container.innerHTML = `
-        <div class="ep-country-select-prompt" style="margin-top: 2.5rem; padding-top: 3rem;">
-          <i class="fa-solid fa-earth-americas ep-csp-icon"></i>
-          <strong class="ep-csp-heading">Select a country on the map above</strong>
-          <span class="ep-csp-sub">Explore its cooling emissions breakdown: direct refrigerant leaks and indirect power-plant CO₂</span>
-        </div>
-      `;
       setTimeout(() => {
         renderNewEmissionsTimeline(echartsLib);
       }, 50);
@@ -1207,123 +1144,28 @@
 <section id="view-emissions" class="view-section" class:active>
   <div class="pillar-stack">
     <PageLanding view="emissions" />
-    <!-- ═══ Ch01 THE CHALLENGE ═══ -->
-    <div class="chapter-card" class:revealed style="border-top: none;">
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span class="ep-eyebrow ep-eyebrow-xl" style="margin-bottom:0;">The Challenge</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-wind"></i> Household AC</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Household Refrigerators</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Household Fans</span>
-      </div>
-      <h2 data-topic="Why it matters" class="ep-section-title">Cooling demand is rising and so are the emissions that power it.</h2>
-      <p class="ep-body">On a grid powered by fossil fuels, every air conditioner adds CO₂ to the atmosphere, while refrigerant leaks release gases hundreds to thousands of times more potent than CO₂. This creates a vicious cycle: rising temperatures drive cooling demand, which accelerates emissions, further heating the planet. Without further action, cooling-related emissions are on track to almost double by 2050, from 4.1 Gt CO₂e in 2022 to 7.2 Gt (UNEP Global Cooling Watch 2025).</p>
 
-      <div class="emissions-counters">
-        {#each emissionsStats as stat, i}
-          <div class="emissions-counter-wrapper" style="transition-delay: {200 + i * 100}ms">
-            <AnimatedCounter
-              value={stat.value}
-              label={stat.label}
-              context={stat.context}
-              duration={1800 + i * 150}
-            />
-          </div>
-        {/each}
-      </div>
-
-      <p class="ep-stats-note">
-        Stats 1 and 2 combine indirect (energy) and direct (refrigerant) emissions for the household appliances modelled on this dashboard (AC, refrigerators and fans).
-        The whole cooling sector, including commercial cooling and the cold chain, is larger: about 4.1 Gt CO₂e in 2022, about 7% of global greenhouse gas emissions (UNEP Global Cooling Watch 2025).
-        Stat 3 source: <strong>CLASP Mepsy</strong>, energy efficiency (Best Available Tech).
-        Stat 4 source: <strong>GCI/HEAT</strong>, refrigerant phase-down (Kigali Implementation).
-      </p>
+    <!-- 1 · WHAT DRIVES IT -->
+    <div class="ep-chart-wrapper">
+      <h2 data-topic="What drives it" class="ep-section-title">Air conditioners cause almost all of the growth.</h2>
+      <p class="ep-body">Without new policies, emissions from household air conditioners more than double between 2025 and 2050. Emissions from refrigerators and fans stay almost flat.</p>
+      <ApplianceGrowthChart
+        applianceTimeseries={computedApplianceTimeseries}
+        {coolingMilestones}
+      />
     </div>
 
-    <!-- DATA: Emissions Map & Charts -->
+    <!-- 2 · WHERE IT HAPPENS -->
     <div class="chapter-card ep-map-intro" class:revealed>
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span class="ep-eyebrow" style="margin-bottom:0;">Country Emissions</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-wind"></i> Household AC</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Household Refrigerators</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Household Fans</span>
-      </div>
-      <h2 data-topic="Country emissions" class="ep-section-title">Look at your country's cooling emissions.</h2>
-      <p class="ep-body">Both <strong>direct emissions</strong> (refrigerant that leaks from cooling equipment) and <strong>indirect emissions</strong> (the CO₂ released at power plants generating the electricity that runs the equipment) are shown on the map below. Click any country to explore its full breakdown by appliance type and emission source.</p>
-      <p class="ep-xref-note">
-        <i class="fa-solid fa-arrow-right-long" style="color: #6BADA0;"></i>
-        For more information about refrigerants and the work to transition away from HFCs, see <a href="/dashboard/kigali" class="ep-xref-link"><strong>Pillar 3: Refrigerant Transition</strong></a>.
-      </p>
+      <h2 data-topic="Where it happens" class="ep-section-title">Emissions are highest in China and India.</h2>
+      <p class="ep-body">The map shows each country's emissions from household air conditioners and refrigerators. Click a country, or choose it under "Country Selected" in the menu, to see its electricity and refrigerant emissions up to 2050.</p>
     </div>
 
     <div class="map-charts-connected emissions-map-block">
     <div class="map-section">
-    <div class="card-panel map-card" style="padding: 0.75rem 0 0.5rem;">
-      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 0 0 0.5rem; margin-bottom: 0; border-bottom: none;">
-        <div class="card-title" style="font-size: 0.82rem;">
-          <i class="fa-solid fa-earth-americas"></i>
-          Household cooling emissions by country
-        </div>
-        <a href="/methodology/emissions-map" style="font-size: 0.68rem; color: #0369a1; text-decoration: none; display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; border: 1px solid #e2e8f0; border-radius: 6px; white-space: nowrap;">
-          <i class="fa-solid fa-book-open" style="font-size: 0.6rem;"></i> Methodology
-        </a>
-      </div>
-      <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.25rem; padding: 0;">
-        Annual emissions from household AC and refrigerators (and fans in the CLASP view), Mt CO₂e/yr. Click a country for a detailed breakdown.
-      </div>
-      <div style="font-size: 0.72rem; color: #64748b; margin-bottom: 0.5rem; padding: 0.35rem 0.5rem; background: rgba(217,117,64,0.05); border-left: 2px solid #D97540; border-radius: 0 4px 4px 0;">
-        <i class="fa-solid fa-triangle-exclamation" style="color: #D97540; margin-right: 0.3rem; font-size: 0.65rem;"></i>
-        <strong>Read with care:</strong> shading shows each country's absolute emissions. It is not adjusted for population or climate, so it is not a ranking of how well countries are performing.
-      </div>
-      <div id="emissions-clasp-note" style="display: none; font-size: 0.72rem; color: #64748b; margin-bottom: 0.5rem; padding: 0.35rem 0.5rem; background: rgba(3,105,161,0.04); border-left: 2px solid #0369a1; border-radius: 0 4px 4px 0;">
-        <i class="fa-solid fa-circle-info" style="color: #0369a1; margin-right: 0.3rem; font-size: 0.65rem;"></i>
-        <strong>CLASP view:</strong> Only indirect emissions from energy consumption are shown. Switch to GCI for direct + indirect emissions.
-      </div>
-      <div style="position: relative;">
-        <div id="emissions-map-container" class="map-surface"></div>
-        {#if !mapDataLoaded}
-          <div class="ep-loading-overlay">
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            <span>Loading data…</span>
-          </div>
-        {/if}
-      </div>
-      <div class="legend legend-row">
-        <span class="legend-label" id="emissions-legend-label">Annual total emissions (Mt CO₂e/yr):</span>
-        <div id="emissions-legend" class="legend-items"></div>
-      </div>
-      <div class="progress-bar" id="emissions-progress"></div>
-
-      <!-- Map Source Citation -->
-      <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
-        <span style="font-size: 0.68rem; color: #94a3b8; font-weight: 500; white-space: nowrap;">Data source:</span>
-        <div id="emissions-source-credit-clasp" style="display: none;">
-          <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer"
-            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.68rem;">
-            <img src="/images/clasp-logo.png" alt="CLASP" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <span style="font-weight: 500;">Mepsy Tool</span>
-            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.55rem; opacity: 0.7;"></i>
-          </a>
-          <span style="font-size: 0.65rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
-            {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
-          </span>
-        </div>
-        <div id="emissions-source-credit-gci" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-          <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer"
-            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.68rem;">
-            <img src="/images/giz-logo.png" alt="GIZ" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <img src="/images/heat-logo.png" alt="HEAT GmbH" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <span style="font-weight: 500;">Green Cooling Initiative Country Data</span>
-            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.55rem; opacity: 0.7;"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Filters Inside Map Card -->
+    <div class="card-panel map-card" style="padding: 0 0 0.5rem;">
+      <!-- Filters, above the map they control -->
       <div class="map-filters" id="emissions-filters-panel">
-        <div class="filters-help" style="font-size: 0.8rem; color: #0369a1; margin-bottom: 0.75rem; padding: 0.5rem 0 0.5rem 0.75rem; background: transparent; border-left: 3px solid #0369a1;">
-          <i class="fa-solid fa-sliders" style="margin-right: 0.5rem;"></i>
-          <strong>Customize your view:</strong> These filters control all data displayed on the map, charts, and KPIs above. Adjust the source, year, scenario, and appliances to explore different emission projections.
-        </div>
         <div class="filter-row" style="gap: 1rem; flex-wrap: nowrap; align-items: flex-start;">
           <!-- Data Source Toggle -->
           <div class="filter-group">
@@ -1379,51 +1221,67 @@
           </div>
         </div>
       </div>
+      <div id="emissions-clasp-note" style="display: none; font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem; padding: 0.35rem 0.5rem; background: rgba(3,105,161,0.04); border-left: 2px solid #0369a1; border-radius: 0 4px 4px 0;">
+        <i class="fa-solid fa-circle-info" style="color: #0369a1; margin-right: 0.3rem; font-size: 0.75rem;"></i>
+        <strong>CLASP view:</strong> Only indirect emissions from energy consumption are shown. Switch to GCI for direct + indirect emissions.
+      </div>
+      <div style="position: relative;">
+        <div id="emissions-map-container" class="map-surface"></div>
+        {#if !mapDataLoaded}
+          <div class="ep-loading-overlay">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>Loading data…</span>
+          </div>
+        {/if}
+      </div>
+      <div class="legend legend-row">
+        <span class="legend-label" id="emissions-legend-label">Annual total emissions (Mt CO₂e/yr):</span>
+        <div id="emissions-legend" class="legend-items"></div>
+      </div>
+      <div class="progress-bar" id="emissions-progress"></div>
+
+      <!-- Map Source Citation -->
+      <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
+        <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 500; white-space: nowrap;">Data source:</span>
+        <div id="emissions-source-credit-clasp" style="display: none;">
+          <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer"
+            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.75rem;">
+            <img src="/images/clasp-logo.png" alt="CLASP" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
+            <span style="font-weight: 500;">Mepsy Tool</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; opacity: 0.7;"></i>
+          </a>
+          <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
+            {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
+          </span>
+        </div>
+        <div id="emissions-source-credit-gci" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+          <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer"
+            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.75rem;">
+            <img src="/images/giz-logo.png" alt="GIZ" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
+            <img src="/images/heat-logo.png" alt="HEAT GmbH" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
+            <span style="font-weight: 500;">Green Cooling Initiative Country Data</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; opacity: 0.7;"></i>
+          </a>
+        </div>
+      </div>
     </div>
 
     </div><!-- /map-section -->
     <div id="emissions-charts-container" class="charts-section"></div>
-    <!-- Country Detail Section (inside connected block) -->
-    <div class="country-card-inline" id="emissions-country-detail">
-      <div class="country-detail">
-        <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
-          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
-          <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
-          <p style="font-size: 0.85rem;">Click on any country in the map above to view detailed emission breakdowns and projections.</p>
-        </div>
-      </div>
+    <div class="country-card-inline" id="emissions-country-detail" style="display: none;">
+      <div class="country-detail"></div>
     </div>
+    <ol class="ep-notes">
+      <li>The colours show absolute emissions. They are not adjusted for population or climate, so the map does not rank how well countries perform.</li>
+      <li>The map uses the Green Cooling Initiative model. Its electricity emissions are higher than those in the CLASP model used for the two charts, so the totals should not be compared. <a href="/methodology/emissions-map">Methodology</a></li>
+      <li>In the data for China, air conditioners emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much, so China's value should be read with care.</li>
+    </ol>
     </div><!-- /map-charts-connected -->
 
-    <!-- ═══ THE WAY FORWARD ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="ep-eyebrow ep-eyebrow-xl">The Way Forward</span>
-      <h2 data-topic="Breaking the cycle" class="ep-section-title">Breaking the vicious cycle of heat, demand, and emissions.</h2>
-      <p class="ep-body">Cooling-related climate impact is driven by two distinct streams. Indirect emissions come from the electricity used to power compressors and fans. Direct emissions come from high-GWP refrigerant leaks, such as R-410A and R-22, during manufacturing, operation, maintenance and disposal. Across the sector, indirect emissions account for roughly two thirds of the impact (about 70%) and direct emissions for about one third (about 30%), although the split varies with the equipment, the refrigerant and how clean the grid is, and it shifts over time as grids decarbonise (UNEP Global Cooling Watch 2025; UNEP Ozone Secretariat; Green Cooling Initiative). Tackling one without the other solves only half the problem, and the challenge is greatest in fast-growing regions such as South Asia, Africa and Southeast Asia, where cooling demand is rising quickly and grids still rely heavily on fossil fuels. Household refrigerators add little to the direct total, since the industry has already moved to ultra-low-GWP refrigerants such as R-600a, so the direct refrigerant challenge is concentrated in air conditioning.</p>
-      <p class="ep-body">Bending the emissions curve requires three simultaneous moves: shifting to ultra-low-GWP refrigerants, doubling equipment energy efficiency, and accelerating grid decarbonisation. According to UNEP and the IEA (Cooling Emissions and Policy Synthesis Report, 2020), combining efficiency with the refrigerant transition could avoid 210 to 460 Gt CO₂e cumulatively by 2060, equal to 4 to 8 years of total global greenhouse gas emissions. The data on this dashboard tracks progress toward that trajectory.</p>
-
-      <div class="cooling-pledge-badge">
-        <div class="pledge-icon"><i class="fa-solid fa-handshake-angle"></i></div>
-        <div class="pledge-content">
-          <strong>Global Cooling Pledge Alignment</strong>
-          <span>Target: at least 68% below 2022 levels by 2050 &middot; {globalCoolingPledge.signatoryCountries} signatory countries &middot; +50% efficiency of new ACs by 2030</span>
-        </div>
-        <a href={globalCoolingPledge.progressReportUrl} target="_blank" rel="noopener noreferrer" class="pledge-link">
-          Progress Report <i class="fa-solid fa-arrow-up-right-from-square"></i>
-        </a>
-      </div>
-    </div>
-
-    <!-- ═══ GO DEEPER: Emissions Trajectory ═══ -->
+    <!-- 3 · HOW FAR IT CAN FALL -->
     <div class="ep-chart-wrapper">
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span class="ep-eyebrow" style="margin-bottom:0;">Explore Global Pathways</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-wind"></i> Household AC</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Household Refrigerators</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Household Fans</span>
-      </div>
-      <h2 data-topic="Scenario pathways" class="ep-section-title">Emissions Trajectory: Scenario Comparison</h2>
-      <p class="ep-body">Compare how different policy pathways bend the indirect energy emissions curve from 2025 to 2050. <strong>Business as Usual (BAU)</strong> projects significant growth; <strong>Global Benchmark (GB)</strong> reflects adoption of the efficiency levels recommended by CLASP and U4E; <strong>Best Available Tech (BAT)</strong> shows the maximum efficiency potential. All scenarios come from the CLASP Mepsy Tool and cover indirect (energy-related) emissions only.</p>
+      <h2 data-topic="How far it can fall" class="ep-section-title">Better technology can turn the growth into a decline.</h2>
+      <p class="ep-body">With the most efficient appliances on sale today, electricity emissions in 2050 would be 60% lower than without new policies, and below today's level.</p>
       <div style="position: relative;">
         <div id="chart-emissions-timeline-static" class="chart-surface" style="width:100%;height:340px;min-height:340px;"></div>
         {#if !mapDataLoaded}
@@ -1436,232 +1294,53 @@
       <div class="ep-scenario-legend">
         <div class="ep-scenario-item">
           <span class="ep-scenario-dot" style="background:{SCENARIO.BAU}"></span>
-          <span><strong>Business as Usual (BAU):</strong> The model assumes that before any policy being implemented, all appliances on the market operate at a well-defined baseline efficiency.</span>
+          <span><strong>Business as Usual (BAU):</strong> No new policies. New appliances stay at today's baseline efficiency.</span>
         </div>
         <div class="ep-scenario-item">
           <span class="ep-scenario-dot" style="background:{SCENARIO.GB}"></span>
-          <span><strong>Global Benchmark (GB):</strong> Appliance standards rise to the global benchmark efficiency levels recommended by CLASP and United for Efficiency (U4E).</span>
+          <span><strong>Global Benchmark (GB):</strong> Standards rise to the levels recommended by CLASP and United for Efficiency (U4E).</span>
         </div>
         <div class="ep-scenario-item">
           <span class="ep-scenario-dot" style="background:{SCENARIO.BAT}"></span>
-          <span><strong>Best Available Technology (BAT):</strong> All new appliances operate at the highest efficiency levels currently achievable, using the most advanced technologies available today.</span>
+          <span><strong>Best Available Technology (BAT):</strong> Every new appliance matches the most efficient models on sale today.</span>
         </div>
       </div>
-      <div class="ep-chart-source" style="display:flex;justify-content:flex-start;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.78rem;margin-top:1rem;">
+      <div class="ep-chart-source" style="display:flex;justify-content:flex-start;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;margin-top:1rem;">
         <span>Data from the <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">Mepsy tool</a></span>
         <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">
           <img src="/images/clasp-logo.png" alt="CLASP" style="height:16px;vertical-align:middle;opacity:0.8;" />
         </a>
       </div>
-    </div>
 
-    <!-- Appliance Growth Chart -->
-    <div class="ep-chart-wrapper">
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span class="ep-eyebrow" style="margin-bottom:0;">Appliance Growth</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-wind"></i> Household AC</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-snowflake"></i> Household Refrigerators</span>
-        <span class="ep-scope-badge"><i class="fa-solid fa-fan"></i> Household Fans</span>
-      </div>
-      <h2 data-topic="Appliance growth" class="ep-section-title">Global Appliance Energy &amp; Emissions Trajectory</h2>
-      <p class="ep-body">Select an appliance type (AC, Refrigerators, Fans) and a metric to explore projected growth through 2050.
-        Toggle between <strong>energy demand (TWh)</strong> and <strong>emissions</strong>, both indirect (electricity) and direct (refrigerant leaks).</p>
-      <p class="ep-chart-addl-note">
-        <i class="fa-solid fa-lightbulb" style="color:#0369a1;margin-right:0.4rem;"></i>
-        <strong>Additional context:</strong> Use the Emissions Trajectory chart above alongside this view to understand how appliance-level efficiency gains translate into global emission reductions over time.
-      </p>
-      <ApplianceGrowthChart
-        applianceTimeseries={computedApplianceTimeseries}
-        {coolingMilestones}
-      />
-    </div>
+      <h3 class="ep-levers-title">Three steps bring emissions down</h3>
+      <ol class="ep-levers">
+        <li><strong>Efficient appliances</strong><span>60% lower electricity emissions in 2050 with the best technology.</span><a href="/dashboard/meps">Product Efficiency <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Climate-friendly refrigerants</strong><span>80% lower refrigerant emissions in 2050 when the Kigali Amendment is implemented.</span><a href="/dashboard/kigali">Refrigerant Transition <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Clean electricity</strong><span>Removes the electricity emissions that remain after efficiency.</span><a href="/dashboard/policy">Policy <i class="fa-solid fa-arrow-right"></i></a></li>
+      </ol>
 
-    <!-- ═══ RESOURCES (end of page) ═══ -->
-    <div class="chapter-card" class:revealed>
-      <span class="ep-eyebrow">Explore Global Initiatives</span>
-      <h2 data-topic="Resources" class="ep-section-title">Resources on Cooling &amp; Climate</h2>
-
-      <div class="ep-resources-grid">
-        <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">UNEP Global Cooling Watch 2025</strong>
-            <span class="ep-resource-desc">Report on the Sustainable Cooling Pathway. Tracks global progress on the Global Cooling Pledge and shows how 2050 cooling emissions can be cut 64% below business as usual, or 97% with rapid power-sector decarbonisation.</span>
-          </div>
-        </a>
-
-        <a href="https://climateactiontracker.org" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">Climate Action Tracker (CAT)</strong>
-            <span class="ep-resource-desc">Tool to track whether government climate action meets Paris Agreement goals. Provides a "thermometer" view of global warming based on current policies vs. required targets.</span>
-          </div>
-        </a>
-
-        <a href="https://www.climatewatchdata.org" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">Climate Watch</strong>
-            <span class="ep-resource-desc">Platform for visualising and comparing NDCs. Allows users to track historical emissions and see how countries are integrating cooling and HFC targets into climate roadmaps.</span>
-          </div>
-        </a>
-
-        <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">The Kigali Amendment (UNEP Ozone Secretariat)</strong>
-            <span class="ep-resource-desc">Primary resource for tracking HFC phasedown schedules, country ratification status, and technical assistance for Article 5 countries.</span>
-          </div>
-        </a>
-
-        <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">IEA: The Future of Cooling</strong>
-            <span class="ep-resource-desc">Essential for understanding the Efficient Cooling Scenario. Provides the data behind why doubling efficiency is necessary to manage the surge from about 2.4 billion ACs in use in 2025 to 5.6 billion by 2050.</span>
-          </div>
-        </a>
-
-        <a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">IEA Electricity 2026 Report</strong>
-            <span class="ep-resource-desc">Tracks the decarbonisation of the global power grid and how peak loads are affected by cooling demand surges.</span>
-          </div>
-        </a>
-
-        <a href="https://www.unep.org/resources/report/beating-heat-sustainable-cooling-handbook-cities" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">Cool Coalition: Beating the Heat Handbook</strong>
-            <span class="ep-resource-desc">Practical guide for passive cooling strategies. Passive measures lower indoor temperatures by about 2.2°C on average, with about 29% energy savings (UNEP Global Cooling Watch 2025).</span>
-          </div>
-        </a>
-
-        <a href="https://www.ccacoalition.org/sites/default/files/resources/files/Guidance%20on%20Sustainable%20Cooling%20Approaches%20for%20Enhanced%20NDCs_1_0.pdf" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">CCAC: Guidance on Sustainable Cooling in NDCs</strong>
-            <span class="ep-resource-desc">Framework for countries to integrate cooling into NDCs, ensuring HFC phasedowns and efficiency gains are anchored in Paris commitments.</span>
-          </div>
-        </a>
-
-        <a href="https://united4efficiency.org/" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">U4E: United for Efficiency</strong>
-            <span class="ep-resource-desc">Global initiative supporting developing countries to adopt best-in-class energy efficiency standards and labels for appliances including ACs, refrigerators, and lighting.</span>
-          </div>
-        </a>
-
-        <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R0573" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">EU F-Gas Regulation 2024</strong>
-            <span class="ep-resource-desc">The EU's updated fluorinated gas regulation, progressively banning high-GWP refrigerants. A landmark policy accelerating the transition to natural refrigerants across Europe.</span>
-          </div>
-        </a>
-
-        <a href="https://www.iea.org/reports/energy-efficiency-2025" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">IEA Energy Efficiency 2025</strong>
-            <span class="ep-resource-desc">The IEA's annual market report on global energy efficiency progress, including the tracking of standards, labels and building codes.</span>
-          </div>
-        </a>
-
-        <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">CLASP Policy Resource Center (CPRC)</strong>
-            <span class="ep-resource-desc">Comprehensive database of appliance energy efficiency policies worldwide: MEPS, labels and procurement standards by country and appliance type.</span>
-          </div>
-        </a>
-
-        <!-- Asian perspectives -->
-        <a href="https://www.ceew.in/publications/refrigerant-lifecycle-management-circular-economy-for-sustainable-cooling-india" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">CEEW (India): Activating Circular Economy for Sustainable Cooling (2023)</strong>
-            <span class="ep-resource-desc">Indian study on refrigerant lifecycle management and a circular economy approach to sustainable cooling.</span>
-          </div>
-        </a>
-
-        <a href="https://www.ceew.in/publications/air-conditioner-technician-demand-and-Sustainability" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">CEEW (India): Formalising Air Conditioner Technician Training and Certification (2025)</strong>
-            <span class="ep-resource-desc">Indian study on training and certifying air conditioner technicians, who handle refrigerants and installation quality.</span>
-          </div>
-        </a>
-
-        <a href="https://www.energytransitionpartnership.org/wp-content/uploads/2025/08/20250729_Final_National-Cooling-Action-Plan_rev_clean_EN.pdf" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">Viet Nam National Cooling Action Plan (2025)</strong>
-            <span class="ep-resource-desc">Targets a 97% cut in refrigeration-sector emissions by 2045, as reported by the International Institute of Refrigeration.</span>
-          </div>
-        </a>
-
-        <a href="https://www.caixinglobal.com/2025-11-13/china-breaks-global-power-use-records-amid-heat-and-recovery-102382036.html" target="_blank" rel="noopener noreferrer" class="ep-resource-card">
-          <i class="fa-solid fa-arrow-up-right-from-square ep-resource-icon"></i>
-          <div class="ep-resource-content">
-            <strong class="ep-resource-title">China Electricity Council and NEA, via Caixin</strong>
-            <span class="ep-resource-desc">Summer 2025 power use records in China, driven by home cooling. Household electricity use rose 18% year on year in July.</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Data Sources -->
-      <div class="emissions-partner-bar">
-        <div class="emissions-partner-header">
-          <i class="fa-solid fa-database"></i>
-          <span class="emissions-partner-title">Data Sources</span>
-        </div>
-        <div class="emissions-partner-logos">
-          {#each emissionsPartners as partner (partner.id)}
-            <a href={partner.coolingUrl} target="_blank" rel="noopener noreferrer" class="emissions-partner-logo" title={partner.fullName}>
-              <img src={partner.logoPath} alt={partner.name} />
-            </a>
-          {/each}
-        </div>
-      </div>
-
+      <ol class="ep-notes">
+        <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>).</li>
+        <li>Electricity emissions come from the CLASP Mepsy tool and refrigerant emissions from the Green Cooling Initiative (GIZ and HEAT). Fans contain no refrigerant.</li>
+        <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117 against 601 Mt CO₂e in 2050.</li>
+      </ol>
+      <details class="page-fold">
+        <summary>Further reading</summary>
+        <ul>
+          <li><a href="https://climateactiontracker.org" target="_blank" rel="noopener noreferrer">Climate Action Tracker</a></li>
+          <li><a href="https://www.climatewatchdata.org" target="_blank" rel="noopener noreferrer">Climate Watch</a></li>
+          <li><a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer">IEA Electricity 2026</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R0573" target="_blank" rel="noopener noreferrer">EU F-Gas Regulation 2024</a></li>
+          <li><a href="https://www.ceew.in/publications/refrigerant-lifecycle-management-circular-economy-for-sustainable-cooling-india" target="_blank" rel="noopener noreferrer">CEEW (India): Activating Circular Economy for Sustainable Cooling (2023)</a></li>
+          <li><a href="https://www.ceew.in/publications/air-conditioner-technician-demand-and-Sustainability" target="_blank" rel="noopener noreferrer">CEEW (India): Formalising Air Conditioner Technician Training and Certification (2025)</a></li>
+          <li><a href="https://www.caixinglobal.com/2025-11-13/china-breaks-global-power-use-records-amid-heat-and-recovery-102382036.html" target="_blank" rel="noopener noreferrer">China Electricity Council and NEA, via Caixin: summer 2025 power use records</a></li>
+        </ul>
+      </details>
     </div>
   </div>
 </section>
 
 <style>
-  /* ===========================
-     STATS NOTE
-     =========================== */
-  .ep-stats-note {
-    margin-top: 1.25rem;
-    font-size: 0.72rem;
-    color: #94a3b8;
-    line-height: 1.5;
-    text-align: left;
-    padding-left: 0.5rem;
-  }
-
-  .ep-xref-note {
-    margin-top: 0.75rem;
-    font-size: 0.8rem;
-    color: #475569;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .ep-xref-link {
-    color: #0f766e;
-    text-decoration: none;
-  }
-
-  .ep-xref-link:hover {
-    text-decoration: underline;
-  }
-
   /* ===========================
      MAP INTRO SECTION
      =========================== */
@@ -1670,58 +1349,8 @@
   }
 
   /* ===========================
-     COUNTRY SELECT PROMPT — :global because injected via innerHTML
-     =========================== */
-  :global(.ep-country-select-prompt) {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    gap: 0.6rem !important;
-    padding: 2.5rem 2rem !important;
-    background: linear-gradient(160deg, #f0f9ff 0%, #dbeafe 100%) !important;
-    border-top: 1px solid #bae6fd !important;
-    min-height: 140px;
-  }
-
-  :global(.ep-csp-icon) {
-    font-size: 2.5rem !important;
-    color: #0284c7 !important;
-    display: block !important;
-    margin-bottom: 0.25rem !important;
-  }
-
-  :global(.ep-csp-heading) {
-    font-size: 1.15rem !important;
-    font-weight: 700 !important;
-    color: #0369a1 !important;
-    display: block !important;
-    margin: 0 !important;
-  }
-
-  :global(.ep-csp-sub) {
-    font-size: 0.9rem !important;
-    color: #0c4a6e !important;
-    line-height: 1.6 !important;
-    max-width: 520px !important;
-    display: block !important;
-    margin: 0 !important;
-  }
-
-  /* ===========================
      CHART SUBTITLE & ADDL NOTE
      =========================== */
-  .ep-chart-addl-note {
-    font-size: 0.82rem;
-    color: #475569;
-    background: #f8fafc;
-    border-left: 3px solid #0369a1;
-    padding: 0.6rem 0.9rem;
-    border-radius: 0 6px 6px 0;
-    margin: 0.5rem 0 1rem;
-    line-height: 1.55;
-  }
 
   .ep-loading-overlay {
     position: absolute;
@@ -1743,36 +1372,15 @@
   }
 
   .ep-chart-source {
-    font-size: 0.68rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: #64748b;
     text-align: right;
     margin-top: 0.5rem;
     font-style: italic;
   }
 
-  .ep-scope-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #475569;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 0.2rem 0.55rem;
-    white-space: nowrap;
-  }
-
-  .ep-scope-badge i {
-    font-size: 0.6rem;
-    color: #64748b;
-  }
-
   .ep-scenario-hint {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     color: #64748b;
     font-style: italic;
     margin-top: 0.3rem;
@@ -1784,7 +1392,7 @@
     flex-direction: column;
     gap: 0.4rem;
     margin-top: 0.75rem;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: #475569;
     line-height: 1.5;
   }
@@ -1810,25 +1418,7 @@
     text-decoration: none;
   }
 
-  /* ===========================
-     DESIGN SYSTEM — matching OverviewPillar
-     =========================== */
-  .ep-eyebrow {
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #0369a1;
-    display: block;
-    margin-bottom: 10px;
-  }
-
   /* Larger eyebrow for THE CHALLENGE / THE WAY FORWARD */
-  .ep-eyebrow.ep-eyebrow-xl {
-    font-size: 0.85rem;
-    letter-spacing: 0.14em;
-    margin-bottom: 14px;
-  }
 
   .ep-section-title {
     font-size: 2.2rem;
@@ -1883,309 +1473,22 @@
     }
   }
 
-  /* ===========================
-     RESOURCE CARDS GRID
-     =========================== */
-  .ep-resources-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin: 0 0 32px;
-  }
-
-  .ep-resource-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 0;
-    padding: 20px 0;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .ep-resource-card:hover .ep-resource-title {
-    color: #0284c7;
-  }
-
-  .ep-resource-icon {
-    color: #0369a1;
-    font-size: 0.82rem;
-    margin-top: 3px;
-    flex-shrink: 0;
-  }
-
-  .ep-resource-content {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .ep-resource-title {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.3;
-  }
-
-  .ep-resource-desc {
-    font-size: 0.8rem;
-    color: #475569;
-    line-height: 1.55;
-  }
-
-  @media (max-width: 900px) {
-    .ep-resources-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* ===========================
-     ANIMATED COUNTERS
-     =========================== */
-  .emissions-counters {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-    margin: 0 0 1.25rem;
-  }
-
-  .emissions-counter-wrapper {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-
-  .revealed .emissions-counter-wrapper {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .emissions-counters :global(.counter-card) {
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    min-height: unset;
-    padding: 1rem 0;
-    text-align: center;
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .emissions-counters :global(.counter-card:hover) {
-    background: transparent;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .emissions-counters :global(.counter-display) {
-    font-size: 1.8rem;
-    color: #C25B33;
-  }
-
-  .emissions-counters :global(.counter-label) {
-    font-size: 0.72rem;
-    color: #8B5E3C;
-  }
-
-  .emissions-counters :global(.counter-tooltip) {
-    background: #0f172a !important;
-    color: #ffffff !important;
-    z-index: 99999;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,0,0,0.3);
-    opacity: 1 !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  /* ===========================
-     COOLING PLEDGE BADGE
-     =========================== */
-  .cooling-pledge-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.6rem 0;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 0;
-    margin: 0.25rem 0 0;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.8s, transform 0.6s ease 0.8s;
-  }
-
-  .revealed .cooling-pledge-badge {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .pledge-icon {
-    font-size: 1.4rem;
-    color: #16a34a;
-    flex-shrink: 0;
-  }
-
-  .pledge-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pledge-content strong {
-    display: block;
-    font-size: 0.78rem;
-    color: #15803d;
-    font-weight: 700;
-    margin-bottom: 0.15rem;
-  }
-
-  .pledge-content span {
-    font-size: 0.72rem;
-    color: #4d7c0f;
-    line-height: 1.4;
-  }
-
-  .pledge-link {
-    font-size: 0.72rem;
-    color: #16a34a;
-    text-decoration: none;
-    font-weight: 600;
-    white-space: nowrap;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid #86efac;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
-  }
-
-  .pledge-link:hover {
-    background: #16a34a;
-    color: white;
-    border-color: #16a34a;
-  }
-
-  .pledge-link i {
-    margin-left: 0.3rem;
-    font-size: 0.65rem;
-  }
-
-  /* ===========================
-     PARTNER LOGOS BAR
-     =========================== */
-  .emissions-partner-bar {
-    padding: 0.75rem 0;
-    margin: 0 0 0.75rem;
-    border-top: 1px solid #f1f5f9;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.6s ease 0.9s, transform 0.6s ease 0.9s;
-  }
-
-  .revealed .emissions-partner-bar {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .emissions-partner-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.6rem;
-  }
-
-  .emissions-partner-header > i {
-    color: #0369a1;
-    font-size: 0.8rem;
-  }
-
-  .emissions-partner-title {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #333;
-  }
-
-  .emissions-partner-logos {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .emissions-partner-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.55;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .emissions-partner-logo:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-
-  .emissions-partner-logo img {
-    max-width: 80px;
-    max-height: 32px;
-    object-fit: contain;
-  }
-
   /* RESPONSIVE */
-  @media (max-width: 1024px) {
-    .emissions-counters {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
 
-  @media (max-width: 768px) {
-    .emissions-counters {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-    }
+  .ep-levers-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 2.25rem 0 0.9rem; }
+  .ep-levers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2.25rem; }
+  .ep-levers li { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.9rem; border-top: 2px solid #cbd5e1; font-size: 0.92rem; color: #475569; line-height: 1.55; }
+  .ep-levers strong { font-size: 1rem; color: #0f172a; }
+  .ep-levers a { margin-top: auto; color: #0369a1; font-weight: 600; text-decoration: none; }
+  .ep-levers a:hover, .ep-levers a:focus-visible { text-decoration: underline; }
 
-    .emissions-counters :global(.counter-display) {
-      font-size: 1.4rem;
-    }
+  .ep-notes { margin: 1.75rem 0 0; padding: 0.9rem 0 0 1.1rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; color: #475569; line-height: 1.55; }
+  .ep-notes li { margin: 0 0 0.35rem; }
+  .ep-notes a { color: #0369a1; }
+  .emissions-map-block .ep-notes { margin-bottom: 2.5rem; }
+  :global(#emissions-filters-panel.map-filters) { margin-top: 0; border-top: none; padding-top: 0; }
 
-    .emissions-partner-logos {
-      gap: 1rem;
-    }
-
-    .emissions-partner-logo img {
-      max-width: 60px;
-      max-height: 26px;
-    }
-
-    .cooling-pledge-badge {
-      flex-direction: column;
-      text-align: center;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .emissions-counters {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .emissions-counters :global(.counter-card) {
-      min-height: 85px;
-      padding: 0.75rem 0.5rem;
-    }
-
-    .emissions-counters :global(.counter-display) {
-      font-size: 1.2rem;
-    }
-
-    .emissions-counters :global(.counter-label) {
-      font-size: 0.65rem;
-    }
+  @media (max-width: 760px) {
+    .ep-levers { grid-template-columns: 1fr; }
   }
 </style>

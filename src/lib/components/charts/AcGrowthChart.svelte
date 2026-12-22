@@ -198,7 +198,7 @@
   }
 
   .chart-highlight {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #C25B33;
     display: flex;
@@ -215,7 +215,7 @@
   }
 
   .chart-source {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     color: #aaa;
     text-align: right;
     margin-top: 0.5rem;
