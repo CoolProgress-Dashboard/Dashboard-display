@@ -730,6 +730,8 @@
   .dp-item-cta i { font-size: 0.65rem; }
 
   .partner-bar {
+    width: auto;
+    margin: 0 64px;
     padding: 1.5rem 2rem;
     background: rgba(255,255,255,0.5);
     border-radius: 16px;
@@ -813,4 +815,5 @@
     max-height: 36px;
     object-fit: contain;
   }
+  @media (max-width: 768px) { .partner-bar { margin: 0 20px; } }
 </style>

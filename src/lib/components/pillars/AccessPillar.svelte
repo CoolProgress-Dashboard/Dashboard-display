@@ -1221,7 +1221,7 @@
 
       <!-- Global Timeline Chart (2022-2030) -->
       <div id="access-timeline-container" style="margin-top: 0.5rem;">
-        <div class="chart-card-header" style="padding: 0.75rem 1rem; border-bottom: none;">
+        <div class="chart-card-header" style="padding: 0.75rem 0; border-bottom: none;">
           <h3 style="font-size: 0.88rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.4rem; margin: 0;">
             <i class="fa-solid fa-chart-area" style="color: #D4A843;"></i>
             Population by Cooling Risk Level: 2022&ndash;2030

@@ -2274,6 +2274,7 @@
   /* Peak Load chart wrapper — clean divider, no card-panel box */
   .meps-chart-wrapper {
     border-top: 1px solid rgba(0,0,0,0.06);
-    padding: 40px 48px;
+    padding: 40px 64px;
   }
+  @media (max-width: 768px) { .meps-chart-wrapper { padding: 28px 24px; } }
 </style>

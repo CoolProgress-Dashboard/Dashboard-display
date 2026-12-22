@@ -1257,7 +1257,7 @@
 
     <div class="map-charts-connected emissions-map-block">
     <div class="map-section">
-    <div class="card-panel map-card" style="padding: 0.75rem 0.75rem 0.5rem;">
+    <div class="card-panel map-card" style="padding: 0.75rem 0 0.5rem;">
       <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 0 0 0.5rem; margin-bottom: 0; border-bottom: none;">
         <div class="card-title" style="font-size: 0.82rem;">
           <i class="fa-solid fa-earth-americas"></i>
