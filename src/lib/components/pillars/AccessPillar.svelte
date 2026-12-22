@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
@@ -565,6 +566,7 @@
         return;
       }
 
+      const narrow = (document.getElementById('chart-access-timeline')?.clientWidth ?? 999) < 620;
       setChart('chart-access-timeline', {
         tooltip: {
           trigger: 'axis',
@@ -586,39 +588,43 @@
             return html;
           }
         },
-        legend: {
-          data: activeRisks.map(lvl => ({ name: lvl, itemStyle: { color: SEFORALL_RISK_COLORS[lvl] } })),
-          bottom: 0,
-          left: 'center',
-          textStyle: { fontSize: 11, color: '#1e293b', fontWeight: 700 }
-        },
-        grid: { left: '3%', right: '6%', bottom: '14%', top: '14%', containLabel: true },
+        textStyle: { fontFamily: CHART_FONT },
+        // Names and 2030 values sit at the end of each band instead of a legend
+        grid: { left: 4, right: narrow ? 92 : 132, bottom: 8, top: 44, containLabel: true },
         xAxis: {
           type: 'category',
           data: years,
           axisLabel: {
-            fontSize: 10, color: '#1e293b', fontWeight: 700,
+            fontSize: 13, color: '#334155', fontWeight: 600,
             interval: 0,
             showMaxLabel: true,
-            formatter: (val: string | number) => [2022, 2024, 2026, 2028, 2030].includes(Number(val)) ? String(val) : ''
+            formatter: (val: string | number) => (narrow ? [2022, 2030] : [2022, 2024, 2026, 2028, 2030]).includes(Number(val)) ? String(val) : ''
           },
           boundaryGap: false
         },
         yAxis: {
           type: 'value',
-          name: 'Population (millions)',
-          nameTextStyle: { fontSize: 11, color: '#1e293b', fontWeight: 700 },
-          axisLabel: { fontSize: 10, color: '#1e293b', fontWeight: 700, formatter: '{value}M' }
+          name: 'Population (billions)',
+          splitNumber: 4,
+          nameTextStyle: { fontSize: 13, color: '#334155', fontWeight: 700, align: 'left' },
+          axisLabel: { fontSize: 12, color: '#64748b', formatter: (v: number) => String(v / 1000) },
+          axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: '#e2e8f0' } }
         },
         series: activeRisks.map((lvl, idx) => ({
           name: lvl,
           type: 'line',
           stack: 'total',
-          areaStyle: { opacity: 0.7, color: SEFORALL_RISK_COLORS[lvl] },
+          areaStyle: { opacity: 0.55, color: SEFORALL_RISK_COLORS[lvl] },
+          endLabel: {
+            show: true, distance: 10, offset: [0, 12], lineHeight: 18,
+            formatter: () => `{v|${(seriesData[lvl][years.length - 1] / 1000).toFixed(1)} bn}\n{t|${lvl} risk}`,
+            rich: { v: { fontSize: 17, fontWeight: 800, color: '#0f172a' }, t: { fontSize: 13, fontWeight: 600, color: '#334155' } }
+          },
+          labelLayout: { moveOverlap: 'shiftY' },
           data: seriesData[lvl],
           smooth: false,
           symbol: 'none',
-          lineStyle: { color: SEFORALL_RISK_COLORS[lvl], width: 1.5 },
+          lineStyle: { color: SEFORALL_RISK_COLORS[lvl], width: 3 },
           itemStyle: { color: SEFORALL_RISK_COLORS[lvl] },
           markLine: idx === 0 ? {
             silent: true,
@@ -627,10 +633,14 @@
               xAxis: '2024',
               lineStyle: { color: '#94a3b8', type: 'dashed', width: 1.5 },
               label: {
-                formatter: 'Historical | Projected',
-                position: 'insideEndTop',
-                fontSize: 9,
-                color: '#94a3b8'
+                show: !narrow,
+                formatter: 'Projection after 2024',
+                position: 'end',
+                rotate: 0,
+                align: 'left',
+                fontSize: 12,
+                fontWeight: 600,
+                color: '#475569'
               }
             }]
           } : undefined
