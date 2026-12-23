@@ -24,7 +24,7 @@
 </script>
 
 {#if page}
-  <section class="landing" style="--c: {page.color}" aria-labelledby="landing-title-{page.view}">
+  <section class="landing" class:compact={view === 'progress'} style="--c: {page.color}" aria-labelledby="landing-title-{page.view}">
     <div class="landing-top">
       <span class="landing-eyebrow"><i class="fa-solid {page.icon}"></i> {page.eyebrow}</span>
       {#if onInfo}
@@ -77,6 +77,10 @@
   .landing-method { font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ct); background: none; border: none; padding: 0; cursor: pointer; }
   .landing-method:hover, .landing-method:focus-visible { text-decoration: underline; }
 
+  /* The landing page keeps the five cards and their links on the first screen */
+  .landing.compact { padding-top: 28px; }
+  .landing.compact .landing-top, .landing.compact .landing-title { margin-bottom: 10px; }
+  .landing.compact .landing-intro { line-height: 1.55; }
   .landing-title {
     font-size: 2.4rem;
     font-weight: 900;

@@ -4,7 +4,7 @@
 
 <svelte:head>
   <title>Appliance Growth Chart: Methodology | CoolProgress</title>
-  <meta name="description" content="Data sources and methodology for the Global Appliance Growth Chart: how CLASP Mepsy and GCI/HEAT data are combined to show stock, energy, and emissions." />
+  <meta name="description" content="Data sources and methodology for the Global Appliance Growth Chart: how CLASP Mepsy and GCI/HEAT data are combined to show energy use and emissions." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </svelte:head>
 
@@ -15,7 +15,7 @@
     </div>
     <h1>Appliance Growth Chart: Data Methodology</h1>
     <p class="meth-subtitle">
-      How the Global Appliance Stock, Energy, and Emissions chart is built from
+      How the Global Household Cooling Appliance chart (energy and emissions) is built from
       two primary data sources: CLASP Mepsy and the Green Cooling Initiative (GCI/HEAT).
     </p>
     <div class="meth-badge">
@@ -27,15 +27,10 @@
   <section class="meth-section" id="overview">
     <h2><i class="fa-solid fa-chart-line"></i> What the Chart Shows</h2>
     <p>
-      The chart tracks three metrics for three cooling appliance types (Air Conditioners,
-      Refrigerators, Fans) from 2020 to 2050 under a Business-as-Usual (BAU) scenario:
+      The chart shows two metrics for three cooling appliance types (Air Conditioners,
+      Refrigerators, Fans) for every year from 2025 to 2050 under a Business-as-Usual (BAU) scenario:
     </p>
     <div class="metric-grid">
-      <div class="metric-card">
-        <div class="metric-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-        <h3>Stock (Units)</h3>
-        <p>Total number of appliances in use globally, in millions of units.</p>
-      </div>
       <div class="metric-card">
         <div class="metric-icon"><i class="fa-solid fa-bolt"></i></div>
         <h3>Energy (TWh)</h3>
@@ -73,11 +68,6 @@
           <tr><th>Metric</th><th>Used for</th><th>Scenario</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Appliances in use</td>
-            <td>Stock (units), converted to millions</td>
-            <td>Business as Usual only (stock does not vary by efficiency scenario)</td>
-          </tr>
           <tr>
             <td>Final energy use</td>
             <td>Energy (TWh)</td>
@@ -154,11 +144,6 @@
       </thead>
       <tbody>
         <tr>
-          <td>Stock (M units)</td>
-          <td>CLASP Mepsy, appliances in use</td>
-          <td>Sum of all countries, divided by 1,000,000</td>
-        </tr>
-        <tr>
           <td>Energy (TWh)</td>
           <td>CLASP Mepsy, final energy use</td>
           <td>Sum of all countries</td>
@@ -187,8 +172,8 @@
     <h2><i class="fa-solid fa-triangle-exclamation"></i> Coverage & Known Limitations</h2>
     <ul class="limit-list">
       <li>
-        <strong>Time range:</strong> both sources provide annual values. The chart samples every fifth
-        year from 2020 to 2050 and draws lines between those points.
+        <strong>Time range:</strong> both sources provide annual values from 2020 to 2050. The chart
+        shows one bar for every year from 2025 to 2050.
       </li>
       <li>
         <strong>Appliance coverage:</strong> Air Conditioners, Refrigerators, and Fans.
@@ -208,7 +193,8 @@
         emissions figures.
       </li>
       <li>
-        <strong>Country coverage:</strong> aggregation sums all countries present in each source.
+        <strong>Country coverage:</strong> aggregation sums all countries present in each source:
+        162 for electricity (CLASP) and 176 for refrigerants (GCI/HEAT).
         Countries not covered by CLASP or GCI/HEAT are excluded from the global total.
       </li>
     </ul>
@@ -311,7 +297,7 @@
   /* Metric cards */
   .metric-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
     margin-top: 1rem;
   }

@@ -935,6 +935,7 @@
             });
             emissionsScenario = (scenarios as string[])[0];
             updateScenarioHint();
+            syncYearRange();
           }
           // Toggle appliance row vs emission-type row
           const appRow  = document.getElementById('emissions-appliance-row');
@@ -959,13 +960,24 @@
         const display = document.getElementById('emissions-year-display');
         if (!display) return;
         display.textContent = String(emissionsYearSlider.value);
-        const pct = (Number(emissionsYearSlider.value) - 2020) / (2050 - 2020);
+        const min = Number(emissionsYearSlider.min);
+        const pct = (Number(emissionsYearSlider.value) - min) / (2050 - min);
         const thumbW = 16;
         const trackW = emissionsYearSlider.offsetWidth;
         display.style.left = trackW > 0
           ? (pct * (trackW - thumbW) + thumbW / 2) + 'px'
           : (pct * 100) + '%';
         display.style.transform = 'translateX(-50%)';
+      };
+      // Kigali+ data start in 2025; the other scenarios start in 2020
+      const syncYearRange = () => {
+        if (!emissionsYearSlider) return;
+        const min = emissionsScenario === 'KIP_PLUS' ? 2025 : 2020;
+        emissionsYearSlider.min = String(min); // the browser moves an earlier year up to the new start
+        localEmissionsYear = Number(emissionsYearSlider.value);
+        const label = document.getElementById('emissions-year-min');
+        if (label) label.textContent = String(min);
+        updateYearThumbDisplay();
       };
       if (emissionsYearSlider) {
         emissionsYearSlider.addEventListener('input', () => {
@@ -999,6 +1011,7 @@
         emissionsScenarioSelect.addEventListener('change', () => {
           emissionsScenario = emissionsScenarioSelect.value;
           updateScenarioHint();
+          syncYearRange();
           updateEmissionsView(echartsLib);
         });
         updateScenarioHint();
@@ -1181,7 +1194,7 @@
           <div class="filter-group" style="min-width: 180px;">
             <label class="filter-label" for="emissions-year-slider">Year</label>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap;">2020</span>
+              <span id="emissions-year-min" style="font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap;">2020</span>
               <div style="flex: 1; position: relative; padding-top: 1.6rem;">
                 <span id="emissions-year-display" style="position: absolute; top: 0; left: 33.33%; transform: translateX(-50%); font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap; pointer-events: none;">2030</span>
                 <input type="range" id="emissions-year-slider" min="2020" max="2050" value="2030" style="width: 100%; display: block;" />
@@ -1321,7 +1334,7 @@
       </ol>
 
       <ol class="ep-notes">
-        <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>).</li>
+        <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>). There, refrigerants cause about one third of the emissions. Here it is about one fifth, because this page counts only household equipment, for 2025 and with other models.</li>
         <li>Electricity emissions come from the CLASP Mepsy tool and refrigerant emissions from the Green Cooling Initiative (GIZ and HEAT). Fans contain no refrigerant.</li>
         <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117 against 601 Mt CO₂e in 2050.</li>
       </ol>

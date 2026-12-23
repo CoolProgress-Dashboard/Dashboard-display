@@ -83,11 +83,11 @@ describe('Pillar route prop wiring', () => {
     expect(c).toContain('refrigerants');
   });
 
-  it('access passes accessData, accessForecast, countries', () => {
+  it('access passes accessData and countries, but no HEAT country projection', () => {
     const c = route('access/+page.svelte');
     expect(c).toContain('AccessPillar');
     expect(c).toContain('accessData');
-    expect(c).toContain('accessForecast');
+    expect(c).not.toContain('accessForecast');
     expect(c).toContain('countries');
   });
 

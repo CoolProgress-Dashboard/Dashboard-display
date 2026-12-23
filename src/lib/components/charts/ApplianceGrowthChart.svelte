@@ -416,7 +416,7 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class={titleIcon}></i>
-      Global {applianceLabel} {metricLabel}, 162 countries (2025 to 2050)
+      Global {applianceLabel} {metricLabel}, {selectedMetric === 'energy' || selectedAppliance === 'Fans' ? '162 countries' : '162 countries for electricity, 176 for refrigerants'} (2025 to 2050)
     </div>
     {#if summary}
       <div class="chart-subtitle-row">

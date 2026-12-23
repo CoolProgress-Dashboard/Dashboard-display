@@ -55,7 +55,7 @@
       <div class="card-body">
         <div class="card-eyebrow">Emissions Pillar</div>
         <h2>Global Appliance Growth</h2>
-        <p>How CLASP Mepsy and GCI/HEAT data are combined to show stock, energy, and emissions from 2020 to 2050.</p>
+        <p>How CLASP Mepsy and GCI/HEAT data are combined to show energy use and emissions from 2025 to 2050.</p>
         <span class="card-link">Read methodology <i class="fa-solid fa-arrow-right"></i></span>
       </div>
     </a>
