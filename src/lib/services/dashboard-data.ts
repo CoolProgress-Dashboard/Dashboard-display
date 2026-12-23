@@ -259,6 +259,48 @@ export const coolingToSubcool = (rows: CoolingRow[]): SubcoolRecord[] => rows.fl
       grid_zero_year: r.grid_zero_year, national_target_year: r.national_target_year,
     }) as unknown as SubcoolRecord));
 
+// ── Regions ranked by the emissions of home air conditioners ──────────────
+export type RegionWeight = { code: string; electricity: number; refrigerant: number; total: number; pct: number };
+// Countries as in JRAIA's demand report (August 2026), which counts Turkey in Europe (Cyprus: 2022 edition).
+// Countries it does not name: Middle East by the list below, all others by continent (HEAT).
+const MIDDLE_EAST = new Set(['ARE', 'BHR', 'IRN', 'IRQ', 'ISR', 'JOR', 'KWT', 'LBN', 'OMN', 'PSE', 'QAT', 'SAU', 'SYR', 'YEM']);
+const CONTINENT: Record<string, string> = { Africa: 'AFR', Americas: 'LAC', Asia: 'ASIA_EX_JPCN', Europe: 'EUR', Oceania: 'OCE' };
+const jraiaRegionOf = (code: string, continent: string | null | undefined): string | undefined =>
+  code === 'CHN' || code === 'JPN' ? code
+  : code === 'USA' || code === 'CAN' ? 'NAM'
+  : code === 'TUR' || code === 'CYP' ? 'EUR'
+  : MIDDLE_EAST.has(code) ? 'MEA'
+  : CONTINENT[continent ?? ''];
+
+/** Sum per region, largest first. Empty when a country has no region, so that no partial ranking is ever shown. */
+export function rankRegions(
+  rows: { country_code: string; indirect_mt: number; direct_bau_mt: number }[],
+  countries: { country_code: string; region?: string | null }[],
+): RegionWeight[] {
+  const continent = new Map(countries.map(c => [c.country_code, c.region]));
+  const sums = new Map<string, { electricity: number; refrigerant: number }>();
+  for (const r of rows) {
+    const code = jraiaRegionOf(r.country_code, continent.get(r.country_code));
+    if (!code) return [];
+    const s = sums.get(code) ?? { electricity: 0, refrigerant: 0 };
+    s.electricity += Number(r.indirect_mt ?? 0);
+    s.refrigerant += Number(r.direct_bau_mt ?? 0);
+    sums.set(code, s);
+  }
+  const all = [...sums.values()].reduce((t, s) => t + s.electricity + s.refrigerant, 0);
+  return [...sums].map(([code, s]) => ({ code, ...s, total: s.electricity + s.refrigerant, pct: ((s.electricity + s.refrigerant) / all) * 100 }))
+    .sort((a, b) => b.total - a.total);
+}
+
+export const REGION_WEIGHT_YEAR = 2025;
+export const loadRegionWeights = async (url: string, key: string): Promise<RegionWeight[]> => {
+  const [rows, countries] = await Promise.all([
+    safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', 'country_code,indirect_mt,direct_bau_mt', `&appliance=eq.AC&year=eq.${REGION_WEIGHT_YEAR}`),
+    safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),
+  ]);
+  return rankRegions(rows, countries);
+};
+
 export type CountryPledgeData = { start: number; bau: number; best: number; clean: number };
 
 // One country's household cooling emissions (Mt CO2e) in 2022 and 2050, for CountryPledgeChart.
