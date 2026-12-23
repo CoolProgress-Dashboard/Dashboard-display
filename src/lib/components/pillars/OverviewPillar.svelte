@@ -1,342 +1,70 @@
 <script lang="ts">
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
-  import CoolingChoiceChart from '$lib/components/charts/CoolingChoiceChart.svelte';
-  export let active: boolean = false;
-
-  import FourPillarFramework from '$lib/components/overview/FourPillarFramework.svelte';
+  import CoolingStepsChart from '$lib/components/charts/CoolingStepsChart.svelte';
+  import ActionAreas from '$lib/components/overview/ActionAreas.svelte';
+  import { mt } from '$lib/components/shared/config';
+  import { COOLING_BAU, COOLING_STEPS, afterStep } from '$lib/data/cooling-steps';
   import { partners } from '$lib/data/partner-data';
-  // Cool News now lives as a fixed widget in the left sidebar (see Sidebar.svelte)
-
-  // Numbered on the opening chart: where emissions come from today, what room ACs can add, what the pledge asks for
-  const KEY_FIGURES = [
-    { value: '64% / 36%', split: 64, text: 'In 2022, about two thirds of cooling emissions came from electricity and one third from refrigerant leaks. Some of these gases warm the climate thousands of times more than CO₂.', source: 'UNEP Global Cooling Watch 2025' },
-    { value: 'Up to 100 Gt', text: 'CO₂e that super-efficient room air conditioners alone could avoid, added up over the years to 2050.', source: 'RMI, Solving the Global Cooling Challenge. A separate study, not part of the yearly values above' },
-    { value: '68% less', text: 'The Global Cooling Pledge target for 2050, compared with 2022: from 4.1 to 1.3 Gt a year. That is 5.9 Gt a year less than business as usual.', source: 'Cool Coalition; HEAT calculation with UNEP values' },
-  ];
+  export let active: boolean = false;
+  const GCW = 'https://www.unep.org/resources/global-cooling-watch-2025';
+  const end = afterStep(COOLING_STEPS.length - 1);
 </script>
 
 <section id="view-overview" class="view-section" class:active>
-  <div class="overview-single-col">
-    <!-- ═══ UNIFIED FLOWING NARRATIVE: landing and story share one panel ═══ -->
-    <div class="overview-flow">
-      <!-- 1 · the chart first, then the text that explains it -->
-      <PageLanding view="overview">
-        <CoolingChoiceChart figures={KEY_FIGURES} />
-        <div class="flow-lead">
-          <h2 class="sec-title" data-topic="Why it matters">Cooling is one of the most significant yet overlooked drivers of climate change.</h2>
-          <p class="sec-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. India, China and Indonesia account for half of the expected growth in cooling energy demand to 2050 (IEA, 2018).</p>
-          <p class="sec-body">Rising demand stresses power grids, raises the risk of outages and feeds a warming loop that drives yet more cooling demand.</p>
-          <div class="flow-stats">
-            <div class="flow-stat">
-              <span class="flow-stat-num">~7%</span>
-              <span class="flow-stat-label">of global greenhouse gas emissions came from cooling in 2022, rising to more than 10% by 2050 under business as usual</span>
-              <span class="flow-stat-source">2022: HEAT calculation, 4.1 Gt (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP, 2025</a>) of 57.4 Gt (<a href="https://www.unep.org/resources/emissions-gap-report-2023" target="_blank" rel="noopener noreferrer">UNEP, 2023</a>). 2050: <a href="https://www.unep.org/en/news-and-stories/press-release/key-measures-could-slash-predicted-2050-emissions-cooling-sector" target="_blank" rel="noopener noreferrer">UNEP, 2023</a></span>
-            </div>
-            <div class="flow-stat-rule"></div>
-            <div class="flow-stat">
-              <span class="flow-stat-num">5.6 billion</span>
-              <span class="flow-stat-label">air conditioners of all types expected in use by 2050, up from about 1.6 billion in 2016</span>
-              <span class="flow-stat-source"><a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA Future of Cooling, 2018</a></span>
-            </div>
-            <div class="flow-stat-rule"></div>
-            <div class="flow-stat">
-              <span class="flow-stat-num">1 billion+</span>
-              <span class="flow-stat-label">people vulnerable to life-threatening heat without adequate cooling</span>
-              <span class="flow-stat-source"><a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a></span>
-            </div>
-          </div>
-        </div>
-      </PageLanding>
-
-
-      <!-- 4 · FOUR PRIORITY AREAS — light grey, borderless wrapper -->
-      <div class="flow-four">
-        <FourPillarFramework />
-      </div>
-
-      <!-- 5 · HOW THE PILLARS WORK TOGETHER (the five pillar cards are on the Progress page) -->
-      <div class="flow-pillars">
-        <!-- OV-05: Cross-pillar synergies bar -->
-        <details class="page-fold">
-          <summary>How progress on one pillar helps the others</summary>
-          <div>
-        <div class="flow-synergies">
-          <div class="flow-syn-items">
-            <div class="flow-syn-item">
-              <div class="flow-syn-pills">
-                <span class="flow-syn-pill" style="--sc:#dc2626">01</span>
-                <span class="flow-syn-plus">+</span>
-                <span class="flow-syn-pill" style="--sc:#d97706">02</span>
-              </div>
-              <p class="flow-syn-text">Higher efficiency standards cut electricity demand, directly reducing indirect emissions from the grid</p>
-            </div>
-            <div class="flow-syn-divider"></div>
-            <div class="flow-syn-item">
-              <div class="flow-syn-pills">
-                <span class="flow-syn-pill" style="--sc:#dc2626">01</span>
-                <span class="flow-syn-plus">+</span>
-                <span class="flow-syn-pill" style="--sc:#0891b2">03</span>
-              </div>
-              <p class="flow-syn-text">Kigali HFC phase-down tackles direct refrigerant emissions, about a third of today's cooling emissions, which efficiency standards alone cannot address</p>
-            </div>
-            <div class="flow-syn-divider"></div>
-            <div class="flow-syn-item">
-              <div class="flow-syn-pills">
-                <span class="flow-syn-pill" style="--sc:#d97706">02</span>
-                <span class="flow-syn-plus">+</span>
-                <span class="flow-syn-pill" style="--sc:#0891b2">03</span>
-              </div>
-              <p class="flow-syn-text">Combining high-efficiency appliances with low-GWP refrigerants is the fastest route to cutting 2050 cooling emissions by about two thirds (64% below business as usual, UNEP Global Cooling Watch 2025)</p>
-            </div>
-            <div class="flow-syn-divider"></div>
-            <div class="flow-syn-item">
-              <div class="flow-syn-pills">
-                <span class="flow-syn-pill" style="--sc:#2D7D5A">04</span>
-                <span class="flow-syn-plus">+</span>
-                <span class="flow-syn-pill" style="--sc:#7c3aed">05</span>
-              </div>
-              <p class="flow-syn-text">Putting cooling into NDCs and national plans gives governments a framework to direct policy and finance towards access for the most heat-vulnerable populations</p>
-            </div>
-          </div>
-        </div>
-          </div>
-        </details>
-
-      </div>
-
-    </div><!-- /overview-flow -->
-
-    <!-- Compact Data Sources Bar -->
-    <div class="partner-bar card-panel">
-      <div class="partner-bar-header">
-        <i class="fa-solid fa-database"></i>
-        <span class="partner-bar-title">Our Data Sources</span>
-      </div>
-      <div class="partner-bar-logos">
-        {#each partners as partner (partner.id)}
-          <a
-            href={partner.coolingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="partner-bar-logo"
-            title={partner.fullName}
-          >
-            <img src={partner.logoPath} alt={partner.name} />
-          </a>
-        {/each}
-      </div>
-      <!-- Asian perspectives -->
-      <p style="margin: 0.6rem 0 0; font-size: 0.75rem; color: #64748b; text-align: center;">
-        Asian perspectives:
-        <a href="https://aseanenergy.org/publications/roadmap-for-extreme-heat-protection-through-passive-cooling-in-asean-region" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy, Roadmap for Extreme Heat Protection Through Passive Cooling in ASEAN Region (2026)</a>
-        and
-        <a href="https://www.adb.org/publications/sustainable-cooling-without-warming" target="_blank" rel="noopener noreferrer">Asian Development Bank, Sustainable Cooling: How to Cool the World Without Warming the Planet</a>.
-      </p>
+  <PageLanding view="overview">
+    <div class="open-steps">
+      <div class="chart-title" role="heading" aria-level="2">Five steps could cut cooling emissions in 2050 from {mt(COOLING_BAU)} to {mt(end)} Gt</div>
+      <p class="chart-subtitle">Yearly emissions from all cooling worldwide in billion tonnes of CO₂e (Gt), and change since 2022. Light blue: cuts by cooling steps. Green: cut by cleaner power supply. Dark blue: what remains. The values for 2050 are projections.</p>
+      <CoolingStepsChart />
+      <p class="sec-body open-point">Steps 1 to 4 still leave emissions at twice the pledge target. It takes clean electricity as well to bring them below it.</p>
+      <p class="chart-source">Source: <a href={GCW} target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>, Figure 4-8. HEAT calculated the percentages, the pledge target in Gt and the sum of UNEP's three steps for clean electricity (0.9, 0.4 and 1.1 Gt). Business as usual means no extra effort on cooling, and cleaner power grids are not yet counted. Progress and National Plans show 6.1 Gt for 2050. That figure comes from a different study by the Cool Coalition. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
     </div>
+  </PageLanding>
 
+  <div class="chapter-card revealed">
+    <h2 class="sec-title" data-topic="Actions and funding">It takes all five steps to come close to zero, and building rules cannot wait.</h2>
+    <p class="sec-body">Passive cooling is the largest of the four cooling steps, and buildings stay in use for decades and are costly to change later. Clean electricity cuts even more, but about 0.9&nbsp;Gt of this is expected anyway, because power grids are already becoming cleaner (<a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>).</p>
+    <p class="sec-body">The four cooling steps also save money. Added up over the years to 2050, users could pay US$17 trillion less for electricity than under business as usual, and US$13 to 26 trillion less would be needed for power plants and grids (<a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>, projections).</p>
+    <ActionAreas />
+    <p class="chart-source">What is most urgent, who must act and what funding can do: HEAT assessment. Some figures differ from other pages. Step 1: National Plans counts 30 pledge countries, because it includes all building rules that support passive cooling. Step 3: Product Efficiency shows three times, an older IEA comparison from 2018. Step 4: the plans approved in June 2026 are not yet included.</p>
+    <details class="page-fold">
+      <summary>What business as usual includes and what it leaves out</summary>
+      <div>
+        <p class="sec-body">The 7.2 Gt for 2050 already include two cuts: 1.1 Gt from the agreed steps of the Kigali Amendment and 2.2 Gt from the usual progress in efficiency. Steps 3 and 4 show only what comes on top, and this is why the refrigerant step looks small.</p>
+        <p class="sec-body">Clean electricity is different. Power grids are already becoming cleaner. After steps 1 to 4, this alone cuts about 0.9 Gt. The 7.2 Gt do not include it. The other 1.5 Gt needs faster action.</p>
+        <p class="chart-source">Source: UNEP Global Cooling Watch 2025, Figure 4-8, projections for 2050.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="chapter-card revealed">
+    <h2 class="sec-title" data-topic="Who must benefit">Cooling must also reach the people who lack it.</h2>
+    <p class="sec-body">The five steps keep emissions low while more people get cooling. Access is a goal and not an emission cut, so the chart does not show it.</p>
+    <ul class="plain-cols">
+      <li><h3>At high risk today</h3><p class="big">1.09 billion</p><p>These people are the poorest in the villages and cities of 77 countries. They cannot afford or reach the cooling they need. <a href="/dashboard/access">Access &amp; Vulnerability</a> shows where they live.</p><span class="col-source"><a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL, 2026</a>, for 2025</span></li>
+      <li><h3>Without enough cooling in 2050</h3><p class="big">About 3 billion</p><p>Under business as usual, this many people in hot climates could not afford enough cooling at home. This is a wider group than those at high risk today. Steps 1 to 4 would protect three billion more people from extreme heat than business as usual.</p><span class="col-source"><a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>, projection</span></li>
+      <li><h3>Cost of closing today's gap</h3><p class="big">US$400 to 800 billion</p><p>The estimate covers households and small businesses in developing countries. To close this gap, IFC and UNEP recommend that public and low-interest money goes first to solutions for people who cannot afford cooling.</p><span class="col-source"><a href="https://www.ifc.org/content/dam/ifc/doc/2024/cooler-finance-report.pdf" target="_blank" rel="noopener noreferrer">IFC and UNEP, 2024</a>, without future demand and cold storage in rural areas</span></li>
+    </ul>
+  </div>
+
+  <div class="chapter-card revealed">
+    <div class="chart-title" role="heading" aria-level="2">Data sources of the dashboard</div>
+    <div class="logos">
+      {#each partners as partner (partner.id)}
+        <a href={partner.coolingUrl} target="_blank" rel="noopener noreferrer" title={partner.fullName}><img src={partner.logoPath} alt={partner.name} /></a>
+      {/each}
+    </div>
+    <p class="chart-source">This page also uses data from Ember, the International Finance Corporation (IFC) and the Multilateral Fund. Two reports look at cooling in Asia: <a href="https://aseanenergy.org/publications/roadmap-for-extreme-heat-protection-through-passive-cooling-in-asean-region" target="_blank" rel="noopener noreferrer">Roadmap for Extreme Heat Protection Through Passive Cooling in ASEAN Region</a> (ASEAN Centre for Energy, 2026) and <a href="https://www.adb.org/publications/sustainable-cooling-without-warming" target="_blank" rel="noopener noreferrer">Sustainable Cooling: How to Cool the World Without Warming the Planet</a> (Asian Development Bank Institute, 2024).</p>
   </div>
 </section>
 
 <style>
-  /* ─── outer layout ─────────────────────── */
-  .overview-single-col {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  /* ─── unified flow container ────────────── */
-  .overview-flow {
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  /* ─── 1 · HERO ──────────────────────────── */
-  .flow-lead { margin-top: 48px; padding-top: 40px; border-top: 1px solid rgba(0,0,0,0.12); }
-
-  /* stats bar inside hero */
-  .flow-stats {
-    display: flex;
-    align-items: flex-start;
-    margin-top: 44px;
-    padding-top: 36px;
-    border-top: 1px solid rgba(0,0,0,0.12);
-  }
-  .flow-stat { flex: 1; padding: 0 32px; }
-  .flow-stat:first-child { padding-left: 0; }
-  .flow-stat:last-child  { padding-right: 0; }
-  .flow-stat-rule {
-    width: 1px;
-    align-self: stretch;
-    background: rgba(0,0,0,0.12);
-    flex-shrink: 0;
-  }
-  .flow-stat-num {
-    display: block;
-    font-size: 2.6rem;
-    font-weight: 900;
-    color: var(--ct);
-    line-height: 1;
-    margin-bottom: 10px;
-    letter-spacing: -0.03em;
-  }
-  .flow-stat-label {
-    display: block;
-    font-size: 0.92rem;
-    color: #1e293b;
-    line-height: 1.5;
-  }
-  .flow-stat-source {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #64748b;
-    margin-top: 6px;
-    line-height: 1.4;
-  }
-  .flow-stat-source a {
-    color: #0369a1;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(3,105,161,0.25);
-    transition: border-color 0.15s;
-  }
-  .flow-stat-source a:hover {
-    border-color: #0369a1;
-  }
-
-  /* ─── OV-05: synergies bar ───────────────── */
-  .flow-synergies {
-    margin-top: 20px;
-    padding: 20px 24px;
-    background: rgba(255,255,255,0.4);
-    border: 1px solid rgba(0,0,0,0.07);
-    border-radius: 12px;
-  }
-  .flow-syn-items {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-  }
-  .flow-syn-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0 20px;
-  }
-  .flow-syn-item:first-child { padding-left: 0; }
-  .flow-syn-item:last-child  { padding-right: 0; }
-  .flow-syn-divider {
-    width: 1px;
-    align-self: stretch;
-    background: rgba(0,0,0,0.08);
-    flex-shrink: 0;
-  }
-  .flow-syn-pills {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .flow-syn-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--sc) 12%, #fff);
-    color: var(--sc);
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-  .flow-syn-plus {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #64748b;
-  }
-  .flow-syn-text {
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: #334155;
-    line-height: 1.55;
-    margin: 0;
-  }
-
-  /* ─── 4 · FOUR PRIORITY AREAS ───────────── */
-  .flow-four {
-    border-top: 1px solid rgba(0,0,0,0.06);
-    background: transparent;
-  }
-
-
-  /* ─── 5 · HOW THE PILLARS WORK TOGETHER ──────────────────── */
-  .flow-pillars {
-    padding: 48px 64px;
-    background: transparent;
-    border-top: 1px solid rgba(0,0,0,0.06);
-  }
-
-
-  .partner-bar {
-    width: auto;
-    margin: 0 64px;
-    padding: 1.5rem 2rem;
-    background: rgba(255,255,255,0.5);
-    border-radius: 12px;
-    border: 1px solid rgba(0,0,0,0.06);
-  }
-
-  .partner-bar-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .partner-bar-header > i {
-    color: #3D6B6B;
-    font-size: 0.9rem;
-  }
-
-  .partner-bar-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #333;
-    flex: 1;
-  }
-
-  .partner-bar-logos {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .partner-bar-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.6;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .partner-bar-logo:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-
-  .partner-bar-logo img {
-    max-width: 90px;
-    max-height: 36px;
-    object-fit: contain;
-  }
-  @media (max-width: 768px) {
-    .partner-bar { margin: 0 20px; }
-    .flow-stats, .flow-syn-items { display: flex; flex-direction: column; gap: 24px; }
-    .flow-stat { padding: 0; }
-    .flow-stat-rule { display: none; }
-  }
+  .open-steps { margin-top: 28px; }
+  .open-point { margin: 0; }
+  .big { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; color: var(--ct); margin: 0 0 0.5rem; white-space: nowrap; }
+  .chart-source a, .col-source a, .sec-body a, .plain-cols p a { padding: 4px 0; }
+  .logos { display: flex; flex-wrap: wrap; gap: 12px; margin: 0.8rem 0 1rem; }
+  .logos a { flex: 1 0 15%; display: grid; place-items: center; height: 64px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+  .logos img { max-width: 90px; max-height: 36px; object-fit: contain; }
+  @media (max-width: 768px) { .logos a { flex-basis: 30%; } }
 </style>

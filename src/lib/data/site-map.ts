@@ -32,9 +32,9 @@ export const SITE_PAGES: SitePage[] = [
   {
     view: 'overview', label: 'Strategic Summary', icon: 'fa-compass', color: '#0369a1',
     eyebrow: 'Strategic Summary',
-    title: 'Cooling emissions could rise by half by 2050, or almost disappear.',
-    intro: 'What happens depends on three things: the equipment we buy, the refrigerant inside it and the electricity that runs it. This page explains the choice, and the five pillars track how the world is doing.',
-    facts: [], // the opening chart (CoolingChoiceChart) carries the key figures
+    title: 'Cooling emissions could rise by three quarters by 2050, or almost disappear.',
+    intro: 'Five steps decide which way it goes. In our assessment, grants for better building rules are the most urgent way to cut emissions. This page shows what is missing, who must act and how funding helps.',
+    facts: [], // the opening chart carries the figures
   },
   {
     view: 'emissions', label: '1. Emissions', icon: 'fa-smog', color: '#dc2626',
