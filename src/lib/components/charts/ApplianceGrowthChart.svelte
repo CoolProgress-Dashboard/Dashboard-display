@@ -2,7 +2,7 @@
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
-  import { CLASP_DATASET_VERSION, CLASP_LOADED_AT } from '$lib/components/shared/config';
+  import { CLASP_DATASET_VERSION, CLASP_LOADED_AT, mt } from '$lib/components/shared/config';
   import {
     applianceMilestones as hardcodedMilestones,
     applianceSummaries,
@@ -91,7 +91,7 @@
       return v >= 1000 ? `${(v / 1000).toFixed(1)} billion` : `${Math.round(v)} million`;
     }
     if (metric === 'energy') return `${Math.round(v).toLocaleString()} TWh`;
-    return `${Math.round(v).toLocaleString()} Mt`;
+    return `${mt(v)} Mt`;
   }
 
   // Reactive summary (only for single appliance).
@@ -281,7 +281,7 @@
           if (selectedMetric === 'stock' && typeof p.value === 'number') {
             val = p.value >= 1000 ? `${(p.value / 1000).toFixed(1)}B` : `${p.value.toLocaleString()}M`;
           } else {
-            val = `${Number(p.value).toLocaleString()} ${unit}`;
+            val = `${selectedMetric === 'emissions' ? mt(Number(p.value)) : Number(p.value).toLocaleString()} ${unit}`;
           }
 
           html += `${colorDot}${p.seriesName}: <strong>${val}</strong><br/>`;
@@ -292,7 +292,7 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU total: ${entry.totalEmissionMt.toLocaleString()} Mt CO₂e</span>`;
+            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU total: ${mt(entry.totalEmissionMt)} Mt CO₂e</span>`;
           }
         } else if (selectedMetric === 'emissions' && selectedAppliance === 'Fans') {
           const bauData = getApplianceData('Fans', 'BAU');

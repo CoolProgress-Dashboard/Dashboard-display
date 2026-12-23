@@ -109,6 +109,7 @@ Nothing new below 0.75rem. Titles and text are left aligned.
 - No em dashes, internal codes, database names or working notes.
 - Same names everywhere: air conditioners, refrigerators, fans; Kigali+; Global Cooling Pledge.
 - Write "HEAT estimate", "HEAT calculation" or "projection" next to the figure.
+- Megatons and gigatons always have exactly one decimal: 2,141.9 Mt and 6.1 Gt. Use `mt()` from `shared/config.ts`. Values that would round to 0.0 read "below 0.1". Axis marks may be whole numbers, and a figure quoted from another publication keeps the precision of that publication.
 - Numbers in English style: 1,075 and 6.1 Gt. Use "CO₂e", with the small 2.
 - Use a published source, such as IEA, UNEP or SEforALL, before an own estimate.
 
@@ -121,9 +122,9 @@ Nothing new below 0.75rem. Titles and text are left aligned.
 
 ## Scorecard
 
-Score every new or changed page before it is published. Give each criterion 0 to 10, multiply by its weight, add up and divide by 100.
+Score every new or changed page before it is published. Give each criterion 1 to 10 (10 is best) and a confidence level in percent: how sure you are that another careful reviewer lands within one point. Multiply each score by its weight, add up and divide by 100. Leave out a criterion that does not exist on the page, for example charts on a sign-in page, and divide by the remaining weights.
 
-| No. | Criterion | Weight | 9 to 10 | 5 to 6 | 0 to 3 |
+| No. | Criterion | Weight | 9 to 10 | 5 to 6 | 1 to 3 |
 |---|---|---|---|---|---|
 | 1 | **Storyline** | 15 | Opens with the answer; each section adds one step; nothing is repeated | Clear topic, but some repetition or a section without a purpose | A collection of charts and texts |
 | 2 | **Same building blocks** | 15 | Only existing titles, cards, buttons, fold-outs and source lines | One or two own designs | Looks like another website |
@@ -152,9 +153,10 @@ Use this form in the pull request or the project notes:
 
 ```text
 Page:            Date:            Scored by:
-1 Storyline __  2 Building blocks __  3 Colour __  4 Type __  5 Spacing __
-6 Charts __  7 Figures and sources __  8 Words __  9 First view __  10 Phone __
-Total: __ of 10    Last score: __    Stops: none / ...
+1 Storyline __ (__%)  2 Building blocks __ (__%)  3 Colour __ (__%)  4 Type __ (__%)
+5 Spacing __ (__%)  6 Charts __ (__%)  7 Figures and sources __ (__%)  8 Words __ (__%)
+9 First view __ (__%)  10 Phone __ (__%)
+Total: __ of 10 (confidence __%)    Last score: __    Stops: none / ...
 Evidence for scores below 9:
 ```
 

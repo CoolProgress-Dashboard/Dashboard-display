@@ -543,6 +543,7 @@ export const buildApplianceTimeseries = (
   }
 
   // ── Step 3: build combined rows per appliance × year × scenario ──────────
+  const r1 = (v: number) => Math.round(v * 10) / 10; // megatons keep one decimal
   const TYPES = ['AC', 'DomRef', 'Fans'];
   const years = [...new Set(claspEnergy.map(r => r.year))].sort((a, b) => a - b);
   const rows: ApplianceTimeseriesRecord[] = [];
@@ -570,9 +571,9 @@ export const buildApplianceTimeseries = (
         scenario: 'BAU',
         stock_millions:       Math.round(clasp.stock / 1_000_000),
         energy_twh:           Math.round(clasp.energy),
-        indirect_emission_mt: Math.round(bauIndirect),
-        direct_emission_mt:   Math.round(bauDirect),
-        total_emission_mt:    Math.round(bauIndirect + bauDirect),
+        indirect_emission_mt: r1(bauIndirect),
+        direct_emission_mt:   r1(bauDirect),
+        total_emission_mt:    r1(bauIndirect + bauDirect),
         is_projected: projected,
         source: 'CLASP Mepsy (stock/energy/indirect) + GCI/HEAT BAU (direct)',
         source_url: 'https://www.clasp.ngo/tools/mepsy/',
@@ -581,7 +582,7 @@ export const buildApplianceTimeseries = (
       // DECARB: CLASP GB energy × IEA grid ratio + HEAT KIP_PLUS direct
       // Pre-2025 DECARB = BAU (scenarios haven't diverged yet)
       const decarbEnergy   = projected ? Math.round(gb.energy   * gridRatio) : Math.round(clasp.energy);
-      const decarbIndirect = projected ? Math.round(gb.indirect * gridRatio) : Math.round(clasp.indirect);
+      const decarbIndirect = projected ? gb.indirect * gridRatio : clasp.indirect;
       const decarbDirect   = projected ? heat.kipPlus : heat.bau;
       rows.push({
         id: id++,
@@ -590,9 +591,9 @@ export const buildApplianceTimeseries = (
         scenario: 'DECARB',
         stock_millions:       Math.round(clasp.stock / 1_000_000),
         energy_twh:           decarbEnergy,
-        indirect_emission_mt: decarbIndirect,
-        direct_emission_mt:   Math.round(decarbDirect),
-        total_emission_mt:    Math.round(decarbIndirect + decarbDirect),
+        indirect_emission_mt: r1(decarbIndirect),
+        direct_emission_mt:   r1(decarbDirect),
+        total_emission_mt:    r1(decarbIndirect + decarbDirect),
         is_projected: projected,
         source: projected
           ? 'CLASP GB efficiency × IEA STEPS grid ratio (indirect) + GCI/HEAT KIP_PLUS (direct)'

@@ -11,6 +11,7 @@
     SUPABASE_URL, SUPABASE_KEY,
     CLASP_DATASET_VERSION, CLASP_LOADED_AT
   } from '$lib/components/shared/config';
+  import { mt } from '$lib/components/shared/config';
   import { EMISSION_APPLIANCE, SCENARIO, EMISSION, NO_DATA } from '$lib/components/shared/colors';
   import { loadEmissionsHeavyData, loadApplianceChartData, buildApplianceTimeseries } from '$lib/services/dashboard-data';
   import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
@@ -418,11 +419,11 @@
           });
           Object.entries(byAppliance).forEach(([app, val]) => {
             if ((val as number) > 0)
-              breakdown += `${(CLASP_APPLIANCE_SHORT as any)[app] || app}: ${(val as number).toFixed(3)} Mt/yr<br>`;
+              breakdown += `${(CLASP_APPLIANCE_SHORT as any)[app] || app}: ${mt(val as number)} Mt/yr<br>`;
           });
           tooltipContent = `<strong>${countryName}</strong><br>
             <span style="color:#64748b;font-size:0.85em">CLASP (Indirect) | ${scenarioName} | ${localEmissionsYear}</span><br>
-            <strong>Indirect: ${total.toFixed(3)} Mt CO₂/yr</strong><br>${breakdown}`;
+            <strong>Indirect: ${mt(total)} Mt CO₂/yr</strong><br>${breakdown}`;
         }
       } else {
         const countryRecords = subcoolData.filter((r: any) =>
@@ -447,11 +448,11 @@
           let breakdown = '';
           Object.entries(bySubsector).forEach(([sub, vals]) => {
             const subVal = emissionsType === 'direct' ? (vals as any).direct : emissionsType === 'indirect' ? (vals as any).indirect : ((vals as any).direct + (vals as any).indirect);
-            if (subVal > 0) breakdown += `${(HEAT_SUBSECTOR_SHORT as any)[sub] || sub}: ${subVal.toFixed(3)} Mt/yr<br>`;
+            if (subVal > 0) breakdown += `${(HEAT_SUBSECTOR_SHORT as any)[sub] || sub}: ${mt(subVal)} Mt/yr<br>`;
           });
           tooltipContent = `<strong>${countryName}</strong><br>
             <span style="color:#64748b;font-size:0.85em">GCI/HEAT | ${scenarioName} | ${localEmissionsYear}</span><br>
-            <strong>${typeLabel}: ${displayValue.toFixed(3)} ${unitLabel()}</strong><br>${breakdown}`;
+            <strong>${typeLabel}: ${mt(displayValue)} ${unitLabel()}</strong><br>${breakdown}`;
         }
       }
       tt.innerHTML = tooltipContent;
@@ -627,7 +628,7 @@
         ? currentYearBreakdown.reduce((a, b) => a.value > b.value ? a : b)
         : null;
       const breakdownDescription = topSource
-        ? `In ${localEmissionsYear}, ${topSource.name} accounts for the largest share at ${((topSource.value / (currentYearBreakdownTotal || currentYearTotal)) * 100).toFixed(0)}% (${topSource.value.toFixed(2)} ${unitLabel()}).`
+        ? `In ${localEmissionsYear}, ${topSource.name} accounts for the largest share at ${((topSource.value / (currentYearBreakdownTotal || currentYearTotal)) * 100).toFixed(0)}% (${mt(topSource.value)} ${unitLabel()}).`
         : 'No detailed breakdown available for the selected year.';
 
       const emissionTypeLabel = emissionsDataSource === 'clasp'
@@ -653,7 +654,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.2rem;">
                 <span style="font-size:0.9rem;font-weight:700;color:#C25B33;">
-                  <i class="fa-solid fa-cloud" style="margin-right:0.25rem;font-size:0.8rem;"></i>${currentYearTotal.toFixed(2)} ${unitLabel()}
+                  <i class="fa-solid fa-cloud" style="margin-right:0.25rem;font-size:0.8rem;"></i>${mt(currentYearTotal)} ${unitLabel()}
                 </span>
                 <span style="font-size:0.8rem;font-weight:500;color:${changeColor};">
                   <i class="fa-solid ${changeIcon}" style="margin-right:0.2rem;font-size:0.75rem;"></i>${Math.abs(Number(changePercent))}% ${comparisonText}
@@ -712,12 +713,12 @@
           if (lineContainer && years.length > 0 && stackedSeriesData.length > 0) {
             emissionsCountryLineChart = echartsLib.init(lineContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryLineChart.setOption({
-              grid: { top: 30, right: 25, bottom: 32, left: 50 },
+              grid: { top: 30, right: 25, bottom: 32, left: 66 },
               legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, itemGap: 10 },
               xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
-              yAxis: { type: 'value', axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569', formatter: (v: number) => v >= 1 ? `${v.toFixed(1)}` : `${+v.toFixed(2)}` }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 35, nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 } },
+              yAxis: { type: 'value', minInterval: 0.1, axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569', formatter: (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 1 }) }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 50, nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 } },
               series: stackedSeriesData.map(s => ({ name: s.name, type: 'line', stack: 'total', smooth: true, symbol: 'none', color: s.color, lineStyle: { width: 0 }, areaStyle: { opacity: 0.8 }, emphasis: { focus: 'series' }, data: s.data })),
-              tooltip: { trigger: 'axis', textStyle: { fontSize: 12 }, axisPointer: { type: 'cross', lineStyle: { type: 'solid' }, crossStyle: { type: 'solid' }, label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${p.value.toFixed(3)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${total.toFixed(3)} Mt/yr</strong>`; return html; } }
+              tooltip: { trigger: 'axis', textStyle: { fontSize: 12 }, axisPointer: { type: 'cross', lineStyle: { type: 'solid' }, crossStyle: { type: 'solid' }, label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${mt(p.value)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${mt(total)} Mt/yr</strong>`; return html; } }
             });
           } else if (lineContainer) {
             lineContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color: #64748b;font-size:0.75rem;">No data available</div>';
@@ -725,7 +726,7 @@
           if (pieContainer && currentYearBreakdown.length > 0) {
             emissionsCountryPieChart = echartsLib.init(pieContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryPieChart.setOption({
-              tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${params.value.toFixed(3)} ${unitLabel()} (${params.percent}%)` },
+              tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${mt(params.value)} ${unitLabel()} (${params.percent}%)` },
               legend: { show: false },
               series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: true, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', overflow: 'break', formatter: (params: any) => `${params.name}\n${params.percent}%` }, labelLine: { show: true, length: 6, length2: 6 }, emphasis: { label: { show: true, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
             });
@@ -771,7 +772,7 @@
               <i class="fa-solid fa-globe" style="margin-right:0.35rem;"></i>Global Total (${localEmissionsYear} • ${scenarioLabel})
             </div>
             <div style="font-size:1.5rem;font-weight:700;color:#0369a1;">
-              ${globalTotal.toFixed(1)} ${globalUnit}
+              ${mt(globalTotal)} ${globalUnit}
             </div>
           </div>
         </div>
@@ -1336,7 +1337,7 @@
       <ol class="ep-notes">
         <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>). There, refrigerants cause about one third of the emissions. Here it is about one fifth, because this page counts only household equipment, for 2025 and with other models.</li>
         <li>Electricity emissions come from the CLASP Mepsy tool and refrigerant emissions from the Green Cooling Initiative (GIZ and HEAT). Fans contain no refrigerant.</li>
-        <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117 against 601 Mt CO₂e in 2050.</li>
+        <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117.1 against 600.9 Mt CO₂e in 2050.</li>
       </ol>
       <details class="page-fold">
         <summary>Further reading</summary>

@@ -6,6 +6,7 @@
   Only the two years are data, so the lines are straight and the note says so.
 -->
 <script lang="ts">
+  import { mt } from '$lib/components/shared/config';
   import { SCENARIO } from '$lib/components/shared/colors';
 
   type End = { gt: number; name: string; text: string };
@@ -32,7 +33,6 @@
   $: yMax = Math.max(start, ...ends.map(e => e.gt)) * 1.11;
   $: pledge = start * (1 - 0.68);
   $: y = (gt: number) => 100 - (gt / yMax) * 100;
-  const f = (gt: number) => gt.toLocaleString('en-GB', { maximumFractionDigits: gt < 10 ? 1 : 0, minimumFractionDigits: gt < 10 ? 1 : 0 });
   $: mid = (a: number, b: number, at: number) => y(start + ((ends[a].gt + ends[b].gt) / 2 - start) * at);
   // End labels sit at their value; where two would overlap, the upper one moves up
   $: labelY = (() => {
@@ -45,7 +45,7 @@
   // Where little room is left above the axis, the target label goes above its line; a steep first line pushes the start label up
   $: pledgeAbove = y(pledge) > 92;
   $: startLift = Math.max(16, Math.min(42, ((ends[0].gt - start) / yMax) * 47));
-  $: label = `${caption}: ${f(start)} in 2022. In 2050: ${ends.map(e => `${e.name} ${f(e.gt)}`).join(', ')}. ${pledgeLabel}: ${f(pledge)}.`;
+  $: label = `${caption}: ${mt(start)} in 2022. In 2050: ${ends.map(e => `${e.name} ${mt(e.gt)}`).join(', ')}. ${pledgeLabel}: ${mt(pledge)}.`;
 </script>
 
 <figure class="choice">
@@ -65,13 +65,13 @@
       <span class="choice-dot" style="left:0; top:{y(start)}%; background:#0f172a"></span>
       {#each ends as e, i}<span class="choice-dot" style="left:100%; top:{y(e.gt)}%; background:{COLORS[i]}"></span>{/each}
 
-      <span class="choice-start" style="bottom:{100 - y(start)}%; margin-bottom:{startLift}px">{#if figures.length}<i class="choice-no">1</i>{/if}<strong>{f(start)}</strong> <span>in 2022</span></span>
+      <span class="choice-start" style="bottom:{100 - y(start)}%; margin-bottom:{startLift}px">{#if figures.length}<i class="choice-no">1</i>{/if}<strong>{mt(start)}</strong> <span>in 2022</span></span>
       {#if areas.length}
         <span class="choice-wedge" style="top:{mid(0, 1, 0.75)}%">{areas[0]}</span>
         <span class="choice-wedge" style="top:{mid(1, 2, 0.8)}%">{areas[1]}</span>
       {/if}
       {#if figures.length}<i class="choice-no choice-no-area" style="top:{mid(0, 1, 0.52)}%">2</i>{/if}
-      <span class="choice-pledge" class:above={pledgeAbove} style="top:{y(pledge)}%">{#if figures.length}<i class="choice-no">3</i> {/if}{pledgeLabel}: {f(pledge)}</span>
+      <span class="choice-pledge" class:above={pledgeAbove} style="top:{y(pledge)}%">{#if figures.length}<i class="choice-no">3</i> {/if}{pledgeLabel}: {mt(pledge)}</span>
       <span class="choice-year" style="left:0">2022</span>
       <span class="choice-year choice-year-end">2050</span>
     </div>
@@ -79,7 +79,7 @@
     <div class="choice-ends">
       {#each ends as e, i}
         <div class="choice-end" class:last={i === 2} style="top:{labelY[i]}%; --e:{COLORS[i]}">
-          <strong>{f(e.gt)}</strong>
+          <strong>{mt(e.gt)}</strong>
           <span><b>{e.name}</b><small>{e.text}</small></span>
         </div>
       {/each}
