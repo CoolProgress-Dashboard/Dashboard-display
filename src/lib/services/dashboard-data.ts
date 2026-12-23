@@ -173,10 +173,12 @@ export const JRAIA_SPLIT_DEMAND_K: Record<number, Record<string, number>> = {
   2024: { CHN: 43844, JPN: 9354, ASIA_EX_JPCN: 21609, EUR: 7344, MEA: 3793, NAM: 1094, OCE: 1049, LAC: 6008, AFR: 3023 },
 };
 
+// 2025: no split figures here (JRAIA figures stay out of this public code), so the household demand from the table is the weight.
+// It gives the same rounded shares and an average GWP about 2 points higher.
 export const applyJraiaSplitWeights = (
   rows: import('./dashboard-types').JraiaRegionalRecord[]
 ): import('./dashboard-types').JraiaRegionalRecord[] =>
-  rows.map((row) => ({ ...row, split_demand_thousand_units: JRAIA_SPLIT_DEMAND_K[row.year]?.[row.region_code] ?? null }));
+  rows.map((row) => ({ ...row, split_demand_thousand_units: JRAIA_SPLIT_DEMAND_K[row.year]?.[row.region_code] ?? row.region_ac_demand_thousand_units }));
 
 export function applyJraia2017DemandWeights(
   rows: import('./dashboard-types').JraiaRegionalRecord[]

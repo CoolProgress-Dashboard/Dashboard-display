@@ -51,7 +51,9 @@ For text in the page colour use `var(--ct)`, a darker version that stays readabl
 
 The arrow follows the number; the colour says whether that is good. Plain counts have no arrow. Never use colour alone.
 
-**Data colours** live in `src/lib/components/shared/colors.ts`. Import them, do not type them again. Important sets: `APPLIANCE` (air conditioners, fans, refrigerators), `SCENARIO`, `GWP_BAND` (refrigerants, everywhere), `ACCESS_RISK`, `STATUS`, `NO_DATA`. A product, scenario or refrigerant keeps its colour on every page.
+**Data colours** live in `src/lib/components/shared/colors.ts`. Import them, do not type them again. Important sets: `APPLIANCE` (air conditioners, fans, refrigerators), `SCENARIO`, `GWP_BAND` (refrigerants, everywhere; a GWP value shown as a key figure also takes the colour of its band, for example 998 in the orange of High, not the pillar colour), `ACCESS_RISK`, `STATUS`, `NO_DATA`. A product, scenario or refrigerant keeps its colour on every page.
+
+**Good or bad on the Progress page.** The five key figures follow one rule (`src/lib/data/progress-status.ts`), never a colour picked by hand. The arrow and its word are green when the figure moves the right way by at least 1% a year, otherwise red ("Too slow" or "Wrong direction"). The number is red when the arrow is red, green from three quarters of the way to the goal, and orange in between. Refrigerants keep the colour of their GWP band.
 
 ## Type
 

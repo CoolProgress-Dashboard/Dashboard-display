@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { supabaseBrowser } from '$lib/supabase/client';
+  import { sitePrompt } from '$lib/data/news-lens.js';
 
   // news_candidates and news_reviewers are not in the generated Supabase types yet
   const db = supabaseBrowser as any;
@@ -28,8 +29,8 @@
   $: email = (($page.data as any)?.session?.user?.email as string | undefined) ?? '';
   $: pending = items.filter((i) => i.status === 'pending');
   $: decided = items.filter((i) => i.status !== 'pending');
-  // Approved items that also need a change on the website itself, open ones first
-  $: siteLog = items.filter((i) => i.status === 'approved' && i.site_update).sort((a, b) => Number(a.site_update_done) - Number(b.site_update_done));
+  // Finds that also change the website itself, open ones first. The change does not wait for the news approval
+  $: siteLog = items.filter((i) => i.status !== 'rejected' && i.site_update).sort((a, b) => Number(a.site_update_done) - Number(b.site_update_done));
   $: siteOpen = siteLog.filter((i) => !i.site_update_done).length;
 
   onMount(async () => {
@@ -62,15 +63,8 @@
     items = items.map((i) => (i.id === item.id ? { ...i, ...change } : i));
   }
 
-  // Ready-to-paste instruction for the coding assistant that makes the change in the dashboard repository
-  const sitePrompt = (i: Candidate) =>
-    `In the Cool Progress dashboard repository (CoolProgress-Dashboard/Dashboard-display), make this change: ${i.site_update}\n` +
-    `Reason: "${i.headline}"${i.event_date ? ` (${formatDate(i.event_date)})` : ''}. Source: ${i.source_label}, ${i.source_url}\n` +
-    `First open the source and confirm the fact. Then update the data, and every count, map and table that depends on it. ` +
-    `Run the build, open a pull request, and list what you changed and what you could not verify.`;
-
   async function copyPrompt(i: Candidate) {
-    await navigator.clipboard.writeText(sitePrompt(i));
+    await navigator.clipboard.writeText(sitePrompt(i, formatDate(i.event_date)));
     copied = i.id;
   }
 
@@ -99,12 +93,12 @@
 
     {#if isMaintainer && siteLog.length}
       <div class="rv-alert" role="status">
-        <h2><i class="fa-solid fa-triangle-exclamation"></i> Website update log ({siteOpen} open)</h2>
-        <p>Approved news that also changes a figure, map or table on the dashboard. Only the HEAT team sees this list. Copy the prompt into your coding assistant to make the change.</p>
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> Suggested website updates ({siteOpen} open)</h2>
+        <p>These finds also change a figure, map or table on the dashboard. Only the HEAT team sees this list. Copy the prompt into your coding assistant to make the change.</p>
         {#each siteLog as item (item.id)}
           <div class="rv-log" class:done={item.site_update_done}>
             <div class="rv-log-head">
-              <span><strong>{item.headline}</strong><br /><small>Approved by {item.reviewed_by ?? 'unknown'}{item.reviewed_at ? ` on ${formatDate(item.reviewed_at.slice(0, 10))}` : ''}{item.site_update_done ? ` · done by ${item.site_update_done_by ?? 'unknown'}` : ''}</small></span>
+              <span><strong>{item.headline}</strong><br /><small>{item.status === 'pending' ? 'News still waiting for approval' : `Approved by ${item.reviewed_by ?? 'unknown'}`}{item.status === 'approved' && item.reviewed_at ? ` on ${formatDate(item.reviewed_at.slice(0, 10))}` : ''}{item.site_update_done ? ` · done by ${item.site_update_done_by ?? 'unknown'}` : ''}</small></span>
               {#if !item.site_update_done}
                 <span class="rv-log-btns">
                   <button on:click={() => copyPrompt(item)}><i class="fa-regular fa-copy"></i> {copied === item.id ? 'Copied' : 'Copy prompt'}</button>
@@ -112,7 +106,7 @@
                 </span>
               {:else}<span class="rv-status ok">Done</span>{/if}
             </div>
-            {#if !item.site_update_done}<pre>{sitePrompt(item)}</pre>{/if}
+            {#if !item.site_update_done}<pre>{sitePrompt(item, formatDate(item.event_date))}</pre>{/if}
           </div>
         {/each}
       </div>
@@ -144,7 +138,7 @@
             <a href={item.source_url} target="_blank" rel="noopener noreferrer">{item.source_label} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           </div>
           {#if item.score_reason}<p class="rv-reason"><strong>Why it matters:</strong> {item.score_reason}</p>{/if}
-          {#if item.site_update}<p class="rv-site"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Also needs a website update:</strong> {item.site_update} The HEAT team takes care of this after you approve.</p>{/if}
+          {#if item.site_update}<p class="rv-site"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Also needs a website update:</strong> {item.site_update} The HEAT team takes care of this.</p>{/if}
         </div>
         {#if canReview}
           <div class="rv-actions">
@@ -186,7 +180,7 @@
   .rv-rating { flex: none; width: 6.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
   .rv-score { font-size: 1.9rem; font-weight: 900; color: #15803d; line-height: 1; }
   .rv-score small { font-size: 0.75rem; color: #64748b; font-weight: 600; }
-  .rv-rating-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; text-align: center; }
+  .rv-rating-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; text-align: center; }
   .rv-conf { display: block; width: 100%; height: 6px; border-radius: 999px; background: #e2e8f0; margin-top: 0.6rem; overflow: hidden; }
   .rv-conf span { display: block; height: 100%; background: #0f766e; border-radius: 999px; }
   .rv-body { flex: 1; min-width: 0; }
@@ -195,7 +189,7 @@
   .rv-body a { font-size: 0.85rem; color: #0369a1; }
   .rv-cat { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
   .rv-preview { margin-top: 0.4rem; padding: 0.8rem 0.9rem; border: 1px solid #ccfbf1; border-left: 4px solid #0f766e; border-radius: 8px; background: #f0fdfa; display: flex; flex-direction: column; gap: 0.35rem; }
-  .rv-preview-tag { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0f766e; }
+  .rv-preview-tag { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0f766e; }
   .rv-edit-h, .rv-edit-p { font: inherit; width: 100%; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0.2rem 0.35rem; margin-left: -0.35rem; color: #0f172a; resize: vertical; }
   .rv-edit-h { font-size: 1.02rem; font-weight: 800; }
   .rv-edit-p { font-size: 0.9rem; color: #334155; line-height: 1.5; }
@@ -215,6 +209,7 @@
   .rv-log-head { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
   .rv-log-head small { color: #9a3412; }
   .rv-log-btns { display: flex; gap: 0.4rem; flex: none; }
+  .rv-log small { font-size: 0.78rem; }
   .rv-log pre { margin: 0.5rem 0 0; padding: 0.6rem 0.75rem; background: #fff; border: 1px solid #fed7aa; border-radius: 8px; font-size: 0.78rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; color: #334155; }
   .rv-error { color: #dc2626; font-weight: 600; }
   .rv-note { color: #64748b; font-size: 0.9rem; }

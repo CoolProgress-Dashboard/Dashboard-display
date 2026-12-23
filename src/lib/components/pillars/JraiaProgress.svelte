@@ -29,7 +29,7 @@
     { code: 'LAC',          label: 'Latin America' },
     { code: 'MEA',          label: 'Middle East' },
     { code: 'NAM',          label: 'North America',
-      note: 'Context: JRAIA North America residential AC demand is about 84% window-type in 2024, while these shares cover split-type units only. The US AIM Act 700 GWP limit took effect in January 2025, after the 2024 data shown here; CLASP also notes some fixed-speed reversion in Mexico.' },
+      note: 'JRAIA has not published 2025 shares for North America, so its latest year is 2024 and the region is not part of the world average. Most household units sold there are window units, so it is under 2% of the split units. The US limit of 700 GWP took effect in January 2025; the two US charts show what happened since.' },
     { code: 'OCE',          label: 'Oceania' },
   ];
 
@@ -80,14 +80,12 @@
   let loading = true;
   let revealed = false;
 
-  // 2025 is a JRAIA estimate and lacks North America; held back until the actual values are published.
-  const LAST_YEAR = 2024;
+  // JRAIA, August 2026 edition. North America has no 2025 shares yet, so it is left out of the world average in every year.
+  const LAST_YEAR = 2025;
   $: inScope = rows.filter(r => r.year <= LAST_YEAR);
   $: published = inScope.filter(r => r.is_published);
   const row = (code: string, year: number) => published.find(r => r.region_code === code && r.year === year);
   const num = (v: number | null | undefined) => (v == null ? null : Number(v));
-  const isEst = (r: { units_value_kind: string | null }) => r.units_value_kind === 'estimate';
-  const yearLabel = (r: JraiaRegionalRecord) => (isEst(r) ? `${r.year}\n(estimate)` : String(r.year));
   const fmt = (n: number | null | undefined, d = 0) =>
     n == null ? 'n/a' : n.toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
   // A blank class share in a published row means 0 (e.g. Japan HFC)
@@ -98,18 +96,18 @@
   const hasGwp = (r: JraiaRegionalRecord | undefined) => !!r && r.avg_gwp_ar6 != null;
 
   // ── YEARS PER CHART ────────────────────────────────────────────────────
-  // Agreed with ClimateWorks on 22 Dec 2026. Average GWP starts in 2021: the 2017 edition does not split A2L from HFC.
-  const SHOWN_YEARS = [2017, 2021, 2024];
-  const shownYears = (avail: number[]) => SHOWN_YEARS.filter(y => avail.includes(y));
+  // Three columns (ClimateWorks, 22 Dec 2026): 2017, 2021 and the latest year with data (2025 since 23 Dec 2026).
+  // Average GWP starts in 2021: the 2017 edition does not split A2L from HFC.
+  const shownYears = (avail: number[]) => [...new Set([2017, 2021, Math.max(...avail)])].filter(y => avail.includes(y));
 
   // ── GLOBAL: same regions every year, weighted by JRAIA demand for single split units ─────
   // Objective: a funder sees at a glance how the published JRAIA market moved, on a like for like basis.
-  // Misread: not world coverage (Africa and Latin America are not published); class to gas mapping is approximate.
+  // Misread: not world coverage (Africa, Latin America and, for 2025, North America are not published); class to gas mapping is approximate.
   // Proof: JRAIA RAC split-type shares, weights = JRAIA demand for single split units; IPCC AR6 GWP100.
-  // Regions = those complete in the first refrigerant year; each chart uses the years in which all of them have data and demand.
+  // Regions = those complete in the first refrigerant year and in the latest year; each chart uses the years in which all of them have data and demand.
   $: gwpYears = [...new Set(published.filter(hasGwp).map(r => r.year))].sort((a, b) => a - b);
   $: gRegions = gwpYears.length
-    ? published.filter(r => r.year === gwpYears[0] && hasGwp(r) && hasInv(r) && hasDemand(r)).map(r => r.region_code)
+    ? published.filter(r => r.year === gwpYears[0] && hasGwp(r) && hasInv(r) && hasDemand(r) && hasGwp(row(r.region_code, LAST_YEAR))).map(r => r.region_code)
     : [];
   $: allYears = [...new Set(published.map(r => r.year))].sort((a, b) => a - b);
   const yearsWhere = (regions: string[], years: number[], ok: (r: JraiaRegionalRecord | undefined) => boolean) =>
@@ -127,8 +125,7 @@
   $: gGwpAvail = yearsWhere(gRegions, allYears, hasGwp);
   $: gInvYears = shownYears(gInvAvail);
   $: gGwpYears = shownYears(gGwpAvail);
-  $: gInvEst = inverterEstimate(gRegions, gInvYears);
-  $: gInv = gInvYears.filter(y => y !== gInvEst?.year).map(y => ({
+  $: gInv = gInvYears.map(y => ({
     year: y,
     inverter: weighted(gRegions, y, 'inverter_pct'),
     demandK: weightedDemandK(gRegions, y),
@@ -155,37 +152,16 @@
   }));
   $: gGwpPub = gwpPublished(gRegions, gGwpYears);
   $: gGwp = [...gwpEstimate2017(gRegions, 2500), ...gGwpPub];
-  // HEAT estimate for 2024: JRAIA's shares, with China's replaced by its home-market share.
-  // ChinaIOL unit counts: fixed-speed units were 5.55%, 6.35% and 5.21% of home-market sales in 2021 to 2023.
-  // Years after 2023 are held at the 2023 value because no later open figure exists (assumption).
-  const CHINA_HOME_INVERTER: Record<number, number> = { 2021: 94.45, 2022: 93.65, 2023: 94.79 };
-  const chinaHome = (y: number) => CHINA_HOME_INVERTER[Math.min(y, 2023)];
-  const withChinaHome = (y: number, regions: string[] = gRegions) => {
-    const chn = row('CHN', y);
-    return weighted(regions, y, 'inverter_pct')
-      + (chinaHome(y) - Number(chn?.inverter_pct)) * Number(chn?.split_demand_thousand_units) / weightedDemandK(regions, y);
-  };
-  const inverterEstimate = (regions: string[], years: number[]) => {
-    const y = years[years.length - 1];
-    return y > 2023 && regions.includes('CHN')
-      ? { year: y, value: withChinaHome(y, regions), jraia: weighted(regions, y, 'inverter_pct') }
-      : null;
-  };
-
   // ── ASIA: China, Japan and the rest of Asia, same method as the global section ─────
   // Objective: the page leads with Asia, where about 7 in 10 room ACs are sold.
   // Misread: Asia here is only the three JRAIA Asian regions, not every Asian country; no country level data.
-  // Proof: same JRAIA rows, same demand weights, same years, same China home-market HEAT estimate as the global chart.
-  // Live check (JRAIA rows as loaded in Dec 2026, split-unit weights): JRAIA inverter about 80% (2021), 84% (2023), 83% (2024);
-  // 2024 HEAT estimate with China at 95% about 87%. Average GWP about 1,198 (2021)
-  // to about 1,051 (2024), about -12%. Asia is about 69.5% of world room AC demand in 2024 (78.9M of 113.5M units).
+  // Proof: same JRAIA rows, same demand weights, same years as the global chart.
   const ASIA = ['CHN', 'JPN', 'ASIA_EX_JPCN'];
   $: aInvAvail = yearsWhere(ASIA, allYears, hasInv);
   $: aGwpAvail = yearsWhere(ASIA, allYears, hasGwp);
   $: aInvYears = shownYears(aInvAvail);
   $: aGwpYears = shownYears(aGwpAvail);
-  $: aInvEst = inverterEstimate(ASIA, aInvYears);
-  $: aInv = aInvYears.filter(y => y !== aInvEst?.year).map(y => ({ year: y, inverter: weighted(ASIA, y, 'inverter_pct'), demandK: weightedDemandK(ASIA, y) }));
+  $: aInv = aInvYears.map(y => ({ year: y, inverter: weighted(ASIA, y, 'inverter_pct'), demandK: weightedDemandK(ASIA, y) }));
   $: aGwp = [...gwpEstimate2017(ASIA, 2000), ...gwpPublished(ASIA, aGwpYears)];
   // Asia's share of world room AC demand in the latest year (denominator: every region JRAIA reports that year)
   $: asiaShareYear = aInvYears[aInvYears.length - 1];
@@ -204,23 +180,21 @@
   $: gInvFirst = gInv[0];
   $: gInvLast = gInv[gInv.length - 1];
   // Share of JRAIA world demand for split units covered by the global regions (partners asked for the gap to be stated)
-  $: coverageYear = gInvYears[gInvYears.length - 1];
+  const coverageYear = 2024; // the latest year with split-unit demand for every region
   $: coveragePct = (() => {
-    if (coverageYear == null) return null;
     const yr = inScope.filter(r => r.year === coverageYear && r.split_demand_thousand_units != null);
     const all = yr.reduce((s, r) => s + Number(r.split_demand_thousand_units), 0);
     const mine = yr.filter(r => gRegions.includes(r.region_code)).reduce((s, r) => s + Number(r.split_demand_thousand_units), 0);
     return all ? (mine / all) * 100 : null;
   })();
-  // JRAIA China volume in the latest year, set against ChinaIOL 2024 domestic shipments (104.448 million)
-  $: chnLatest = published.filter(r => r.region_code === 'CHN' && !isEst(r) && hasDemand(r)).sort((a, b) => b.year - a.year)[0];
+  $: chnLatest = published.filter(r => r.region_code === 'CHN' && hasDemand(r)).sort((a, b) => b.year - a.year)[0];
 
   // ── REGION BY REGION: each region on its own, both topics ─────────────────
   // Objective: show how each region moved, up to three years per chart, without comparing regions in one chart.
-  // Misread: regions are not ranked (grouped by geography); gaps are not zeros; 2025 (JRAIA estimate) is held back.
+  // Misread: regions are not ranked (grouped by geography); gaps are not zeros.
   // Proof: JRAIA RAC split-type shares for that region only.
   $: regionData = REGIONS.map(r => {
-    const mine = published.filter(x => x.region_code === r.code && !isEst(x)).sort((a, b) => a.year - b.year);
+    const mine = published.filter(x => x.region_code === r.code).sort((a, b) => a.year - b.year);
     const at = (y: number) => mine.find(x => x.year === y)!;
     const invAll = mine.filter(hasInv);
     const gwpAll = mine.filter(hasGwp);
@@ -290,8 +264,8 @@
   });
   const swatch = (c: string) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></span>`;
 
-  // Inverter vs fixed speed, stacked to 100%; estimates carry an asterisk
-  function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[], headline = false) {
+  // Inverter vs fixed speed, stacked to 100%
+  function inverterOption(points: { label: string; inv: number; demandK?: number | null; note?: string }[], headline = false) {
     // headline (global chart): wide bars and an arrow with the change from the first to the last year
     const end = points.length - 1;
     const barMaxWidth = headline ? 130 : 52;
@@ -302,7 +276,7 @@
         formatter: (ps: any[]) => {
           const p = points[ps[0].dataIndex];
           return `<b>${p.label.replace('\n', ' ')}</b><br/>${swatch(INVERTER)}Inverter: <b>${fmt(p.inv)}%</b><br/>${swatch(FIXED)}Fixed speed: <b>${fmt(100 - p.inv)}%</b>`
-            + (p.demandK != null ? `<br/>JRAIA demand for split units: <b>${fmt(p.demandK / 1000, 1)}M units</b> (weighting basis only)` : '')
+            + (p.demandK != null ? `<br/>JRAIA demand: <b>${fmt(p.demandK / 1000, 1)}M units</b> (weighting basis only)` : '')
             + (p.note ? `<br/><span style="color: #64748b">${p.note}</span>` : '');
         },
       },
@@ -313,7 +287,7 @@
       series: [
         { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '56%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
           label: headline ? { ...segLabel(), fontSize: 17, fontWeight: 900 } : segLabel(),
-          data: points.map(p => ({ value: p.inv, label: headline && p.est ? { formatter: `${fmt(p.inv)}%*` } : undefined })),
+          data: points.map(p => p.inv),
           markLine: rise == null ? undefined : {
             silent: true, symbol: ['circle', 'arrow'], symbolSize: 9, lineStyle: { type: 'solid', color: '#0f172a', width: 2 },
             label: { position: 'middle', distance: 20, formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
@@ -326,7 +300,7 @@
   }
 
   // Refrigerant class mix, stacked to 100%
-  function mixOption(points: { label: string; shares: Shares; est: boolean; gwp?: number | null }[]) {
+  function mixOption(points: { label: string; shares: Shares; gwp?: number | null }[]) {
     // Only classes present in the years shown
     const used = CLASSES.filter(c => points.some(p => p.shares[c.key] > 0));
     return {
@@ -378,41 +352,53 @@
     };
   }
 
-  $: gInvOpt = inverterOption([
-    ...gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
-    ...(gInvEst ? [{ label: `${gInvEst.year}*`, inv: gInvEst.value, est: true, note: `JRAIA publishes ${fmt(gInvEst.jraia)}%` }] : []),
-  ], true);
+  const invPoints = (xs: typeof gInv) => xs.map(g => ({ label: String(g.year), inv: g.inverter, demandK: g.demandK }));
+  $: gInvOpt = inverterOption(invPoints(gInv), true);
   const gwpLabel = (g: GwpPoint) => (g.est ? `${g.year}*` : String(g.year));
   $: gMixOpt = mixOption(gGwp.map(g => ({ ...g, label: gwpLabel(g) })));
   $: gGwpOpt = gwpOption(gGwp, gGwpChange);
 
   $: aGwpChange = aGwp.length > 1 ? pctChange(aGwp[0].gwp, aGwp[aGwp.length - 1].gwp) : null;
-  $: aInvOpt = inverterOption([
-    ...aInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
-    ...(aInvEst ? [{ label: `${aInvEst.year}*`, inv: aInvEst.value, est: true, note: `JRAIA publishes ${fmt(aInvEst.jraia)}%` }] : []),
-  ], true);
+  $: aInvOpt = inverterOption(invPoints(aInv), true);
   $: aMixOpt = mixOption(aGwp.map(g => ({ ...g, label: gwpLabel(g) })));
   $: aGwpOpt = gwpOption(aGwp, aGwpChange);
 
   const regionInvOpt = (r: RegionData) =>
-    // China 2024: the same home-market value as in the global estimate; JRAIA's figure is in the tooltip and the caption
-    inverterOption(r.inv.map(x => r.code === 'CHN' && x.year > 2023 ? {
-      label: `${x.year}*`, inv: chinaHome(x.year), est: true, demandK: num(x.split_demand_thousand_units),
-      note: `JRAIA publishes ${fmt(num(x.inverter_pct))}%`,
-    } : ({
-      label: yearLabel(x),
-      inv: Number(x.inverter_pct),
-      est: isEst(x),
-      demandK: num(x.split_demand_thousand_units),
-      note: x.source_edition ?? '',
+    inverterOption(r.inv.map(x => ({
+      label: String(x.year), inv: Number(x.inverter_pct), demandK: num(x.split_demand_thousand_units), note: x.source_edition ?? '',
     })));
   const regionMixOpt = (r: RegionData) =>
-    mixOption(r.mix.map(x => ({ label: yearLabel(x), shares: sharesOf(x), est: isEst(x), gwp: num(x.avg_gwp_ar6) })));
+    mixOption(r.mix.map(x => ({ label: String(x.year), shares: sharesOf(x), gwp: num(x.avg_gwp_ar6) })));
+
+  // ── USA: the shift away from R-410A in 2025, from US sources because JRAIA has no 2025 shares for North America ──
+  // Misread: the first chart is units sold but does not split R-32 from R-454B; the second splits them but counts models, not sales.
+  // Proof: HARDI Unitary Market Intelligence Report (press release, 19 Nov 2025, chart "Low-GWP vs High-GWP Ducted Market Share");
+  // ENERGY STAR certified mini-split heat pumps (data.energystar.gov, dataset akti-mt5s, read 23 Dec 2026), by year available on the market.
+  type Stack = { name: string; color: string; text: string; data: number[] };
+  const HIGH = { color: GWP_BAND.HIGH.color, text: GWP_BAND.HIGH.text };
+  const MEDIUM = { color: GWP_BAND.MEDIUM.color, text: GWP_BAND.MEDIUM.text };
+  const stackOption = (labels: string[], stacks: Stack[]) => ({
+    tooltip: { ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => `${v}%` },
+    legend: legend(stacks.map(s => s.name)),
+    grid: { left: 4, right: 4, top: 56, bottom: 4, containLabel: true },
+    xAxis: axisCat(labels),
+    yAxis: axisPct,
+    series: stacks.map(s => ({ name: s.name, type: 'bar', stack: 'us', barWidth: '46%', barMaxWidth: 52, itemStyle: { color: s.color }, label: segLabel('', s.text), data: s.data })),
+  });
+  const usSalesOpt = stackOption(['Dec 2024', 'Mar 2025', 'Jun 2025', 'Sep 2025'], [
+    { name: 'R-410A', ...HIGH, data: [93, 62, 24, 9] },
+    { name: 'R-454B and R-32', ...MEDIUM, data: [7, 38, 76, 91] },
+  ]);
+  const usModelsOpt = stackOption(['2023', '2024', '2025'], [
+    { name: 'R-410A', ...HIGH, data: [99, 21, 9] },
+    { name: 'R-32', color: '#fde68a', text: MEDIUM.text, data: [1, 16, 15] },
+    { name: 'R-454B', ...MEDIUM, data: [0, 63, 76] },
+  ]);
 
   // Live JRAIA figures for the Efficiency and Refrigerant cards of the landing strip
   $: stripInverter = !loading && gInvFirst && gInvLast ? {
     from: `${fmt(gInvFirst.inverter)}%`, fromYear: gInvFirst.year,
-    to: `${fmt(gInvEst?.value ?? gInvLast.inverter)}%`, toYear: gInvEst?.year ?? gInvLast.year, est: !!gInvEst,
+    to: `${fmt(gInvLast.inverter)}%`, toYear: gInvLast.year,
   } : null;
   $: stripGwp = !loading && gGwpFirst && gGwpLast ? {
     from: fmt(gGwpFirst.gwp), fromYear: gGwpFirst.year, to: fmt(gGwpLast.gwp), toYear: gGwpLast.year,
@@ -443,15 +429,15 @@
         <div class="pg-grid">
           <div class="pg-cell">
             <h3 class="pg-chart-title">World: share of inverter units</h3>
-            <p class="pg-chart-sub">{gRegions.length} regions without Africa and Latin America, weighted by demand</p>
+            <p class="pg-chart-sub">{gRegions.length} regions (not Africa, Latin America and North America), weighted by demand</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
-            {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {fmt(chinaHome(gInvEst.year))}% for China: ChinaIOL counted this share for units sold in China in 2023, and we assume no change since. Other Chinese sources say above 97%, which would give 86%. The earlier values are JRAIA's.</p>{/if}
+            <p class="pg-est"><strong>The real share may be higher.</strong> JRAIA's value for China fell from {fmt(num(row('CHN', 2023)?.inverter_pct))}% in 2023 to {fmt(num(chnLatest?.inverter_pct))}% in {chnLatest?.year}, but Chinese sources reported 95% or more in 2023 and 2024. With 95% for China, the world would be at about 87%.</p>
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">Asia: share of inverter units</h3>
-            <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand for split units</p>
+            <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand</p>
             <div class="pg-chart pg-chart-headline" use:chart={aInvOpt}></div>
-            {#if aInvEst}<p class="pg-est"><strong>* {aInvEst.year} is a HEAT estimate,</strong> built the same way as the global one, with {fmt(chinaHome(aInvEst.year))}% for China. JRAIA publishes {fmt(aInvEst.jraia)}% for Asia.</p>{/if}
+            <p class="pg-est">With 95% for China, Asia would be at about 89%.</p>
           </div>
         </div>
         <details class="page-fold">
@@ -474,7 +460,7 @@
               {:else}
                 <p class="pg-chart-sub">Household split ACs, share of new units sold{#if r.alreadySwitched}. This region has already switched (95% or more).{/if}</p>
                 <div class="pg-chart" use:chart={regionInvOpt(r)}></div>
-                {#if r.code === 'CHN'}<p class="pg-est">* HEAT estimate. JRAIA publishes {fmt(num(chnLatest?.inverter_pct))}% for 2024, which is under review.</p>{/if}
+                {#if r.code === 'CHN'}<p class="pg-est">Chinese sources report about 95% or more for units sold in China, see the notes below.</p>{:else if r.code === 'NAM'}<p class="pg-est">JRAIA has not published 2025 for this region.</p>{/if}
               {/if}
             </div>
           {/each}
@@ -497,19 +483,19 @@
               </ul>
               <p>About 95% of domestic sales were inverter units in 2023, which is close to JRAIA's 94% for that year{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
                 In 2024, AVC retail monitoring also reported Grade 1 efficiency shares rising to 91.6% offline and 86.5% online under GB 21455-2019, making a domestic fixed-speed rebound unlikely.
-                {#if chnLatest}For 2024 market size, JRAIA counts {fmt(Number(chnLatest.region_ac_demand_thousand_units) / 1000, 1)} million residential units in China, compared with 59.8 million in AVC all-channel retail and 104.4 million domestic shipments in ChinaIOL.{/if}
+                {#if row('CHN', 2024)}For 2024 market size, JRAIA counts {fmt(Number(row('CHN', 2024)?.region_ac_demand_thousand_units) / 1000, 1)} million residential units in China, compared with 59.8 million in AVC all-channel retail and 104.4 million domestic shipments in ChinaIOL.{/if}
                 We have asked JRAIA whether its China figures include exports.</p>
             </div>
             <div>
               <h4>How we count</h4>
-              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up about 84% of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
-              <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020. Its 2025 values are provisional and are held back. The arrow runs from JRAIA's 2017 value to the HEAT estimate for 2024; with JRAIA values alone the global share reaches {fmt(gInvEst?.jraia)}%.</p>
+              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). For 2025 it counts by all household units, which gives almost the same result. The same {gRegions.length} regions are used in every year. North America is left out because JRAIA has no 2025 shares for it; it is under 2% of the split units, so the averages hardly change.</p>
+              <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020. The 2025 values come from its August 2026 edition.</p>
             </div>
           </div>
         </details>
         <ol class="pg-footnotes">
           <li><strong>Source.</strong> JRAIA, <em>Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type</em> (editions 2017, July 2024 and August 2026), split room ACs. These are industry estimates, not government statistics.</li>
-          <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units. {/if}JRAIA publishes no shares for Africa and Latin America. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to many fixed-speed units (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
+          <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units (2024). {/if}JRAIA publishes no shares for Africa and Latin America, and none for North America in 2025. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to many fixed-speed units (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
           <li><strong>Method.</strong> <a href="/methodology/progress">How the numbers are built, with all sources</a>.</li>
         </ol>
         <p class="pg-disclaimer"><i class="fa-solid fa-lock"></i> Internal draft. JRAIA republication terms have not been confirmed; do not publish.</p>
@@ -523,7 +509,7 @@
         <div class="pg-grid">
           <div class="pg-cell">
             <h3 class="pg-chart-title">World: average GWP</h3>
-            <p class="pg-chart-sub">Household split ACs, weighted by demand for split units, warming over 100 years (IPCC, 2021)</p>
+            <p class="pg-chart-sub">Household split ACs, weighted by demand, warming over 100 years (IPCC, 2021)</p>
             <div class="pg-chart" use:chart={gGwpOpt}></div>
             {#if gGwp[0]?.est}<p class="pg-est"><strong>* 2017 is a HEAT estimate.</strong> JRAIA does not separate R-32 from R-410A in that year. We count all units in Japan as R-32 (<a href="https://eta-publications.lbl.gov/sites/default/files/presentation_lbnl-2001047_0.pdf" target="_blank" rel="noopener noreferrer">LBNL</a>: it dominated there) and assume 2.5 million R-32 units elsewhere, because <a href="https://iifiir.org/en/news/latest-trends-in-the-global-r32-market" target="_blank" rel="noopener noreferrer">JARN</a> put all such units ever sold outside Japan at 4 to 5 million. The plausible range is about 1,920 to 2,025; we round to 50.</p>{/if}
           </div>
@@ -542,6 +528,18 @@
             <h3 class="pg-chart-title">Asia: which refrigerants are used</h3>
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={aMixOpt}></div>
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">USA: refrigerants in central systems sold</h3>
+            <p class="pg-chart-sub">Ducted air conditioners and heat pumps, share of units sold by distributors</p>
+            <div class="pg-chart" use:chart={usSalesOpt}></div>
+            <p class="pg-est"><strong>The USA switched within a year.</strong> Since January 2025, new systems may no longer be made or imported with refrigerants above a GWP of 700. Carrier, Trane, Lennox and Rheem chose R-454B (GWP 466), Daikin chose R-32 (<a href="https://downloads.regulations.gov/EPA-HQ-OAR-2025-0005-0518/attachment_7.pdf" target="_blank" rel="noopener noreferrer">EPA, 2025</a>). Source: <a href="https://hardinet.org/posts/press-release/a2l-equipment-reaches-90-of-market-share-as-cooling-season-ends" target="_blank" rel="noopener noreferrer">HARDI, November 2025</a>.</p>
+          </div>
+          <div class="pg-cell">
+            <h3 class="pg-chart-title">USA: refrigerants in new split models</h3>
+            <p class="pg-chart-sub">Ductless split heat pumps with the ENERGY STAR label, by year they came on the market</p>
+            <div class="pg-chart" use:chart={usModelsOpt}></div>
+            <p class="pg-est"><strong>These are models, not sales.</strong> We found no public source that splits US sales between R-454B and R-32. Source: <a href="https://data.energystar.gov/d/akti-mt5s" target="_blank" rel="noopener noreferrer">ENERGY STAR product list</a>, read in December 2026.</p>
           </div>
         </div>
         <details class="pg-regions">
@@ -586,14 +584,14 @@
             </div>
             <div>
               <h4>How we count</h4>
-              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). Window units are left out; they make up about 84% of North America's household demand. The same {gRegions.length} regions are used in every year.</p>
-              <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020, and its 2025 values are held back. The charts by region start in 2021, because there is no 2017 split by region.</p>
+              <p><strong>Global and Asia.</strong> Each region counts by JRAIA's demand for split units in that year (Japan: total demand). For 2025 it counts by all household units, which gives almost the same result. The same {gRegions.length} regions are used in every year. North America is left out because JRAIA has no 2025 shares for it; it is under 2% of the split units, so the averages hardly change.</p>
+              <p><strong>Years.</strong> JRAIA published nothing for 2018 to 2020. The 2025 values come from its August 2026 edition. The charts by region start in 2021, because there is no 2017 split by region.</p>
             </div>
           </div>
         </details>
         <ol class="pg-footnotes">
           <li><strong>Source.</strong> JRAIA, <em>Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type</em> (editions 2017, July 2024 and August 2026), split room ACs. These are industry estimates, not government statistics.</li>
-          <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units. {/if}JRAIA publishes no shares for Africa and Latin America. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to a high remaining share of R-22 (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
+          <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units (2024). {/if}JRAIA publishes no shares for Africa and Latin America, and none for North America in 2025. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to a high remaining share of R-22 (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
           <li><strong>Average GWP.</strong> JRAIA reports refrigerant classes, not gases. We count A2L as R-32 (771), other HFCs as R-410A (2,256) and HCFCs as R-22 (1,960), using IPCC AR6 GWP100. "Others" (2% or less) are left out.</li>
           <li><strong>Method.</strong> <a href="/methodology/progress">How the numbers are built, with all sources</a>.</li>
         </ol>

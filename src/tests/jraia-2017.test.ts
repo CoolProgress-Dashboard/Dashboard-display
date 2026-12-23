@@ -94,6 +94,12 @@ describe('applyJraiaSplitWeights', () => {
     expect(rows.reduce((s, r) => s + Number(r.avg_gwp_ar6) * w(r), 0) / total).toBeCloseTo(1075.1, 1);
   });
 
+  it('uses the household demand from the table for 2025, where no split figures are stored', () => {
+    const [r2025, r2024] = applyJraiaSplitWeights([makeRow('CHN', 2025, 50, 1234), makeRow('CHN', 2024, 50, 1234)]);
+    expect(r2025.split_demand_thousand_units).toBe(1234);
+    expect(r2024.split_demand_thousand_units).toBe(JRAIA_SPLIT_DEMAND_K[2024].CHN);
+  });
+
   it('2017 split units add up to the JRAIA world total', () => {
     expect(Object.values(JRAIA_SPLIT_DEMAND_K[2017]).reduce((a, b) => a + b, 0)).toBe(79480);
   });
