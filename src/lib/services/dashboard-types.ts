@@ -327,8 +327,8 @@ export type JraiaRegionalRecord = {
   others_pct: number | null;
   avg_gwp_ar6: number | null;
   region_ac_demand_thousand_units: number | null;
-  // Single split units only, the weight for global values (added on load, not a database column)
-  split_demand_thousand_units?: number | null;
+  // Single split units only, the weight for global values 
+  split_demand_thousand_units: number | null;
   units_value_kind: string | null;
   is_published: boolean;
   source_edition: string | null;
