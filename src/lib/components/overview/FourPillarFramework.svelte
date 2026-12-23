@@ -37,7 +37,7 @@
       icon: 'fa-snowflake',
       color: '#5A8FC2',
       label: 'Climate Friendly Refrigerants',
-      description: 'Low-GWP refrigerants under the Kigali Amendment can avoid up to 0.5°C of warming by 2100.',
+      description: 'Low-GWP refrigerants under the Kigali Amendment can avoid up to 0.5°C of warming by 2100 (WMO/UNEP, 2022).',
       bullets: [
         'HFCs warm far more than CO₂ per kilogram (R-32: 675, R-410A: 2,088; IPCC AR4)',
         'From high-GWP HFCs via R-32 (<750) to R-290 and R-600a (<10)',
@@ -55,7 +55,7 @@
       description: 'Every unit sold meets a high efficiency standard, which protects power grids.',
       bullets: [
         'Minimum standards (MEPS) and labels close the gap',
-        'Avoids 10 to 15 years of inefficient stock'
+        'Avoids locking in inefficient units, which last 10 to 12 years on average (IEA, 2018)'
       ],
       route: 'meps',
       pillarName: '2. Product Efficiency',

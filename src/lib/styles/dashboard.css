@@ -166,7 +166,7 @@
 
 .filter-label {
   display: block;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.2em;
@@ -201,7 +201,7 @@
   border: none;
   padding: 0.4rem 0.35rem;
   border-radius: 8px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #64748b;
   background: transparent;
@@ -255,7 +255,7 @@ select {
 }
 
 .nav-section h3 {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: #94a3b8;
   margin-bottom: 0.75rem;
@@ -271,7 +271,7 @@ select {
 }
 
 .nav-group-title {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--text-secondary);
   padding: 0.25rem 0.5rem;
@@ -340,7 +340,7 @@ select {
   margin-top: auto;
   padding: 1rem 1.5rem;
   border-top: 1px solid #f1f5f9;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: #94a3b8;
 }
 
@@ -424,7 +424,7 @@ select {
 }
 
 .story-updated {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: #94a3b8;
 }
 
@@ -443,7 +443,7 @@ select {
 
 .story-methodology i {
   color: #94a3b8;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -504,7 +504,7 @@ select {
 }
 
 .last-updated-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: #94a3b8;
 }
 
@@ -537,7 +537,7 @@ select {
 .methodology-note em {
   color: #64748b;
   font-style: normal;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .methodology-note a {
@@ -758,7 +758,7 @@ select {
 }
 
 .meta-pill i {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: #8BC34A;
 }
 
@@ -1010,7 +1010,7 @@ select {
 }
 
 .kpi-title {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
@@ -1053,7 +1053,7 @@ select {
 }
 
 .kpi-note {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   margin-top: 0.3rem;
   color: #64748b;
   font-weight: 500;
@@ -1295,7 +1295,7 @@ select {
 }
 
 .filter-status-bar .filter-tag i {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   opacity: 0.9;
 }
 
@@ -1391,7 +1391,7 @@ select {
 /* Policy 3-layer framework */
 .policy-layers { display: flex; flex-direction: column; gap: 0; margin: 1.5rem auto 0.5rem; max-width: 640px; }
 .policy-layer { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #f8fafc; border-radius: 8px; border-left: 3px solid transparent; }
-.policy-layer-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.75rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0; min-width: 110px; text-align: center; }
+.policy-layer-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.75rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0; min-width: 110px; text-align: center; }
 .policy-layer-badge.commitment { background: #dbeafe; color: #1d4ed8; }
 .policy-layer-badge.planning { background: #d1fae5; color: #065f46; }
 .policy-layer-badge.implementation { background: #fef3c7; color: #92400e; }
@@ -1739,7 +1739,7 @@ select {
 }
 
 .partner-sidebar-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: #64748b;
@@ -1921,7 +1921,7 @@ select {
 }
 
 .slide-label {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
   letter-spacing: 0.05em;
@@ -2032,14 +2032,14 @@ select {
 }
 
 .slide-pillar .pillar-col-title {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.2;
   color: #333333;
 }
 
 .slide-pillar .pillar-col-desc {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -2465,7 +2465,7 @@ select {
 }
 
 .kpi-strip-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -2787,7 +2787,7 @@ select {
 }
 
 .kpi-sublabel {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: #94a3b8;
   margin-top: 0.15rem;
 }
@@ -2874,7 +2874,7 @@ select {
 }
 
 .policy-filters .filter-group label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -3044,7 +3044,7 @@ select {
 }
 
 .side-muted {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -3269,7 +3269,7 @@ select {
   border-radius: 4px;
   background: #fff;
   color: #64748b;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -3599,7 +3599,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .kpi-label-modern {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -3627,7 +3627,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .kpi-note-modern {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   display: block;
 }
@@ -3669,7 +3669,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .partner-title-modern {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-primary);
   text-transform: uppercase;
@@ -3729,7 +3729,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .partner-footer-modern span {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   font-style: italic;
 }
@@ -4092,7 +4092,7 @@ input[type='range']::-moz-range-thumb {
   }
 
   .kpi-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
 
   .overview-kpis-row {
@@ -4127,7 +4127,7 @@ input[type='range']::-moz-range-thumb {
   }
 
   .kpi-label {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 
   .card-panel {
@@ -4170,7 +4170,7 @@ input[type='range']::-moz-range-thumb {
   }
 
   .legend-item {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -4903,7 +4903,7 @@ input[type='range']::-moz-range-thumb {
   gap: 0.3rem;
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-full, 9999px);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -4988,7 +4988,7 @@ input[type='range']::-moz-range-thumb {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 900;
   flex-shrink: 0;
 }
@@ -5044,7 +5044,7 @@ input[type='range']::-moz-range-thumb {
    selected buttons and links only. Data colours (maps, GWP bands, arrows) are fixed.
    The doubled class lifts these rules above the styles inside the components.
    ═══════════════════════════════════════════════════════ */
-.main-content { --c: #15803d; }
+.main-content { --c: #15803d; --ct: color-mix(in srgb, var(--c) 82%, #000); }
 #view-overview { --c: #0369a1; }
 #view-emissions { --c: #dc2626; }
 #view-meps { --c: #d97706; }
@@ -5074,6 +5074,7 @@ input[type='range']::-moz-range-thumb {
 .main-content.main-content.main-content :is(.chart-source, .ep-chart-source, .kigali-chart-caption, .page-sources, .gis-source, .chart-source-label, .kigali-map-source-bar, .kigali-stage-note, .meps-map-metric-note, .meps-adopted-note, .access-humidity-note, .pg-disclaimer) {
   font-size: 0.78rem; font-style: normal; color: #64748b; text-align: left; line-height: 1.55; margin-top: 8px; padding: 0; border: none; background: none;
 }
+.main-content.main-content.main-content :is(.sec-body, .access-humidity-body) a:not([style], [class]) { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
 .main-content.main-content.main-content .chart-source a { color: #0369a1; border-bottom: none; text-decoration: underline; text-underline-offset: 2px; }
 
 /* One button style for every choice above a chart */

@@ -29,8 +29,8 @@
           <div class="flow-stats">
             <div class="flow-stat">
               <span class="flow-stat-num">~7%</span>
-              <span class="flow-stat-label">of global greenhouse gas emissions from cooling today, rising to ~10% by 2050 under business as usual</span>
-              <span class="flow-stat-source"><a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a></span>
+              <span class="flow-stat-label">of global greenhouse gas emissions came from cooling in 2022, rising to more than 10% by 2050 under business as usual</span>
+              <span class="flow-stat-source">2022: HEAT calculation, 4.1 Gt (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP, 2025</a>) of 57.4 Gt (<a href="https://www.unep.org/resources/emissions-gap-report-2023" target="_blank" rel="noopener noreferrer">UNEP, 2023</a>). 2050: <a href="https://www.unep.org/en/news-and-stories/press-release/key-measures-could-slash-predicted-2050-emissions-cooling-sector" target="_blank" rel="noopener noreferrer">UNEP, 2023</a></span>
             </div>
             <div class="flow-stat-rule"></div>
             <div class="flow-stat">

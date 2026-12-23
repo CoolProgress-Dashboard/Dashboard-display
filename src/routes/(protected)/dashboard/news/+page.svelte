@@ -99,7 +99,7 @@
   .news-body { flex: 1 1 auto; min-width: 0; }
   .news-date {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.4px;
     text-transform: uppercase;

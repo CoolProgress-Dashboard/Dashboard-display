@@ -88,6 +88,7 @@
       relate to ISO CSPF <strong>nonlinearly</strong>, so single constant factors are structurally wrong.
     </p>
 
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>National Metric</th><th>Used For</th><th>To ISO CSPF</th><th>Fit (R²)</th></tr>
@@ -104,6 +105,7 @@
         <tr><td>Weighted COP</td><td>Singapore</td><td>1.1917 × X + 0.3111 (NEA/LBNL)</td><td>n/a</td></tr>
       </tbody>
     </table>
+    </div>
 
     <div class="callout-info">
       <i class="fa-solid fa-triangle-exclamation"></i>
@@ -196,6 +198,7 @@
       cooling demand growth occurs, and all charted developing and emerging economies except Saudi
       Arabia are Group 1 countries.
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Tier (≤4.5 kW)</th><th>Group 1 (humid/hot)</th><th>Group 2 (extremely hot-dry)</th><th>Group 3 (mixed/cool)</th><th>Line Style</th><th>U4E Basis</th></tr>
@@ -221,8 +224,10 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <h3>U4E MEPS by climate group and capacity band (Table 5, full matrix)</h3>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Capacity Band</th><th>Group 1 (humid/hot)</th><th>Group 2 (extremely hot-dry)</th><th>Group 3 (mixed/cool)</th></tr>
@@ -233,6 +238,7 @@
         <tr><td>9.5 – 16 kW</td><td>4.50</td><td>3.80</td><td>4.10</td></tr>
       </tbody>
     </table>
+    </div>
 
     <h3>Charted jurisdictions by U4E climate group (Annex 3 Table 19)</h3>
     <p>
@@ -242,6 +248,7 @@
       climates. Where a country spans several groups, U4E marks the group of its largest-population
       region (shown with * below).
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Jurisdiction on the chart</th><th>U4E primary climate group</th><th>Secondary zones (Table 19)</th></tr>
@@ -259,6 +266,7 @@
         <tr><td>Turkey (refrigerator chart)</td><td>Group 3* (also 1)</td><td>4A*, 2A–6A</td></tr>
       </tbody>
     </table>
+    </div>
     <div class="callout-info">
       <i class="fa-solid fa-circle-info"></i>
       <div>
@@ -285,6 +293,7 @@
       performance ratio R). The U4E document contains <strong>no EEI</strong>; the chart's index is
       100 / R.
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Tier</th><th>R threshold</th><th>Index (100/R)</th><th>Line Style</th></tr>
@@ -310,6 +319,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
     <div class="callout-info">
       <i class="fa-solid fa-calculator"></i>
       <div>
@@ -514,7 +524,7 @@
   }
 
   .meth-eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -565,7 +575,7 @@
     padding: 0.3rem 0.7rem;
     background: rgba(61, 107, 107, 0.08);
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #3D6B6B;
   }
@@ -708,6 +718,8 @@
   }
 
   /* Data table */
+  .data-table-wrap { overflow-x: auto; }
+
   .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -720,7 +732,7 @@
     padding: 0.45rem 0.7rem;
     text-align: left;
     font-weight: 700;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: #475569;
@@ -905,7 +917,7 @@
   }
 
   .meth-version {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: #aaa;
   }
 

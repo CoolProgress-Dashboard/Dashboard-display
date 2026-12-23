@@ -216,7 +216,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -229,7 +229,7 @@
     min-width: 18px;
     height: 18px;
     padding: 0 0.3rem;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #ffffff;
     background: #0d9488;
@@ -259,7 +259,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #0f2a47;
   }

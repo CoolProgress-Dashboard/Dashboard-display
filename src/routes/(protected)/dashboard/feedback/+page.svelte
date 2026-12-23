@@ -329,7 +329,7 @@
     height: 24px;
     background: #3D6B6B;
     color: #fff;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     border-radius: 6px;
     flex-shrink: 0;
@@ -338,7 +338,7 @@
 
   .q-num-other {
     background: #94a3b8;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 
   /* Radio pills */

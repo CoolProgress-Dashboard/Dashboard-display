@@ -1330,14 +1330,14 @@
       <h3 class="ep-levers-title">Three steps bring emissions down</h3>
       <ol class="ep-levers">
         <li><strong>Efficient appliances</strong><span>60% lower electricity emissions in 2050 with the best technology.</span><a href="/dashboard/meps">Product Efficiency <i class="fa-solid fa-arrow-right"></i></a></li>
-        <li><strong>Climate-friendly refrigerants</strong><span>80% lower refrigerant emissions in 2050 when the Kigali Amendment is implemented.</span><a href="/dashboard/kigali">Refrigerant Transition <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Climate-friendly refrigerants</strong><span>81% lower refrigerant emissions in 2050 when the Kigali Amendment is implemented.</span><a href="/dashboard/kigali">Refrigerant Transition <i class="fa-solid fa-arrow-right"></i></a></li>
         <li><strong>Clean electricity</strong><span>Removes the electricity emissions that remain after efficiency.</span><a href="/dashboard/policy">Policy <i class="fa-solid fa-arrow-right"></i></a></li>
       </ol>
 
       <ol class="ep-notes">
         <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>). There, refrigerants cause about one third of the emissions. Here it is about one fifth, because this page counts only household equipment, for 2025 and with other models.</li>
         <li>Electricity emissions come from the CLASP Mepsy tool and refrigerant emissions from the Green Cooling Initiative (GIZ and HEAT). Fans contain no refrigerant.</li>
-        <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117.1 against 600.9 Mt CO₂e in 2050.</li>
+        <li>The 81% compares full implementation of the Kigali Amendment with no new policies, 117.1 against 600.9 Mt CO₂e in 2050.</li>
       </ol>
       <details class="page-fold">
         <summary>Further reading</summary>
