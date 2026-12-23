@@ -26,7 +26,7 @@
     <p class="sec-body">Passive cooling is the largest of the four cooling steps, and buildings stay in use for decades and are costly to change later. Clean electricity cuts even more, but about 0.9&nbsp;Gt of this is expected anyway, because power grids are already becoming cleaner (<a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>).</p>
     <p class="sec-body">The four cooling steps also save money. Added up over the years to 2050, users could pay US$17 trillion less for electricity than under business as usual, and US$13 to 26 trillion less would be needed for power plants and grids (<a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>, projections).</p>
     <ActionAreas />
-    <p class="chart-source">What is most urgent, who must act and what funding can do: HEAT assessment. Some figures differ from other pages. Step 1: National Plans counts 30 pledge countries, because it includes all building rules that support passive cooling. Step 3: Product Efficiency shows three times, an older IEA comparison from 2018. Step 4: the plans approved in June 2026 are not yet included.</p>
+    <p class="chart-source">What is most urgent, who can act and what funding can do: HEAT assessment. Some figures differ from other pages. Step 1: National Plans counts 30 pledge countries, because it includes all building rules that support passive cooling. Step 4: the plans approved in June 2026 are not yet included.</p>
     <details class="page-fold">
       <summary>What business as usual includes and what it leaves out</summary>
       <div>
@@ -38,11 +38,11 @@
   </div>
 
   <div class="chapter-card revealed">
-    <h2 class="sec-title" data-topic="Who must benefit">Cooling must also reach the people who lack it.</h2>
+    <h2 class="sec-title" data-topic="People without cooling">Cooling should also reach the people who lack it.</h2>
     <p class="sec-body">The five steps keep emissions low while more people get cooling. Access is a goal and not an emission cut, so the chart does not show it.</p>
     <ul class="plain-cols">
-      <li><h3>At high risk today</h3><p class="big">1.09 billion</p><p>These people are the poorest in the villages and cities of 77 countries. They cannot afford or reach the cooling they need. <a href="/dashboard/access">Access &amp; Vulnerability</a> shows where they live.</p><span class="col-source"><a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL, 2026</a>, for 2025</span></li>
-      <li><h3>Without enough cooling in 2050</h3><p class="big">About 3 billion</p><p>Under business as usual, this many people in hot climates could not afford enough cooling at home. This is a wider group than those at high risk today. Steps 1 to 4 would protect three billion more people from extreme heat than business as usual.</p><span class="col-source"><a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>, projection</span></li>
+      <li><h3>At high risk in 2025</h3><p class="big">1.09 billion</p><p>These are poor people in the villages and cities of 77 countries. They have little or no electricity and are likely to lack the cooling they need. <a href="/dashboard/access">Access &amp; Vulnerability</a> shows where they live.</p><span class="col-source"><a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a></span></li>
+      <li><h3>Without enough cooling in 2050</h3><p class="big">About 3 billion</p><p>Under business as usual, this many people in hot climates could not afford enough cooling at home. This is a wider group than those at high risk in 2025. Steps 1 to 4 would protect three billion more people from extreme heat than business as usual.</p><span class="col-source"><a href={GCW} target="_blank" rel="noopener noreferrer">UNEP, 2025</a>, projection</span></li>
       <li><h3>Cost of closing today's gap</h3><p class="big">US$400 to 800 billion</p><p>The estimate covers households and small businesses in developing countries. To close this gap, IFC and UNEP recommend that public and low-interest money goes first to solutions for people who cannot afford cooling.</p><span class="col-source"><a href="https://www.ifc.org/content/dam/ifc/doc/2024/cooler-finance-report.pdf" target="_blank" rel="noopener noreferrer">IFC and UNEP, 2024</a>, without future demand and cold storage in rural areas</span></li>
     </ul>
   </div>

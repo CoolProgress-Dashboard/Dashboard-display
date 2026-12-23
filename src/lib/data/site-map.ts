@@ -33,7 +33,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'overview', label: 'Strategic Summary', icon: 'fa-compass', color: '#0369a1',
     eyebrow: 'Strategic Summary',
     title: 'Cooling emissions could rise by three quarters by 2050, or almost disappear.',
-    intro: 'Five steps decide which way it goes. In our assessment, grants for better building rules are the most urgent way to cut emissions. This page shows what is missing, who must act and how funding helps.',
+    intro: 'Five steps decide which way it goes. In our assessment, grants for better building rules are the most urgent way to cut emissions. This page shows what is missing, who can act and how funding helps.',
     facts: [], // the opening chart carries the figures
   },
   {
@@ -54,7 +54,7 @@ export const SITE_PAGES: SitePage[] = [
     intro: 'Minimum Energy Performance Standards (MEPS) set the floor for air conditioners and refrigerators in the countries that have them, and energy labels push buyers above it. More than 80 countries have a standard in force, but many limits are still below the level that the UN initiative United for Efficiency (U4E) recommends for small units in hot and humid climates. Singapore, Japan and, for units that only cool, China already reach it.',
     facts: [
       { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center, 2026' },
-      { value: '3 times', label: 'as much electricity for the same cooling: the average air conditioner sold compared with the best one available', source: 'IEA, 2018' },
+      { value: 'About twice', label: 'as much electricity: what the average new air conditioner uses for the same cooling, compared with the best models available', source: 'IEA, 2025' },
       { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA, 2018', trend: { up: true, good: false } },
     ],
   },
@@ -71,7 +71,7 @@ export const SITE_PAGES: SitePage[] = [
     title: 'Who lacks the cooling they need to stay safe?',
     intro: 'Cooling protects health, food and livelihoods as heat rises. This page shows who is most at risk, how the groups differ, and what helps.',
     facts: [
-      { value: '1.09 billion', label: 'people are at high risk because they lack cooling (2025, 77 countries)', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
+      { value: '1.09 billion', label: 'people are at high risk of lacking the cooling they need (2025, 77 countries)', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
       { value: '550 million', label: 'of them are women', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
       { value: '+61 million', label: 'more people at high risk in 2030 than in 2025 (projection)', source: 'SEforALL Global Cooling Access Dashboard, 2026', trend: { up: true, good: false } },
     ],

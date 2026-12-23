@@ -1078,9 +1078,9 @@
     <div class="access-narrative-section" class:revealed>
       <h2 data-topic="Who is at risk" class="sec-title">Three groups face different risks.</h2>
       <ul class="plain-cols">
-        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.High}"></span>High risk: 1.09 billion people</h3><p>The poorest people in villages and cities, who cannot afford or reach any cooling. In 2025, 339 million of them lived in rural areas and 746 million in cities.</p></li>
-        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Medium}"></span>Medium risk: 2.43 billion people</h3><p>Households with a lower middle income. They will soon buy cooling, but can often only afford inefficient devices, which cause high emissions for many years.</p></li>
-        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Low}"></span>Low risk: 1.33 billion people</h3><p>Households with a middle income, who can already buy efficient cooling. Good rules and products help them to choose it.</p></li>
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.High}"></span>High risk: 1.09 billion people</h3><p>These are poor people in villages and cities. They have little or no electricity and are likely to lack the cooling they need. In 2025, 339 million of them lived in rural areas and 746 million in cities.</p></li>
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Medium}"></span>Medium risk: 2.43 billion people</h3><p>They live on less than $10 a day, but are not as poor as the high-risk group. Many are close to buying a low-cost air conditioner or refrigerator. The devices they can afford are often inefficient.</p></li>
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Low}"></span>Low risk: 1.33 billion people</h3><p>They live on about $10 to $20 a day. They usually own an air conditioner and a refrigerator and may be able to afford more efficient ones.</p></li>
       </ul>
       <p class="chart-source">Estimates for 2025, 77 countries. Source: <a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a></p>
     </div>
@@ -1101,8 +1101,8 @@
         <p class="chart-subtitle">People by risk level, 77 countries. Estimates to 2025, then a projection to 2030.</p>
         <div class="access-checkboxes" id="access-filters-panel">
           <div class="checkbox-items" id="access-impact-checks">
-            <label class="tick-box" title="People without electricity or in extreme poverty who are exposed to dangerous heat."><input type="checkbox" value="High" checked />High risk</label>
-            <label class="tick-box" title="People who are about to buy cooling but can often only afford inefficient devices."><input type="checkbox" value="Medium" checked />Medium risk</label>
+            <label class="tick-box" title="Poor people with little or no electricity who are exposed to dangerous heat."><input type="checkbox" value="High" checked />High risk</label>
+            <label class="tick-box" title="People who are close to buying cooling but can often only afford inefficient devices."><input type="checkbox" value="Medium" checked />Medium risk</label>
             <label class="tick-box" title="People who can already buy cooling but may still find efficient devices expensive."><input type="checkbox" value="Low" checked />Low risk</label>
           </div>
         </div>
