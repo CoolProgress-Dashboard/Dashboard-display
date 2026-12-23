@@ -357,7 +357,7 @@
     return {
       tooltip: {
         ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
-        formatter: (ps: any[]) => `<b>${points[ps[0].dataIndex].year}</b><br/>Average GWP100 (AR6): <b>${fmt(ps[0].value)}</b> (${gwpBandAr6(ps[0].value).name.toLowerCase()})`,
+        formatter: (ps: any[]) => `<b>${points[ps[0].dataIndex].year}</b><br/>Average warming over 100 years (IPCC, 2021): <b>${fmt(ps[0].value)}</b> (${gwpBandAr6(ps[0].value).name.toLowerCase()})`,
       },
       grid: { left: 4, right: 4, top: 56, bottom: 4, containLabel: true },
       xAxis: axisCat(points.map(gwpLabel)),
@@ -438,28 +438,29 @@
         <h2 data-topic="Inverter share" class="sec-title">Most new air conditioners are now inverter units.</h2>
         <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
         {#if asiaShare}
-          <p class="pg-asia-line"><strong>Asia buys about {Math.round(asiaShare.pct / 10)} in 10 of the world's room ACs.</strong> In {asiaShareYear}, JRAIA counts {fmt(asiaShare.asiaM, 1)}M of {fmt(asiaShare.allM, 1)}M units ({fmt(asiaShare.pct, 1)}%) in China, Japan and the rest of Asia.</p>
+          <p class="sec-body"><strong>Asia buys about {Math.round(asiaShare.pct / 10)} in 10 of the world's room ACs.</strong> In {asiaShareYear}, JRAIA counts {fmt(asiaShare.asiaM, 1)} million of {fmt(asiaShare.allM, 1)} million units ({fmt(asiaShare.pct, 1)}%) in China, Japan and the rest of Asia.</p>
         {/if}
-        <div class="pg-explain">
-          <div class="pg-explain-text">
-            <p><strong>Why inverters matter.</strong> A fixed-speed air conditioner works like a light switch: the compressor runs at full power, stops, and starts again. An inverter works like a dimmer: a variable-speed drive slows the compressor down once the room is cool and keeps it running gently, avoiding the wasteful start-stop cycle.</p>
-            <p>For a household in a hot climate this cuts electricity bills and eases the peak load on the power grid. Efficiency standards (see the sections below) are one of the main drivers of the shift.</p>
-          </div>
-        </div>
         <div class="pg-grid">
           <div class="pg-cell">
-            <h3 class="pg-chart-title">Global</h3>
+            <h3 class="pg-chart-title">World: share of inverter units</h3>
             <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by demand for split units</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
             {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {fmt(chinaHome(gInvEst.year))}% for China: ChinaIOL counted this share for units sold in China in 2023, and we assume no change since. Other Chinese sources say above 97%, which would give 86%. The earlier values are JRAIA's.</p>{/if}
           </div>
           <div class="pg-cell">
-            <h3 class="pg-chart-title">Asia</h3>
+            <h3 class="pg-chart-title">Asia: share of inverter units</h3>
             <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand for split units</p>
             <div class="pg-chart pg-chart-headline" use:chart={aInvOpt}></div>
             {#if aInvEst}<p class="pg-est"><strong>* {aInvEst.year} is a HEAT estimate,</strong> built the same way as the global one, with {fmt(chinaHome(aInvEst.year))}% for China. JRAIA publishes {fmt(aInvEst.jraia)}% for Asia.</p>{/if}
           </div>
         </div>
+        <details class="page-fold">
+          <summary>Why inverters matter</summary>
+          <div>
+            <p class="sec-body">A fixed-speed air conditioner works like a light switch: the compressor runs at full power, stops, and starts again. An inverter works like a dimmer: a variable-speed drive slows the compressor down once the room is cool and keeps it running gently, avoiding the wasteful start-stop cycle.</p>
+            <p class="sec-body">For a household in a hot climate this cuts electricity bills and eases the peak load on the power grid. Efficiency standards are one of the main drivers of the shift.</p>
+          </div>
+        </details>
         <details class="pg-regions">
           <summary><span>By region: {shown.map(r => r.label).join(', ')}</span></summary>
           <div class="pg-grid">
@@ -521,32 +522,27 @@
       <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: #0e7490">
         <h2 data-topic="Refrigerant GWP" class="sec-title">Refrigerants in new air conditioners warm the planet less than in 2017.</h2>
         <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
-        <div class="pg-gwp-key">
-          <strong>GWP colours</strong>
-          {#each Object.values(GWP_BAND) as b}<span><i style="background:{b.color}"></i>{b.name} ({b.range})</span>{/each}
-          <span>R-32 counts as medium: its GWP is 675 in IPCC AR4, the basis of these bands, and 771 in AR6, used in the charts.</span>
-          <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">What the bands mean</a>
-        </div>
+        <p class="pg-gwp-key">Colours follow the <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">warming bands in the next section</a>. R-32 counts as medium: its GWP is 675 in the 2007 IPCC report, the basis of these bands, and 771 in the 2021 report, used in the charts.</p>
         <div class="pg-grid">
           <div class="pg-cell">
-            <h3 class="pg-chart-title">Global: average GWP</h3>
-            <p class="pg-chart-sub">Household split ACs, weighted by demand for split units, GWP100 (IPCC AR6)</p>
+            <h3 class="pg-chart-title">World: average GWP</h3>
+            <p class="pg-chart-sub">Household split ACs, weighted by demand for split units, warming over 100 years (IPCC, 2021)</p>
             <div class="pg-chart" use:chart={gGwpOpt}></div>
             {#if gGwp[0]?.est}<p class="pg-est"><strong>* 2017 is a HEAT estimate.</strong> JRAIA does not separate R-32 from R-410A in that year. We count all units in Japan as R-32 (<a href="https://eta-publications.lbl.gov/sites/default/files/presentation_lbnl-2001047_0.pdf" target="_blank" rel="noopener noreferrer">LBNL</a>: it dominated there) and assume 2.5 million R-32 units elsewhere, because <a href="https://iifiir.org/en/news/latest-trends-in-the-global-r32-market" target="_blank" rel="noopener noreferrer">JARN</a> put all such units ever sold outside Japan at 4 to 5 million. The plausible range is about 1,920 to 2,025; we round to 50.</p>{/if}
           </div>
           <div class="pg-cell">
-            <h3 class="pg-chart-title">Global: refrigerant class mix</h3>
+            <h3 class="pg-chart-title">World: which refrigerants are used</h3>
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={gMixOpt}></div>
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">Asia: average GWP</h3>
-            <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand, GWP100 (AR6)</p>
+            <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand, warming over 100 years (IPCC, 2021)</p>
             <div class="pg-chart" use:chart={aGwpOpt}></div>
             {#if aGwp[0]?.est}<p class="pg-est"><strong>* 2017 is a HEAT estimate,</strong> built the same way, with 2 million R-32 units in Asia outside Japan.</p>{/if}
           </div>
           <div class="pg-cell">
-            <h3 class="pg-chart-title">Asia: refrigerant class mix</h3>
+            <h3 class="pg-chart-title">Asia: which refrigerants are used</h3>
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={aMixOpt}></div>
           </div>
@@ -628,11 +624,6 @@
   }
   .pg-chart-sub { font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0.25rem; }
   .pg-scope { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--topic) 10%, #fff); color: var(--topic); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; vertical-align: 1px; }
-  .pg-explain { display: grid;  align-items: center; margin: 0 0 2rem; padding: 0 0 1.75rem; border-bottom: 1px solid #e2e8f0; }
-  .pg-explain-text p { font-size: 0.95rem; color: #1e293b; line-height: 1.65; margin: 0 0 0.6rem; }
-  @media (max-width: 900px) { .pg-explain { grid-template-columns: 1fr; } }
-  .pg-asia-line { font-size: 1.05rem; color: #1e293b; line-height: 1.55; margin: 0 0 1.5rem; }
-  .pg-asia-line strong { color: var(--topic); }
   .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; }
   .pg-chart { width: 100%; height: 290px; }
   /* The single global chart: taller than the regional charts */
@@ -649,11 +640,10 @@
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
     margin: 0.25rem 0 0; font-size: 0.8rem;
   }
-  .pg-gwp-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; margin: -0.5rem 0 1.5rem; font-size: 0.8rem; color: #475569; }
-  .pg-gwp-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .pg-gwp-key { margin: -0.5rem 0 1.5rem; font-size: 0.85rem; line-height: 1.6; color: #475569; }
   .pg-gwp-key a { color: #0369a1; font-weight: 700; text-decoration: none; }
   .pg-gwp-key a:hover { text-decoration: underline; }
-  .pg-gwp-key i, .pg-gwp-strip dd i { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 3px; }
+  .pg-gwp-strip dd i { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 3px; }
   .pg-gwp-strip dt { font-weight: 800; color: #475569; }
   .pg-gwp-strip dd { margin: 0; display: inline-flex; gap: 0.3rem; }
   .pg-gwp-strip dd span { color: #64748b; }

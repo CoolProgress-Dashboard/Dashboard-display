@@ -53,9 +53,9 @@ export const SITE_PAGES: SitePage[] = [
     title: 'Which countries set efficiency standards, and how strict are they?',
     intro: 'Minimum Energy Performance Standards (MEPS) set the floor for every air conditioner and fridge sold, and energy labels push buyers above it. This page starts with what is being sold, then shows which countries set standards and how strict they are.',
     facts: [
-      { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center' },
-      { value: '2 to 3 times', label: 'more electricity used by the weakest units still allowed than by the best on the market', source: 'IEA, U4E' },
-      { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA', trend: { up: true, good: false } },
+      { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center, 2026' },
+      { value: '3 times', label: 'as much electricity for the same cooling: the average air conditioner sold compared with the best one available', source: 'IEA, 2018' },
+      { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA, 2018', trend: { up: true, good: false } },
     ],
   },
   {
@@ -69,7 +69,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'access', label: '4. Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A',
     eyebrow: 'Pillar 4 · Access & Vulnerability',
     title: 'Who lacks the cooling they need to stay safe?',
-    intro: 'Cooling protects health, food and livelihoods as heat rises. This page shows who is most at risk, why the solutions differ from group to group, and how fast access can grow without locking in high emissions.',
+    intro: 'Cooling protects health, food and livelihoods as heat rises. This page shows who is most at risk, how the groups differ, and what helps.',
     facts: [
       { value: '1.09 billion', label: 'people are at high risk because they lack cooling (2025, 77 countries)', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
       { value: '550 million', label: 'of them are women', source: 'SEforALL Global Cooling Access Dashboard, 2026' },

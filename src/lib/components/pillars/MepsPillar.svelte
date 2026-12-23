@@ -238,15 +238,15 @@
 
     // ---- MEPS status / colour helpers ----
     function getMepsStatus(code: string | undefined): { level: string; label: string } {
-      if (!code) return { level: 'none', label: 'No Data' };
+      if (!code) return { level: 'none', label: 'No data' };
       const records = getMapFilteredMeps().filter(m => m.country_code === code);
-      if (!records.length) return { level: 'critical', label: 'No Policies' };
+      if (!records.length) return { level: 'critical', label: 'No policy' };
       const hasMeps = records.some(r => isMepsRecord(r));
       const hasLabel = records.some(r => isLabelRecord(r));
-      if (hasMeps && hasLabel) return { level: 'both', label: 'MEPS & Labels' };
-      if (hasMeps) return { level: 'meps', label: 'MEPS Only' };
-      if (hasLabel) return { level: 'labels', label: 'Labels Only' };
-      return { level: 'limited', label: 'Other Policies' };
+      if (hasMeps && hasLabel) return { level: 'both', label: 'Standard and label' };
+      if (hasMeps) return { level: 'meps', label: 'Standard only' };
+      if (hasLabel) return { level: 'labels', label: 'Label only' };
+      return { level: 'limited', label: 'Other policy' };
     }
 
     // Cool slate grey for "No Policies", clearly distinct from the warm
@@ -256,7 +256,7 @@
     function getMepsColor(level: string): string {
       switch (level) {
         case 'both':     return STATUS.ADVANCED;
-        case 'meps':     return '#2563eb';
+        case 'meps':     return '#5A8FC2';
         case 'labels':   return STATUS.DEVELOPING;
         case 'limited':  return STATUS.MINIMAL;
         case 'critical': return NO_POLICY_GREY;
@@ -302,39 +302,13 @@
       const legend = document.getElementById('meps-legend');
       if (!legend) return;
       legend.innerHTML = `
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.ADVANCED}"></div>MEPS &amp; Labels</div>
-        <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div>MEPS Only</div>
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.DEVELOPING}"></div>Labels Only</div>
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.MINIMAL}"></div>Other Policies</div>
-        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No Policies</div>
-        <div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No Data</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.ADVANCED}"></div>Standard and label</div>
+        <div class="legend-item"><div class="legend-color" style="background:#5A8FC2"></div>Standard only</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.DEVELOPING}"></div>Label only</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.MINIMAL}"></div>Other policy</div>
+        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No policy</div>
+        <div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No data</div>
       `;
-    }
-
-    function updateMepsProgress() {
-      const setWidth = (id: string, pct: number) => {
-        const el = document.getElementById(id);
-        if (el) el.style.width = `${pct}%`;
-      };
-      const codes = new Set(countries.map(c => c.country_code));
-      const total = codes.size;
-      const counts = { both: 0, meps: 0, labels: 0, critical: 0 };
-      codes.forEach(code => {
-        const status = getMepsStatus(code);
-        if (status.level === 'both') counts.both++;
-        else if (status.level === 'meps') counts.meps++;
-        else if (status.level === 'labels') counts.labels++;
-        else if (status.level === 'critical') counts.critical++;
-      });
-      if (!total) {
-        setWidth('meps-progress-both', 0); setWidth('meps-progress-meps', 0);
-        setWidth('meps-progress-labels', 0); setWidth('meps-progress-critical', 0);
-        return;
-      }
-      setWidth('meps-progress-both', (counts.both / total) * 100);
-      setWidth('meps-progress-meps', (counts.meps / total) * 100);
-      setWidth('meps-progress-labels', (counts.labels / total) * 100);
-      setWidth('meps-progress-critical', (counts.critical / total) * 100);
     }
 
     // ---- Map colour update ----
@@ -350,7 +324,6 @@
           return getMepsColor(status.level);
         });
       updateMepsLegend();
-      updateMepsProgress();
     }
 
     // ---- Meta pills / filter status bar ----
@@ -852,7 +825,6 @@
           });
 
         updateMepsLegend();
-        updateMepsProgress();
       } catch (error) {
         console.error('MEPS map error:', error);
       }
@@ -958,17 +930,12 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="Standards map">More than 120 countries have a standard in force, adopted or in preparation.</h2>
-      <p class="sec-body">In more than 80 of them it is already in force; the map shows all of them in the same colours. Choose an appliance, then click a country to see its rules, or use the lookup below the map.</p>
+      <p class="sec-body">In more than 80 of them it is already in force. The map does not tell the two apart. Choose an appliance, then click a country to see its rules, or use the lookup below the map.</p>
     </div>
 
     <div class="card-panel map-card">
-      <div class="card-header combined-map-header">
-        <!-- Title -->
-        <div class="combined-map-header-top">
-          <div class="card-title">
-            <i class="fa-solid fa-bolt"></i> MEPS &amp; Labels Coverage
-          </div>
-        </div>
+      <div>
+        <h3 class="chart-title">Which countries have a minimum standard, a label or both</h3>
         <!-- Equipment toggles -->
         <div class="meps-map-toggles">
           <div class="toggle-group" id="meps-equipment-toggles">
@@ -980,19 +947,9 @@
       <div>
         <div id="meps-map-container" class="map-surface"></div>
         <div class="legend legend-row">
-          <span class="legend-label">Policy Status:</span>
-          <div id="meps-legend" class="legend-items"></div>
+                    <div id="meps-legend" class="legend-items"></div>
         </div>
-        <div class="meps-map-metric-note">
-          <i class="fa-solid fa-circle-info"></i>
-          The map shows whether a country has MEPS or labels for the selected appliance (CLASP Policy Resource Center). It shows coverage, not stringency; see the MEPS Stringency chart below for levels.
-        </div>
-        <div class="progress-bar" id="meps-progress">
-          <span class="progress-segment" id="meps-progress-both" title="MEPS & Labels" style="background:#4A9088"></span>
-          <span class="progress-segment" id="meps-progress-meps" title="MEPS Only" style="background:#2563eb"></span>
-          <span class="progress-segment" id="meps-progress-labels" title="Labels Only" style="background:#D4A843"></span>
-          <span class="progress-segment" id="meps-progress-critical" title="No Policies" style="background:#b8c0cc"></span>
-        </div>
+        <p class="chart-source">The map shows which rules exist, not how strict they are. Sweden appears as "Label only" because the source lists only its own label; the EU standards for air conditioners and refrigerators apply there too. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
       </div>
     </div>
 
@@ -1008,12 +965,12 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="sec-body">Weak rules have a cost. Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). The chart shows how strict each market is today and how its level has changed.</p>
+      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). The chart shows how the limit in each market has changed, up to its latest revision.</p>
     </div>
 
     <div class="meps-level-wrapper">
       <MepsLevelChart {mepsTimeline} {mepsLevels} />
-      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> Values checked against legal texts where available (July 2026).</p>
+      
     </div>
 
     <div class="chapter-card" class:revealed>
@@ -1094,8 +1051,8 @@
     <!-- HOT CLIMATES -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="sec-title" data-topic="Hot climates">Efficiency ratings fade exactly when cooling is needed most.</h2>
-      <p class="sec-body">Most AC efficiency ratings are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the Centre for Science and Environment found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
+      <h2 class="sec-title" data-topic="Hot climates">Air conditioners lose efficiency on the hottest days.</h2>
+      <p class="sec-body">Most AC efficiency ratings are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">Centre for Science and Environment</a> found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
       <p class="sec-body">Humidity adds a second, hidden load. Seasonal ratings based on local temperatures, such as India's ISEER or Nigeria's NSEER, give a far truer picture than a single test at 35°C.</p>
       <details class="page-fold">
         <summary>The Global Cooling Prize: five times lower climate impact</summary>
@@ -1518,21 +1475,7 @@
 
   /* ME-45: short "how it works" guide above the map */
 
-  .meps-map-metric-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    color: #64748b;
-    font-style: italic;
-    margin: 0.35rem 0 0.25rem;
-    line-height: 1.5;
-  }
 
-  .meps-map-metric-note i {
-    margin-top: 0.15rem;
-    flex-shrink: 0;
-  }
 
   .meps-data-disclaimer { font-size: 0.78rem; color: #64748b; margin: 0.5rem 0 1.5rem; }
 
@@ -1630,19 +1573,7 @@
   }
 
   /* Combined map header */
-  .combined-map-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
 
-  .combined-map-header-top {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
 
   /* MAP HEIGHT */
   #meps-map-container {

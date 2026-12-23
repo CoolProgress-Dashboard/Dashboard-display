@@ -114,7 +114,9 @@
     letter-spacing: -0.03em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
+  @media (min-width: 769px) and (max-width: 1400px) { .landing-fact { padding: 0 20px; } .landing-fact-num { font-size: 2.35rem; } }
   .landing-fact-label { font-size: 0.92rem; color: #1e293b; line-height: 1.5; }
   /* Start value, arrow, today's value and the change: the figure shows movement, not a single number */
   .landing-kicker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ct); margin-bottom: 0.5rem; }
@@ -124,7 +126,7 @@
   .landing-from { font-size: 1.5rem; font-weight: 800; color: #64748b; line-height: 1; font-variant-numeric: tabular-nums; }
   .landing-move > i { color: var(--c); font-size: 1.1rem; align-self: center; }
   /* Arrow badge as on the Progress cards: it follows the number, green is good and red is not */
-  .landing-arrow { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: -6px 0 -6px 14px; border-radius: 50%; background: #b91c1c; color: #fff; font-size: 1.15rem; letter-spacing: 0; vertical-align: 0.3em; animation: landing-arrow-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+  .landing-arrow { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: -6px 0 -6px 8px; border-radius: 50%; background: #b91c1c; color: #fff; font-size: 1.15rem; letter-spacing: 0; vertical-align: 0.3em; animation: landing-arrow-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
   .landing-arrow.good { background: #15803d; }
   @keyframes landing-arrow-in { from { opacity: 0; transform: scale(0.4); } }
   /* Bar runs from the start value to today's value when the page opens; the tick marks the start */

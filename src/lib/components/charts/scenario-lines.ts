@@ -26,7 +26,7 @@ export function endNote(lines: ScenarioLine[], i: number, startYear: number): st
 }
 
 /** lines: highest scenario first. startYear carries the start label. */
-export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max: number; startYear: number; unit: string; caption: string }) {
+export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max: number; startYear: number; unit: string; caption: string; startLabelBelow?: boolean }) {
   const start = lines[0].data.find(d => d[0] === o.startYear);
   // Area between line i and the next one, over the years that both have
   const band = (i: number) => {
@@ -104,7 +104,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
               silent: true, symbol: 'circle', symbolSize: 1, itemStyle: { color: 'transparent' },
               data: [{ coord: start }],
               label: {
-                show: true, position: 'top', align: 'left', offset: [4, -20], formatter: `{v|${mt(start[1])}} {t|in ${o.startYear}}`,
+                show: true, position: o.startLabelBelow ? 'bottom' : 'top', align: 'left', offset: o.startLabelBelow ? [4, 12] : [4, -20], formatter: `{v|${mt(start[1])}} {t|in ${o.startYear}}`,
                 rich: { v: { fontSize: 18, fontWeight: 800, color: INK }, t: { fontSize: 13, fontWeight: 600, color: TEXT } },
               },
             },

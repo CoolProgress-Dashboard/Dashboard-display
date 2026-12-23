@@ -33,9 +33,9 @@
         }
       },
       legend: {
-        data: ['2016', '2050 (IEA Baseline Scenario)'],
+        data: ['2016', '2050 (IEA projection)'],
         bottom: 0,
-        left: narrow ? 0 : 'center',
+        left: 0,
         orient: narrow ? 'vertical' : 'horizontal',
         icon: 'circle', itemWidth: 10, itemHeight: 10,
         textStyle: { fontSize: narrow ? 11 : 13, color: '#334155' }
@@ -82,14 +82,7 @@
           label: { show: !narrow, position: 'top', fontSize: 12, fontWeight: 600, color: '#334155', textBorderColor: '#fff', textBorderWidth: 3, formatter: '{c}%' },
           barWidth: '30%',
           itemStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: DIV.COOL_DARK },
-                { offset: 1, color: '#1A5E56' }
-              ]
-            },
+            color: DIV.COOL_DARK,
             borderRadius: [4, 4, 0, 0]
           },
           markLine: {
@@ -115,20 +108,13 @@
           }
         },
         {
-          name: '2050 (IEA Baseline Scenario)',
+          name: '2050 (IEA projection)',
           type: 'bar',
           data: projected,
           label: { show: true, position: 'top', fontSize: narrow ? 12 : 13, fontWeight: 800, color: '#0f172a', formatter: '{c}%' },
           barWidth: '30%',
           itemStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: DIV.WARM_LIGHT },
-                { offset: 1, color: DIV.WARM_MID }
-              ]
-            },
+            color: DIV.WARM_MID,
             borderRadius: [4, 4, 0, 0]
           }
         }

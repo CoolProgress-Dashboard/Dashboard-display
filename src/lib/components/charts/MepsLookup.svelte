@@ -125,7 +125,7 @@
 
     {#each levelRows as row}
       <div class="ml-level">
-        <div class="ml-level-label">MEPS level on record{levelRows.length > 1 ? ` (${row.name})` : ''}</div>
+        <div class="ml-level-label">Minimum standard on record{levelRows.length > 1 ? ` (${row.name})` : ''}</div>
         {#if row.current}
           <div class="ml-level-value">
             {row.current.meps_level_national} <span class="ml-metric">{row.current.metric_name ?? ''}</span>
