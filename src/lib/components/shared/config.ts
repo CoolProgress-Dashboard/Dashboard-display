@@ -188,6 +188,10 @@ export const APPLIANCE_TO_SCOPE: Record<string, string> = {
   all: 'fan'
 };
 
+/** Megaton values always have one decimal, on every page: 2,141.9. Small values never show as 0.0. */
+export const mt = (v: number): string =>
+  v > 0 && v < 0.05 ? 'below 0.1' : v.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 // Supabase configuration: values come from .env (PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY)
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 export const SUPABASE_URL = PUBLIC_SUPABASE_URL;

@@ -7,7 +7,7 @@
   import { SCENARIO, NO_DATA, GWP_BAND } from '$lib/components/shared/colors';
   import { loadSubcoolGlobalSummary, loadRefrigerantBankData } from '$lib/services/dashboard-data';
   import type { RefrigerantBankRecord } from '$lib/services/dashboard-types';
-  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
+  import { SUPABASE_URL, SUPABASE_KEY, mt } from '$lib/components/shared/config';
 
   export let active: boolean = false;
   // Passed by the route page; not used inside this component.
@@ -555,8 +555,8 @@
             const unit = bankViewMode === 'share' ? '% of bank mass' : bankViewMode === 'climate' ? ' Mt CO₂e (AR4 GWP)' : ' t';
             visible.forEach((p: any) => {
               const val = bankViewMode === 'tonnes'
-                ? (p.value >= 1000000 ? `${(p.value/1000000).toFixed(2)} Mt` : `${Math.round(p.value/1000)} kt`)
-                : `${p.value.toFixed(1)}${unit}`;
+                ? (p.value >= 1000000 ? `${mt(p.value/1000000)} Mt` : `${Math.round(p.value/1000)} kt`)
+                : `${mt(p.value)}${unit}`;
               html += `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${p.color};margin-right:4px;"></span>${p.seriesName}: <strong>${val}</strong><br/>`;
             });
             return html;
@@ -824,17 +824,17 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">
             <div style="text-align:center;background:#fdf0ec;border-radius:6px;padding:0.4rem;">
               <div style="font-size:0.75rem;color:#C25B33;">Business as usual (BAU)</div>
-              <div style="font-size:0.85rem;font-weight:700;color:#991b1b;">${bauDirect.toFixed(2)} Mt CO₂e/yr</div>
+              <div style="font-size:0.85rem;font-weight:700;color:#991b1b;">${mt(bauDirect)} Mt CO₂e/yr</div>
             </div>
             ${hasKip ? `<div style="text-align:center;background:#fefce8;border-radius:6px;padding:0.4rem;">
               <div style="font-size:0.75rem;color:#D4A843;">Kigali Implementation</div>
-              <div style="font-size:0.85rem;font-weight:700;color:#92400e;">${kipDirect.toFixed(2)} Mt CO₂e/yr</div>
+              <div style="font-size:0.85rem;font-weight:700;color:#92400e;">${mt(kipDirect)} Mt CO₂e/yr</div>
               ${kipChangeLabel ? `<div style="font-size:0.75rem;color:#2D7D5A;">${kipChangeLabel}</div>` : ''}
             </div>` : ''}
           </div>
         </div>
         ${bauIndirect > 0 ? `<div style="font-size:0.75rem;color:#64748b;">
-          <i class="fa-solid fa-bolt" style="color:#D4A843;margin-right:0.3rem;"></i>Indirect (electricity): ${bauIndirect.toFixed(2)} Mt CO₂/yr (2030, BAU)
+          <i class="fa-solid fa-bolt" style="color:#D4A843;margin-right:0.3rem;"></i>Indirect (electricity): ${mt(bauIndirect)} Mt CO₂/yr (2030, BAU)
         </div>` : ''}` : ''}
         <div style="margin-top:0.5rem;font-size:0.75rem;color: #64748b;">
           ${montrealStatus ? `Montreal Protocol: ${montrealStatus} \u00B7 ` : ''}Source: UNEP Ozone Secretariat, HEAT Subcool Model
