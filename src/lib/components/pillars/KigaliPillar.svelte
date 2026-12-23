@@ -35,7 +35,7 @@
   // The count includes the EU (EUN row), so countries = parties minus one.
   $: landingFacts = [
     { value: String(ratifiedCount), label: 'parties have ratified the Kigali Amendment, including all major HFC producers', source: 'UNEP Ozone Secretariat' },
-    { value: '80%', label: 'lower refrigerant emissions from home ACs and fridges in 2050 with full Kigali implementation than without', source: 'Green Cooling Initiative' },
+    { value: '80%', label: 'lower refrigerant emissions from home ACs and fridges in 2050 with full Kigali implementation than without', source: 'Green Cooling Initiative', trend: { up: false, good: true } },
     { value: 'up to 0.5°C', label: 'of warming avoided by 2100 if the amendment is fully implemented', source: 'WMO/UNEP 2022' },
   ];
   const LATEST_RATIFICATION = 'Israel, October 2026';
