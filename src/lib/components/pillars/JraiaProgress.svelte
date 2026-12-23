@@ -436,14 +436,14 @@
       <!-- ═══ TOPIC 1: INVERTER PENETRATION, global then every region ═══ -->
       <div class="chapter-card" id="topic-inverter" class:revealed style="--topic: #b45309">
         <h2 data-topic="Inverter share" class="sec-title">Most new air conditioners are now inverter units.</h2>
-        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
+        <p class="sec-body">An inverter unit adjusts its power to the heat and uses less electricity. Efficiency standards are one of the main reasons why more of them are sold. The charts count new split air conditioners for homes.</p>
         {#if asiaShare}
           <p class="sec-body"><strong>Asia buys about {Math.round(asiaShare.pct / 10)} in 10 of the world's room ACs.</strong> In {asiaShareYear}, JRAIA counts {fmt(asiaShare.asiaM, 1)} million of {fmt(asiaShare.allM, 1)} million units ({fmt(asiaShare.pct, 1)}%) in China, Japan and the rest of Asia.</p>
         {/if}
         <div class="pg-grid">
           <div class="pg-cell">
             <h3 class="pg-chart-title">World: share of inverter units</h3>
-            <p class="pg-chart-sub">Household split ACs, {gRegions.length} regions, weighted by demand for split units</p>
+            <p class="pg-chart-sub">{gRegions.length} regions without Africa and Latin America, weighted by demand</p>
             <div class="pg-chart pg-chart-headline" use:chart={gInvOpt}></div>
             {#if gInvEst}<p class="pg-est"><strong>* {gInvEst.year} is a HEAT estimate.</strong> JRAIA publishes {fmt(gInvEst.jraia)}%, because its share for China falls from 94% to 88%, which is under review. The estimate uses {fmt(chinaHome(gInvEst.year))}% for China: ChinaIOL counted this share for units sold in China in 2023, and we assume no change since. Other Chinese sources say above 97%, which would give 86%. The earlier values are JRAIA's.</p>{/if}
           </div>
@@ -458,7 +458,7 @@
           <summary>Why inverters matter</summary>
           <div>
             <p class="sec-body">A fixed-speed air conditioner works like a light switch: the compressor runs at full power, stops, and starts again. An inverter works like a dimmer: a variable-speed drive slows the compressor down once the room is cool and keeps it running gently, avoiding the wasteful start-stop cycle.</p>
-            <p class="sec-body">For a household in a hot climate this cuts electricity bills and eases the peak load on the power grid. Efficiency standards are one of the main drivers of the shift.</p>
+            <p class="sec-body">For a household in a hot climate this cuts electricity bills and eases the peak load on the power grid.</p>
           </div>
         </details>
         <details class="pg-regions">
@@ -468,14 +468,11 @@
             <div class="pg-cell">
               <div class="pg-title-row">
                 <h3 class="pg-chart-title">{r.label}</h3>
-                {#if r.alreadySwitched}
-                  <span class="pg-switched-badge">Already switched (95%+)</span>
-                {/if}
               </div>
               {#if r.flat}
                 <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatInv}</span></p>
               {:else}
-                <p class="pg-chart-sub">Household split ACs, share of new units sold</p>
+                <p class="pg-chart-sub">Household split ACs, share of new units sold{#if r.alreadySwitched}. This region has already switched (95% or more).{/if}</p>
                 <div class="pg-chart" use:chart={regionInvOpt(r)}></div>
                 {#if r.code === 'CHN'}<p class="pg-est">* HEAT estimate. JRAIA publishes {fmt(num(chnLatest?.inverter_pct))}% for 2024, which is under review.</p>{/if}
               {/if}
@@ -618,10 +615,6 @@
     content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;
   }
   .pg-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-  .pg-switched-badge {
-    display: inline-flex; align-items: center; padding: 0.12rem 0.55rem; border-radius: 999px;
-    background: #dcfce7; color: #166534; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
-  }
   .pg-chart-sub { font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0.25rem; }
   .pg-scope { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--topic) 10%, #fff); color: var(--topic); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; vertical-align: 1px; }
   .pg-est { font-size: 0.85rem; color: #334155; line-height: 1.55; margin: 0.6rem 0 0; }

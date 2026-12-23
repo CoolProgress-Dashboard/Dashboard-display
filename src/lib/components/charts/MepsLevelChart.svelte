@@ -54,6 +54,8 @@
     countryConfigs.filter(c => c.defaultOn).map(c => c.code)
   );
 
+  let showAllCountries = false;
+
   function toggleCountry(code: string) {
     if (enabledCountries.has(code)) {
       enabledCountries.delete(code);
@@ -72,16 +74,16 @@
   // regulation.
   type ClimateGroup = 'G1' | 'G2' | 'G3';
   const U4E_AC_TIERS: Record<ClimateGroup, { meps: number; intermediate: number; high: number; short: string }> = {
-    G1: { meps: 6.1, intermediate: 7.1, high: 8.0, short: 'Group 1 (humid/hot)' },
-    G2: { meps: 5.0, intermediate: 5.8, high: 6.5, short: 'Group 2 (extremely hot-dry)' },
-    G3: { meps: 5.3, intermediate: 6.0, high: 6.7, short: 'Group 3 (mixed/cool)' },
+    G1: { meps: 6.1, intermediate: 7.1, high: 8.0, short: 'hot and humid climate' },
+    G2: { meps: 5.0, intermediate: 5.8, high: 6.5, short: 'very hot and dry climate' },
+    G3: { meps: 5.3, intermediate: 6.0, high: 6.7, short: 'mixed or cool climate' },
   };
   let u4eClimateGroup: ClimateGroup = 'G1';
 
   const climateGroupOptions: { key: ClimateGroup; label: string }[] = [
-    { key: 'G1', label: 'Group 1 · humid/hot' },
-    { key: 'G2', label: 'Group 2 · extremely hot-dry' },
-    { key: 'G3', label: 'Group 3 · mixed/cool' },
+    { key: 'G1', label: 'Hot and humid' },
+    { key: 'G2', label: 'Very hot and dry' },
+    { key: 'G3', label: 'Mixed or cool' },
   ];
 
   // Refrigerator reference tiers: Index = 100/R (Model Reg Eq. 5 / SADC HT 111),
@@ -93,7 +95,7 @@
   // (max W vs CFM/W) and the underlying values were never source-verified.
   // Reinstate only with verified data (feedback ME-15).
   const applianceTabs: { key: ApplianceTab; label: string }[] = [
-    { key: 'AC', label: 'Household room ACs' },
+    { key: 'AC', label: 'Household air conditioners' },
     { key: 'Refrigerator', label: 'Household refrigerators' },
   ];
 
@@ -171,8 +173,9 @@
     const series: any[] = [];
     // Each line carries its name at the end instead of a legend
     // ponytail: USA (South) ends on India's line, so its name sits above its own line
+    const isNarrow = () => (chartContainer?.clientWidth ?? 999) < 480;
     const nameAtEnd = (text: string, bold = 600, dot = '') => ({
-      endLabel: { show: !dot || (chartContainer?.clientWidth ?? 999) >= 480, formatter: () => (dot ? `{d|●} ${text}` : text), rich: { d: { color: dot || '#334155', fontSize: 12 } }, fontSize: 12, fontWeight: bold, color: '#334155', distance: 4, ...(dot ? { offset: text === 'USA (South)' ? [-84, -17] : [0, -11] } : {}), textBorderColor: '#f8fafc', textBorderWidth: 3 },
+      endLabel: { show: true, formatter: () => (dot ? `{d|●} ${isNarrow() ? text.replace(' (South)', '') : text}` : text), rich: { d: { color: dot || '#334155', fontSize: 12 } }, fontSize: 12, fontWeight: bold, color: '#334155', distance: 4, ...(dot ? { offset: text === 'USA (South)' ? (isNarrow() ? [-24, -14] : [-92, -19]) : [0, -11] } : {}), textBorderColor: '#f8fafc', textBorderWidth: 3 },
       labelLayout: { moveOverlap: 'shiftY' as const },
     });
 
@@ -263,14 +266,14 @@
         label: appliance === 'AC'
           ? `U4E Intermediate Label${groupTag} (${fmt(t.intermediate)})`
           : `U4E Intermediate, R≥1.25 (${fmt(t.intermediate)})`,
-        short: `U4E medium\n${appliance === 'AC' ? t.intermediate.toFixed(1) : t.intermediate}`, color: '#F59E0B', width: 1.5,
+        short: `U4E medium\n${appliance === 'AC' ? t.intermediate.toFixed(1) : t.intermediate}`, color: '#94a3b8', width: 1.5,
       },
       {
         value: t.high,
         label: appliance === 'AC'
           ? `U4E High Efficiency Label${groupTag} (${fmt(t.high)})`
           : `U4E High Efficiency, R≥1.50 (${fmt(t.high)})`,
-        short: `U4E high\n${appliance === 'AC' ? t.high.toFixed(1) : t.high}`, color: '#52B788', width: 1.5,
+        short: `U4E high\n${appliance === 'AC' ? t.high.toFixed(1) : t.high}`, color: '#94a3b8', width: 1.5,
       },
     ];
     for (const line of refLines) {
@@ -290,7 +293,7 @@
     // does not collide with the plot area.
     const directionNote = higherIsBetter ? '' : ', lower = stricter';
 
-    const narrow = (chartContainer?.clientWidth ?? 999) < 480;
+    const narrow = isNarrow();
     return {
       textStyle: { fontFamily: CHART_FONT },
       tooltip: {
@@ -500,7 +503,7 @@
     </div>
     <span class="chart-subtitle">
       {#if selectedAppliance === 'AC'}
-        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines are not yet in force.
+        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines (under More countries) are not yet in force.
       {:else if selectedAppliance === 'Refrigerator'}
         Electricity use allowed compared with a reference refrigerator (100); lower is stricter. Only countries that set their limits this way are shown.
       {:else}
@@ -525,18 +528,13 @@
   <!-- Country toggles: only countries with data for the selected appliance -->
   <div class="meps-country-toggles">
     {#each countryConfigs as cfg}
-      {#if getAvailableCountries(selectedAppliance).includes(cfg.code)}
-        <label class="meps-country-toggle">
-          <input
-            type="checkbox"
-            checked={enabledCountries.has(cfg.code)}
-            on:change={() => toggleCountry(cfg.code)}
-          />
-          <span class="meps-country-dot" style="background: {cfg.color};"></span>
-          <span class="meps-country-name">{cfg.name}</span>
-        </label>
+      {#if getAvailableCountries(selectedAppliance).includes(cfg.code) && (showAllCountries || cfg.defaultOn || enabledCountries.has(cfg.code))}
+        <button type="button" class="chart-pill" class:active={enabledCountries.has(cfg.code)} aria-pressed={enabledCountries.has(cfg.code)} on:click={() => toggleCountry(cfg.code)}>
+          <span class="meps-country-dot" style="background: {cfg.color};"></span>{cfg.name}
+        </button>
       {/if}
     {/each}
+    {#if selectedAppliance === 'AC'}<button type="button" class="chart-pill" aria-expanded={showAllCountries} on:click={() => (showAllCountries = !showAllCountries)}>{showAllCountries ? 'Fewer countries' : 'More countries'}</button>{/if}
   </div>
 
   <!-- U4E climate group selector (AC only): the U4E reference tiers depend on climate group -->
@@ -634,7 +632,7 @@
   {/if}
 
   <div class="chart-source">
-    Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
+    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. {/if}Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
     <a href="https://escholarship.org/uc/item/5jh2g8v5" target="_blank" rel="noopener noreferrer">Park et al. 2020 (conversions)</a>;
     <a href="https://united4efficiency.org" target="_blank" rel="noopener noreferrer">UNEP U4E</a>;
     <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP CPRC</a>;
@@ -705,39 +703,15 @@
     flex-wrap: wrap;
     gap: 0.3rem 0.6rem;
     margin: 0.4rem 0 0.6rem;
-    padding: 0.5rem 0.6rem;
-    background: #f8fafc;
-    border-radius: 8px;
-    border: 1px solid #f1f5f9;
-  }
-
-  .meps-country-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    cursor: pointer;
-    font-size: 0.75rem;
-    color: #555;
-    transition: opacity 0.2s ease;
-  }
-
-  .meps-country-toggle input {
-    width: 12px;
-    height: 12px;
-    cursor: inherit;
-    accent-color: #2D7D5A;
   }
 
   .meps-country-dot {
-    width: 8px;
-    height: 8px;
+    display: inline-block;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .meps-country-name {
-    font-weight: 500;
-    white-space: nowrap;
+    border: 1px solid #fff;
+    margin-right: 0.4rem;
   }
 
   /* U4E climate group selector */

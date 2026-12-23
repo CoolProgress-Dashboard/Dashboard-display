@@ -1133,7 +1133,7 @@
 
 <section id="view-emissions" class="view-section" class:active>
   <div class="pillar-stack">
-    <PageLanding view="emissions" />
+    <PageLanding view="emissions" note="These figures cover cooling at home only. All cooling together, with commercial cooling and the cold chain, caused 4.1 Gt in 2022 (UNEP, 2025). By our own calculation, cooling at home caused about 1.7 Gt that year, which is roughly 40%. For 2050, the Progress page shows 6.1 Gt for all cooling with today’s policies." />
 
     <!-- 1 · WHAT DRIVES IT -->
     <div class="ep-chart-wrapper">

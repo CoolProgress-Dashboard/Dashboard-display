@@ -137,7 +137,7 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class="fa-solid fa-bolt"></i>
-      Cooling could reach 45% of India's peak electricity demand by 2050
+      Cooling takes a growing share of peak electricity demand in all nine markets
     </div>
     <span class="chart-subtitle">
       Share of cooling in peak electricity load, 2016 and 2050, under current and announced policies, read from Figure 3.10 of the IEA report. The line marks the world average in 2016 ({globalBaselineAvg.percent}%).

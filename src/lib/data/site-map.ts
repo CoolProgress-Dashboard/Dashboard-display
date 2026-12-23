@@ -42,8 +42,8 @@ export const SITE_PAGES: SitePage[] = [
     title: 'How much does cooling add to climate change, and where is it heading?',
     intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows household air conditioners, refrigerators and fans from today to 2050.',
     facts: [
-      { value: '1.7 Gt', label: 'CO₂e a year today (2025), 73% from electricity and 27% from refrigerants', source: 'HEAT calculation' },
-      { value: '2.6 Gt', label: 'a year by 2050 without new policies, about 50% more than today', source: 'HEAT calculation, growth from IEA (2018)', trend: { up: true, good: false } },
+      { value: '1.7 Gt', label: 'CO₂e a year from household cooling today (2025), 73% from electricity and 27% from refrigerants', source: 'HEAT calculation' },
+      { value: '2.6 Gt', label: 'a year from household cooling by 2050 without new policies, about 50% more than today', source: 'HEAT calculation, growth from IEA (2018)', trend: { up: true, good: false } },
       { value: 'Near zero', label: 'by 2050 (22.0 Mt) with efficient appliances, better refrigerants and clean electricity', source: 'HEAT calculation, IEA net zero scenario (2023)', trend: { up: false, good: true }, color: '#15803d' },
     ],
   },
@@ -51,7 +51,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'meps', label: '2. Product Efficiency', icon: 'fa-bolt', color: '#d97706',
     eyebrow: 'Pillar 2 · Product Efficiency',
     title: 'Which countries set efficiency standards, and how strict are they?',
-    intro: 'Minimum Energy Performance Standards (MEPS) set the floor for every air conditioner and fridge sold, and energy labels push buyers above it. This page starts with what is being sold, then shows which countries set standards and how strict they are.',
+    intro: 'Minimum Energy Performance Standards (MEPS) set the floor for air conditioners and refrigerators in the countries that have them, and energy labels push buyers above it. More than 80 countries have a standard in force, but in most large markets the limit is still below the level that the UN initiative United for Efficiency (U4E) recommends for hot and humid climates.',
     facts: [
       { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center, 2026' },
       { value: '3 times', label: 'as much electricity for the same cooling: the average air conditioner sold compared with the best one available', source: 'IEA, 2018' },

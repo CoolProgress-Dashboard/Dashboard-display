@@ -28,7 +28,7 @@
   $: kigaliCount = kigali.filter((k: any) => k.kigali_party === 1).length;
   // PO-21: if a table fails to load, show "n/a" instead of a stale hard-coded number
   // Headline = official Cool Coalition total, the same constant as the other pages. The table behind the
-  // map can lag behind it (74 of 76 in December 2026), which the regional chart states.
+  // map can lag behind it (74 of 76; the Cool Coalition named only 73 on its website on 23 Dec 2026).
   const gcpDisplay = String(globalCoolingPledge.signatoryCountries);
   $: kigaliDisplay = kigaliCount > 0 ? String(kigaliCount) : 'n/a';
   // Date of the last signatory sync (scripts/check_gcp_signatories.mjs); update it with each re-sync.
@@ -541,7 +541,7 @@
               <div class="policy-chart-item" style="grid-column: 1 / -1;">
                 <p class="p-chart-eyebrow">By Region</p>
                 <h3 class="p-chart-title">How many countries in each region have signed the pledge</h3>
-                <p class="p-chart-subtitle">${gcpDisplay} countries have signed the Global Cooling Pledge since its launch at COP28 (December 2023). ${gcpSignatoryCount > 0 && gcpSignatoryCount < globalCoolingPledge.signatoryCountries ? ` The map and this chart show the ${gcpSignatoryCount} countries in our country list so far.` : ''}</p>
+                <p class="p-chart-subtitle">${gcpDisplay} countries have signed the Global Cooling Pledge since its launch at COP28 (December 2023). ${gcpSignatoryCount > 0 && gcpSignatoryCount < globalCoolingPledge.signatoryCountries ? ` The Cool Coalition does not name all of them on its website. The map and this chart show the ${gcpSignatoryCount} we could identify.` : ''}</p>
                 <div id="chart-gcp-by-region" class="chart-surface" style="width:100%;height:320px;min-height:320px;"></div>
                 <p class="chart-source">Source for the map and this chart: <a href="https://coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer">Cool Coalition</a>, ${GCP_AS_OF}</p>
               </div>
@@ -893,7 +893,7 @@
       <details class="page-fold">
         <summary>All national cooling plans in one table</summary>
         <div>
-      <p class="sec-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
+      <p class="sec-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year. Three of the adopted plans need a closer look: Chile published its plan as a proposal, and for Costa Rica and Cuba UNDP lists a plan, but we have not found the document.</p>
       <NcapTable {ncap} />
         </div>
       </details>
@@ -1009,7 +1009,7 @@
         </a>
         <a href="https://ncsd.moe.gov.kh/sites/default/files/2023-05/Cambodia%20National%20Cooling%20Action%20Plan.pdf" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>Cambodia National Cooling Action Plan (2022)</strong>
-          <p>Cambodia's plan for efficient, low emission cooling to 2040.</p>
+          <p>Cambodia's plan for efficient, low emission cooling, with measures for up to 20 years and projections to 2040.</p>
         </a>
         <a href="https://www.unescap.org/news/indonesia-sets-path-climate-friendly-cooling-national-cooling-action-plan" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>Indonesia I-NCAP (2024)</strong>
