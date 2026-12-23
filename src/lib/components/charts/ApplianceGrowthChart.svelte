@@ -186,7 +186,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -219,7 +219,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -239,7 +239,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -259,7 +259,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -298,7 +298,7 @@
           const bauData = getApplianceData('Fans', 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#888;font-size:0.85em">Indirect only (no refrigerant)</span>`;
+            html += `<br/><span style="color: #64748b;font-size:0.85em">Indirect only (no refrigerant)</span>`;
           }
         }
 
@@ -313,7 +313,7 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#aaa;font-size:0.8em">Source: ${entry.source}</span>`;
+            html += `<br/><span style="color: #64748b;font-size:0.8em">Source: ${entry.source}</span>`;
           }
         }
 
@@ -422,7 +422,7 @@
       <div class="chart-subtitle-row">
         {#if !isLoading}
           <span class="chart-subtitle">
-            From {summary.today} in 2025 to {summary.by2050} {selectedMetric === 'stock' ? 'in total ' : ''}by 2050{selectedAppliance === 'AC' && selectedMetric === 'stock' ? '. Household split ACs only (CLASP); all AC types together: about 2.4 to 5.6 billion (IEA)' : ''}
+            From {summary.today} in 2025 to {summary.by2050} {selectedMetric === 'stock' ? 'in total ' : ''}by 2050{selectedAppliance === 'AC' && selectedMetric === 'stock' ? '. Household split ACs only (CLASP); all AC types together: 1.6 billion in 2016, 5.6 billion by 2050 (IEA, 2018)' : ''}
           </span>
         {/if}
         <span class="chart-highlight">
@@ -481,7 +481,7 @@
         <span>Mepsy Tool</span>
         <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
       </a>
-      <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
+      <span style="font-size: 0.75rem; color: #64748b; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
         {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
       </span>
 
@@ -532,7 +532,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #888;
+    color: #64748b;
   }
 
   .chart-highlight {
@@ -666,7 +666,7 @@
   .chart-meth-link {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #2D7D5A;
+    color: #0369a1;
     text-decoration: none;
     white-space: nowrap;
   }

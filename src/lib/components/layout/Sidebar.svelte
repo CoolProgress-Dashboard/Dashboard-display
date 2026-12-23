@@ -196,7 +196,7 @@
     text-decoration: none;
     background: #f8fafc;
     border: 2px solid #2D7D5A;
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 0.9rem 1rem 0.85rem;
     transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
   }

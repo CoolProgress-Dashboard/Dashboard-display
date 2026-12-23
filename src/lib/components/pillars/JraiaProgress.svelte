@@ -11,6 +11,7 @@
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
   import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
   import { CAT, SEQ, CHROME, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { topicSlug } from '$lib/data/site-map';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
@@ -255,7 +256,7 @@
     echartsMod ??= import('echarts');
     echartsMod.then(echarts => {
       if (gone) return;
-      inst = echarts.init(node);
+      inst = echarts.init(node, { textStyle: { fontFamily: CHART_FONT } });
       inst.setOption(latest);
       ro = new ResizeObserver(() => inst?.resize());
       ro.observe(node);
@@ -276,21 +277,20 @@
   });
   const axisPct = {
     type: 'value', min: 0, max: 100, interval: 25,
-    splitLine: { lineStyle: { color: '#eef2f6', type: 'dashed' } },
-    axisLabel: { color: '#94a3b8', fontSize: 11, formatter: (v: number) => v + '%' },
+    splitLine: { lineStyle: { color: '#eef2f6' } },
+    axisLabel: { color: '#94a3b8', fontSize: 12, formatter: (v: number) => v + '%' },
   };
   const segLabel = (prefix = '', color = '#fff') => ({
-    show: true, color, fontSize: 11, fontWeight: 700,
+    show: true, color, fontSize: 12, fontWeight: 700,
     formatter: (p: any) => (p.value >= 7 ? `${prefix ? prefix + ' ' : ''}${Math.round(p.value)}%` : ''),
   });
   const legend = (names: string[]) => ({
     top: 0, left: 0, data: names, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 12,
-    textStyle: { color: '#475569', fontSize: 11 },
+    textStyle: { color: '#475569', fontSize: 12 },
   });
-  const dashed = { borderColor: '#0f172a', borderWidth: 1.5, borderType: 'dashed', opacity: 0.85 };
   const swatch = (c: string) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></span>`;
 
-  // Inverter vs fixed speed, stacked to 100%; estimates get a dashed outline
+  // Inverter vs fixed speed, stacked to 100%; estimates carry an asterisk
   function inverterOption(points: { label: string; inv: number; est: boolean; demandK?: number | null; note?: string }[], headline = false) {
     // headline (global chart): wide bars and an arrow with the change from the first to the last year
     const end = points.length - 1;
@@ -303,7 +303,7 @@
           const p = points[ps[0].dataIndex];
           return `<b>${p.label.replace('\n', ' ')}</b><br/>${swatch(INVERTER)}Inverter: <b>${fmt(p.inv)}%</b><br/>${swatch(FIXED)}Fixed speed: <b>${fmt(100 - p.inv)}%</b>`
             + (p.demandK != null ? `<br/>JRAIA demand for split units: <b>${fmt(p.demandK / 1000, 1)}M units</b> (weighting basis only)` : '')
-            + (p.note ? `<br/><span style="color:#94a3b8">${p.note}</span>` : '');
+            + (p.note ? `<br/><span style="color: #64748b">${p.note}</span>` : '');
         },
       },
       legend: legend(['Inverter', 'Fixed speed']),
@@ -313,14 +313,14 @@
       series: [
         { name: 'Inverter', type: 'bar', stack: 'inv', barWidth: '56%', barMaxWidth, itemStyle: { color: INVERTER, borderRadius: [0, 0, 4, 4] },
           label: headline ? { ...segLabel(), fontSize: 17, fontWeight: 900 } : segLabel(),
-          data: points.map(p => ({ value: p.inv, itemStyle: p.est ? dashed : undefined, label: headline && p.est ? { formatter: `${fmt(p.inv)}%*` } : undefined })),
+          data: points.map(p => ({ value: p.inv, label: headline && p.est ? { formatter: `${fmt(p.inv)}%*` } : undefined })),
           markLine: rise == null ? undefined : {
             silent: true, symbol: ['circle', 'arrow'], symbolSize: 9, lineStyle: { type: 'solid', color: '#0f172a', width: 2 },
             label: { position: 'middle', distance: 20, formatter: `${rise > 0 ? '+' : ''}${rise} points`, color: '#fff', fontWeight: 800, fontSize: 13, backgroundColor: '#0f172a', borderRadius: 999, padding: [5, 12] },
             data: [[{ coord: [0, points[0].inv] }, { coord: [end, points[end].inv] }]],
           } },
         { name: 'Fixed speed', type: 'bar', stack: 'inv', barWidth: '56%', barMaxWidth, itemStyle: { color: FIXED, borderRadius: [4, 4, 0, 0] }, label: { show: false },
-          data: points.map(p => ({ value: 100 - p.inv, itemStyle: p.est ? dashed : undefined })) },
+          data: points.map(p => ({ value: 100 - p.inv })) },
       ],
     };
   }
@@ -346,7 +346,7 @@
         name: c.name, type: 'bar', stack: 'mix', barWidth: '46%', barMaxWidth: 52,
         itemStyle: { color: c.color },
         label: c.key === 'a2l_pct' || c.key === 'hfc_pct' || c.key === 'hcfc_pct' ? segLabel('', c.text) : { show: false },
-        data: points.map(p => ({ value: p.shares[c.key], itemStyle: p.est ? dashed : undefined })),
+        data: points.map(p => ({ value: p.shares[c.key] })),
       })),
     };
   }
@@ -363,15 +363,15 @@
       xAxis: axisCat(points.map(gwpLabel)),
       yAxis: {
         type: 'value', min: 0, max: Math.max(...vals) > 1500 ? 2500 : 1500, interval: 500,
-        splitLine: { lineStyle: { color: '#eef2f6', type: 'dashed' } }, axisLabel: { color: '#94a3b8', fontSize: 11, formatter: (v: number) => fmt(v) },
+        splitLine: { lineStyle: { color: '#eef2f6' } }, axisLabel: { color: '#94a3b8', fontSize: 12, formatter: (v: number) => fmt(v) },
       },
       series: [{
         type: 'bar', barWidth: '46%', barMaxWidth: 52, itemStyle: { borderRadius: [4, 4, 0, 0] },
         label: { show: true, position: 'insideTop', fontSize: 12, fontWeight: 800, formatter: (p: any) => fmt(p.value) + (points[p.dataIndex].est ? '*' : '') },
-        data: points.map((p, i) => ({ value: vals[i], itemStyle: { ...(p.est ? dashed : {}), color: gwpBandAr6(p.gwp).color }, label: { color: gwpBandAr6(p.gwp).text } })),
+        data: points.map((p, i) => ({ value: vals[i], itemStyle: { color: gwpBandAr6(p.gwp).color }, label: { color: gwpBandAr6(p.gwp).text } })),
         markLine: change == null ? undefined : {
-          silent: true, symbol: ['none', 'arrow'], symbolSize: 7, lineStyle: { type: 'dashed', color: '#475569', width: 1.2 },
-          label: { position: 'middle', formatter: `${change > 0 ? '+' : ''}${fmt(change, points[0].est ? 0 : 1)}%`, color: '#fff', fontWeight: 800, fontSize: 11, backgroundColor: '#334155', borderRadius: 999, padding: [3, 8] },
+          silent: true, symbol: ['none', 'arrow'], symbolSize: 7, lineStyle: { type: 'solid', color: '#475569', width: 1.2 },
+          label: { position: 'middle', formatter: `${change > 0 ? '+' : ''}${fmt(change, points[0].est ? 0 : 1)}%`, color: '#fff', fontWeight: 800, fontSize: 12, backgroundColor: '#334155', borderRadius: 999, padding: [3, 8] },
           data: [[{ coord: [0, vals[0]] }, { coord: [end, vals[end]] }]],
         },
       }],
@@ -380,24 +380,24 @@
 
   $: gInvOpt = inverterOption([
     ...gInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
-    ...(gInvEst ? [{ label: `${gInvEst.year}*\nHEAT estimate`, inv: gInvEst.value, est: true, note: `JRAIA publishes ${fmt(gInvEst.jraia)}%` }] : []),
+    ...(gInvEst ? [{ label: `${gInvEst.year}*`, inv: gInvEst.value, est: true, note: `JRAIA publishes ${fmt(gInvEst.jraia)}%` }] : []),
   ], true);
-  const gwpLabel = (g: GwpPoint) => (g.est ? `${g.year}*\nHEAT estimate` : String(g.year));
+  const gwpLabel = (g: GwpPoint) => (g.est ? `${g.year}*` : String(g.year));
   $: gMixOpt = mixOption(gGwp.map(g => ({ ...g, label: gwpLabel(g) })));
   $: gGwpOpt = gwpOption(gGwp, gGwpChange);
 
   $: aGwpChange = aGwp.length > 1 ? pctChange(aGwp[0].gwp, aGwp[aGwp.length - 1].gwp) : null;
   $: aInvOpt = inverterOption([
     ...aInv.map(g => ({ label: String(g.year), inv: g.inverter, est: false, demandK: g.demandK })),
-    ...(aInvEst ? [{ label: `${aInvEst.year}*\nHEAT estimate`, inv: aInvEst.value, est: true, note: `JRAIA publishes ${fmt(aInvEst.jraia)}%` }] : []),
+    ...(aInvEst ? [{ label: `${aInvEst.year}*`, inv: aInvEst.value, est: true, note: `JRAIA publishes ${fmt(aInvEst.jraia)}%` }] : []),
   ], true);
   $: aMixOpt = mixOption(aGwp.map(g => ({ ...g, label: gwpLabel(g) })));
   $: aGwpOpt = gwpOption(aGwp, aGwpChange);
 
   const regionInvOpt = (r: RegionData) =>
-    // China 2024: the same home-market value as in the global estimate, dashed; JRAIA's figure is in the tooltip and the caption
+    // China 2024: the same home-market value as in the global estimate; JRAIA's figure is in the tooltip and the caption
     inverterOption(r.inv.map(x => r.code === 'CHN' && x.year > 2023 ? {
-      label: `${x.year}*\nHEAT estimate`, inv: chinaHome(x.year), est: true, demandK: num(x.split_demand_thousand_units),
+      label: `${x.year}*`, inv: chinaHome(x.year), est: true, demandK: num(x.split_demand_thousand_units),
       note: `JRAIA publishes ${fmt(num(x.inverter_pct))}%`,
     } : ({
       label: yearLabel(x),
@@ -435,8 +435,8 @@
 {:else if section === 'inverter'}
       <!-- ═══ TOPIC 1: INVERTER PENETRATION, global then every region ═══ -->
       <div class="chapter-card" id="topic-inverter" class:revealed style="--topic: #b45309">
-        <h2 data-topic="Inverter share" class="pg-col-head">Most new air conditioners are now inverter units.</h2>
-        <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
+        <h2 data-topic="Inverter share" class="sec-title">Most new air conditioners are now inverter units.</h2>
+        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Share of new household split room AC units sold that are inverter units. Global first, then each region on its own.</p>
         {#if asiaShare}
           <p class="pg-asia-line"><strong>Asia buys about {Math.round(asiaShare.pct / 10)} in 10 of the world's room ACs.</strong> In {asiaShareYear}, JRAIA counts {fmt(asiaShare.asiaM, 1)}M of {fmt(asiaShare.allM, 1)}M units ({fmt(asiaShare.pct, 1)}%) in China, Japan and the rest of Asia.</p>
         {/if}
@@ -461,7 +461,7 @@
           </div>
         </div>
         <details class="pg-regions">
-          <summary><i class="fa-solid fa-earth-americas"></i> <span>By region: {shown.map(r => r.label).join(', ')}</span> <i class="fa-solid fa-chevron-down pg-regions-caret"></i></summary>
+          <summary><span>By region: {shown.map(r => r.label).join(', ')}</span></summary>
           <div class="pg-grid">
           {#each shown as r (r.code)}
             <div class="pg-cell">
@@ -519,8 +519,8 @@
 {:else}
       <!-- ═══ TOPIC 2: REFRIGERANT GWP, global then every region ═══ -->
       <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: #0e7490">
-        <h2 data-topic="Refrigerant GWP" class="pg-col-head">Refrigerants in new air conditioners warm the planet less than in 2017.</h2>
-        <p class="pg-topic-intro"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
+        <h2 data-topic="Refrigerant GWP" class="sec-title">Refrigerants in new air conditioners warm the planet less than in 2017.</h2>
+        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
         <div class="pg-gwp-key">
           <strong>GWP colours</strong>
           {#each Object.values(GWP_BAND) as b}<span><i style="background:{b.color}"></i>{b.name} ({b.range})</span>{/each}
@@ -552,7 +552,7 @@
           </div>
         </div>
         <details class="pg-regions">
-          <summary><i class="fa-solid fa-earth-americas"></i> <span>By region: {shown.map(r => r.label).join(', ')}</span> <i class="fa-solid fa-chevron-down pg-regions-caret"></i></summary>
+          <summary><span>By region: {shown.map(r => r.label).join(', ')}</span></summary>
           <div class="pg-grid">
           {#each shown as r (r.code)}
             <div class="pg-cell">
@@ -612,12 +612,6 @@
   .pg-loading { padding: 40px 64px; color: #475569; }
   /* One topic per section; inside it, small multiples (Global first, then each region), separated by space and thin rules only */
   #topic-inverter, #topic-gwp { scroll-margin-top: 80px; }
-  .pg-col-head {
-    display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.75rem; padding-bottom: 0.6rem;
-    font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
-    color: #0f172a;
-  }
-  .pg-topic-intro { font-size: 0.95rem; color: #334155; line-height: 1.6; margin: 0 0 1.5rem; }
   /* Two charts per row (Manuel, 18 Dec) */
   .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 0; }
   .pg-cell { min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
@@ -665,22 +659,7 @@
   .pg-gwp-strip dd span { color: #64748b; }
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
   /* Regional charts fold away behind the global ones (Dietram, 21 Dec 2026) */
-  .pg-regions { margin-top: 1.5rem; }
   .pg-grid > .pg-cell:only-child { grid-column: 1 / -1; }
-  .pg-regions > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 0.9rem; font-weight: 700; color: #334155; }
-  .pg-regions > summary::-webkit-details-marker { display: none; }
-  .pg-regions > summary > span { flex: 1; }
-  .pg-regions > summary i:first-child { color: var(--topic); }
-  .pg-regions > summary:hover { border-color: var(--topic); color: #0f172a; }
-  .pg-regions-caret { transition: transform 0.2s ease; }
-  .pg-regions[open] .pg-regions-caret { transform: rotate(180deg); }
-  .pg-regions[open] > summary { margin-bottom: 1.5rem; }
-  .pg-notes-panel { margin-top: 1.75rem; border-top: 1px solid #e2e8f0; padding-top: 0.75rem; }
-  .pg-notes-panel summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: #475569; list-style: none; }
-  .pg-notes-panel summary::-webkit-details-marker { display: none; }
-  .pg-notes-panel summary i { color: var(--topic); margin-right: 0.35rem; }
-  .pg-notes-panel summary:hover { color: #0f172a; }
-  .pg-notes-panel[open] summary { margin-bottom: 0.75rem; }
   .pg-notes-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; font-size: 0.85rem; color: #334155; line-height: 1.6; }
   .pg-notes-body h4 { font-size: 0.82rem; font-weight: 800; color: #0f172a; margin: 0 0 0.3rem; }
   .pg-notes-body p { margin: 0 0 0.9rem; }

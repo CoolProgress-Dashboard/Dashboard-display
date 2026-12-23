@@ -64,7 +64,7 @@
   .br-close {
     background: none;
     border: none;
-    color: #94a3b8;
+    color: #64748b;
     cursor: pointer;
     font-size: 0.95rem;
     padding: 0.2rem;

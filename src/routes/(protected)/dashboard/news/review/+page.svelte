@@ -196,7 +196,7 @@
   .rv-cat { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
   .rv-preview { margin-top: 0.4rem; padding: 0.8rem 0.9rem; border: 1px solid #ccfbf1; border-left: 4px solid #0f766e; border-radius: 8px; background: #f0fdfa; display: flex; flex-direction: column; gap: 0.35rem; }
   .rv-preview-tag { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0f766e; }
-  .rv-edit-h, .rv-edit-p { font: inherit; width: 100%; border: 1px dashed transparent; border-radius: 6px; background: transparent; padding: 0.2rem 0.35rem; margin-left: -0.35rem; color: #0f172a; resize: vertical; }
+  .rv-edit-h, .rv-edit-p { font: inherit; width: 100%; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0.2rem 0.35rem; margin-left: -0.35rem; color: #0f172a; resize: vertical; }
   .rv-edit-h { font-size: 1.02rem; font-weight: 800; }
   .rv-edit-p { font-size: 0.9rem; color: #334155; line-height: 1.5; }
   .rv-edit-h:hover, .rv-edit-p:hover { border-color: #94a3b8; }

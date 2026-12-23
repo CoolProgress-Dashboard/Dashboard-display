@@ -184,14 +184,14 @@
             el.style.width = '';
             if (!el.style.height) el.style.height = el.style.minHeight || '280px';
             void el.offsetWidth;
-            charts[id] = echarts.init(el);
+            charts[id] = echarts.init(el, { textStyle: { fontFamily: CHART_FONT } });
           } else {
             let w = 0;
             let h = el.clientHeight || el.offsetHeight || 0;
             if (section) w = section.clientWidth - 80;
             if (w < 50) w = 600;
             if (h < 50) h = parseInt(el.style.minHeight) || 280;
-            charts[id] = echarts.init(el, null, { width: Math.floor(w), height: Math.floor(h) });
+            charts[id] = echarts.init(el, { textStyle: { fontFamily: CHART_FONT } }, { width: Math.floor(w), height: Math.floor(h) });
           }
         }
 
@@ -345,7 +345,7 @@
         container.innerHTML = `
           <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
             <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
-            <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
+            <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
             <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
           </div>
         `;
@@ -358,7 +358,7 @@
         const country = countries.find((c: any) => c.country_code === code);
         if (!country) {
           pledgeCountry = null;
-          container.innerHTML = `<p style="color:#94a3b8; font-size:0.85rem;">No data available for ${code}</p>`;
+          container.innerHTML = `<p style="color: #64748b; font-size:0.85rem;">No data available for ${code}</p>`;
           return;
         }
 
@@ -399,7 +399,7 @@
               <div style="font-size: 0.75rem; color: #64748b;">${ncapText}</div>
             </div>
           </div>
-          <div style="font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <div style="font-size: 0.75rem; color: #64748b; display: flex; justify-content: flex-end; gap: 0.75rem;">
             ${ncapDocLink}
             <a href="https://www.coolcoalition.org" target="_blank" rel="noopener noreferrer" style="color:#5A8FC2;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> Cool Coalition</a>
           </div>
@@ -803,8 +803,8 @@
     <!-- THE GOAL -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="ns-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050.</h2>
-      <p class="ns-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt, and clean electricity to 0.2 Gt. The pledge target is at most 1.3 Gt, so it needs both.</p>
+      <h2 class="sec-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050.</h2>
+      <p class="sec-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, brings it to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
       <GcpEmissionsWaterfall />
       <details class="page-fold">
         <summary>What the signatories commit to</summary>
@@ -852,8 +852,8 @@
     <!-- WHERE COUNTRIES STAND -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="ns-title" data-topic="Where countries stand">Many countries have signed. Far fewer have the policies in place.</h2>
-      <p class="ns-body">Only 54 countries have policies in all three areas: passive cooling, efficiency standards and refrigerants (Global Cooling Watch 2025). Click a country on the map, or choose it under "Country Selected" in the menu, to see its pledge and its plan.</p>
+      <h2 class="sec-title" data-topic="Where countries stand">Many countries have signed. Far fewer have the policies in place.</h2>
+      <p class="sec-body">Only 54 countries have policies in all three areas: passive cooling, efficiency standards and refrigerants (Global Cooling Watch 2025). Click a country on the map, or choose it under "Country Selected" in the menu, to see its pledge and its plan.</p>
     </div>
 
     <div class="card-panel map-card">
@@ -878,14 +878,14 @@
       <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
       <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
         <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
-        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. Most of these are in the Global North.</p>
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. For most EU members it is the shared EU rules. Drafts are marked in the table. Most of these are in the Global North.</p>
         <p class="ncap-legend-foot">Grey does not mean a country has no cooling policy. Many regulate cooling through energy performance standards and refrigerant rules, covered on the MEPS and Refrigerant Transition pages.</p>
       </div>
     </div>
 
     <div class="chapter-card" class:revealed id="policy-ncap-lookup" style="display:none;">
-      <h2 class="ns-title">Does a country have a national cooling plan?</h2>
-      <p class="ns-body ncap-lookup-help">Search any country to see its plan, status and year. The register is updated as countries publish new plans.</p>
+      <h2 class="sec-title">Does a country have a national cooling plan?</h2>
+      <p class="sec-body ncap-lookup-help">Search any country to see its plan, status and year. The register is updated as countries publish new plans.</p>
       <NcapLookup {ncap} {countries} />
     </div>
 
@@ -893,7 +893,7 @@
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #0369a1; margin-bottom: 0.75rem; display: block;"></i>
-          <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Select a Country</h4>
+          <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
           <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to see whether it has signed the pledge, whether it has a cooling plan, and what the pledge's 68% would mean there.</p>
         </div>
       </div>
@@ -913,7 +913,7 @@
       <details class="page-fold">
         <summary>All national cooling plans in one table</summary>
         <div>
-      <p class="ns-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
+      <p class="sec-body ncap-lookup-help">Every country we track, with its status, year and a link to the plan. Filter by status or sort by country, status or year.</p>
       <NcapTable {ncap} />
         </div>
       </details>
@@ -923,7 +923,7 @@
     <!-- FROM PLEDGE TO ACTION -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="ns-title" data-topic="From pledge to action">National plans turn promises into rules.</h2>
+      <h2 class="sec-title" data-topic="From pledge to action">National plans turn promises into rules.</h2>
       <div class="policy-layers">
         <div class="policy-layer">
           <div class="policy-layer-badge commitment">Commitment</div>
@@ -949,7 +949,7 @@
           </div>
         </div>
       </div>
-      <p class="ns-body">By October 2026, {ndc30Submitted} countries had submitted new climate plans (NDC 3.0). Of the {ndc30Ac.total} checked for air conditioners, {ndc30Ac.mentioned} ({ndc30Ac.pct}%) mention them, up from {prevNdcAc.pct}% of previous plans, but few set concrete efficiency requirements. For country-by-country detail on cooling and appliances in NDCs, see CLASP's <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Net Zero Appliances NDC Toolkit</a>.</p>
+      <p class="sec-body">By October 2026, {ndc30Submitted} countries had submitted new climate plans (NDC 3.0). Of the {ndc30Ac.total} checked for air conditioners, {ndc30Ac.mentioned} ({ndc30Ac.pct}%) mention them, up from {prevNdcAc.pct}% of previous plans, but few set concrete efficiency requirements. For country-by-country detail on cooling and appliances in NDCs, see CLASP's <a href="https://www.clasp.ngo/tools/ndc-appliance-efficiency-toolkit/" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;border-bottom:1px solid rgba(3,105,161,0.3);text-decoration:none;">Net Zero Appliances NDC Toolkit</a>.</p>
       <div class="policy-pledge-badge">
         <div class="pledge-icon"><i class="fa-solid fa-handshake-angle"></i></div>
         <div class="pledge-content">
@@ -1075,7 +1075,7 @@
       </div>
         </div>
       </details>
-      <div class="policy-source-footer">
+      <div class="page-sources">
         Sources:
         <a href="https://coolcoalition.org/global-cooling-pledge/" target="_blank" rel="noopener noreferrer">Cool Coalition</a>
         &middot;
@@ -1092,31 +1092,9 @@
 </section>
 
 <style>
-  /* Reduce chapter-card padding for the policy pillar to close large gaps */
-  :global(#view-policy .chapter-card) {
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
-
   /* Section title h2 */
-  .ns-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.025em;
-    margin: 0 0 12px;
-    line-height: 1.15;
-  }
 
   /* Body paragraph */
-  .ns-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.78;
-    margin: 0 0 16px;
-    max-width: 100%;
-  }
 
   /* PO-28: short help lines above the NCAP lookup */
   .ncap-lookup-help {
@@ -1370,7 +1348,7 @@
     color: #0369a1;
     text-decoration: none;
     white-space: nowrap;
-    border-bottom: 1px dashed rgba(3, 105, 161, 0.4);
+    border-bottom: 1px solid rgba(3, 105, 161, 0.4);
     transition: color 0.2s;
   }
 
@@ -1403,27 +1381,9 @@
   /* ===========================
      SOURCE FOOTER
      =========================== */
-  .policy-source-footer {
-    text-align: center;
-    font-size: 0.75rem;
-    color: #64748b;
-    padding-top: 0.5rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    opacity: 0;
-    transition: opacity 0.6s ease 1.1s;
-  }
 
-  .revealed .policy-source-footer { opacity: 1; }
 
-  .policy-source-footer a {
-    color: #64748b;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: color 0.2s ease, border-color 0.2s ease;
-  }
 
-  .policy-source-footer a:hover { color: #0369a1; border-bottom-color: #0369a1; }
-  .policy-source-footer a:last-child { color: #0369a1; font-weight: 600; }
 
   /* ===========================
      CHART ELEMENTS
@@ -1526,7 +1486,6 @@
   }
 
   @media (max-width: 600px) {
-    .ns-title { font-size: 1.6rem; }
     .ns-resource-grid { grid-template-columns: 1fr; }
     .ns-resource-card { padding: 20px; }
     .pledge-themes { grid-template-columns: 1fr; }

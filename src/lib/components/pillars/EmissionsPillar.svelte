@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { scenarioLinesOption, type ScenarioLine } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
@@ -277,7 +278,7 @@
         el.style.width = '';
         if (!el.style.height) el.style.height = el.style.minHeight || '280px';
         void el.offsetWidth;
-        charts[id] = echartsLib.init(el);
+        charts[id] = echartsLib.init(el, { textStyle: { fontFamily: CHART_FONT } });
         const obs = new ResizeObserver(() => {
           if (!charts[id]) return;
           const w = el.clientWidth;
@@ -642,7 +643,7 @@
       emissionsDetail.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,0.07);background:#fff;">
           <div style="display:flex;align-items:center;gap:1rem;">
-            <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <div style="width:42px;height:42px;border-radius: 12px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <i class="fa-solid fa-location-dot" style="color:#0284c7;font-size:1.1rem;"></i>
             </div>
             <div>
@@ -662,13 +663,13 @@
           </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-calendar" style="color:#94a3b8;font-size:0.75rem;"></i>${localEmissionsYear}
+              <i class="fa-solid fa-calendar" style="color: #64748b;font-size:0.75rem;"></i>${localEmissionsYear}
             </span>
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-flask" style="color:#94a3b8;font-size:0.75rem;"></i>${scenarioLabel}
+              <i class="fa-solid fa-flask" style="color: #64748b;font-size:0.75rem;"></i>${scenarioLabel}
             </span>
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid ${emissionTypeIcon}" style="color:#94a3b8;font-size:0.75rem;"></i>${emissionTypeLabel}
+              <i class="fa-solid ${emissionTypeIcon}" style="color: #64748b;font-size:0.75rem;"></i>${emissionTypeLabel}
             </span>
           </div>
         </div>
@@ -709,27 +710,27 @@
           if (emissionsCountryLineChart) { emissionsCountryLineChart.dispose(); emissionsCountryLineChart = null; }
           if (emissionsCountryPieChart)  { emissionsCountryPieChart.dispose();  emissionsCountryPieChart = null; }
           if (lineContainer && years.length > 0 && stackedSeriesData.length > 0) {
-            emissionsCountryLineChart = echartsLib.init(lineContainer);
+            emissionsCountryLineChart = echartsLib.init(lineContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryLineChart.setOption({
               grid: { top: 30, right: 25, bottom: 32, left: 50 },
-              legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 11, color: '#475569', fontWeight: 500 }, itemGap: 10 },
-              xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 11, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
-              yAxis: { type: 'value', axisLabel: { fontSize: 11, fontWeight: 500, color: '#475569', formatter: (v: number) => v >= 1 ? `${v.toFixed(1)}` : `${+v.toFixed(2)}` }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 35, nameTextStyle: { fontSize: 10, color: '#64748b', fontWeight: 500 } },
+              legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, itemGap: 10 },
+              xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
+              yAxis: { type: 'value', axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569', formatter: (v: number) => v >= 1 ? `${v.toFixed(1)}` : `${+v.toFixed(2)}` }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 35, nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 } },
               series: stackedSeriesData.map(s => ({ name: s.name, type: 'line', stack: 'total', smooth: true, symbol: 'none', color: s.color, lineStyle: { width: 0 }, areaStyle: { opacity: 0.8 }, emphasis: { focus: 'series' }, data: s.data })),
-              tooltip: { trigger: 'axis', textStyle: { fontSize: 11 }, axisPointer: { type: 'cross', label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${p.value.toFixed(3)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${total.toFixed(3)} Mt/yr</strong>`; return html; } }
+              tooltip: { trigger: 'axis', textStyle: { fontSize: 12 }, axisPointer: { type: 'cross', lineStyle: { type: 'solid' }, crossStyle: { type: 'solid' }, label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${p.value.toFixed(3)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${total.toFixed(3)} Mt/yr</strong>`; return html; } }
             });
           } else if (lineContainer) {
-            lineContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No data available</div>';
+            lineContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color: #64748b;font-size:0.75rem;">No data available</div>';
           }
           if (pieContainer && currentYearBreakdown.length > 0) {
-            emissionsCountryPieChart = echartsLib.init(pieContainer);
+            emissionsCountryPieChart = echartsLib.init(pieContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryPieChart.setOption({
               tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${params.value.toFixed(3)} ${unitLabel()} (${params.percent}%)` },
               legend: { show: false },
               series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: true, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', overflow: 'break', formatter: (params: any) => `${params.name}\n${params.percent}%` }, labelLine: { show: true, length: 6, length2: 6 }, emphasis: { label: { show: true, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
             });
           } else if (pieContainer) {
-            pieContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No data for selected year</div>';
+            pieContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color: #64748b;font-size:0.75rem;">No data for selected year</div>';
           }
         });
       }, 100);
@@ -761,11 +762,11 @@
       emissionsDetail.innerHTML = `
         <div class="country-placeholder" style="text-align:center;padding:2.5rem 1.5rem;">
           <i class="fa-solid fa-map-location-dot" style="font-size:3rem;color:#52B788;margin-bottom:1rem;display:block;"></i>
-          <h4 style="color:#0369a1;margin-bottom:0.75rem;font-size:1.1rem;">Select a Country</h4>
+          <h4 style="margin-bottom:0.75rem;font-size:1.1rem;">Select a Country</h4>
           <p style="font-size:0.9rem;color:#64748b;line-height:1.5;max-width:280px;margin:0 auto 1.25rem;">
             Click a country on the map, or choose it under "Country Selected" in the menu, to view detailed emissions breakdown and trends.
           </p>
-          <div style="background:linear-gradient(135deg,#EBF4F4 0%,#F5FAFA 100%);border-radius:10px;padding:1rem;border-left:3px solid #52B788;">
+          <div style="background:linear-gradient(135deg,#EBF4F4 0%,#F5FAFA 100%);border-radius: 12px;padding:1rem;border-left:3px solid #52B788;">
             <div style="font-size:0.75rem;color:#64748b;margin-bottom:0.5rem;">
               <i class="fa-solid fa-globe" style="margin-right:0.35rem;"></i>Global Total (${localEmissionsYear} • ${scenarioLabel})
             </div>
@@ -1147,8 +1148,8 @@
 
     <!-- 1 · WHAT DRIVES IT -->
     <div class="ep-chart-wrapper">
-      <h2 data-topic="What drives it" class="ep-section-title">Air conditioners cause almost all of the growth.</h2>
-      <p class="ep-body">Without new policies, emissions from household air conditioners more than double between 2025 and 2050. Emissions from refrigerators and fans stay almost flat.</p>
+      <h2 data-topic="What drives it" class="sec-title">Air conditioners cause almost all of the growth.</h2>
+      <p class="sec-body">Without new policies, emissions from household air conditioners more than double between 2025 and 2050. Emissions from refrigerators and fans stay almost flat.</p>
       <ApplianceGrowthChart
         applianceTimeseries={computedApplianceTimeseries}
         {coolingMilestones}
@@ -1157,8 +1158,8 @@
 
     <!-- 2 · WHERE IT HAPPENS -->
     <div class="chapter-card ep-map-intro" class:revealed>
-      <h2 data-topic="Where it happens" class="ep-section-title">Emissions are highest in China and India.</h2>
-      <p class="ep-body">The map shows each country's emissions from household air conditioners and refrigerators. Click a country, or choose it under "Country Selected" in the menu, to see its electricity and refrigerant emissions up to 2050.</p>
+      <h2 data-topic="Where it happens" class="sec-title">Emissions are highest in China and India.</h2>
+      <p class="sec-body">The map shows each country's emissions from household air conditioners and refrigerators. Click a country, or choose it under "Country Selected" in the menu, to see its electricity and refrigerant emissions up to 2050.</p>
     </div>
 
     <div class="map-charts-connected emissions-map-block">
@@ -1242,7 +1243,7 @@
 
       <!-- Map Source Citation -->
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
-        <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 500; white-space: nowrap;">Data source:</span>
+        <span style="font-size: 0.75rem; color: #64748b; font-weight: 500; white-space: nowrap;">Data source:</span>
         <div id="emissions-source-credit-clasp" style="display: none;">
           <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer"
             style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.75rem;">
@@ -1250,7 +1251,7 @@
             <span style="font-weight: 500;">Mepsy Tool</span>
             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; opacity: 0.7;"></i>
           </a>
-          <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
+          <span style="font-size: 0.75rem; color: #64748b; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
             {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
           </span>
         </div>
@@ -1274,14 +1275,14 @@
     <ol class="ep-notes">
       <li>The colours show absolute emissions. They are not adjusted for population or climate, so the map does not rank how well countries perform.</li>
       <li>The map uses the Green Cooling Initiative model. Its electricity emissions are higher than those in the CLASP model used for the two charts, so the totals should not be compared. <a href="/methodology/emissions-map">Methodology</a></li>
-      <li>In the data for China, air conditioners emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much, so China's value should be read with care.</li>
+      <li>In the map data for 2030, air conditioners in China emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much. China's value should therefore be read with care.</li>
     </ol>
     </div><!-- /map-charts-connected -->
 
     <!-- 3 · HOW FAR IT CAN FALL -->
     <div class="ep-chart-wrapper">
-      <h2 data-topic="How far it can fall" class="ep-section-title">Better technology can turn the growth into a decline.</h2>
-      <p class="ep-body">With the most efficient appliances on sale today, electricity emissions in 2050 would be 60% lower than without new policies, and below today's level.</p>
+      <h2 data-topic="How far it can fall" class="sec-title">Better technology can turn the growth into a decline.</h2>
+      <p class="sec-body">With the most efficient appliances on sale today, electricity emissions in 2050 would be 60% lower than without new policies, and below today's level.</p>
       <div style="position: relative;">
         <div id="chart-emissions-timeline-static" class="chart-surface" style="width:100%;height:340px;min-height:340px;"></div>
         {#if !mapDataLoaded}
@@ -1420,38 +1421,17 @@
 
   /* Larger eyebrow for THE CHALLENGE / THE WAY FORWARD */
 
-  .ep-section-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    margin: 0 0 16px;
-  }
 
-  .ep-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.75;
-    margin: 0 0 16px;
-  }
 
   /* Remove inter-section gap — rely on section padding for breathing room */
   :global(#view-emissions .pillar-stack) {
     gap: 0;
   }
 
-  /* Tighter section padding for this pillar */
-  :global(#view-emissions .chapter-card) {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
   /* Chart wrapper — mirrors chapter-card */
   .ep-chart-wrapper {
     border-top: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 40px 64px;
+    padding: 48px 64px;
   }
 
   /* Map container — matches horizontal padding */

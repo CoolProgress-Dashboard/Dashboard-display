@@ -153,7 +153,7 @@
   .hero-section {
     position: relative;
     width: 100%;
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: visible;
     padding: 2.5rem 2rem 2rem;
     margin-bottom: 1rem;

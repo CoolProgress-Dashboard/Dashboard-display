@@ -47,7 +47,7 @@
           return result;
         }
       },
-      legend: { bottom: 4, textStyle: { fontSize: 11 } },
+      legend: { bottom: 4, textStyle: { fontSize: 12 } },
       grid: { left: 72, right: '3%', bottom: '20%', top: '8%', containLabel: false },
       xAxis: {
         type: 'category',

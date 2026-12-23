@@ -22,7 +22,7 @@
       displayed in the MEPS pillar of the CoolProgress Dashboard.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-circle-check"></i> Data vintage: mainly IEA 2018; see the table for non-IEA values &middot; Last reviewed: December 2026
+      <i class="fa-solid fa-circle-check"></i> Data vintage: IEA 2018 &middot; Last reviewed: December 2026
     </div>
   </header>
 
@@ -55,14 +55,14 @@
       By improving the efficiency of air conditioners through Minimum Energy Performance
       Standards (MEPS), a country can contain its cooling-related peak load contribution even
       as cooling <em>access</em> expands. The chart shows how large this challenge already is
-      (baseline) and how much larger it will become by 2050 without policy action.
+      (baseline) and how much larger it will become by 2050 under current and announced policies.
     </p>
     <div class="callout callout-green">
       <i class="fa-solid fa-bolt"></i>
       <div>
         <strong>Key message:</strong> In the fastest-growing markets (India, Indonesia), the
         share of cooling in peak electricity demand is projected to grow by more than
-        30 percentage points, from about 7 to 10% today to over 40% of peak load by 2050. Efficient appliances are one of the fastest levers to prevent grid stress.
+        25 percentage points, from 10 to 15% in 2016 to over 40% of peak load by 2050. Efficient appliances are one of the fastest levers to prevent grid stress.
       </div>
     </div>
   </section>
@@ -149,11 +149,9 @@
       <h3>Two time points shown in the chart</h3>
       <div class="two-col">
         <div class="def-card def-green">
-          <div class="def-label">Baseline (2016; China 2017)</div>
+          <div class="def-label">2016</div>
           <p>
-            Observed or estimated values from the IEA Future of Cooling (2018) report,
-            reflecting conditions at the time of publication. Baseline years vary slightly
-            by country due to data availability (China: 2017; all others: 2016).
+            Values for 2016 from Figure 3.10 of the IEA Future of Cooling (2018) report.
           </p>
         </div>
         <div class="def-card def-orange">
@@ -239,7 +237,7 @@
         <li>
           <strong>AC stock growth:</strong> Modelled using GDP per capita projections
           (World Bank/IMF), urbanisation rates, and income elasticity of AC ownership.
-          Hot-climate countries with low current penetration (India, Indonesia, Nigeria)
+          Hot-climate countries with low current penetration (India, Indonesia)
           show the steepest stock growth curves.
         </li>
         <li>
@@ -264,7 +262,7 @@
     <div class="meth-subsection">
       <h3>Global average reference line</h3>
       <p>
-        The 14% dashed reference line shown in the chart is the IEA's published global
+        The 14% reference line shown in the chart is the IEA's published global
         average share of space cooling in peak electricity demand for 2016, calculated
         by aggregating country-level peak cooling loads and total peak demands across
         all IEA-tracked countries.
@@ -277,7 +275,7 @@
     <h2><i class="fa-solid fa-book-open"></i> Data Sources</h2>
     <p>
       All country data points in the chart originate from the IEA Future of Cooling (2018).
-      Two supplementary IEA publications provide additional context for specific entries.
+      The other two IEA publications listed here give background only.
     </p>
 
     <div class="source-list">
@@ -288,12 +286,10 @@
           <strong>IEA: The Future of Cooling (2018)</strong>
           <span class="source-org">International Energy Agency · May 2018</span>
           <p>
-            The primary source for most values in the chart. Chapters 2 and 3 of the report
+            The source for all values in the chart. Chapters 2 and 3 of the report
             model peak load shares for major cooling markets under a Baseline Scenario and an
             Efficient Cooling Scenario through 2050; the 2050 values shown are the Baseline.
-            Exceptions are marked in the table: Saudi Arabia and Nigeria are not in the IEA
-            peak-load figures, and the Indonesia, Brazil and Mexico values were cross-checked
-            against Clean Cooling Collaborative figures.
+            All values shown are IEA values.
           </p>
           <span class="source-url">https://www.iea.org/reports/the-future-of-cooling</span>
         </div>
@@ -338,8 +334,7 @@
     <h2><i class="fa-solid fa-table"></i> Country Data & Source Mapping</h2>
     <p>
       All values are percentages of peak electricity load. The table marks how each value
-      was obtained: directly quoted from IEA text, read from the IEA chart, rounded from a
-      cross-check figure, or a non-IEA estimate.
+      was obtained: quoted from the IEA text or read from the IEA chart.
     </p>
 
     <!-- Legend -->
@@ -348,13 +343,7 @@
         <i class="fa-solid fa-quote-left"></i> Direct IEA quote
       </span>
       <span class="origin-chip chip-chart">
-        <i class="fa-solid fa-chart-bar"></i> Read from IEA chart/table
-      </span>
-      <span class="origin-chip chip-rounded">
-        <i class="fa-solid fa-scissors"></i> Rounded from cross-check
-      </span>
-      <span class="origin-chip chip-derived">
-        <i class="fa-solid fa-calculator"></i> Derived (arithmetic)
+        <i class="fa-solid fa-chart-bar"></i> Read from the IEA chart
       </span>
     </div>
 
@@ -372,175 +361,77 @@
         </thead>
         <tbody>
 
-          <!-- Saudi Arabia: baseline from IEA/PMC range, projected from IEA chart -->
-          <tr>
-            <td class="bold">Saudi Arabia</td>
-            <td class="num">2016</td>
-            <td class="num">
-              50%
-              <span class="origin-tag tag-chart" title="Non-IEA estimate: lower bound of a 50 to 70% share of total electricity demand (PMC/ASME literature), not of peak load">estimate</span>
-            </td>
-            <td class="num">
-              60%
-              <span class="origin-tag tag-chart" title="Non-IEA estimate: Saudi Arabia is not in the IEA 2050 peak-load figure">estimate</span>
-            </td>
-            <td class="num growth-low">
-              +10
-              <span class="origin-tag tag-derived" title="Calculated: 60 minus 50">calc</span>
-            </td>
-            <td>Non-IEA estimate. Saudi Arabia is not in the IEA peak-load figures; the IEA gives about 70% of total demand, and 50% or more of peak for Middle East countries with year-round cooling</td>
-          </tr>
-
-          <!-- Middle East: both values from IEA chart -->
-          <tr>
-            <td class="bold">Middle East (avg)</td>
-            <td class="num">2016</td>
-            <td class="num">
-              40%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num">
-              50%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num growth-low">
-              +10
-              <span class="origin-tag tag-derived" title="Calculated: 50 − 40">calc</span>
-            </td>
-            <td>Regional average from the IEA Future of Cooling chart</td>
-          </tr>
-
-          <!-- India: both values directly quoted from IEA text -->
           <tr>
             <td class="bold">India</td>
             <td class="num">2016</td>
-            <td class="num">
-              10%
-              <span class="origin-tag tag-quote" title='IEA: "The share jumps from just 10% today to 45% in 2050"'>quote</span>
-            </td>
-            <td class="num">
-              45%
-              <span class="origin-tag tag-quote" title='IEA: "The share jumps from just 10% today to 45% in 2050"'>quote</span>
-            </td>
-            <td class="num growth-high">
-              +35
-              <span class="origin-tag tag-derived" title="Calculated: 45 − 10">calc</span>
-            </td>
-            <td>Both values directly quoted from IEA Future of Cooling report text</td>
+            <td class="num">10% <span class="origin-tag tag-quote">quote</span></td>
+            <td class="num">45% <span class="origin-tag tag-quote">quote</span></td>
+            <td class="num growth-high">+35</td>
+            <td>Both values are quoted in the report text, p. 63</td>
           </tr>
-
-          <!-- Indonesia: projected rounded from cross-check value 40.7% -->
           <tr>
             <td class="bold">Indonesia</td>
             <td class="num">2016</td>
-            <td class="num">
-              7%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num">
-              41%
-              <span class="origin-tag tag-rounded" title="Cross-check figure was 40.7%; rounded to 41%">rounded</span>
-            </td>
-            <td class="num growth-high">
-              +34
-              <span class="origin-tag tag-derived" title="Calculated: 41 − 7">calc</span>
-            </td>
-            <td>Projected value cross-checked at 40.7%; rounded to 41%</td>
+            <td class="num">15% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">41% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-high">+26</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
           </tr>
-
-          <!-- Brazil: projected rounded from cross-check value 30.8% -->
-          <tr>
-            <td class="bold">Brazil</td>
-            <td class="num">2016</td>
-            <td class="num">
-              12%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num">
-              31%
-              <span class="origin-tag tag-rounded" title="Cross-check figure was 30.8%; rounded to 31%">rounded</span>
-            </td>
-            <td class="num growth-mid">
-              +19
-              <span class="origin-tag tag-derived" title="Calculated: 31 − 12">calc</span>
-            </td>
-            <td>Projected value cross-checked at 30.8%; rounded to 31%</td>
-          </tr>
-
-          <!-- China: baseline directly quoted from IEA text, projected from IEA chart -->
-          <tr>
-            <td class="bold">China</td>
-            <td class="num">2017</td>
-            <td class="num">
-              16%
-              <span class="origin-tag tag-quote" title='IEA: "around 16% of peak electricity load in 2017"'>quote</span>
-            </td>
-            <td class="num">
-              30%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num growth-mid">
-              +14
-              <span class="origin-tag tag-derived" title="Calculated: 30 − 16">calc</span>
-            </td>
-            <td>Baseline directly quoted; note baseline year is 2017, not 2016</td>
-          </tr>
-
-          <!-- USA: both from IEA chart -->
           <tr>
             <td class="bold">USA</td>
             <td class="num">2016</td>
-            <td class="num">
-              23%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num">
-              28%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart; low growth reflects high existing saturation">chart</span>
-            </td>
-            <td class="num growth-low">
-              +5
-              <span class="origin-tag tag-derived" title="Calculated: 28 − 23">calc</span>
-            </td>
-            <td>High existing saturation; central ducted AC dominates (unlike other markets)</td>
+            <td class="num">29% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">32% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-low">+3</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
           </tr>
-
-          <!-- Mexico: projected rounded from cross-check value 24.3% -->
+          <tr>
+            <td class="bold">Middle East</td>
+            <td class="num">2016</td>
+            <td class="num">16% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">31% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-mid">+15</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
+          </tr>
+          <tr>
+            <td class="bold">Brazil</td>
+            <td class="num">2016</td>
+            <td class="num">8% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">31% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-high">+23</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
+          </tr>
           <tr>
             <td class="bold">Mexico</td>
             <td class="num">2016</td>
-            <td class="num">
-              10%
-              <span class="origin-tag tag-chart" title="Read from IEA Future of Cooling chart">chart</span>
-            </td>
-            <td class="num">
-              24%
-              <span class="origin-tag tag-rounded" title="Cross-check figure was 24.3%; rounded to 24%">rounded</span>
-            </td>
-            <td class="num growth-mid">
-              +14
-              <span class="origin-tag tag-derived" title="Calculated: 24 − 10">calc</span>
-            </td>
-            <td>Projected value cross-checked at 24.3%; rounded to 24%</td>
+            <td class="num">10% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">24% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-mid">+14</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
           </tr>
-
-          <!-- Nigeria: not in the IEA peak-load figures -->
           <tr>
-            <td class="bold">Nigeria</td>
+            <td class="bold">Korea</td>
             <td class="num">2016</td>
-            <td class="num">
-              3%
-              <span class="origin-tag tag-chart" title="Non-IEA estimate: Nigeria is not in the IEA peak-load figures">estimate</span>
-            </td>
-            <td class="num">
-              22%
-              <span class="origin-tag tag-chart" title="Non-IEA estimate: Nigeria is not in the IEA peak-load figures">estimate</span>
-            </td>
-            <td class="num growth-mid">
-              +19
-              <span class="origin-tag tag-derived" title="Calculated: 22 − 3">calc</span>
-            </td>
-            <td>Non-IEA estimate (Nigeria is not in the IEA peak-load figures). Very low AC penetration baseline</td>
+            <td class="num">16% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">19% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-low">+3</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
+          </tr>
+          <tr>
+            <td class="bold">China</td>
+            <td class="num">2016</td>
+            <td class="num">16% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">17% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-low">+1</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
+          </tr>
+          <tr>
+            <td class="bold">South Africa</td>
+            <td class="num">2016</td>
+            <td class="num">2% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num">5% <span class="origin-tag tag-chart">chart</span></td>
+            <td class="num growth-low">+3</td>
+            <td>Read from Figure 3.10, p. 64, to about 1 point</td>
           </tr>
 
           <!-- Global average: directly quoted -->
@@ -560,40 +451,28 @@
       </table>
     </div>
 
-    <p class="table-note-text">
-      <strong>On "rounded" values:</strong> Indonesia, Brazil, and Mexico projected values
-      were cross-checked against Clean Cooling Collaborative figures reported to one decimal
-      place (40.7%, 30.8%, 24.3%). These were rounded to whole numbers for display consistency.
-      The underlying IEA model is the primary source; the cross-check served as
-      confirmation only.
-    </p>
   </section>
 
   <!-- 6. Country selection -->
   <section class="meth-section" id="selection">
     <h2><i class="fa-solid fa-earth-americas"></i> Country Selection Rationale</h2>
     <p>
-      The chart table covers eight countries and one regional aggregate (the live chart may
-      also show Japan, for which only the IEA 2016 value is available). They were selected to represent the full
-      spectrum of cooling contexts relevant to global climate and development policy,
-      following the country focus of the IEA Future of Cooling (2018):
+      The chart shows all eight countries and the one region in Figure 3.10 of the IEA Future of Cooling (2018):
     </p>
     <ul class="selection-list">
       <li>
-        <strong>Already-high baseline markets</strong> (Saudi Arabia, Middle East avg, USA):
+        <strong>Already-high baseline markets</strong> (USA, China, Korea, Middle East):
         illustrate the grid stress that persists even in markets with mature AC penetration,
         and where total system peak growth is the primary driver going forward.
       </li>
       <li>
-        <strong>Fast-growing emerging markets</strong> (India, Indonesia, Brazil, China, Mexico):
+        <strong>Fast-growing emerging markets</strong> (India, Indonesia, Brazil, Mexico):
         represent the bulk of future AC stock growth where rising incomes and urbanisation
         are rapidly expanding cooling demand, and where MEPS policy has the highest
         marginal impact on peak load.
       </li>
       <li>
-        <strong>Low-penetration high-risk market</strong> (Nigeria): represents Sub-Saharan
-        Africa, where cooling access is low today but grid infrastructure is fragile,
-        making efficient-from-day-one appliance standards especially important.
+        <strong>Low-penetration market</strong> (South Africa): the only African country in the figure; cooling still has a small share of the peak.
       </li>
     </ul>
   </section>
@@ -605,8 +484,7 @@
     <div class="limitations-list">
       <div class="limitation">
         <strong>Data vintage (2018):</strong>
-        Most values come from the IEA Future of Cooling report published in May 2018 (exceptions
-        are marked in the table). Baseline figures reflect 2016 conditions (China 2017).
+        All values come from the IEA Future of Cooling report published in May 2018 and reflect 2016 conditions.
         Significant AC market growth has occurred since, particularly in India, China,
         and Southeast Asia. Updated IEA projections should be incorporated if published.
       </div>
@@ -618,13 +496,8 @@
         current trajectory.
       </div>
       <div class="limitation">
-        <strong>Mixed baseline years:</strong>
-        China's baseline year is 2017; all other countries use 2016. This minor inconsistency
-        reflects the underlying IEA source data.
-      </div>
-      <div class="limitation">
         <strong>Regional aggregate (Middle East):</strong>
-        The "Middle East (avg)" entry is a regional average, not a single country. Constituent
+        The "Middle East" entry is a regional average, not a single country. Constituent
         country values vary significantly across the region. It is the regional value shown
         in the IEA 2018 peak-load figure.
       </div>
@@ -937,8 +810,6 @@
   }
   .chip-quote   { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
   .chip-chart   { background: #F0FDF4; color: #166534; border-color: #86EFAC; }
-  .chip-rounded { background: #FFF7ED; color: #9A3412; border-color: #FDBA74; }
-  .chip-derived { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
 
   /* ── Origin tags (inline in table) ── */
   .origin-tag {
@@ -954,19 +825,7 @@
   }
   .tag-quote   { background: #DBEAFE; color: #1D4ED8; }
   .tag-chart   { background: #DCFCE7; color: #166534; }
-  .tag-rounded { background: #FED7AA; color: #9A3412; }
-  .tag-derived { background: #EDE9FE; color: #6D28D9; }
 
-  .table-note-text {
-    font-size: 0.8rem;
-    color: #555;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    margin-top: 0.75rem;
-    line-height: 1.6;
-  }
 
   /* ── Callouts ── */
   .callout {
@@ -1055,7 +914,7 @@
     background: #f0fdf4;
     font-style: italic;
     color: #166534;
-    border-top: 2px dashed #86efac;
+    border-top: 2px solid #86efac;
   }
   .global-avg-row td.bold { font-weight: 700; }
 

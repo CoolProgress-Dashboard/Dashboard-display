@@ -57,7 +57,7 @@
         <polygon points="0,{y(start)} 100,{y(ends[0].gt)} 100,{y(ends[1].gt)}" fill={COLORS[1]} opacity="0.13" />
         <polygon points="0,{y(start)} 100,{y(ends[1].gt)} 100,{y(ends[2].gt)}" fill={COLORS[2]} opacity="0.16" />
         <line x1="0" x2="100" y1="100" y2="100" stroke="#94a3b8" stroke-width="1" />
-        <line x1="0" x2="100" y1={y(pledge)} y2={y(pledge)} stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
+        <line x1="0" x2="100" y1={y(pledge)} y2={y(pledge)} stroke="#334155" stroke-width="1.5" />
         {#each ends as e, i}
           <line x1="0" x2="100" y1={y(start)} y2={y(e.gt)} stroke={COLORS[i]} stroke-width="3" stroke-linecap="round" />
         {/each}
@@ -137,15 +137,15 @@
   .choice-start .choice-no { align-self: center; }
   .choice-figs { list-style: none; margin: 16px 0 14px; padding: 16px 0 0; border-top: 1px solid rgba(0, 0, 0, 0.14); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
   .choice-figs li { display: flex; flex-direction: column; gap: 6px; }
-  .choice-fig-num { display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; color: #0f172a; }
+  .choice-fig-num { display: flex; align-items: center; gap: 8px; font-size: 2.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--ct, #0f172a); white-space: nowrap; }
   .choice-fig-num .choice-no { letter-spacing: 0; }
-  .choice-fig-text { font-size: 0.88rem; line-height: 1.45; color: #0f172a; }
+  .choice-fig-text { font-size: 0.92rem; line-height: 1.5; color: #1e293b; }
   .choice-split { display: flex; gap: 2px; font-size: 0.75rem; font-weight: 700; color: #fff; }
   .choice-split span { padding: 3px 8px; background: #0369a1; border-radius: 4px 0 0 4px; }
   .choice-split span + span { flex: 1; background: #475569; border-radius: 0 4px 4px 0; padding: 3px 6px; }
 
   .choice-point { font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.5; margin: 0 0 8px; }
-  .choice-src { font-size: 0.8rem; color: #475569; line-height: 1.5; margin: 0; }
+  .choice-src { font-size: 0.75rem; color: #64748b; line-height: 1.5; margin: 0; }
   .choice-src a { color: #0369a1; }
 
   @media (max-width: 768px) {

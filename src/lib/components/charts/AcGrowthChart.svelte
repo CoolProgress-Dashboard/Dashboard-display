@@ -73,15 +73,15 @@
         type: 'category',
         data: years,
         boundaryGap: false,
-        axisLabel: { fontSize: 10, color: CHROME.AXIS_LABEL },
+        axisLabel: { fontSize: 12, color: CHROME.AXIS_LABEL },
         axisLine: { lineStyle: { color: '#e2e8f0' } }
       },
       yAxis: {
         type: 'value',
         name: 'Millions of units',
-        nameTextStyle: { fontSize: 10, color: CHROME.AXIS_LABEL },
+        nameTextStyle: { fontSize: 12, color: CHROME.AXIS_LABEL },
         axisLabel: {
-          fontSize: 10,
+          fontSize: 12,
           color: CHROME.AXIS_LABEL,
           formatter: (v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}B` : `${v}M`
         },
@@ -104,7 +104,7 @@
             silent: true,
             symbol: 'none',
             data: [{ xAxis: demarcationIdx }],
-            lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+            lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
             label: { show: false }
           } : undefined
         },
@@ -114,7 +114,7 @@
           data: projectedData,
           smooth: 0.5,
           connectNulls: false,
-          lineStyle: { width: 3, color: SCENARIO.PROJECTED, type: 'dashed' },
+          lineStyle: { width: 3, color: SCENARIO.PROJECTED },
           itemStyle: { color: SCENARIO.PROJECTED },
           areaStyle: { color: areaGradient(SCENARIO.PROJECTED, 0.20) },
           symbol: 'circle',
@@ -124,7 +124,7 @@
       legend: {
         data: ['Historical', 'Projected (IEA Baseline)'],
         bottom: 0,
-        textStyle: { fontSize: 11, color: CHROME.AXIS_LABEL }
+        textStyle: { fontSize: 12, color: CHROME.AXIS_LABEL }
       }
     };
 
@@ -194,7 +194,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #888;
+    color: #64748b;
   }
 
   .chart-highlight {
@@ -216,7 +216,7 @@
 
   .chart-source {
     font-size: 0.75rem;
-    color: #aaa;
+    color: #64748b;
     text-align: right;
     margin-top: 0.5rem;
     font-style: italic;
@@ -225,7 +225,7 @@
   .chart-source a {
     color: #2D7D5A;
     text-decoration: none;
-    border-bottom: 1px dotted rgba(61, 107, 107, 0.3);
+    border-bottom: 1px solid rgba(61, 107, 107, 0.3);
     transition: color 0.2s ease;
   }
 

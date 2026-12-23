@@ -47,7 +47,6 @@
   {mepsEquipmentData}
   mepsShowRegionCard={true}
   mepsEquipmentCountryHtml=""
-  peakLoadData={data.peakLoadData ?? []}
   mepsTimeline={data.mepsTimeline ?? []}
   mepsLevels={data.mepsLevels ?? []}
   onPillarInfoClick={() => pillarModalOpen.set(true)}

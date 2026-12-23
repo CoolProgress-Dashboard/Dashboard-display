@@ -49,8 +49,6 @@
             {:else}
               <span class="landing-fact-num">{f.value}{#if f.trend}<i class="landing-arrow fa-solid {f.trend.up ? 'fa-arrow-up' : 'fa-arrow-down'}" class:good={f.trend.good} role="img" aria-label={f.trend.up ? 'rising' : 'falling'}></i>{/if}</span>
             {/if}
-            <!-- change pill sits under the bar, so all bars have the same length and can be compared -->
-            {#if f.bar || f.delta}<span class="landing-bar-row">{#if f.bar}<span class="landing-bar" style="--from: {f.bar[0]}%; --to: {f.bar[1]}%" aria-hidden="true"><span></span><em></em></span>{/if}{#if f.delta}<span class="landing-delta" class:good={f.trend?.good} class:plain={f.bar && !f.trend}>{f.delta}</span>{/if}</span>{/if}
             <span class="landing-fact-label">{f.label}</span>
             {#if f.source}<span class="landing-fact-src">{f.source}</span>{/if}
           </div>
@@ -121,21 +119,12 @@
   .landing-move small { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #64748b; margin-top: 0.3rem; }
   .landing-from { font-size: 1.5rem; font-weight: 800; color: #64748b; line-height: 1; font-variant-numeric: tabular-nums; }
   .landing-move > i { color: var(--c); font-size: 1.1rem; align-self: center; }
-  .landing-bar-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin: 0.6rem 0 0.3rem; }
-  .landing-bar-row .landing-bar { width: 230px; max-width: 100%; margin: 0; }
-  .landing-delta { font-size: 0.82rem; font-weight: 800; color: #fff; background: var(--ct); border-radius: 999px; padding: 0.25rem 0.7rem; white-space: nowrap; }
-  .landing-delta.good { background: #15803d; }
-  .landing-delta.plain { background: #64748b; }
   /* Arrow badge as on the Progress cards: it follows the number, green is good and red is not */
   .landing-arrow { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: -6px 0 -6px 14px; border-radius: 50%; background: #b91c1c; color: #fff; font-size: 1.15rem; letter-spacing: 0; vertical-align: 0.3em; animation: landing-arrow-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
   .landing-arrow.good { background: #15803d; }
   @keyframes landing-arrow-in { from { opacity: 0; transform: scale(0.4); } }
   /* Bar runs from the start value to today's value when the page opens; the tick marks the start */
-  .landing-bar { position: relative; display: block; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); margin: 0.5rem 0 0.25rem; overflow: hidden; }
-  .landing-bar span { display: block; height: 100%; width: var(--to); border-radius: 999px; background: var(--num, var(--c)); animation: landing-bar-move 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
-  .landing-bar em { position: absolute; top: 0; bottom: 0; left: var(--from); width: 2px; background: #0f172a; opacity: 0.55; }
-  @keyframes landing-bar-move { from { width: var(--from); } to { width: var(--to); } }
-  @media (prefers-reduced-motion: reduce) { .landing-bar span, .landing-arrow { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .landing-arrow { animation: none; } }
   .landing-fact-src { font-size: 0.75rem; color: #64748b; }
 
   .landing-note { font-size: 0.8rem; color: #64748b; margin: 22px 0 0; }

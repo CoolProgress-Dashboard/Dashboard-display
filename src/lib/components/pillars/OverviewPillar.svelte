@@ -9,7 +9,7 @@
 
   // Numbered on the opening chart: where emissions come from today, what room ACs can add, what the pledge asks for
   const KEY_FIGURES = [
-    { value: '~70% / 30%', split: 70, text: 'Today, about 70% of cooling emissions come from electricity and about 30% from refrigerant leaks. Some of these gases warm the climate thousands of times more than CO₂.', source: 'UNEP Ozone Secretariat, GCI' },
+    { value: '64% / 36%', split: 64, text: 'In 2022, about two thirds of cooling emissions came from electricity and one third from refrigerant leaks. Some of these gases warm the climate thousands of times more than CO₂.', source: 'UNEP Global Cooling Watch 2025' },
     { value: 'Up to 100 Gt', text: 'CO₂e that super-efficient room air conditioners alone could avoid, added up over the years to 2050.', source: 'RMI, Solving the Global Cooling Challenge. A separate study, not part of the yearly values above' },
     { value: '68% less', text: 'The Global Cooling Pledge target for 2050, compared with 2022: from 4.1 to 1.3 Gt a year. That is 5.9 Gt a year less than business as usual.', source: 'Cool Coalition; HEAT calculation with UNEP values' },
   ];
@@ -23,9 +23,9 @@
       <PageLanding view="overview">
         <CoolingChoiceChart figures={KEY_FIGURES} />
         <div class="flow-lead">
-          <h2 class="flow-hero-headline" data-topic="Why it matters">Cooling is one of the most significant yet overlooked drivers of climate change.</h2>
-          <p class="flow-hero-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. India and Indonesia are expected to see the largest growth.</p>
-          <p class="flow-hero-body">Rising demand stresses power grids, raises the risk of outages and feeds a warming loop that drives yet more cooling demand.</p>
+          <h2 class="sec-title" data-topic="Why it matters">Cooling is one of the most significant yet overlooked drivers of climate change.</h2>
+          <p class="sec-body">As the world warms and heatwaves become more frequent and intense, more people turn to air conditioners and fans to stay safe and comfortable. India, China and Indonesia account for half of the expected growth in cooling energy demand to 2050 (IEA, 2018).</p>
+          <p class="sec-body">Rising demand stresses power grids, raises the risk of outages and feeds a warming loop that drives yet more cooling demand.</p>
           <div class="flow-stats">
             <div class="flow-stat">
               <span class="flow-stat-num">~7%</span>
@@ -34,15 +34,15 @@
             </div>
             <div class="flow-stat-rule"></div>
             <div class="flow-stat">
-              <span class="flow-stat-num">3 billion</span>
-              <span class="flow-stat-label">more air conditioners of all types by 2050, from about 2.4 billion in use today to 5.6 billion in total</span>
-              <span class="flow-stat-source"><a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA Future of Cooling</a></span>
+              <span class="flow-stat-num">5.6 billion</span>
+              <span class="flow-stat-label">air conditioners of all types expected in use by 2050, up from about 1.6 billion in 2016</span>
+              <span class="flow-stat-source"><a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA Future of Cooling, 2018</a></span>
             </div>
             <div class="flow-stat-rule"></div>
             <div class="flow-stat">
               <span class="flow-stat-num">1 billion+</span>
               <span class="flow-stat-label">people vulnerable to life-threatening heat without adequate cooling</span>
-              <span class="flow-stat-source"><a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a></span>
+              <span class="flow-stat-source"><a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a></span>
             </div>
           </div>
         </div>
@@ -147,28 +147,12 @@
 
   /* ─── unified flow container ────────────── */
   .overview-flow {
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
   }
 
   /* ─── 1 · HERO ──────────────────────────── */
   .flow-lead { margin-top: 48px; padding-top: 40px; border-top: 1px solid rgba(0,0,0,0.12); }
-  .flow-hero-headline {
-    font-size: 1.9rem;
-    font-weight: 900;
-    color: #0f172a;
-    line-height: 1.2;
-    margin: 0 0 20px;
-    letter-spacing: -0.02em;
-  }
-  .flow-hero-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.8;
-    margin: 0 0 14px;
-  }
-  .flow-hero-body:last-of-type { margin-bottom: 0; }
 
   /* stats bar inside hero */
   .flow-stats {
@@ -189,19 +173,18 @@
   }
   .flow-stat-num {
     display: block;
-    font-size: 2.8rem;
+    font-size: 2.6rem;
     font-weight: 900;
-    color: #0c2d5e;
+    color: var(--ct);
     line-height: 1;
     margin-bottom: 10px;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   .flow-stat-label {
     display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #334155;
-    line-height: 1.55;
+    font-size: 0.92rem;
+    color: #1e293b;
+    line-height: 1.5;
   }
   .flow-stat-source {
     display: block;
@@ -227,7 +210,7 @@
     padding: 20px 24px;
     background: rgba(255,255,255,0.4);
     border: 1px solid rgba(0,0,0,0.07);
-    border-radius: 10px;
+    border-radius: 12px;
   }
   .flow-syn-items {
     display: flex;
@@ -289,7 +272,7 @@
 
   /* ─── 5 · HOW THE PILLARS WORK TOGETHER ──────────────────── */
   .flow-pillars {
-    padding: 44px 64px 52px;
+    padding: 48px 64px;
     background: transparent;
     border-top: 1px solid rgba(0,0,0,0.06);
   }
@@ -300,7 +283,7 @@
     margin: 0 64px;
     padding: 1.5rem 2rem;
     background: rgba(255,255,255,0.5);
-    border-radius: 16px;
+    border-radius: 12px;
     border: 1px solid rgba(0,0,0,0.06);
   }
 

@@ -76,7 +76,7 @@
         {#each shown as { r, cat } (r.country_code)}
           <tr>
             <td class="nt-country">{r.country_name}</td>
-            <td><span class="nt-status"><span class="nt-dot" style="background:{dot(cat)}"></span>{SHORT[cat]}</span></td>
+            <td><span class="nt-status"><span class="nt-dot" style="background:{dot(cat)}"></span>{SHORT[cat]}{cat === 'equivalent' && r.plan_status === 'in_development' ? ' (draft)' : ''}</span></td>
             <td class="nt-num">{r.year ?? ''}</td>
             <td class="nt-plan">{r.plan_name ?? ''}</td>
             <td class="nt-doc">
@@ -105,7 +105,7 @@
   .nt-filters button.on { border-color: #3D6B6B; background: #f0f7f6; color: #1f4d4d; }
   .nt-filters button:hover, .nt-filters button:focus-visible { border-color: #3D6B6B; }
   .nt-dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; flex-shrink: 0; }
-  .nt-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; max-height: 520px; overflow-y: auto; }
+  .nt-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; max-height: 520px; overflow-y: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
   thead th { position: sticky; top: 0; background: #f8fafc; text-align: left; font-weight: 800; color: #334155; border-bottom: 1px solid #e2e8f0; padding: 0; z-index: 1; }
   thead th button { font: inherit; font-weight: 800; color: inherit; background: none; border: none; padding: 0.6rem 0.75rem; cursor: pointer; width: 100%; text-align: inherit; }
