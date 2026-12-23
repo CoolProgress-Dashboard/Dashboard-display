@@ -21,6 +21,8 @@ export interface NewsItem {
   headline: string;    // the key message, shown bold
   summary: string;     // supporting detail (may be empty for one-line reads)
   links: NewsLink[];   // one or more source links
+  needle?: string;     // set it when the item moves the needle: one sentence on why it matters (a decision, law, plan, money or market change)
+  changesSite?: boolean; // the item changes a figure, map or table on this dashboard
 }
 
 export const SECTION_META: Record<NewsSection, { label: string; icon: string; color: string }> = {
@@ -107,6 +109,7 @@ export const partnerNews: NewsItem[] = [
     headline: 'Nashik signs a five-year heat-resilience plan with NRDC',
     summary:
       'The MOU aims to cut heat-related vulnerabilities, promote sustainable cooling and strengthen climate-responsive urban planning in the Indian city.',
+    needle: 'A city in a hot region commits to sustainable cooling for five years, and other cities can copy the agreement.',
     links: [
       { label: 'Times of India', url: 'https://timesofindia.indiatimes.com/city/nashik/nmc-nrdc-india-join-hands-to-tackle-urban-heat-in-nashik-city/amp_articleshow/133774879.cms' }
     ]
@@ -120,6 +123,7 @@ export const partnerNews: NewsItem[] = [
     headline: 'Island states deepen cooperation on HFC controls',
     summary:
       'UNEP OzonAction convened Caribbean and Pacific ozone officers in Thailand to strengthen HFC licensing, quota systems and refrigeration and AC efficiency.',
+    needle: 'Countries can only phase down HFCs if licences and quotas work at the border.',
     links: [
       { label: 'RefIndustry', url: 'https://refindustry.com/news/unep-strengthens-hfc-quota-and-rac-efficiency-cooperation-across-island-states/' }
     ]

@@ -866,7 +866,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommends for hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
+      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommends for small units in hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
     </div>
 
     <div class="meps-level-wrapper">

@@ -2,11 +2,11 @@
   PillarProgressStrip.svelte
   Landing of the Progress page (Manuel, 22 Dec 2026): the five pillars side by side, each with
   the newest figure as the big number, an arrow for its direction, a small trend line and a link to the pillar page.
-  The arrow follows the number. Its colour and the word next to it say whether that is progress (emissions up is not).
+  The arrow follows the number. Colours and the word next to the change follow one rule for all cards: $lib/data/progress-status.ts.
   The trend line starts at zero, so a small change looks small.
 
   Props:
-    inverter - live JRAIA inverter share (first year and latest or estimate), from JraiaProgress
+    inverter - live JRAIA inverter share (first and latest year), from JraiaProgress
     gwp      - live JRAIA average refrigerant GWP (first and latest year), from JraiaProgress
     note     - optional small line under the strip (e.g. a draft notice)
   Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
@@ -22,14 +22,16 @@
 -->
 <script lang="ts">
   import PageLanding from './PageLanding.svelte';
+  import { gwpBandAr6 } from './colors';
+  import { progressStatus } from '$lib/data/progress-status';
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
 
-  type Move = { from: string; fromYear: number; to: string; toYear: number; est?: boolean } | null;
+  type Move = { from: string; fromYear: number; to: string; toYear: number } | null;
   export let inverter: Move = null;
   export let gwp: Move = null;
   export let note = '';
 
-  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string; source: string; };
+  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string; source: string; color?: string; goalShare?: number };
   type Pillar = { view: string; num: string; title: string; icon: string; color: string; bg: string; phrase: string; upIsGood: boolean; stat: Stat | null };
 
   const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
@@ -51,14 +53,14 @@
     {
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
       phrase: 'New air conditioners are getting more efficient.',
-      stat: inv && { ...inv, show: v => `${v}%`, mark: inverter?.est ? 'HEAT estimate' : '', change: `${signed(inv.to - inv.from)} points`,
-        label: 'of new household split ACs in seven world regions have an inverter (variable speed)', source: 'JRAIA, ChinaIOL' },
+      stat: inv && { ...inv, show: v => `${v}%`, change: `${signed(inv.to - inv.from)} points`, goalShare: inv.to / 100,
+        label: 'of new household split ACs in six world regions have an inverter (variable speed)', source: 'JRAIA' },
     },
     {
       view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
-      stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to),
-        label: 'average refrigerant GWP in new household split ACs in seven world regions', source: 'JRAIA' },
+      stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to), color: gwpBandAr6(ref.to).color, // a GWP value wears the colour of its band (Dietram, 23 Dec 2026)
+        label: 'average refrigerant GWP in new household split ACs in six world regions', source: 'JRAIA' },
     },
     {
       view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,
@@ -70,7 +72,7 @@
       view: 'policy', num: '5', title: 'National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed', bg: '#faf5ff', upIsGood: true,
       phrase: 'More countries are committing to sustainable cooling.',
       stat: { from: gcp.signatoryCountriesAtLaunch, to: gcp.signatoryCountries, show: v => `${v}`, fromYear: '2023', toYear: '2026',
-        change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)', source: 'Cool Coalition' },
+        change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, goalShare: gcp.signatoryCountries / 195, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)', source: 'Cool Coalition' },
     },
   ] as Pillar[];
 
@@ -101,11 +103,12 @@
         {#if p.stat}
           {@const s = p.stat}
           {@const up = s.to > s.from}
-          <div class="pps-now" class:good={up === p.upIsGood}>
+          {@const st = progressStatus({ ...s, years: Number(s.toYear) - Number(s.fromYear), upIsGood: p.upIsGood })}
+          <div class="pps-now" style="--tone:{st.tone}">
             <span class="pps-year">{s.toYear}{#if s.mark}<em>{s.mark}</em>{/if}</span>
-            <span class="pps-big">{s.show(s.to)}{#if s.unit}<small>{s.unit}</small>{/if}
+            <span class="pps-big" style:color={s.color ?? st.number}>{s.show(s.to)}{#if s.unit}<small>{s.unit}</small>{/if}
               <i class="pps-arrow fa-solid {up ? 'fa-arrow-up' : 'fa-arrow-down'}" role="img" aria-label={up ? 'rising' : 'falling'}></i></span>
-            <span class="pps-change">{s.change} <span>{up === p.upIsGood ? 'Progress' : 'Wrong direction'}</span></span>
+            <span class="pps-change">{s.change} <span>{st.word}</span></span>
             <p class="pps-stat-label">{s.label}<em>{s.source}</em></p>
           </div>
           <div class="pps-trend">
@@ -126,6 +129,7 @@
       </a>
     {/each}
   </div>
+  <p class="pps-note"><strong>What the colours mean.</strong> A green number is close to its goal, an orange one is improving but still far away. Red means it goes the wrong way or improves by less than 1% a year. The goals are inverters in all new split ACs, refrigerants with a low GWP, nobody at high risk and all countries in the pledge.</p>
   <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling at home only: 1.7 Gt in 2025 and 2.6 Gt in 2050 without new policies. The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
@@ -199,11 +203,10 @@
     font-size: 1.05rem; color: var(--dp-color); flex-shrink: 0;
   }
   .pps-label { font-size: 0.98rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.25; }
-  .pps-now { --tone: #b91c1c; display: flex; flex-direction: column; gap: 4px; }
-  .pps-now.good { --tone: #15803d; }
+  .pps-now { display: flex; flex-direction: column; gap: 4px; }
   .pps-year { font-size: 0.95rem; font-weight: 800; color: #334155; }
   .pps-year em { font-style: normal; font-weight: 600; font-size: 0.78rem; color: #64748b; margin-left: 6px; }
-  .pps-big { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font-size: clamp(2.4rem, 3.2vw, 2.9rem); font-weight: 900; line-height: 1; letter-spacing: -0.045em; color: color-mix(in srgb, var(--dp-color) 85%, #000); font-variant-numeric: tabular-nums; }
+  .pps-big { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font-size: clamp(2.4rem, 3.2vw, 2.9rem); font-weight: 900; line-height: 1; letter-spacing: -0.045em; color: #334155; font-variant-numeric: tabular-nums; }
   .pps-big small { font-size: 1.1rem; font-weight: 800; letter-spacing: 0; }
   .pps-arrow { align-self: center; margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--tone); color: #fff; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .pps-change { font-size: 0.9rem; font-weight: 800; color: var(--tone); }

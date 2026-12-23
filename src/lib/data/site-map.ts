@@ -51,7 +51,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'meps', label: '2. Product Efficiency', icon: 'fa-bolt', color: '#d97706',
     eyebrow: 'Pillar 2 · Product Efficiency',
     title: 'Which countries set efficiency standards, and how strict are they?',
-    intro: 'Minimum Energy Performance Standards (MEPS) set the floor for air conditioners and refrigerators in the countries that have them, and energy labels push buyers above it. More than 80 countries have a standard in force, but many limits are still below the level that the UN initiative United for Efficiency (U4E) recommends for hot and humid climates. Singapore, Japan and, for units that only cool, China already reach it.',
+    intro: 'Minimum Energy Performance Standards (MEPS) set the floor for air conditioners and refrigerators in the countries that have them, and energy labels push buyers above it. More than 80 countries have a standard in force, but many limits are still below the level that the UN initiative United for Efficiency (U4E) recommends for small units in hot and humid climates. Singapore, Japan and, for units that only cool, China already reach it.',
     facts: [
       { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center, 2026' },
       { value: '3 times', label: 'as much electricity for the same cooling: the average air conditioner sold compared with the best one available', source: 'IEA, 2018' },

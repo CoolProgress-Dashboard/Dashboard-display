@@ -270,28 +270,28 @@
         label: appliance === 'AC'
           ? `U4E Minimum MEPS${groupTag}, ≤4.5 kW (${fmt(t.meps)})`
           : `U4E/SADC Reference Line, R≥1.0 (${fmt(t.meps)})`,
-        short: `U4E minimum\n${appliance === 'AC' ? t.meps.toFixed(1) : t.meps}`, color: '#94a3b8', width: 1.5,
+        short: `U4E MEPS\n${appliance === 'AC' ? t.meps.toFixed(1) : t.meps}`, color: '#94a3b8', width: 1.5,
       },
       {
         value: t.intermediate,
         label: appliance === 'AC'
           ? `U4E Intermediate Label${groupTag} (${fmt(t.intermediate)})`
           : `U4E Intermediate, R≥1.25 (${fmt(t.intermediate)})`,
-        short: `U4E medium\n${appliance === 'AC' ? t.intermediate.toFixed(1) : t.intermediate}`, color: '#94a3b8', width: 1.5,
+        short: `U4E label,\nmedium ${appliance === 'AC' ? t.intermediate.toFixed(1) : t.intermediate}`, color: '#94a3b8', width: 1.5,
       },
       {
         value: t.high,
         label: appliance === 'AC'
           ? `U4E High Efficiency Label${groupTag} (${fmt(t.high)})`
           : `U4E High Efficiency, R≥1.50 (${fmt(t.high)})`,
-        short: `U4E high\n${appliance === 'AC' ? t.high.toFixed(1) : t.high}`, color: '#94a3b8', width: 1.5,
+        short: `U4E label,\nhigh ${appliance === 'AC' ? t.high.toFixed(1) : t.high}`, color: '#94a3b8', width: 1.5,
       },
     ];
     for (const line of refLines) {
       series.push({
         name: line.label,
         type: 'line',
-        data: [[minYear, line.value], [maxYear, line.value]],
+        data: [[2019, line.value], [maxYear, line.value]], // U4E published its model regulations in 2019
         lineStyle: { width: line.width, color: line.color },
         itemStyle: { color: line.color },
         symbol: 'none',
@@ -514,9 +514,9 @@
     </div>
     <span class="chart-subtitle">
       {#if selectedAppliance === 'AC'}
-        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines are not yet in force.
+        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines are not yet in force. The grey lines are recommendations of United for Efficiency (U4E), not law: its minimum standard (MEPS) and two grades for the energy label.
       {:else if selectedAppliance === 'Refrigerator'}
-        Electricity use allowed compared with a reference refrigerator (100); lower is stricter. Only countries that set their limits this way are shown.
+        Electricity use allowed compared with a reference refrigerator (100); lower is stricter. Only countries that set their limits this way are shown. The grey lines are recommendations of United for Efficiency (U4E), not law: its minimum standard (MEPS) and two grades for the energy label.
       {:else}
         National metrics shown (no universal fan metric exists)
       {/if}
@@ -643,7 +643,7 @@
   {/if}
 
   <div class="chart-source">
-    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. China has two limits for inverter units: the line shows units that also heat, the single point units that only cool. Japan's value is an average that each manufacturer must reach, not a limit for every unit. U4E wrote its recommendation for developing and emerging countries; the lines are for units up to 4.5 kW. {/if}Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
+    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. China has two limits for inverter units: the line shows units that also heat, the single point units that only cool. Japan's value is an average that each manufacturer must reach, not a limit for every unit. The U4E lines start in 2019, when the <a href="https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf" target="_blank" rel="noopener noreferrer">model regulation</a> was published (Table 5). They are for developing and emerging countries and for units up to 4.5 kW that only cool. Larger units have lower values, and units that also heat are measured differently, so China's line is only a rough comparison. {/if}Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
     <a href="https://escholarship.org/uc/item/5jh2g8v5" target="_blank" rel="noopener noreferrer">Park et al. 2020 (conversions)</a>;
     <a href="https://united4efficiency.org" target="_blank" rel="noopener noreferrer">UNEP U4E</a>;
     <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP CPRC</a>;
