@@ -75,14 +75,14 @@
 
   // An approved KIP is "more ambitious" when an Article 5 country commits to
   // a first cut deeper than the Kigali default (more than 10% by 2029, or more
-  // than 12% when the first step falls in another year).
+  // than 12% when the first step falls in another year). Below 10.5% counts as 10% (Nigeria: 10.13%).
   function isAmbitiousOverride(o: any): boolean {
     if (!o) return false;
     const oCat = getGroupCategory(o.group_type ?? '');
     const pct = o.step1_pct ?? 0;
     if (oCat === 'a5g1' || oCat === 'a5g2') {
       const yr = o.step1_year;
-      if (yr === 2029) return pct > 10;
+      if (yr === 2029) return pct >= 10.5;
       return yr != null && pct > 12;
     }
     return pct > 10;
@@ -794,6 +794,11 @@
         ];
       }
 
+      // A general Kigali step below the country's own target would read as a step backwards, so it is left out
+      const ownCut = isEU || !kipOverride ? 0 : Math.max(kipOverride.step1_pct ?? 0, kipOverride.step2_pct ?? 0);
+      const shownSteps = timelineSteps.filter(s => s.isKip || !(parseFloat(s.label.slice(1)) <= ownCut));
+      const stepsHidden = shownSteps.length < timelineSteps.length;
+
       const statusColor = kigaliRecord?.kigali_party !== 1 ? '#94a3b8'
         : tier === 'ambitious' ? '#2D7D5A'
         : tier === 'standard'  ? '#6BADA0'
@@ -818,8 +823,9 @@
     ${tier === 'ambitious' && kipOverride && !isEU ? `<span style="font-size:0.75rem;font-weight:700;color:#fff;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:12px;padding:0.15rem 0.55rem;text-transform:uppercase;letter-spacing:0.3px;">More ambitious first target</span>` : ''}
   </div>
   <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-    ${timelineSteps.map((s: any) => `<span style="background:${s.isKip ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.13)'};color:#fff;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.8rem;font-weight:${s.isKip ? '700' : '600'};white-space:nowrap;border:1px solid ${s.isKip ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)'};">${s.label}</span>`).join('')}
+    ${shownSteps.map((s: any) => `<span style="background:${s.isKip ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.13)'};color:#fff;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.8rem;font-weight:${s.isKip ? '700' : '600'};white-space:nowrap;border:1px solid ${s.isKip ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)'};">${s.label}</span>`).join('')}
   </div>
+  ${stepsHidden ? `<div style="font-size:0.75rem;color:#fff;margin-top:0.6rem;">The country's own target goes further than the general Kigali steps in between, so these are not shown.</div>` : ''}
 </div>` : ''}
         ${bauDirect > 0 ? `
         <div style="margin-bottom:0.75rem;">

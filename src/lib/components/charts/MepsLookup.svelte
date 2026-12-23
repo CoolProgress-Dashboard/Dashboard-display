@@ -24,21 +24,17 @@
     ZAF: ['ZA'], EUN: ['EU']
   };
 
-  let selectedCountry = 'NGA';
-  let selectedAppliance = 'Air Conditioning';
+  export let countries: { country_code: string; country_name: string }[] = [];
+  export let selectedCountry = 'NGA';
+  export let selectedAppliance = 'Air Conditioning';
 
   $: countryOptions = [...new Map(
-    mepsData
+    [...countries.filter(c => c.country_code === selectedCountry), ...mepsData]
       .filter(m => m.country_code && m.country_name)
       .map(m => [m.country_code, m.country_name as string])
   ).entries()]
     .map(([code, name]) => ({ code, name }))
     .sort((a, b) => a.name.localeCompare(b.name));
-
-  // If the default country is missing from the data, fall back to the first one
-  $: if (countryOptions.length && !countryOptions.some(c => c.code === selectedCountry)) {
-    selectedCountry = countryOptions[0].code;
-  }
 
   const isMeps = (r: Meps) => !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
   const isLabel = (r: Meps) => !!r.policy_instrument?.includes('Label');
@@ -62,7 +58,7 @@
 
   $: summary = records.length === 0
     ? `No standards or labels for ${applianceLabel} in ${countryName} are recorded in the database.`
-    : `${countryName} has ${mandatoryMeps ? 'a mandatory' : anyMeps ? 'a voluntary' : 'no'} minimum energy performance standard (MEPS) for ${applianceLabel}${anyLabel ? ' and an energy label' : ''}${latestYear ? `, last adopted or revised in ${latestYear}` : ''}.`;
+    : `${countryName} has ${mandatoryMeps ? 'a mandatory' : anyMeps ? 'a voluntary' : 'no'} minimum efficiency standard for ${applianceLabel}${anyLabel ? ' and an energy label' : ''}${latestYear ? `, last adopted or revised in ${latestYear}` : ''}.`;
 
   // MEPS level(s) from the July 2026 review. "Current" = latest record whose
   // status is in force; its start year is the first year of that unchanged
@@ -90,13 +86,26 @@
     });
   })();
 
+  // Plain words for the instrument, the obligation and the status in the CLASP records
+  const kind = (r: Meps) => [isMeps(r) && 'Minimum standard', isLabel(r) && 'energy label'].filter(Boolean).join(' and ').replace(/^e/, 'E') || (r.policy_instrument ?? '');
+  const statusWord = (r: Meps) => {
+    const s = (r.status ?? '').toLowerCase();
+    return s.includes('superseded') ? 'replaced by a newer rule' : s.includes('force') || s === 'mandatory' ? 'in force' : s.includes('development') ? 'in preparation' : s.includes('adopted') ? 'adopted' : '';
+  };
+  const describe = (r: Meps) => [
+    `${kind(r)}${/^(voluntary|mandatory)$/i.test(r.requirement_type ?? '') ? ` (${r.requirement_type!.toLowerCase()})` : ''}`, statusWord(r),
+    r.year_adopted && `adopted ${r.year_adopted}`, r.year_revised && r.year_revised !== r.year_adopted && `revised ${r.year_revised}`
+  ].filter(Boolean).join(', ');
+  // The unit in words; the national name stays for readers who know it
+  const unit = (m?: string | null) => (m ?? '').replace(/\s*\(.*$/, '');
+
   const isUrl = (s?: string | null) => !!s && /^https?:\/\//.test(s);
 </script>
 
 <div class="ml-card">
   <div class="ml-head">
     <div class="ml-title"><i class="fa-solid fa-magnifying-glass"></i> Look up a country's standards</div>
-    <p class="ml-sub">Pick a country and an appliance to see which energy performance standards and labels apply.</p>
+    <p class="ml-sub">Choose a country and an appliance to see which rules apply.</p>
   </div>
 
   <div class="ml-controls">
@@ -118,26 +127,26 @@
     </label>
   </div>
 
-  {#if countryOptions.length === 0}
+  {#if mepsData.length === 0}
     <p class="ml-empty">Loading policy data…</p>
   {:else}
     <p class="ml-summary">{summary}</p>
 
     {#each levelRows as row}
       <div class="ml-level">
-        <div class="ml-level-label">Minimum standard on record{levelRows.length > 1 ? ` (${row.name})` : ''}</div>
+        <div class="ml-level-label">Lowest efficiency allowed{levelRows.length > 1 ? ` (${row.name})` : ''}</div>
         {#if row.current}
           <div class="ml-level-value">
-            {row.current.meps_level_national} <span class="ml-metric">{row.current.metric_name ?? ''}</span>
+            {row.current.meps_level_national} <span class="ml-metric">{unit(row.current.metric_name)}</span>
             <span class="ml-year">in force since {row.since}</span>
           </div>
-          {#if row.current.standard_version}<div class="ml-std">{row.current.standard_version}</div>{/if}
+          {#if row.current.standard_version}<div class="ml-std">Rule: {row.current.standard_version}</div>{/if}
         {:else}
-          <div class="ml-std">No national level in force on record.</div>
+          <div class="ml-std">We have no national value in force on record.</div>
         {/if}
         {#if row.next}
           <div class="ml-next">
-            Next step: {row.next.meps_level_national} {row.next.metric_name ?? ''}, effective {row.next.year}{row.nextEstimated ? ' (CoolProgress estimate: the official threshold is not yet published)' : ''}
+            Next step: {row.next.meps_level_national} {unit(row.next.metric_name)} from {row.next.year}{row.nextEstimated ? ' (HEAT estimate, because the official value is not published yet)' : ''}
           </div>
         {/if}
         {#if row.current?.source_url || row.next?.source_url}
@@ -147,16 +156,13 @@
     {/each}
 
     {#if records.length}
+      {#if levelRows.length}<p class="ml-sub ml-list-note">The list below comes from the CLASP policy database and can be older than the value above, which HEAT reviewed in July 2026.</p>{/if}
       <ul class="ml-list">
         {#each records as r}
           <li>
             <div class="ml-rec-name">{r.policy_name ?? r.policy_instrument}</div>
             <div class="ml-rec-meta">
-              {#if r.policy_instrument}<span class="ml-tag">{r.policy_instrument}</span>{/if}
-              {#if r.requirement_type && r.requirement_type !== 'Not applicable'}<span class="ml-tag">{r.requirement_type}</span>{/if}
-              {#if r.year_adopted}<span>Adopted {r.year_adopted}</span>{/if}
-              {#if r.year_revised}<span>Revised {r.year_revised}</span>{/if}
-              {#if r.status}<span>{r.status}</span>{/if}
+              <span>{describe(r)}</span>
               {#if isUrl(r.notes)}<a class="ml-link" href={r.notes} target="_blank" rel="noopener noreferrer">CLASP record <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{/if}
             </div>
           </li>
@@ -167,7 +173,7 @@
 
   <p class="ml-caveat">
     <i class="fa-solid fa-triangle-exclamation"></i>
-    Countries test and rate appliances with different methods and metrics (for example CSPF, ISEER, NSEER or EER for air conditioners), so values cannot be compared one to one across countries. Policy records are from the CLASP Policy Resource Center; levels are from the CoolProgress MEPS review (July 2026); where the official threshold is not yet published, the value is marked as an estimate.
+    Each country measures efficiency in its own way, for example as CSPF, ISEER, NSEER or EER, so do not compare these numbers between countries. The chart below converts them to one scale. Sources: CLASP Policy Resource Center for the rules, HEAT review of the legal texts (July 2026) for the values.
   </p>
 </div>
 
@@ -180,8 +186,9 @@
     margin-top: 1.25rem;
   }
   .ml-title { font-weight: 800; color: #0f172a; font-size: 1.05rem; }
-  .ml-title i { color: #2d7d5a; margin-right: 0.4rem; }
+  .ml-title i { color: #d97706; margin-right: 0.4rem; }
   .ml-sub { margin: 0.25rem 0 0; color: #475569; font-size: 0.85rem; }
+  .ml-list-note { margin: 0.75rem 0; }
   .ml-controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
   .ml-field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; }
   .ml-field select {
@@ -196,20 +203,19 @@
     letter-spacing: normal;
     font-weight: 600;
   }
-  .ml-field select:focus-visible { outline: 2px solid #2d7d5a; outline-offset: 1px; }
+  .ml-field select:focus-visible { outline: 2px solid #d97706; outline-offset: 1px; }
   .ml-summary { font-size: 0.95rem; color: #0f172a; font-weight: 600; margin: 0 0 0.75rem; }
   .ml-empty { color: #64748b; font-size: 0.85rem; }
-  .ml-level { background: #ecf6f0; border-left: 4px solid #2d7d5a; border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .ml-level { border-left: 3px solid #d97706; padding: 0.25rem 0 0.25rem 1rem; margin-bottom: 0.75rem; }
   .ml-level-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2d7d5a; }
   .ml-level-value { font-size: 1.3rem; font-weight: 800; color: #0f172a; }
   .ml-metric { font-size: 0.85rem; font-weight: 700; color: #334155; }
   .ml-year { font-size: 0.8rem; font-weight: 600; color: #475569; margin-left: 0.4rem; }
   .ml-std, .ml-next { font-size: 0.8rem; color: #334155; margin-top: 0.15rem; }
   .ml-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-  .ml-list li { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.8rem; }
+  .ml-list li { border-top: 1px solid #e2e8f0; padding: 0.6rem 0 0.1rem; }
   .ml-rec-name { font-weight: 700; font-size: 0.88rem; color: #0f172a; }
   .ml-rec-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.75rem; color: #475569; margin-top: 0.25rem; }
-  .ml-tag { background: #f1f5f9; color: #334155; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
   .ml-link { color: #0369a1; font-weight: 600; font-size: 0.75rem; text-decoration: none; }
   .ml-link i { font-size: 0.75rem; }
   .ml-caveat { margin: 1rem 0 0; font-size: 0.78rem; color: #475569; display: flex; gap: 0.45rem; align-items: flex-start; }

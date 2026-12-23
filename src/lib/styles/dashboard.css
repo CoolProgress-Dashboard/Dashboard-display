@@ -5016,9 +5016,8 @@ input[type='range']::-moz-range-thumb {
     padding-right: 20px !important;
   }
   .main-content .view-section .meps-level-wrapper .card-panel { padding-left: 0; padding-right: 0; }
-  .main-content .view-section .u4e-cta-box { margin-left: 20px !important; margin-right: 20px !important; padding: 1rem; flex-wrap: wrap !important; gap: 0.75rem; }
-  .main-content .view-section .u4e-cta-content { flex: 1 1 100% !important; order: 3; }
   .main-content .view-section h2 { font-size: 1.5rem !important; line-height: 1.25 !important; }
+  .main-content.main-content.main-content .map-card { padding-bottom: 1rem; }
   .main-content .view-section :is(.map-surface, #kigali-map-container) { height: 210px !important; min-height: 0 !important; }
   .main-content .ml-field, .main-content .ml-field select { width: 100%; min-width: 0; }
 }
@@ -5074,11 +5073,10 @@ input[type='range']::-moz-range-thumb {
 
 /* Boxes: white card for what the reader operates, a coloured rule for a side note */
 .main-content.main-content.main-content :is(.ml-card, .nl-card, .country-detail) { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
-.main-content.main-content.main-content :is(.side-note, .ncap-legend-note, .ml-level, .pledge-featured, .u4e-cta-box, .meps-clasp-infobox, .k-callout, .k-callout-strong, .meps-methodology-card) {
+.main-content.main-content.main-content :is(.side-note, .ncap-legend-note, .ml-level, .pledge-featured, .k-callout, .k-callout-strong, .meps-methodology-card) {
   background: none; border: none; border-left: 3px solid var(--c); border-radius: 0; box-shadow: none; padding: 4px 0 4px 20px;
 }
-.main-content.main-content.main-content :is(.pledge-featured-icon, .pledge-featured-stats, .u4e-cta-eyebrow, .u4e-cta-arrow) { color: var(--ct); }
-.main-content.main-content.main-content .u4e-cta-box:hover { box-shadow: none; transform: none; }
+.main-content.main-content.main-content :is(.pledge-featured-icon, .pledge-featured-stats) { color: var(--ct); }
 
 /* Icons and links inside a page take the page colour, never another pillar's */
 .main-content.main-content.main-content .access-impact-icon { background: color-mix(in srgb, var(--c) 10%, #fff); color: var(--ct); }
@@ -5093,7 +5091,6 @@ input[type='range']::-moz-range-thumb {
 
 .main-content.main-content.main-content .country-detail h4 { font-size: 1rem; font-weight: 800; color: var(--ct); margin: 0 0 0.5rem; }
 .main-content.main-content.main-content .country-detail > div > i { color: var(--ct) !important; }
-.main-content.main-content.main-content .meps-clasp-infobox:hover { box-shadow: none; transform: none; }
 .main-content.main-content.main-content :is(.nl-title, .ml-title) i { color: var(--ct); }
 .main-content select { border: 1px solid #cbd5e1; border-radius: 8px; background-color: #fff; min-height: 36px; }
 
@@ -5121,13 +5118,12 @@ input[type='range']::-moz-range-thumb {
 .chart-block { margin-top: 2.75rem; }
 
 /* A section title and the chart that belongs to it are one block: no line and no double gap between them */
-.main-content.main-content.main-content :is(.chapter-card, .k-section, .access-narrative-section):has(+ :is(.card-panel, .kigali-story-bridge, .meps-level-wrapper, .meps-chart-wrapper, .u4e-cta-box)) { border-bottom: none; padding-bottom: 0; }
-.main-content.main-content.main-content :is(.chapter-card, .k-section, .access-narrative-section) + :is(.card-panel, .kigali-story-bridge, .meps-level-wrapper, .meps-chart-wrapper, .u4e-cta-box) { border-top: none; padding-top: 0; }
+.main-content.main-content.main-content :is(.chapter-card, .k-section, .access-narrative-section):has(+ :is(.card-panel, .kigali-story-bridge, .meps-level-wrapper)) { border-bottom: none; padding-bottom: 0; }
+.main-content.main-content.main-content :is(.chapter-card, .k-section, .access-narrative-section) + :is(.card-panel, .kigali-story-bridge, .meps-level-wrapper) { border-top: none; padding-top: 0; }
 /* A block with folds only continues the section above it */
 .main-content.main-content.main-content .chapter-card:not(:has(.sec-title)) { border-top: none; padding-top: 0; }
 /* The text above each map already says how to choose a country */
 .main-content .view-section :is(.country-card-inline, #kigali-country-detail):has(.country-placeholder) { display: none; }
-.main-content.main-content.main-content .u4e-cta-example { background: none; border: none; padding: 0; }
 .main-content.main-content.main-content .ml-level-label { color: var(--ct); text-transform: none; letter-spacing: 0; }
 .main-content.main-content.main-content .k-lifecycle-step { --step-color: var(--c) !important; }
 /* Same distances everywhere: text, chart, source, fold */

@@ -46,7 +46,7 @@
       view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
       phrase: 'Emissions keep rising, despite today’s policies.',
       stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
-        label: 'CO₂e a year from all cooling with today’s policies (9.0 Gt without them)', source: 'Cool Coalition' },
+        label: 'CO₂e a year from all cooling, not only at home, with today’s policies (9.0 Gt without them)', source: 'Cool Coalition' },
     },
     {
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
@@ -126,7 +126,7 @@
       </a>
     {/each}
   </div>
-  <p class="pps-note">The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling at home only: 1.7 Gt in 2025 and 2.6 Gt in 2050 without new policies. The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
     <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. Together they emit about 1.7 Gt CO₂e a year (2025). The cards on emissions, access and national plans cover cooling as a whole.</p>
