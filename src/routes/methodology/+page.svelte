@@ -48,26 +48,14 @@
       </div>
     </a>
 
-    <a href="/methodology/appliance-chart" class="chart-card">
-      <div class="card-icon" style="background: rgba(45,125,90,0.1); color: #2D7D5A;">
-        <i class="fa-solid fa-boxes-stacked"></i>
-      </div>
-      <div class="card-body">
-        <div class="card-eyebrow">Emissions Pillar</div>
-        <h2>Global Appliance Growth</h2>
-        <p>How CLASP Mepsy and GCI/HEAT data are combined to show energy use and emissions from 2025 to 2050.</p>
-        <span class="card-link">Read methodology <i class="fa-solid fa-arrow-right"></i></span>
-      </div>
-    </a>
-
     <a href="/methodology/emissions-map" class="chart-card">
       <div class="card-icon" style="background: rgba(217,117,64,0.1); color: #D97540;">
         <i class="fa-solid fa-earth-americas"></i>
       </div>
       <div class="card-body">
         <div class="card-eyebrow">Emissions Pillar</div>
-        <h2>Emissions by Country Map</h2>
-        <p>How direct (refrigerant HFC) and indirect (electricity) emissions are estimated per country, and how reliable they are.</p>
+        <h2>Emissions Map and Charts</h2>
+        <p>How electricity and refrigerant emissions are calculated per country up to 2050, including the net zero scenario, and how reliable they are.</p>
         <span class="card-link">Read methodology <i class="fa-solid fa-arrow-right"></i></span>
       </div>
     </a>

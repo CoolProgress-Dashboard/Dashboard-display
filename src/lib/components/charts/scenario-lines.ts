@@ -64,7 +64,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
           }).join('<br/>');
         },
       },
-      title: { text: o.caption, left: 0, top: 0, textStyle: { fontSize: 13, fontWeight: 700, color: TEXT, fontFamily: CHART_FONT } },
+      title: { show: !!o.caption, text: o.caption, left: 0, top: 0, textStyle: { fontSize: 13, fontWeight: 700, color: TEXT, fontFamily: CHART_FONT } },
       legend: { show: false, data: lines.map(l => l.name), bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12, color: TEXT } },
       grid: { left: 44, right: 230, top: 44, bottom: 30 },
       xAxis: {

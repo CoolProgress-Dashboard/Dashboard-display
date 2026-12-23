@@ -268,7 +268,7 @@ export const METRIC_META: Record<MetricKey, { label: string; unit: string; yAxis
 export const applianceSummaries: Record<ApplianceType, Record<MetricKey, { today: string; by2050: string; highlight: string; highlightIcon: string }>> = {
   AC: {
     stock: { today: '1.4 billion', by2050: '3.0 billion', highlight: '10 ACs sold every second worldwide (IEA)', highlightIcon: 'fa-solid fa-arrow-trend-up' },
-    energy: { today: '1,972 TWh', by2050: '6,095 TWh', highlight: '3.1x growth in energy demand', highlightIcon: 'fa-solid fa-bolt' },
+    energy: { today: '1,972 TWh', by2050: '6,095 TWh', highlight: 'Growth to 2050 follows the IEA projection', highlightIcon: 'fa-solid fa-bolt' },
     emissions: { today: '1,741 Mt', by2050: '4,940 Mt', highlight: 'Largest cooling emitter', highlightIcon: 'fa-solid fa-smog' },
   },
   DomRef: {

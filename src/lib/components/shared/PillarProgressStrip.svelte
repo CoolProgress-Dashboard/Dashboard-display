@@ -14,7 +14,7 @@
   Refrigerators (Dietram, 23 Dec 2026), product row only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
   477 kWh in 1990 and 181 kWh in 2020 (European Commission, energy-efficient-products.ec.europa.eu, Fridges and freezers; model-based); R-600a share of new units 36% in 2008 (RTOC 2010, p. 6), about 75% in 2020 (RTOC 2022, p. 85).
   Fans: a brushless DC motor cuts a ceiling fan's power by 50% (LBNL for SEAD, Potential Global Benefits of Improved Ceiling Fan Energy Efficiency, 2013, Table 1; CEEW 2022 gives the same).
-  Product focus: shares of 2025 emissions and "more than double by 2050" are the appliance chart on the Emissions page (CLASP Mepsy and GCI, business as usual);
+  Product focus: shares of 2025 emissions and "almost double by 2050" are the appliance chart on the Emissions page (HEAT calculation, business as usual);
   "most common" is appliances in use in CLASP Mepsy, 2025.
   Access: SEforALL Global Cooling Access Dashboard (2026), high-risk population in the same 77 countries, sum of
   the dashboard's high-risk series: 1,137 M in 2017, 1,085 M in 2025. 2017 matches the inverter card.
@@ -75,15 +75,15 @@
   ] as Pillar[];
 
   const products: { icon: string; name: string; share: string; lines: { text: string; source?: string }[] }[] = [
-    { icon: 'fa-snowflake', name: 'Air conditioners', share: '70%', lines: [
-      { text: 'They grow fastest: without new policies their emissions more than double by 2050.' },
+    { icon: 'fa-snowflake', name: 'Air conditioners', share: '65%', lines: [
+      { text: 'They grow fastest: without new policies their emissions almost double by 2050.' },
       { text: 'New models use less electricity and refrigerants that warm the planet less (cards 2 and 3).' },
     ] },
-    { icon: 'fa-temperature-low', name: 'Refrigerators', share: '22%', lines: [
+    { icon: 'fa-temperature-low', name: 'Refrigerators', share: '24%', lines: [
       { text: 'A new one sold in the EU used 62% less electricity in 2020 than in 1990.', source: 'European Commission' },
       { text: 'About 75% of new units worldwide used climate-friendly isobutane in 2020, up from 36% in 2008.', source: 'UNEP RTOC (2010, 2022), estimates' },
     ] },
-    { icon: 'fa-fan', name: 'Fans', share: '8%', lines: [
+    { icon: 'fa-fan', name: 'Fans', share: '11%', lines: [
       { text: 'An efficient (brushless) motor halves the electricity a ceiling fan uses.', source: 'LBNL, 2013' },
       { text: 'They are the most common of the three and contain no refrigerant.', source: 'CLASP Mepsy' },
     ] },
@@ -129,7 +129,7 @@
   <p class="pps-note">The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
-    <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. Together they emit about 2.0 Gt CO₂e a year. The cards on emissions, access and national plans cover cooling as a whole.</p>
+    <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. Together they emit about 1.7 Gt CO₂e a year (2025). The cards on emissions, access and national plans cover cooling as a whole.</p>
     <div class="pps-products">
       {#each products as p}
         <div class="pps-product">
@@ -139,7 +139,7 @@
         </div>
       {/each}
     </div>
-    <p class="pps-note">Shares: 2025, HEAT calculation from CLASP Mepsy and the Green Cooling Initiative.</p>
+    <p class="pps-note">Shares: 2025, HEAT calculation. Growth to 2050 follows the IEA projection.</p>
   </section>
   {#if note}<p class="pps-note">{note}</p>{/if}
 </PageLanding>

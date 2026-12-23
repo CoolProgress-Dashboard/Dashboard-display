@@ -156,16 +156,18 @@ export const CLASP_APPLIANCE_SHORT: Record<string, string> = {
 };
 
 // HEAT modelling scenarios and subsectors (in collaboration with GIZ)
-export const HEAT_SCENARIOS = ['BAU', 'KIP', 'KIP_PLUS'];
+export const HEAT_SCENARIOS = ['BAU', 'KIP', 'KIP_PLUS', 'NET_ZERO'];
 export const HEAT_SCENARIO_NAMES: Record<string, string> = {
   BAU: 'Business as Usual',
   KIP: 'Kigali Implementation',
-  KIP_PLUS: 'Kigali+'
+  KIP_PLUS: 'Kigali+',
+  NET_ZERO: 'Net zero'
 };
 export const HEAT_SUBSECTORS = ['Split residential air conditioners', 'Domestic refrigeration'];
 export const HEAT_SUBSECTOR_SHORT: Record<string, string> = {
   'Split residential air conditioners': 'AC',
-  'Domestic refrigeration': 'Refrigeration'
+  'Domestic refrigeration': 'Refrigerators',
+  'Ceiling and portable fans': 'Fans'
 };
 
 export const EMISSIONS_YEARS = Array.from({ length: 2050 - 2020 + 1 }, (_, i) => 2020 + i);

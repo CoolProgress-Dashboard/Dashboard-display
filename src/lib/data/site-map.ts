@@ -32,7 +32,7 @@ export const SITE_PAGES: SitePage[] = [
   {
     view: 'overview', label: 'Strategic Summary', icon: 'fa-compass', color: '#0369a1',
     eyebrow: 'Strategic Summary',
-    title: 'Cooling emissions could almost double by 2050, or almost disappear.',
+    title: 'Cooling emissions could rise by half by 2050, or almost disappear.',
     intro: 'What happens depends on three things: the equipment we buy, the refrigerant inside it and the electricity that runs it. This page explains the choice, and the five pillars track how the world is doing.',
     facts: [], // the opening chart (CoolingChoiceChart) carries the key figures
   },
@@ -42,9 +42,9 @@ export const SITE_PAGES: SitePage[] = [
     title: 'How much does cooling add to climate change, and where is it heading?',
     intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows household air conditioners, refrigerators and fans from today to 2050.',
     facts: [
-      { value: '2.0 Gt', label: 'CO₂e a year today (2025), about four fifths from electricity and one fifth from refrigerants', source: 'HEAT calculation from CLASP Mepsy and GCI' },
-      { value: '3.8 Gt', label: 'a year by 2050 without new policies, almost twice as much as today', source: 'HEAT calculation from CLASP Mepsy and GCI', trend: { up: true, good: false } },
-      { value: '1.4 Gt', label: 'a year by 2050 with the best technology and the Kigali phase-down, about 30% below today', source: 'HEAT calculation from CLASP Mepsy and GCI', trend: { up: false, good: true }, color: '#15803d' },
+      { value: '1.7 Gt', label: 'CO₂e a year today (2025), 73% from electricity and 27% from refrigerants', source: 'HEAT calculation' },
+      { value: '2.6 Gt', label: 'a year by 2050 without new policies, about 50% more than today', source: 'HEAT calculation, growth from IEA (2018)', trend: { up: true, good: false } },
+      { value: 'Near zero', label: 'by 2050 (22.0 Mt) with efficient appliances, better refrigerants and clean electricity', source: 'HEAT calculation, IEA net zero scenario (2023)', trend: { up: false, good: true }, color: '#15803d' },
     ],
   },
   {

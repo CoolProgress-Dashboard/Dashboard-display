@@ -2,7 +2,7 @@
   CountryPledgeChart.svelte
   National Plans, after a country is selected: what the pledge's 68% would mean for that country's household cooling.
   Misread to avoid: the pledge is a shared global goal, it sets no country targets; the text says so.
-  Data: electricity = CLASP Mepsy, refrigerant leaks = GCI/HEAT, same sum as on the Emissions page.
+  Data: HEAT calculation (cooling_emissions_v2), same sum as on the Emissions page.
   Best equipment = best available technology and Kigali+; clean electricity = the same with a net-zero grid.
 -->
 <script lang="ts">
@@ -51,7 +51,7 @@
       pledgeLabel="68% below 2022"
       areas={[]}
       {point}
-    >Sources: CLASP Mepsy (electricity), Green Cooling Initiative / HEAT (refrigerant leaks). Household equipment only.</CoolingChoiceChart>
+    >Source: HEAT calculation with data from CLASP, the Green Cooling Initiative, the IEA and national statistics. Household equipment only.</CoolingChoiceChart>
   {:else}
     <p class="cp-lead">{loading ? 'Loading data…' : `We have no complete household data for ${name}.`}</p>
   {/if}

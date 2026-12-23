@@ -35,7 +35,7 @@
   // The count includes the EU (EUN row), so countries = parties minus one.
   $: landingFacts = [
     { value: String(ratifiedCount), label: 'parties have ratified the Kigali Amendment, including all major HFC producers', source: 'UNEP Ozone Secretariat, October 2026' },
-    { value: '81%', label: 'lower refrigerant emissions from home ACs and fridges in 2050 with full Kigali implementation than without', source: 'Green Cooling Initiative', trend: { up: false, good: true } },
+    { value: '81%', label: 'lower refrigerant emissions from home ACs and fridges in 2050 with full Kigali implementation than without', source: 'HEAT calculation', trend: { up: false, good: true } },
     { value: 'up to 0.5°C', label: 'of warming avoided by 2100 if the amendment is fully implemented', source: 'WMO/UNEP 2022' },
   ];
   const LATEST_RATIFICATION = 'Israel, October 2026';
@@ -1142,12 +1142,12 @@
     </div>
 
     <div class="kigali-story-bridge">
-      <h3 class="chart-title">Without action, direct refrigerant emissions from home ACs and fridges rise about 80% between 2020 and 2050</h3>
-      <p class="chart-subtitle">Refrigerant emissions from air conditioners and refrigerators in homes, worldwide, in three scenarios: no new policies, the agreed Kigali steps, and a faster change (Kigali+). Compared with 2025, the rise without action is about 40%. The percentages at the line ends compare with no new policies in 2050.</p>
+      <h3 class="chart-title">Without action, direct refrigerant emissions from home ACs and fridges rise about 60% between 2020 and 2050</h3>
+      <p class="chart-subtitle">Refrigerant emissions from air conditioners and refrigerators in homes, worldwide, in three scenarios: no new policies, the agreed Kigali steps, and a faster change (Kigali+). Compared with 2025, the rise without action is about 50%. The percentages at the line ends compare with no new policies in 2050.</p>
       <div class="chart-card-body">
         <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
       </div>
-      <p class="chart-source">Scenarios, not forecasts. The agreed Kigali steps avoid about 480 million tonnes of CO₂e a year by 2050. Source: <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer">Green Cooling Initiative (GIZ and HEAT)</a></p>
+      <p class="chart-source">Scenarios, not forecasts. The agreed Kigali steps avoid about 580 million tonnes of CO₂e a year by 2050. Source: HEAT calculation with data from the <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a>, CLASP, the IEA and the US EPA. <a href="/methodology/emissions-map">Methodology</a></p>
     </div>
 
     <!-- WHO HAS RATIFIED -->

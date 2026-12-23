@@ -2,7 +2,7 @@
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
-  import { CLASP_DATASET_VERSION, CLASP_LOADED_AT, mt } from '$lib/components/shared/config';
+  import { mt } from '$lib/components/shared/config';
   import {
     applianceMilestones as hardcodedMilestones,
     applianceSummaries,
@@ -16,8 +16,7 @@
   export let coolingMilestones: CoolingMilestoneRecord[] = [];
 
   // Primary data: built in EmissionsPillar from live Supabase tables by combining:
-  //   CLASP Mepsy (stock, energy, indirect emissions) — clasp_energy_consumption
-  //   GCI/HEAT    (direct emissions)                  — global_model_subcool
+  //   cooling_emissions_v2 (HEAT calculation), see /methodology/emissions-map
   // See buildApplianceTimeseries() in dashboard-data.ts for full methodology.
   $: isLoading = applianceTimeseries.length === 0;
 
@@ -335,10 +334,12 @@
     const totals = years.map((_, i) => series.reduce((t, s) => t + (s.data[i] ?? 0), 0));
     const top = series[series.length - 1];
     if (top) {
+      // Start the first total at its bar, so it does not run into the axis numbers
+      top.data = top.data.map((v: any, i: number) => i === 0 ? { value: v, label: { align: 'left', offset: [-10, chartContainer.clientWidth < 500 ? -22 : -6] } } : v);
       top.itemStyle = { ...top.itemStyle, borderRadius: [4, 4, 0, 0] };
       top.label = {
         show: true, position: 'top', fontSize: 15, fontWeight: 800, color: '#0f172a',
-        formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? yAxisFormatter(Math.round(totals[p.dataIndex])) : ''
+        formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? (selectedMetric === 'emissions' ? mt(totals[p.dataIndex]) : yAxisFormatter(Math.round(totals[p.dataIndex]))) : ''
       };
     }
 
@@ -416,7 +417,7 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class={titleIcon}></i>
-      Global {applianceLabel} {metricLabel}, {selectedMetric === 'energy' || selectedAppliance === 'Fans' ? '162 countries' : '162 countries for electricity, 176 for refrigerants'} (2025 to 2050)
+      Global {applianceLabel} {metricLabel}, {selectedAppliance === 'Fans' ? 162 : selectedAppliance === 'DomRef' ? 180 : 181} countries (2025 to 2050)
     </div>
     {#if summary}
       <div class="chart-subtitle-row">
@@ -473,30 +474,11 @@
 
   <div class="chart-source-bar">
     <div class="chart-source-credits">
-      <span class="chart-source-label">Data sources:</span>
 
-      <!-- CLASP Mepsy -->
-      <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer" class="source-credit-link">
-        <img src="/images/clasp-logo.png" alt="CLASP" class="source-credit-logo" />
-        <span>Mepsy Tool</span>
-        <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
-      </a>
-      <span style="font-size: 0.75rem; color: #64748b; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
-        {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
-      </span>
-
-      <span class="source-credit-sep">·</span>
-
-      <!-- GCI / HEAT / GIZ -->
-      <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer" class="source-credit-link">
-        <img src="/images/giz-logo.png" alt="GIZ" class="source-credit-logo" />
-        <img src="/images/heat-logo.png" alt="HEAT GmbH" class="source-credit-logo" />
-        <span>Green Cooling Initiative</span>
-        <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
-      </a>
+      <span style="font-size: 0.75rem; color: #64748b;">Source: HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a> and national statistics.{#if selectedAppliance === 'Fans'} For fans, 19 countries have no data.{/if}</span>
     </div>
 
-    <a href="/methodology/appliance-chart" class="chart-meth-link">Methodology</a>
+    <a href="/methodology/emissions-map" class="chart-meth-link">Methodology</a>
   </div>
 </div>
 
@@ -617,50 +599,13 @@
     flex-wrap: wrap;
   }
 
+  .chart-source-credits a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
+
   .chart-source-credits {
     display: flex;
     align-items: center;
     gap: 0.55rem;
     flex-wrap: wrap;
-  }
-
-  .chart-source-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .source-credit-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    text-decoration: none;
-    color: #0369a1;
-    font-size: 0.75rem;
-    font-weight: 500;
-    transition: opacity 0.2s;
-  }
-
-  .source-credit-link:hover {
-    opacity: 0.75;
-  }
-
-  .source-credit-logo {
-    height: 15px;
-    width: auto;
-    object-fit: contain;
-    opacity: 0.85;
-  }
-
-  .source-credit-sep {
-    color: #cbd5e1;
-    font-size: 0.75rem;
-  }
-
-  .source-credit-ext {
-    font-size: 0.75rem;
-    opacity: 0.6;
   }
 
   .chart-meth-link {
