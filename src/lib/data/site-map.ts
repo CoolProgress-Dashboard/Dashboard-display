@@ -5,7 +5,8 @@
 
 // from/delta/bar are optional: with them the landing shows the move from the start value to today's value.
 // bar = [start, today] as percent of the bar width.
-export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number]; color?: string }
+// trend = arrow next to the figure: which way it moves, and whether that is good. Leave it out for plain counts.
+export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number]; color?: string; trend?: { up: boolean; good: boolean } }
 
 export interface SitePage {
   view: string;
@@ -41,9 +42,9 @@ export const SITE_PAGES: SitePage[] = [
     title: 'How much does cooling add to climate change, and where is it heading?',
     intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows household air conditioners, refrigerators and fans from today to 2050.',
     facts: [
-      { value: '2.0 Gt', label: 'CO₂e a year today (2025), about four fifths from electricity and one fifth from refrigerants', source: 'CLASP Mepsy, GCI/HEAT' },
-      { value: '3.8 Gt', label: 'a year by 2050 without new policies, almost twice as much', source: 'CLASP Mepsy, GCI/HEAT' },
-      { value: '1.4 Gt', label: 'a year by 2050 with the best technology and the Kigali phase-down, below today', source: 'CLASP Mepsy, GCI/HEAT' },
+      { value: '2.0 Gt', label: 'CO₂e a year today (2025), about four fifths from electricity and one fifth from refrigerants', source: 'CLASP Mepsy, GCI/HEAT', bar: [53, 53], delta: 'Today' },
+      { value: '3.8 Gt', label: 'a year by 2050 without new policies', source: 'CLASP Mepsy, GCI/HEAT', trend: { up: true, good: false }, bar: [53, 100], delta: 'Almost twice today' },
+      { value: '1.4 Gt', label: 'a year by 2050 with the best technology and the Kigali phase-down', source: 'CLASP Mepsy, GCI/HEAT', trend: { up: false, good: true }, bar: [53, 37], delta: 'About 30% below today', color: '#15803d' },
     ],
   },
   {
@@ -54,7 +55,7 @@ export const SITE_PAGES: SitePage[] = [
     facts: [
       { value: '120+', label: 'countries have an efficiency standard for cooling equipment', source: 'CLASP Policy Resource Center' },
       { value: '2 to 3 times', label: 'more electricity used by the weakest units still allowed than by the best on the market', source: 'IEA, U4E' },
-      { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA' },
+      { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA', trend: { up: true, good: false } },
     ],
   },
   {
@@ -72,7 +73,7 @@ export const SITE_PAGES: SitePage[] = [
     facts: [
       { value: '1 billion', label: 'people are at high risk because they lack cooling (2024, 77 countries)', source: 'SEforALL Chilling Prospects 2025' },
       { value: '512 million', label: 'of them are women', source: 'SEforALL Chilling Prospects 2025' },
-      { value: '+50 million', label: 'more people at high risk by 2030, because the population grows faster than access', source: 'SEforALL Chilling Prospects 2025' },
+      { value: '+50 million', label: 'more people at high risk by 2030, because the population grows faster than access', source: 'SEforALL Chilling Prospects 2025', trend: { up: true, good: false } },
     ],
   },
   {

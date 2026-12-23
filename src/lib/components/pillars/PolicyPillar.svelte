@@ -55,7 +55,7 @@
   $: ncapAdopted = ncap.filter((n: any) => ncapCategoryOf(n) === 'ncap').length;
   $: ncapDeveloping = ncap.filter((n: any) => ncapCategoryOf(n) === 'development').length;
   $: landingFacts = [
-    { value: gcpDisplay, label: `countries have signed the Global Cooling Pledge (${GCP_AS_OF})`, source: 'Cool Coalition' },
+    { value: gcpDisplay, label: `countries have signed the Global Cooling Pledge (${GCP_AS_OF}), up from ${globalCoolingPledge.signatoryCountriesAtLaunch} at the launch in December 2023`, source: 'Cool Coalition', trend: { up: true, good: true } },
     { value: '134', label: 'countries mention cooling in their national climate or energy plans', source: 'UNEP Global Cooling Watch 2025' },
     { value: String(ncapAdopted), label: `countries have a National Cooling Action Plan, and ${ncapDeveloping} more are developing one`, source: 'CoolProgress register, December 2026' },
   ];
