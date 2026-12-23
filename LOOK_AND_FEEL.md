@@ -1,0 +1,179 @@
+# Look and feel guide
+
+How every page of the CoolProgress dashboard should look. Read this before you change or add a page, chart or text.
+Agreed state: 23 December 2026. Reference pages: Progress and Emissions.
+
+## The short version
+
+1. One page, one storyline, no repetition. Start with the answer, then show the evidence.
+2. Use the building blocks that exist. Do not design a new card, button or title.
+3. One page colour per page, for accents only. Data colours always mean the same thing.
+4. Solid lines only. Mark estimates and projections in words, never with dashes or patterns.
+5. Every figure has a year and a source. HEAT's own calculations are named as such.
+6. Plain, full sentences. No jargon, no em dashes.
+7. It must work on a phone.
+
+## Colours
+
+**Page colours.** Used for the small line above the title, key figures, the short tick above a chart, selected buttons and links to the page. They are set in `src/lib/data/site-map.ts` and, as `--c`, in `src/lib/styles/dashboard.css`. Both must match.
+
+| Page | Colour | Icon |
+|---|---|---|
+| Progress, Cool News, Give Feedback | `#15803d` | `fa-gauge-high`, `fa-newspaper`, `fa-comment-dots` |
+| Strategic Summary | `#0369a1` | `fa-compass` |
+| 1. Emissions | `#dc2626` | `fa-smog` |
+| 2. Product Efficiency | `#d97706` | `fa-bolt` |
+| 3. Refrigerant Transition | `#0891b2` | `fa-flask` |
+| 4. Access & Vulnerability | `#2d7d5a` | `fa-people-roof` |
+| 5. National Plans & Commitments | `#7c3aed` | `fa-scale-balanced` |
+
+For text in the page colour use `var(--ct)`, a darker version that stays readable.
+
+**Neutral colours**
+
+| Use | Colour |
+|---|---|
+| Titles | `#0f172a` |
+| Body text | `#1e293b` |
+| Subtitles, labels | `#475569` |
+| Sources, notes | `#64748b` |
+| Links in sources and notes | `#0369a1` |
+| Card and section borders | `#e2e8f0` |
+| Button and field borders | `#cbd5e1` |
+| Page background, cards | `#f8fafc`, `#ffffff` |
+
+**Meaning colours**
+
+| Meaning | Colour |
+|---|---|
+| The move is good | `#15803d` with an arrow and the word "Progress" |
+| The move is bad | `#b91c1c` with an arrow and the words "Wrong direction" |
+
+The arrow follows the number; the colour says whether that is good. Plain counts have no arrow. Never use colour alone.
+
+**Data colours** live in `src/lib/components/shared/colors.ts`. Import them, do not type them again. Important sets: `APPLIANCE` (air conditioners, fans, refrigerators), `SCENARIO`, `GWP_BAND` (refrigerants, everywhere), `ACCESS_RISK`, `STATUS`, `NO_DATA`. A product, scenario or refrigerant keeps its colour on every page.
+
+## Type
+
+IBM Plex Sans everywhere, also inside charts (`CHART_FONT` in `scenario-lines.ts`).
+
+| Element | Size | Weight |
+|---|---|---|
+| Page title | 2.4rem, phone 1.6rem | 900 |
+| Section title (`.sec-title`) | 1.85rem, phone 1.4rem | 800 |
+| Chart title | 1.05rem | 800 |
+| Key figure | 2.6rem | 900 |
+| Introduction | 1.05rem | 500 |
+| Body text (`.sec-body`) | 1rem | 400 |
+| Chart subtitle | 0.85rem | 400 |
+| Source line | 0.78rem | 400 |
+
+Nothing new below 0.75rem. Titles and text are left aligned.
+
+## Page structure
+
+1. **Opening** (`PageLanding.svelte`): small line, title, introduction, at most three key figures. The text is in `site-map.ts`.
+2. **Sections** (`.chapter-card`): one title, one short text, one chart or map. A thin line between sections.
+3. **Details** in a fold-out (`.page-fold`), closed at the start.
+4. **Footnotes and sources** at the end.
+
+- The left menu and the "On this page" bar are the only navigation.
+- Text, charts and maps start and end at the same edges: 64px at the sides on a computer, 20px on a phone.
+- On the landing page, all five Explore links must be visible without scrolling at 1280 by 800 pixels.
+- Say a fact once. If another page explains it, link there.
+
+## Building blocks
+
+| Block | Use it for | Look |
+|---|---|---|
+| White card | Something the reader operates, such as a country lookup | White, 1px border, 12px corners, no shadow |
+| Side note | A remark or a link to more | 3px line on the left in the page colour, no box |
+| Button above a chart (`.chart-pill`) | Choosing what a chart shows | Rounded, at least 32px high; the selected one is filled with the page colour |
+| Pillar card (`PillarProgressStrip.svelte`) | The five cards on Progress | Newest figure large, arrow, change in words, small trend line that starts at zero |
+| Product column | The three key products | 3px line on top, share as a figure, two sentences |
+
+## Charts and maps
+
+- Order: short tick in the page colour, title, subtitle, buttons, chart, source.
+- The title says what the reader sees. The subtitle gives unit, years and scope.
+- Solid lines, straight between the data years. No smoothing.
+- Write value and name at the end of a line instead of a legend, where there is room.
+- Bars and small trend lines start at zero.
+- Progress charts for inverters and refrigerants show 2017, 2021 and 2024.
+- Map classes are fixed, so a colour means the same amount in every year. Missing data is `NO_DATA`.
+- When two pages show different figures for the same topic, say why next to the figure.
+
+## Words
+
+- Short, plain, complete sentences that a reader outside the field understands.
+- No em dashes, internal codes, database names or working notes.
+- Same names everywhere: air conditioners, refrigerators, fans; Kigali+; Global Cooling Pledge.
+- Write "HEAT estimate", "HEAT calculation" or "projection" next to the figure.
+- Numbers in English style: 1,075 and 6.1 Gt. Use "CO₂e", with the small 2.
+- Use a published source, such as IEA, UNEP or SEforALL, before an own estimate.
+
+## Phones and accessibility
+
+- No sideways scrolling at 390px width. Columns stack.
+- Arrows and icons that carry meaning have a text label.
+- Buttons and links can be reached with the keyboard and show a visible outline.
+- Movement stops when the reader's device asks for reduced motion.
+
+## Scorecard
+
+Score every new or changed page before it is published. Give each criterion 0 to 10, multiply by its weight, add up and divide by 100.
+
+| No. | Criterion | Weight | 9 to 10 | 5 to 6 | 0 to 3 |
+|---|---|---|---|---|---|
+| 1 | **Storyline** | 15 | Opens with the answer; each section adds one step; nothing is repeated | Clear topic, but some repetition or a section without a purpose | A collection of charts and texts |
+| 2 | **Same building blocks** | 15 | Only existing titles, cards, buttons, fold-outs and source lines | One or two own designs | Looks like another website |
+| 3 | **Colour** | 10 | Page colour for accents only; data and meaning colours as in this guide | One colour used with a second meaning | Colours chosen freely |
+| 4 | **Type** | 10 | Sizes and weights as in the table; nothing below 0.75rem | A few sizes differ | Several styles for the same element |
+| 5 | **Spacing and edges** | 10 | Text, charts and maps share the same edges; even gaps; no holes | One block is out of line | Uneven widths and gaps |
+| 6 | **Charts and maps** | 15 | Frame, solid lines, labels at the lines, zero baseline, clear title and unit | Readable, but one rule is missed | Hard to read or misleading |
+| 7 | **Figures and sources** | 10 | Every figure has year, unit and source; estimates are named; no contradiction with other pages | A source or year is missing | Figures contradict each other |
+| 8 | **Words** | 5 | Plain, short, full sentences; same names as elsewhere | Some jargon | Hard to follow for outsiders |
+| 9 | **First view and navigation** | 5 | The main message and the way on are visible without scrolling | The main message needs scrolling | The reader has to search |
+| 10 | **Phone and accessibility** | 5 | Works at 390px, by keyboard and without relying on colour | Small flaws on a phone | Cut off or unusable |
+
+**Pass mark:** at least 8.0 in total, and no criterion below 6.
+
+**Stop, whatever the score:** a figure without a source, an estimate that is not marked, two pages that contradict each other without an explanation, dashed lines, sideways scrolling on a phone, or a failing automatic check.
+
+**How to score**
+
+1. Take pictures at 1440, 1280 and 390 pixels width and put them next to Progress and Emissions.
+2. Someone who did not make the change scores it. An independent review agent is fine.
+3. Write one sentence of evidence for every score below 9.
+4. Fix the lowest score with the highest weight first, then score again.
+5. Compare with the last score of the same page. A change must not lower it.
+
+Use this form in the pull request or the project notes:
+
+```text
+Page:            Date:            Scored by:
+1 Storyline __  2 Building blocks __  3 Colour __  4 Type __  5 Spacing __
+6 Charts __  7 Figures and sources __  8 Words __  9 First view __  10 Phone __
+Total: __ of 10    Last score: __    Stops: none / ...
+Evidence for scores below 9:
+```
+
+## Before you publish
+
+1. `npm test`, `npm run check` and `npm run build` pass.
+2. Look at the page at 1440, 1280 and 390 pixels width.
+3. Fill in the scorecard. The page passes with at least 8.0 and no stop.
+4. Show pictures and get approval.
+
+## What is checked automatically
+
+`src/tests/look-and-feel.test.ts` runs with `npm test` and on every pull request. It fails when:
+
+- a dashed or dotted line appears,
+- a colour is used that is not in the list of known colours,
+- a new font appears,
+- the page colours in `site-map.ts`, `dashboard.css` and this guide differ.
+
+**A new colour is needed?** Check first whether an existing one fits. If not, agree on it, then add it to `src/tests/look-and-feel.colors.json` and to this guide.
+
+**Known leftovers.** The code still holds older colours and styles, for example the purple and cyan set and `PillarHeader.svelte`. Do not copy them. When you touch such a place, move it to this guide and remove the colour from the list.
