@@ -1,4 +1,6 @@
 # CoolProgress Dashboard — Agent Profiles
+
+> **Any change to a page, chart, map or text: read [LOOK_AND_FEEL.md](LOOK_AND_FEEL.md) first, follow it, and fill in its scorecard before asking for approval.** `npm test` checks the main rules. Do not add colours, fonts or dashed lines.
 > Defined: February 2025. Used for coordinated multi-agent change sessions.
 
 ---
