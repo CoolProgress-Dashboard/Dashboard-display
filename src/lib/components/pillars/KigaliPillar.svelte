@@ -1146,9 +1146,9 @@
     </div>
 
     <div class="kigali-story-bridge">
-      <h3 class="chart-title">Without action, direct refrigerant emissions from home ACs and fridges rise about 80% by 2050</h3>
+      <h3 class="chart-title">Without action, direct refrigerant emissions from home ACs and fridges rise about 80% between 2020 and 2050</h3>
       <div class="chart-card-header" style="padding: 0;">
-        <p class="chart-subtitle">Global direct (refrigerant) emissions under three scenarios: Business as Usual (no new policies), Kigali Implementation (the agreed HFC phase-down schedules), and Kigali+ (an accelerated transition to low-GWP refrigerants). Scenario lines diverge after 2020.</p>
+        <p class="chart-subtitle">Global direct (refrigerant) emissions under three scenarios: Business as Usual (no new policies), Kigali Implementation (the agreed HFC phase-down schedules), and Kigali+ (an accelerated transition to low-GWP refrigerants). Scenario lines diverge after 2020. Compared with 2025, the rise without action is about 40%.</p>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
           <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
           <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>

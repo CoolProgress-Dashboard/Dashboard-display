@@ -11,8 +11,11 @@
     note     - optional small line under the strip (e.g. a draft notice)
   Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
   GCP waterfall); keep them in step with the pillar pages.
-  Refrigerators (Dietram, 23 Dec 2026), supporting lines only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
+  Refrigerators (Dietram, 23 Dec 2026), product row only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
   477 kWh in 1990 and 181 kWh in 2020 (European Commission, energy-efficient-products.ec.europa.eu, Fridges and freezers; model-based); R-600a share of new units 36% in 2008 (RTOC 2010, p. 6), about 75% in 2020 (RTOC 2022, p. 85).
+  Fans: a brushless DC motor cuts a ceiling fan's power by 50% (LBNL for SEAD, Potential Global Benefits of Improved Ceiling Fan Energy Efficiency, 2013, Table 1; CEEW 2022 gives the same).
+  Product focus: shares of 2025 emissions and "more than double by 2050" are the appliance chart on the Emissions page (CLASP Mepsy and GCI, business as usual);
+  "most common" is appliances in use in CLASP Mepsy, 2025.
   Access: SEforALL Global Cooling Access Dashboard (2026), high-risk population in the same 77 countries, sum of
   the dashboard's high-risk series: 1,137 M in 2017, 1,085 M in 2025. 2017 matches the inverter card.
   Emissions is the only card with a projection (2050), because no measured value after 2022 is published.
@@ -26,7 +29,7 @@
   export let gwp: Move = null;
   export let note = '';
 
-  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string; source: string; also?: string; alsoSource?: string };
+  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string; source: string; };
   type Pillar = { view: string; num: string; title: string; icon: string; color: string; bg: string; phrase: string; upIsGood: boolean; stat: Stat | null };
 
   const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
@@ -41,27 +44,25 @@
   $: pillars = [
     {
       view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
-      phrase: 'Cooling emissions are still rising. Today’s policies slow the growth but do not stop it.',
+      phrase: 'Emissions keep rising, despite today’s policies.',
       stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
-        label: 'CO₂e a year from cooling, with policies already in place (9.0 Gt without them)', source: 'Cool Coalition' },
+        label: 'CO₂e a year from all cooling with today’s policies (9.0 Gt without them)', source: 'Cool Coalition' },
     },
     {
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
       phrase: 'New air conditioners are getting more efficient.',
       stat: inv && { ...inv, show: v => `${v}%`, mark: inverter?.est ? 'HEAT estimate' : '', change: `${signed(inv.to - inv.from)} points`,
-        label: 'of new household split ACs in seven world regions have an inverter (variable speed)', source: 'JRAIA, ChinaIOL',
-        also: 'A new refrigerator sold in the EU used 62% less electricity in 2020 than in 1990.', alsoSource: 'European Commission' },
+        label: 'of new household split ACs in seven world regions have an inverter (variable speed)', source: 'JRAIA, ChinaIOL' },
     },
     {
       view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
       stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to),
-        label: 'average refrigerant GWP in new household split ACs in seven world regions', source: 'JRAIA',
-        also: 'About 75% of new units worldwide used climate-friendly isobutane in 2020, up from 36% in 2008.', alsoSource: 'UNEP RTOC (2010, 2022), estimates' },
+        label: 'average refrigerant GWP in new household split ACs in seven world regions', source: 'JRAIA' },
     },
     {
       view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,
-      phrase: 'Slightly fewer people are at high risk than in 2017, but the number could rise again by 2030.',
+      phrase: 'Slightly fewer people at high risk, but this could reverse by 2030.',
       stat: { from: 1137, to: 1085, show: v => (Math.round(v / 10) / 100).toFixed(2), unit: 'bn', fromYear: '2017', toYear: '2025', change: pct(1137, 1085),
         label: 'people at high risk from lack of cooling in 77 countries', source: 'SEforALL dashboard, 2026' },
     },
@@ -72,6 +73,21 @@
         change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)', source: 'Cool Coalition' },
     },
   ] as Pillar[];
+
+  const products: { icon: string; name: string; share: string; lines: { text: string; source?: string }[] }[] = [
+    { icon: 'fa-snowflake', name: 'Air conditioners', share: '70%', lines: [
+      { text: 'They grow fastest: without new policies their emissions more than double by 2050.' },
+      { text: 'New models use less electricity and refrigerants that warm the planet less (cards 2 and 3).' },
+    ] },
+    { icon: 'fa-temperature-low', name: 'Refrigerators', share: '22%', lines: [
+      { text: 'A new one sold in the EU used 62% less electricity in 2020 than in 1990.', source: 'European Commission' },
+      { text: 'About 75% of new units worldwide used climate-friendly isobutane in 2020, up from 36% in 2008.', source: 'UNEP RTOC (2010, 2022), estimates' },
+    ] },
+    { icon: 'fa-fan', name: 'Fans', share: '8%', lines: [
+      { text: 'An efficient (brushless) motor halves the electricity a ceiling fan uses.', source: 'LBNL, 2013' },
+      { text: 'They are the most common of the three and contain no refrigerant.', source: 'CLASP Mepsy' },
+    ] },
+  ];
 </script>
 
 <PageLanding view="progress">
@@ -105,21 +121,47 @@
         {:else}
           <div class="pps-now"><span class="pps-big">…</span></div><div></div>
         {/if}
-        <div>
-          <p class="pps-phrase">{p.phrase}</p>
-          {#if p.stat?.also}<p class="pps-also"><strong>Refrigerators</strong> {p.stat.also} <em>{p.stat.alsoSource}</em></p>{/if}
-        </div>
+        <p class="pps-phrase">{p.phrase}</p>
         <span class="pps-cta">Explore <i class="fa-solid fa-arrow-right"></i></span>
       </a>
     {/each}
   </div>
+  <p class="pps-note">The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+  <section class="pps-focus" aria-labelledby="pps-focus-title">
+    <h2 id="pps-focus-title">Three key products</h2>
+    <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. Together they emit about 2.0 Gt CO₂e a year. The cards on emissions, access and national plans cover cooling as a whole.</p>
+    <div class="pps-products">
+      {#each products as p}
+        <div class="pps-product">
+          <h3><i class="fa-solid {p.icon}" aria-hidden="true"></i>{p.name}</h3>
+          <p class="pps-share"><strong>{p.share}</strong> of these emissions</p>
+          {#each p.lines as l}<p>{l.text}{#if l.source} <em>{l.source}</em>{/if}</p>{/each}
+        </div>
+      {/each}
+    </div>
+    <p class="pps-note">Shares: 2025, HEAT calculation from CLASP Mepsy and the Green Cooling Initiative.</p>
+  </section>
   {#if note}<p class="pps-note">{note}</p>{/if}
 </PageLanding>
 
 <style>
+  .pps-focus { margin-top: 36px; }
+  .pps-focus h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+  .pps-focus-intro { margin: 0; font-size: 0.95rem; color: #334155; line-height: 1.55; }
+  .pps-products { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+  .pps-product { border-top: 3px solid #15803d; padding-top: 14px; }
+  .pps-product h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: #0f172a; }
+  .pps-product h3 i { color: #15803d; width: 1.3em; margin-right: 6px; }
+  .pps-product p { margin: 8px 0 0; font-size: 0.85rem; color: #475569; line-height: 1.45; }
+  .pps-product .pps-share { margin-top: 4px; }
+  .pps-share strong { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.03em; color: #166534; margin-right: 4px; }
+  .pps-product em { margin-left: 5px; font-style: normal; font-size: 0.75rem; color: #64748b; white-space: nowrap; }
+  @media (max-width: 800px) {
+    .pps-products { grid-template-columns: 1fr; }
+  }
 
   .pps-strip {
-    margin-top: 32px;
+    margin-top: 20px;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     /* Each card spans the same five rows (title, figure with label, trend, phrase, link), so the
@@ -135,9 +177,9 @@
     display: grid;
     grid-row: span 5;
     grid-template-rows: subgrid;
-    row-gap: 16px;
+    row-gap: 12px;
     align-content: start;
-    padding: 24px 20px 22px;
+    padding: 18px 20px 16px;
     text-decoration: none;
     color: inherit;
     position: relative;
@@ -166,7 +208,7 @@
   .pps-arrow { align-self: center; margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--tone); color: #fff; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .pps-change { font-size: 0.9rem; font-weight: 800; color: var(--tone); }
   .pps-change span { font-weight: 600; font-size: 0.8rem; }
-  .pps-plot { position: relative; height: 64px; margin-right: 5px; }
+  .pps-plot { position: relative; height: 44px; margin-right: 5px; }
   .pps-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .pps-area { fill: var(--dp-color); opacity: 0.13; }
   .pps-line { fill: none; stroke: var(--dp-color); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -175,19 +217,18 @@
   .pps-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.78rem; color: #475569; }
   .pps-stat-label { font-size: 0.82rem; color: #475569; line-height: 1.45; margin: 0; }
   .pps-phrase { font-size: 0.92rem; font-weight: 600; color: #1e293b; line-height: 1.5; margin: 0; }
-  .pps-also { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08); font-size: 0.82rem; color: #475569; line-height: 1.45; }
-  .pps-also strong { display: block; color: #0f172a; margin-bottom: 2px; }
-  .pps-also em, .pps-stat-label em { display: block; font-style: normal; font-size: 0.75rem; color: #64748b; margin-top: 4px; }
+  .pps-stat-label em { display: block; font-style: normal; font-size: 0.75rem; color: #64748b; margin-top: 4px; }
   @media (prefers-reduced-motion: no-preference) {
     .pps-plot svg { animation: pps-draw 0.9s ease-out both; }
     .pps-arrow { animation: pps-pop 0.4s 0.6s ease-out both; }
     @keyframes pps-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
     @keyframes pps-pop { from { transform: scale(0); } }
   }
-  .pps-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: var(--dp-color); margin-top: 6px; align-self: end; justify-self: start; transition: gap 0.15s ease; }
+  .pps-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: var(--dp-color); align-self: end; justify-self: start; transition: gap 0.15s ease; }
   .pps-item:hover .pps-cta { gap: 8px; }
   .pps-cta i { font-size: 0.75rem; }
   .pps-note { font-size: 0.8rem; color: #64748b; margin: 14px 0 0; }
+  .pps-note a { color: #0369a1; font-weight: 600; }
 
   @media (max-width: 1400px) {
     .pps-item { padding-left: 14px; padding-right: 14px; }

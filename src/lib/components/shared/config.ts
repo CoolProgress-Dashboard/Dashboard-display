@@ -173,7 +173,6 @@ export const EMISSIONS_YEARS = Array.from({ length: 2050 - 2020 + 1 }, (_, i) =>
 export const ACCESS_HISTORICAL_YEARS = Array.from({ length: 2024 - 2020 + 1 }, (_, i) => 2020 + i);
 export const ACCESS_FORECAST_YEARS = Array.from({ length: 2050 - 2025 + 1 }, (_, i) => 2025 + i);
 export const ACCESS_YEARS = Array.from({ length: 2024 - 2020 + 1 }, (_, i) => 2020 + i);
-export const ACCESS_ALL_YEARS = Array.from({ length: 2050 - 2020 + 1 }, (_, i) => 2020 + i);
 export const IMPACT_LEVELS = ['High', 'Medium', 'Low'];
 export const POPULATION_CATEGORIES = ['Rural Poor', 'Urban Poor', 'Lower-Middle Income', 'Middle-Income'];
 

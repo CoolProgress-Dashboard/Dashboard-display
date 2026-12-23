@@ -3,9 +3,8 @@
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import { ACCESS_ALL_YEARS } from '$lib/components/shared/config';
   import { ACCESS_LAST_ESTIMATE, ACCESS_TOTAL_YEARS, accessTotals } from '$lib/data/cooling-access';
-  import type { AccessRecord, AccessForecastRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
+  import type { AccessRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
   import { NO_DATA } from '$lib/components/shared/colors';
 
   // -------------------------------------------------------
@@ -15,8 +14,6 @@
   export let onPillarInfoClick: (() => void) | null = null;
   /** Historical access records (data.access) */
   export let accessData: AccessRecord[] = [];
-  /** Forecast access records (data.accessForecast) */
-  export let accessForecast: AccessForecastRecord[] = [];
   /** Countries lookup (data.countries) */
   export let countries: Country[] = [];
   /** SEforALL country-level high-risk % data (data.accessCountryPct) */
@@ -640,7 +637,7 @@
       const accessDetail = document.querySelector('#access-country-detail .country-detail') as HTMLElement | null;
       if (!accessDetail) return;
 
-      const countryData = [...accessData, ...accessForecast].filter(r => r.country_code === code);
+      const countryData = accessData.filter(r => r.country_code === code);
       const countrySummary = accessCountryPct.find(r => r.country_code === code);
 
       const backButton = `
@@ -670,10 +667,10 @@
       // Low first → High last so High renders on top of the stack
       const riskLevels = ['Low', 'Medium', 'High'];
 
-      // 2022–2030 — SEforALL data only
-      const CHART_YEARS = ACCESS_ALL_YEARS.filter((y: number) => y >= 2022 && y <= 2030);
+      // SEforALL estimates only: the HEAT country projections to 2030 contradict the world totals
+      const CHART_YEARS = [2022, 2023, 2024];
 
-      // Build stacked data by risk level over 2022–2030
+      // Build stacked data by risk level
       const stackedData = riskLevels.map(lvl => ({
         name: lvl,
         data: CHART_YEARS.map((year: number) => {
@@ -767,7 +764,7 @@
           <p style="font-size: 0.85rem; color: #6B4423; line-height: 1.6; margin: 0;">
             ${trendDescription} ${breakdownDescription}
             <span style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">
-              <em>Data: SEforALL Chilling Prospects 2025 (2022 to 2024); 2025 to 2030 projection (HEAT)</em>
+              <em>Data: SEforALL Chilling Prospects 2025 (2022 to 2024)</em>
             </span>
           </p>
         </div>
@@ -821,14 +818,7 @@
               areaStyle: { opacity: 0.8, color: cat.color },
               itemStyle: { color: cat.color },
               emphasis: { focus: 'series' },
-              data: cat.data,
-              ...(idx === 0 ? {
-                markLine: {
-                  silent: true,
-                  symbol: 'none',
-                  data: [{ xAxis: '2024', lineStyle: { type: 'solid', color: '#94a3b8', width: 1 }, label: { show: true, formatter: 'Projection', position: 'end', rotate: 0, align: 'left', fontSize: 12, color: '#475569' } }]
-                }
-              } : {})
+              data: cat.data
             })),
             tooltip: {
               trigger: 'axis',

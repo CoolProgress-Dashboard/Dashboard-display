@@ -45,7 +45,7 @@
     <h2><i class="fa-solid fa-chart-line"></i> What the Chart Shows</h2>
     <p>
       The chart tracks how MEPS stringency has changed over time for Air Conditioners (from 2006) and
-      Refrigerators (from 2019). Each country line shows the efficiency floor required by law, plotted in a
+      Refrigerators (from 2021). Each country line shows the efficiency floor required by law, plotted in a
       harmonized metric so that countries using different national standards can be compared. All
       values were re-verified against their legal instruments in July 2026; every data point carries
       its standard citation, source link, and conversion method in the chart tooltip.
