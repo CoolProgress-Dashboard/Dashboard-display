@@ -37,11 +37,11 @@
     { code: 'US', name: 'USA (South)', color: COUNTRY_LINES['USA (South)'], defaultOn: true },
     { code: 'US_N', name: 'USA (North)', color: COUNTRY_LINES['USA (North)'], defaultOn: false },
     { code: 'BR', name: 'Brazil', color: COUNTRY_LINES['Brazil'], defaultOn: true },
-    { code: 'JP', name: 'Japan', color: COUNTRY_LINES['Japan'], defaultOn: false },
+    { code: 'JP', name: 'Japan', color: COUNTRY_LINES['Japan'], defaultOn: true },
     { code: 'KR', name: 'South Korea', color: COUNTRY_LINES['South Korea'], defaultOn: false },
     { code: 'SA', name: 'Saudi Arabia', color: COUNTRY_LINES['Saudi Arabia'], defaultOn: false },
     { code: 'ZA', name: 'South Africa', color: COUNTRY_LINES['South Africa'], defaultOn: false },
-    { code: 'SG', name: 'Singapore', color: COUNTRY_LINES['Singapore'], defaultOn: false },
+    { code: 'SG', name: 'Singapore', color: COUNTRY_LINES['Singapore'], defaultOn: true },
     { code: 'NG', name: 'Nigeria', color: COUNTRY_LINES['Nigeria'], defaultOn: false },
     { code: 'SADC', name: 'SADC Region', color: COUNTRY_LINES['SADC'], defaultOn: false },
     { code: 'EAC', name: 'EAC Region', color: COUNTRY_LINES['EAC'], defaultOn: false },
@@ -246,6 +246,17 @@
           ...nameAtEnd(name, 600, color),
         });
       }
+    }
+
+    // China sets two limits for inverter units. The line shows units that also heat;
+    // this point is the 2020 limit for units that only cool (SEER 5.00 = CSPF 6.09, U4E 2022, p. 9)
+    if (appliance === 'AC' && enabledCountries.has('CN')) {
+      const color = getCountryColor('CN');
+      series.push({
+        name: 'China, cooling only', type: 'line', data: [[2020, 6.09]],
+        itemStyle: { color }, symbol: 'circle', symbolSize: 8,
+        label: { show: true, position: 'bottom', align: isNarrow() ? 'right' : 'center', formatter: 'China, cooling only', fontSize: 12, fontWeight: 600, color: '#334155', textBorderColor: '#f8fafc', textBorderWidth: 3 },
+      });
     }
 
     // U4E reference lines: for AC the tier values follow the selected climate
@@ -503,7 +514,7 @@
     </div>
     <span class="chart-subtitle">
       {#if selectedAppliance === 'AC'}
-        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines (under More countries) are not yet in force.
+        Minimum seasonal efficiency (CSPF) each country allows; higher is stricter. National values are converted to one scale. Hollow points are estimates or rough conversions, and pale lines are not yet in force.
       {:else if selectedAppliance === 'Refrigerator'}
         Electricity use allowed compared with a reference refrigerator (100); lower is stricter. Only countries that set their limits this way are shown.
       {:else}
@@ -632,7 +643,7 @@
   {/if}
 
   <div class="chart-source">
-    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. {/if}Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
+    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. China has two limits for inverter units: the line shows units that also heat, the single point units that only cool. Japan's value is an average that each manufacturer must reach, not a limit for every unit. U4E wrote its recommendation for developing and emerging countries; the lines are for units up to 4.5 kW. {/if}Values checked against legal texts where available (July 2026). Sources: national regulations (point at a marker);
     <a href="https://escholarship.org/uc/item/5jh2g8v5" target="_blank" rel="noopener noreferrer">Park et al. 2020 (conversions)</a>;
     <a href="https://united4efficiency.org" target="_blank" rel="noopener noreferrer">UNEP U4E</a>;
     <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP CPRC</a>;

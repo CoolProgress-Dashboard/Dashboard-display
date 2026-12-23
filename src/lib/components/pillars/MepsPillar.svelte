@@ -866,7 +866,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). The chart shows how the limit in each market has changed, up to its latest revision.</p>
+      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommends for hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
     </div>
 
     <div class="meps-level-wrapper">
@@ -897,7 +897,7 @@
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#0369a1;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">ASEAN: Regional Harmonization</strong>
-            <p>ASEAN aims for a common minimum of CSPF 3.7 as a first step and 6.09 as a second. U4E recommended the second step for 2025; the <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy</a> now gives 2030. The second step is equal to China's floor for cooling-only inverter ACs (the chart above shows the lower limit for units that also heat, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Several member states still sit near the old regional target of CSPF 3.08 (U4E, 2022), so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
+            <p>ASEAN aims for a common minimum of CSPF 3.7 as a first step and 6.09 as a second. U4E recommended the second step for 2025; the <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy</a> now gives 2030. The second step is equal to China's floor for cooling-only inverter ACs (the line in the chart above shows the lower limit for units that also heat, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Several member states still sit near the old regional target of CSPF 3.08 (U4E, 2022), so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
           </div>
         </div>
         <div class="meps-update-card">
