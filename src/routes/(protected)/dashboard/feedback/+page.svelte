@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { page } from '$app/stores';
   import { supabaseBrowser } from '$lib/supabase/client';
 
@@ -61,21 +62,8 @@
 </script>
 
 <div class="feedback-page">
+  <PageLanding view="feedback" />
   <div class="feedback-card">
-
-    <!-- Header -->
-    <div class="fb-header">
-      <div class="fb-icon">
-        <i class="fa-solid fa-comment-dots"></i>
-      </div>
-      <div>
-        <h1 class="fb-title">Share Your Feedback</h1>
-        <p class="fb-subtitle">
-          Help us improve CoolProgress. Your input shapes what gets built next.
-        </p>
-      </div>
-    </div>
-
     {#if submitted}
       <!-- Success state -->
       <div class="fb-success">
@@ -254,54 +242,10 @@
 </div>
 
 <style>
-  .feedback-page {
-    padding: 2rem 2.5rem;
-    max-width: 780px;
-    margin: 0 auto;
-  }
-
-  /* Card */
-  .feedback-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-    padding: 2.5rem;
-  }
-
-  /* Header */
-  .fb-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-    margin-bottom: 2rem;
-  }
-
-  .fb-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: #3D6B6B18;
-    color: #3D6B6B;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    flex-shrink: 0;
-  }
-
-  .fb-title {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
-  }
-
-  .fb-subtitle {
-    font-size: 0.875rem;
-    color: #64748b;
-    line-height: 1.5;
-  }
+  .feedback-page { padding: 0 24px; } /* same edges as the pillar pages */
+  @media (max-width: 768px) { .feedback-page { padding: 0; } }
+  .feedback-card { max-width: 780px; padding: 32px 64px 48px; }
+  @media (max-width: 768px) { .feedback-card { padding: 20px; } }
 
   /* Identity row: name + email side by side */
   .fb-identity-row {

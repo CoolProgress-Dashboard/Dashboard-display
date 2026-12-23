@@ -54,7 +54,7 @@
     },
     legend: {
       top: 0, left: 0, data: ['Inverter', 'Fixed speed'], icon: 'roundRect', itemWidth: 12, itemHeight: 8,
-      textStyle: { color: CHROME.AXIS_LABEL, fontSize: 11 },
+      textStyle: { color: CHROME.AXIS_LABEL, fontSize: 12 },
     },
     grid: { left: 4, right: 4, top: 32, bottom: 4, containLabel: true },
     xAxis: {
@@ -120,7 +120,7 @@
 </div>
 
 <style>
-  .gis-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1rem; margin: 1.5rem 0; }
+  .gis-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin: 1.5rem 0; }
   .gis-title { font-size: 0.95rem; font-weight: 800; color: #0f172a; margin: 0 0 0.5rem; }
   .gis-chart { width: 100%; height: 320px; }
   .gis-msg { font-size: 0.9rem; color: #64748b; margin: 1rem 0; }

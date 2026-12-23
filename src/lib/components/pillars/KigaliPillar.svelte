@@ -92,15 +92,16 @@
     return (cat === 'a5g1' || cat === 'a5g2') && isAmbitiousOverride(o);
   }).length;
 
-  // ── EU HFC quota (Reg 517/2014 to 2023, Reg 2024/573 from 2024) ──────────────
-  // Quota as % of the 2009-2012 baseline, key steps only (numbers audit C60).
+  // ── EU HFC quota (Reg 517/2014 to 2024, Reg 2024/573 from 2025) ──────────────
+  // To 2024: % of the 2009-2012 baseline (517/2014 Annex V). From 2025: Annex VII tonnes / 176.7 Mt base value (2024/573).
   // These are remaining quota, not reductions.
   const EU_FGAS_STEPS = [
     { year: 2015, pct: 100 },
     { year: 2016, pct: 93  },
     { year: 2018, pct: 63  },
     { year: 2021, pct: 45  },
-    { year: 2024, pct: 24  },
+    { year: 2024, pct: 31  },
+    { year: 2025, pct: 24  },
     { year: 2027, pct: 12  },
     { year: 2030, pct: 5   },
     { year: 2036, pct: 4   },
@@ -680,7 +681,7 @@
       container.innerHTML = `
         <div class="country-placeholder" style="text-align:center;padding:2rem;color:#64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size:2rem;color:#52B788;margin-bottom:0.75rem;display:block;"></i>
-          <h4 style="color:#2D5A3D;margin-bottom:0.5rem;">Select a Country</h4>
+          <h4 style="margin-bottom:0.5rem;">Select a Country</h4>
           <p style="font-size:0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view Kigali Amendment and refrigerant transition details.</p>
         </div>
       `;
@@ -734,7 +735,7 @@
       let timelineAccent: string;
       let timelineBg: string;
       if (isEU) {
-        timelineLabel = 'EU HFC quota, % of 2009-2012 baseline (Reg 517/2014 to 2023, Reg 2024/573 from 2024)';
+        timelineLabel = 'EU HFC quota, % of the baseline (Regulation 517/2014 to 2024, Regulation 2024/573 from 2025)';
         timelineAccent = '#93c5fd';
         timelineBg = 'linear-gradient(135deg,#1e3a5f,#2d6bb5)';
       } else if (tier === 'ambitious') {
@@ -835,7 +836,7 @@
         ${bauIndirect > 0 ? `<div style="font-size:0.75rem;color:#64748b;">
           <i class="fa-solid fa-bolt" style="color:#D4A843;margin-right:0.3rem;"></i>Indirect (electricity): ${bauIndirect.toFixed(2)} Mt CO₂/yr (2030, BAU)
         </div>` : ''}` : ''}
-        <div style="margin-top:0.5rem;font-size:0.75rem;color:#94a3b8;">
+        <div style="margin-top:0.5rem;font-size:0.75rem;color: #64748b;">
           ${montrealStatus ? `Montreal Protocol: ${montrealStatus} \u00B7 ` : ''}Source: UNEP Ozone Secretariat, HEAT Subcool Model
         </div>
       `;
@@ -979,8 +980,8 @@
     <!-- WHAT LOW GWP MEANS -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="What low GWP means" class="k-title k-title-xl">What does "low GWP" actually mean?</h2>
-      <p class="k-body">Global warming potential (GWP) measures how much heat one kilogram of a gas traps over 100 years, compared with CO₂ (GWP 1). There is no single official definition of "low GWP". The bands below use thresholds that already appear in regulation.</p>
+      <h2 data-topic="What low GWP means" class="sec-title">What does "low GWP" actually mean?</h2>
+      <p class="sec-body">Global warming potential (GWP) measures how much heat one kilogram of a gas traps over 100 years, compared with CO₂ (GWP 1). There is no single official definition of "low GWP". The bands below use thresholds that already appear in regulation.</p>
       <div class="k-gwp-wrap">
       <div class="k-gwp-axis" aria-hidden="true">
         <span class="k-gwp-line"></span>
@@ -1038,7 +1039,7 @@
           <p class="k-card-body">A refrigerant marketed as "low GWP" can still be hundreds of times more warming than CO₂: R-32 is a big improvement on R-410A, but at 675 it sits in the medium band, a transition step, not the end point. Ultra-low-GWP refrigerants are the long-term target. Whatever the refrigerant, lifecycle management (preventing leaks, recovering gas at servicing and at end of life) cuts emissions from the equipment already installed.</p>
         </div>
       </div>
-      <p class="k-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the market averages at the top of this page use IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
+      <p class="sec-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the market averages at the top of this page use IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
         <a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk05/202311/W020231107360722528476.pdf" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">China MEE 2024 HFC quota plan</a> ·
         <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">EU F-Gas Regulation 2024/573</a> ·
         <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">US EPA AIM Act</a>
@@ -1048,8 +1049,8 @@
       <details class="page-fold">
         <summary>Why refrigerant leaks matter</summary>
         <div>
-      <p class="k-body">Refrigerants are the essential "working fluids" that enable cooling by circulating through equipment to absorb and release heat, but they present a massive "invisible" climate risk through leakage during manufacturing, operation, servicing, and disposal.</p>
-      <p class="k-body">While the Montreal Protocol has already eliminated ozone-depleting CFCs and is phasing out HCFCs, their common replacements, hydrofluorocarbons (HFCs), are potent greenhouse gases with a Global Warming Potential (GWP) hundreds to thousands of times higher than CO₂. Common refrigerants like R-134a (GWP 1,430) and R-410A (GWP 2,088; 100-year values from IPCC AR4, the Kigali basis) mean that even minor leaks contribute significantly to global heating. Left unchecked, HFC growth alone could add 0.3 to 0.5°C of warming by 2100. To avert this, the Kigali Amendment establishes a legally binding pathway to phase down HFC production and consumption by over 80%, driving the global transition toward climate-friendly, low-GWP alternatives.</p>
+      <p class="sec-body">Refrigerants are the essential "working fluids" that enable cooling by circulating through equipment to absorb and release heat, but they present a massive "invisible" climate risk through leakage during manufacturing, operation, servicing, and disposal.</p>
+      <p class="sec-body">While the Montreal Protocol has already eliminated ozone-depleting CFCs and is phasing out HCFCs, their common replacements, hydrofluorocarbons (HFCs), are potent greenhouse gases with a Global Warming Potential (GWP) hundreds to thousands of times higher than CO₂. Common refrigerants like R-134a (GWP 1,430) and R-410A (GWP 2,088; 100-year values from IPCC AR4, the Kigali basis) mean that even minor leaks contribute significantly to global heating. Left unchecked, HFC growth alone could add 0.3 to 0.5°C of warming by 2100. To avert this, the Kigali Amendment establishes a legally binding pathway to phase down HFC production and consumption by over 80%, driving the global transition toward climate-friendly, low-GWP alternatives.</p>
         </div>
       </details>
     </div>
@@ -1058,8 +1059,8 @@
     <!-- THE PHASE-DOWN -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="The phase-down" class="k-title k-title-xl">The world has agreed to cut HFCs by 80 to 85%.</h2>
-      <p class="k-body">The Montreal Protocol ended almost all ozone-depleting substances. Its Kigali Amendment of 2016 now reduces HFCs step by step, with later dates for developing countries.</p>
+      <h2 data-topic="The phase-down" class="sec-title">The world has agreed to cut HFCs by 80 to 85%.</h2>
+      <p class="sec-body">The Montreal Protocol ended almost all ozone-depleting substances. Its Kigali Amendment of 2016 now reduces HFCs step by step, with later dates for developing countries.</p>
       <div class="kigali-stages-grid">
         <div class="kigali-stage-item" style="--step-accent:#0369a1;">
           <div class="kigali-stage-label" style="background:#0369a1;color:#fff;">
@@ -1125,9 +1126,9 @@
       <details class="page-fold">
         <summary>How the treaty works and who pays for it</summary>
         <div>
-      <p class="k-body">The Montreal Protocol (1987) is widely considered the most successful environmental treaty in history: it eliminated nearly 99% of ozone-depleting substances, including the CFCs once standard in cooling, and it is universally ratified. The Kigali Amendment, adopted at the 28th Meeting of the Parties in Kigali, Rwanda in October 2016 and in force since 1 January 2019, extends that proven machinery to HFCs. HFCs do not damage the ozone layer, but they are potent greenhouse gases, so the amendment commits parties to phase down HFC production and consumption by more than 80%, on legally binding schedules differentiated between developed (non-Article 5) and developing (Article 5) countries, shown below.</p>
-      <p class="k-body">Implementation is coordinated by the UNEP Ozone Secretariat and financed for developing countries through the Multilateral Fund (MLF), replenished with a record USD 965 million for 2024 to 2026, the largest replenishment to date, with a major share for Kigali HFC Implementation Plans (KIPs). The Fund's Executive Committee meets twice a year to approve country plans and projects; its 98th meeting took place in Montreal in June 2026.</p>
-      <p class="k-body" style="font-size:0.75rem;">
+      <p class="sec-body">The Montreal Protocol (1987) is widely considered the most successful environmental treaty in history: it eliminated nearly 99% of ozone-depleting substances, including the CFCs once standard in cooling, and it is universally ratified. The Kigali Amendment, adopted at the 28th Meeting of the Parties in Kigali, Rwanda in October 2016 and in force since 1 January 2019, extends that proven machinery to HFCs. HFCs do not damage the ozone layer, but they are potent greenhouse gases, so the amendment commits parties to phase down HFC production and consumption by more than 80%, on legally binding schedules differentiated between developed (non-Article 5) and developing (Article 5) countries, shown below.</p>
+      <p class="sec-body">Implementation is coordinated by the UNEP Ozone Secretariat and financed for developing countries through the Multilateral Fund (MLF), replenished with a record USD 965 million for 2024 to 2026, the largest replenishment to date, with a major share for Kigali HFC Implementation Plans (KIPs). The Fund's Executive Committee meets twice a year to approve country plans and projects; its 98th meeting took place in Montreal in June 2026.</p>
+      <p class="sec-body" style="font-size:0.75rem;">
         <a href="https://ozone.unep.org/treaties/montreal-protocol" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">Ozone Secretariat: the Montreal Protocol <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i></a>
         &nbsp;·&nbsp;
         <a href="https://ozone.unep.org/all-ratifications" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">Ratification status <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i></a>
@@ -1139,18 +1140,14 @@
       <details class="page-fold">
         <summary>Why a phase-down is not yet a phase-out</summary>
         <div>
-        <p class="k-body">The Kigali Amendment commits parties to reducing HFC consumption by 80–85% from baseline levels, but not to zero. HFCs will continue to be produced and used at reduced volumes indefinitely under current international law. Closing the climate gap fully requires a complete phase-<em>out</em>: eliminating HFC production and consumption entirely. The EU has already shown it is achievable: the F-Gas Regulation (2024/573) mandates a full HFC phase-out by 2050, going far beyond what Kigali demands. For the world to stay on a 1.5°C pathway, other major economies will need to follow.</p>
+        <p class="sec-body">The Kigali Amendment commits parties to reducing HFC consumption by 80–85% from baseline levels, but not to zero. HFCs will continue to be produced and used at reduced volumes indefinitely under current international law. Closing the climate gap fully requires a complete phase-<em>out</em>: eliminating HFC production and consumption entirely. The EU has already shown it is achievable: the F-Gas Regulation (2024/573) mandates a full HFC phase-out by 2050, going far beyond what Kigali demands. For the world to stay on a 1.5°C pathway, other major economies will need to follow.</p>
         </div>
       </details>
     </div>
 
     <div class="kigali-story-bridge">
-      <div class="kigali-bridge-label">
-        <span class="bridge-num">DATA</span>
-        <i class="fa-solid fa-chart-area"></i>
-        Without action, direct refrigerant emissions from home ACs and fridges rise about 80% by 2050
-      </div>
-      <div class="chart-card-header" style="padding: 1rem 0 0;">
+      <h3 class="chart-title">Without action, direct refrigerant emissions from home ACs and fridges rise about 80% by 2050</h3>
+      <div class="chart-card-header" style="padding: 0;">
         <p class="chart-subtitle">Global direct (refrigerant) emissions under three scenarios: Business as Usual (no new policies), Kigali Implementation (the agreed HFC phase-down schedules), and Kigali+ (an accelerated transition to low-GWP refrigerants). Scenario lines diverge after 2020.</p>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
           <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
@@ -1172,8 +1169,8 @@
     <!-- WHO HAS RATIFIED -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Who has ratified" class="k-title k-title-xl">Almost every country has ratified. Now the plans have to be carried out.</h2>
-      <p class="k-body">Developing countries (Article 5) with an approved Kigali Implementation Plan (KIP) have set their first reduction target{#if ambitiousKipCount > 0}, and {ambitiousKipCount} of them go beyond the 10% default{:else}, some going beyond the 10% default{/if}. The latest ratification is {LATEST_RATIFICATION}. Click a country, or choose it under "Country Selected" in the menu, to see its group, phase-down schedule, and approved KIP target.</p>
+      <h2 data-topic="Who has ratified" class="sec-title">Almost every country has ratified. Now the plans have to be carried out.</h2>
+      <p class="sec-body">Developing countries (Article 5) with an approved Kigali Implementation Plan (KIP) have set their first reduction target{#if ambitiousKipCount > 0}, and {ambitiousKipCount} of them go beyond the 10% default{:else}, some going beyond the 10% default{/if}. The latest ratification is {LATEST_RATIFICATION}. Click a country, or choose it under "Country Selected" in the menu, to see its group, phase-down schedule, and approved KIP target.</p>
       <div class="chart-card map-card" style="margin-top:1.25rem;">
         <div class="chart-card-body" style="padding:0;">
           <div id="kigali-map-container" style="width:100%;height:520px;cursor:pointer;"></div>
@@ -1213,23 +1210,19 @@
     <!-- REFRIGERANT BANK -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Refrigerant bank" class="k-title k-title-xl">What is inside the equipment already in use?</h2>
-      <p class="k-body">The refrigerant bank is all the refrigerant in equipment worldwide. It will leak one day unless it is recovered.</p>
+      <h2 data-topic="Refrigerant bank" class="sec-title">What is inside the equipment already in use?</h2>
+      <p class="sec-body">The refrigerant bank is all the refrigerant in equipment worldwide. It will leak one day unless it is recovered.</p>
     </div>
 
     <div class="kigali-story-bridge">
-      <div class="kigali-bridge-label">
-        <span class="bridge-num">DATA</span>
-        <i class="fa-solid fa-chart-bar"></i>
-        The refrigerant bank has tipped from HCFC-22 to HFCs
-      </div>
-      <div class="chart-card-header" style="padding: 1rem 0 0; border-bottom: none; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+      <h3 class="chart-title">The refrigerant bank has tipped from HCFC-22 to HFCs</h3>
+      <div class="chart-card-header" style="padding: 0;">
         <div class="k-bank-toggle-row">
           <button class="k-bank-toggle-btn active" data-bank-view="share" type="button" aria-pressed="true">Mass share (%)</button>
           <button class="k-bank-toggle-btn" data-bank-view="tonnes" type="button" aria-pressed="false">Bank mass (tonnes)</button>
           <button class="k-bank-toggle-btn" data-bank-view="climate" type="button" aria-pressed="false">Climate impact (Mt CO₂e, AR4 GWP)</button>
         </div>
-        <p class="chart-subtitle" style="color: #334155; font-weight: 600;">Six main compounds in the global refrigerant bank (A5 + non-A5, tonnes). Shares are of these six together, not of the whole bank. Static extract from COPA/GIZ (2025). Climate impact uses 100-year IPCC AR4 GWPs.</p>
+        <p class="chart-subtitle">Six main compounds in the global refrigerant bank (A5 + non-A5, tonnes). Shares are of these six together, not of the whole bank. Static extract from COPA/GIZ (2025). Climate impact uses 100-year IPCC AR4 GWPs.</p>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
           <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
           <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
@@ -1250,7 +1243,7 @@
     <!-- SAFE ALTERNATIVES -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Safe alternatives" class="k-title k-title-xl">Safe alternatives exist and are already in use.</h2>
+      <h2 data-topic="Safe alternatives" class="sec-title">Safe alternatives exist and are already in use.</h2>
       <div class="kigali-stepper" style="margin-top: 0.75rem;">
         <div class="kigali-step">
           <div class="kigali-step-dot current"></div>
@@ -1290,7 +1283,7 @@
       <details class="page-fold">
         <summary>Training, safety and servicing</summary>
         <div>
-      <p class="k-body">Transitioning to low-GWP alternatives requires addressing specific physical properties. These are not barriers, but technical requirements already being successfully managed in leading markets.</p>
+      <p class="sec-body">Transitioning to low-GWP alternatives requires addressing specific physical properties. These are not barriers, but technical requirements already being successfully managed in leading markets.</p>
 
       <!-- 6-step lifecycle infographic -->
       <div class="k-lifecycle-steps">
@@ -1354,7 +1347,7 @@
           <span>Step 2: Technician Training, Details</span>
         </div>
         <h3 class="k-sub-heading" style="margin-top:0.5rem;margin-bottom:0.5rem;">Workforce Training &amp; Certification</h3>
-        <p class="k-body" style="font-size:0.9rem;margin-bottom:0.75rem;">Safe refrigerant transition depends on a trained, certified workforce. Technicians working with flammable (R-290, R-32) and toxic (NH₃) refrigerants must be qualified to handle, install, service, and recover these substances safely. Without certified technicians, low-GWP adoption stalls and refrigerants are vented rather than recovered.</p>
+        <p class="sec-body" style="font-size:0.9rem;margin-bottom:0.75rem;">Safe refrigerant transition depends on a trained, certified workforce. Technicians working with flammable (R-290, R-32) and toxic (NH₃) refrigerants must be qualified to handle, install, service, and recover these substances safely. Without certified technicians, low-GWP adoption stalls and refrigerants are vented rather than recovered.</p>
         <div class="k-card-grid-2">
           <div class="k-card k-step-card" style="--card-accent:#0284c7;">
             <strong class="k-card-title"><i class="fa-solid fa-certificate" style="color:#0369a1;margin-right:0.5rem;"></i>National Certification Schemes</strong>
@@ -1537,7 +1530,7 @@
       </details>
     </div>
 
-    <div style="text-align: center; padding: 0.75rem; font-size: 0.75rem; color: #94a3b8;">
+    <div style="text-align: center; padding: 0.75rem; font-size: 0.75rem; color: #64748b;">
       Sources:
       <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer" style="color: #64748b;">UNEP Ozone Secretariat</a>
       &middot;
@@ -1559,7 +1552,7 @@
     border: none;
     border-radius: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 28px 64px;
+    padding: 48px 64px;
     opacity: 0;
     transition: opacity 0.4s ease;
   }
@@ -1592,30 +1585,8 @@
     color: #64748b;
   }
 
-  /* Section title — subsections */
-  .k-title {
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.02em;
-    margin: 0 0 12px;
-    line-height: 1.15;
-  }
-
-  /* Chapter-level title — The Challenge / Global Progress / The Way Forward */
-  .k-title-xl {
-    font-size: 2.2rem;
-    letter-spacing: -0.025em;
-  }
 
   /* Body text */
-  .k-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.7;
-    margin: 0 0 10px;
-  }
 
   /* Sub-heading inside section */
   .k-sub-heading {
@@ -1792,26 +1763,7 @@
     overflow: hidden;
   }
 
-  .kigali-bridge-label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #334155;
-    background: transparent;
-    padding: 0.65rem 0;
-  }
 
-  .bridge-num {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    background: #5A8FC2;
-    color: #fff;
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
-  }
 
   .kigali-chart-caption {
     font-size: 0.82rem;
@@ -2012,9 +1964,6 @@
      =========================== */
   @media (max-width: 1024px) {
 
-    .k-section {
-      padding: 32px 36px;
-    }
   }
 
   @media (max-width: 768px) {
@@ -2022,9 +1971,6 @@
       padding: 28px 24px;
     }
 
-    .k-title {
-      font-size: 1.6rem;
-    }
 
     .k-card-grid-2 {
       grid-template-columns: 1fr;

@@ -178,7 +178,7 @@
       const name = getCountryName(code);
 
       // Regionally approved standards (SADC, EAC) are not national law yet
-      // (only Mauritius enforces nationally), so draw them dashed like other
+      // (only Mauritius enforces nationally), so draw them thin and pale like other
       // not-yet-effective points (ME-38).
       const isRegionalOnly = (d: any) => String(d.status ?? '').includes('regional_approved');
       const historicalPoints = data.filter((d: any) => !d.is_projected && !isRegionalOnly(d));
@@ -227,7 +227,7 @@
           name: name + ' (projected)',
           type: 'line',
           data: bridgeData,
-          lineStyle: { width: 2, color, type: 'dashed' },
+          lineStyle: { width: 1.5, color, opacity: 0.5 },
           itemStyle: { color, opacity: 0.7 },
           symbol: 'diamond',
           symbolSize: 5,
@@ -248,21 +248,21 @@
         label: appliance === 'AC'
           ? `U4E Minimum MEPS${groupTag}, ≤4.5 kW (${fmt(t.meps)})`
           : `U4E/SADC Reference Line, R≥1.0 (${fmt(t.meps)})`,
-        color: '#94a3b8', style: 'dashed', width: 2,
+        color: '#94a3b8', width: 1,
       },
       {
         value: t.intermediate,
         label: appliance === 'AC'
           ? `U4E Intermediate Label${groupTag} (${fmt(t.intermediate)})`
           : `U4E Intermediate, R≥1.25 (${fmt(t.intermediate)})`,
-        color: '#F59E0B', style: 'dashed', width: 1.5,
+        color: '#F59E0B', width: 1,
       },
       {
         value: t.high,
         label: appliance === 'AC'
           ? `U4E High Efficiency Label${groupTag} (${fmt(t.high)})`
           : `U4E High Efficiency, R≥1.50 (${fmt(t.high)})`,
-        color: '#52B788', style: 'dotted', width: 1.5,
+        color: '#52B788', width: 1,
       },
     ];
     for (const line of refLines) {
@@ -270,7 +270,7 @@
         name: line.label,
         type: 'line',
         data: [[minYear, line.value], [maxYear, line.value]],
-        lineStyle: { width: line.width, color: line.color, type: line.style },
+        lineStyle: { width: line.width, color: line.color },
         itemStyle: { color: line.color },
         symbol: 'none',
       });
@@ -317,22 +317,22 @@
             : e?.status?.includes('estimated')
               ? 'estimated, thresholds not yet published'
               : 'adopted, future effective date';
-          let html = `<strong>${seriesName}</strong> (${year})${isProjected ? ` <em style="color:#94a3b8">${statusTag}</em>` : ''}<br/>`;
+          let html = `<strong>${seriesName}</strong> (${year})${isProjected ? ` <em style="color: #64748b">${statusTag}</em>` : ''}<br/>`;
           html += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${params.color};margin-right:4px;"></span>`;
           html += `${metricLabel}: <strong>${val.toFixed(appliance === 'AC' ? 2 : 0)}</strong>`;
           if (e?.meps_level_national != null && e?.metric_name && e.metric_name !== 'ISO CSPF') {
-            html += ` <span style="color:#888;font-size:0.85em">(national: ${e.meps_level_national} ${e.metric_name})</span>`;
+            html += ` <span style="color: #64748b;font-size:0.85em">(national: ${e.meps_level_national} ${e.metric_name})</span>`;
           }
           html += `<br/>`;
 
           if (e) {
             if (e.standard_version) {
-              html += `<span style="color:#888;font-size:0.85em">${e.standard_version}</span><br/>`;
+              html += `<span style="color: #64748b;font-size:0.85em">${e.standard_version}</span><br/>`;
             }
             if (e.conversion && !String(e.conversion).startsWith('1:1')) {
-              html += `<span style="color:#94a3b8;font-size:0.8em">Conversion: ${e.conversion}</span><br/>`;
+              html += `<span style="color: #64748b;font-size:0.8em">Conversion: ${e.conversion}</span><br/>`;
             }
-            html += `<span style="color:#aaa;font-size:0.8em">Source: ${e.source}</span>`;
+            html += `<span style="color: #64748b;font-size:0.8em">Source: ${e.source}</span>`;
           }
 
           return html;
@@ -409,7 +409,7 @@
           html += `Standard: ${entry.standard_name}<br/>`;
           html += `Year adopted: ${entry.year_adopted || 'N/A'}<br/>`;
           if (entry.notes) {
-            html += `<span style="color:#888;font-size:0.85em;max-width:280px;display:inline-block;word-wrap:break-word;">${entry.notes}</span>`;
+            html += `<span style="color: #64748b;font-size:0.85em;max-width:280px;display:inline-block;word-wrap:break-word;">${entry.notes}</span>`;
           }
           return html;
         }
@@ -557,7 +557,7 @@
         <span class="meps-legend-line solid"></span> Currently Effective
       </span>
       <span class="meps-legend-item">
-        <span class="meps-legend-line dashed"></span> Adopted, future effective date, or regionally approved only
+        <span class="meps-legend-line future"></span> Adopted, future effective date, or regionally approved only
       </span>
       {#if selectedAppliance === 'AC'}
         <span class="meps-legend-item">
@@ -582,7 +582,7 @@
       {/if}
     </div>
     <div class="meps-adopted-note">
-      Hollow markers and dashed lines include estimates. Point at a marker for details.
+      Hollow markers and thin pale lines include estimates. Point at a marker for details.
     </div>
   {/if}
 
@@ -599,7 +599,7 @@
       {#if selectedAppliance === 'AC'}
         <h4><i class="fa-solid fa-flask"></i> How to read the lines</h4>
         <p>
-          Dashed lines are standards adopted with a future effective date, regional targets that national law has
+          Thin pale lines are standards adopted with a future effective date, regional targets that national law has
           not yet confirmed, or estimated phase-in values. Hollow markers are converted from a full-load metric (EER)
           or start from an estimated baseline; they are not measured seasonal values.
         </p>
@@ -627,8 +627,8 @@
         </div>
         <p>
           Australia is not shown: its AEER metric embeds inactive power and no published conversion to ISO CSPF
-          exists (IEA 4E, 2020). Nigeria absolute values are estimated from an assumed NSEER 3.0 baseline; only
-          the phased improvement percentages are published by U4E. EER-derived and estimated points are drawn
+          exists (IEA 4E, 2020). For Nigeria, 3.10 for 2026 is the one-star level of the national standards
+          organisation; the 2029 and 2031 values are estimates scaled from it. EER-derived and estimated points are drawn
           with hollow markers.
         </p>
       {:else if selectedAppliance === 'Refrigerator'}
@@ -818,20 +818,20 @@
     border-top-style: solid;
   }
 
-  .meps-legend-line.dashed {
-    border-top-style: dashed;
+  .meps-legend-line.future {
+    border-top: 1.5px solid #a3a3a3;
   }
 
   .meps-legend-line.ref {
-    border-top: 2px dashed #94a3b8;
+    border-top: 1px solid #94a3b8;
   }
 
   .meps-legend-line.intermediate {
-    border-top: 2px dashed #F59E0B;
+    border-top: 1px solid #F59E0B;
   }
 
   .meps-legend-line.gcp {
-    border-top: 2px dotted #52B788;
+    border-top: 1px solid #52B788;
   }
 
   .meps-adopted-note {
@@ -877,7 +877,7 @@
     background: linear-gradient(135deg, #f8fafb, #f0f7f0);
     border: 1px solid #e2e8f0;
     border-left: 3px solid #52B788;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 0.75rem 1rem;
     margin: 0.5rem 0;
   }
@@ -947,7 +947,7 @@
 
   .chart-source {
     font-size: 0.75rem;
-    color: #aaa;
+    color: #64748b;
     text-align: right;
     margin-top: 0.5rem;
     font-style: italic;
@@ -956,7 +956,7 @@
   .chart-source a {
     color: #2D7D5A;
     text-decoration: none;
-    border-bottom: 1px dotted rgba(45, 125, 90, 0.3);
+    border-bottom: 1px solid rgba(45, 125, 90, 0.3);
     transition: color 0.2s ease;
   }
 

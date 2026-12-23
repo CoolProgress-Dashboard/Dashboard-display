@@ -50,7 +50,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
       animationDuration: 1200,
       tooltip: {
         trigger: 'axis',
-        axisPointer: { type: 'line', lineStyle: { color: '#94a3b8', type: 'dashed' } },
+        axisPointer: { type: 'line', lineStyle: { type: 'solid', color: '#94a3b8' } },
         backgroundColor: '#fff', borderColor: '#e2e8f0', padding: [10, 14],
         textStyle: { color: TEXT, fontSize: 13, fontFamily: CHART_FONT },
         formatter: (params: any[]) => {

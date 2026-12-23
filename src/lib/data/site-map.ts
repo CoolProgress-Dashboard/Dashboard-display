@@ -3,10 +3,10 @@
 // The sections are listed only in the sticky "On this page" bar (built from data-topic).
 // Figures are taken from the text already on each page, with the same sources.
 
-// from/delta/bar are optional: with them the landing shows the move from the start value to today's value.
+// from is optional: with them the landing shows the move from the start value to today's value.
 // bar = [start, today] as percent of the bar width.
 // trend = arrow next to the figure: which way it moves, and whether that is good. Leave it out for plain counts.
-export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; delta?: string; bar?: [number, number]; color?: string; trend?: { up: boolean; good: boolean } }
+export interface LandingFact { value: string; label: string; source: string; icon?: string; kicker?: string; from?: string; fromYear?: string | number; toYear?: string | number; color?: string; trend?: { up: boolean; good: boolean } }
 
 export interface SitePage {
   view: string;
@@ -24,9 +24,9 @@ export const topicSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '
 export const SITE_PAGES: SitePage[] = [
   {
     view: 'progress', label: 'Progress', icon: 'fa-gauge-high', color: '#15803d',
-    eyebrow: 'Progress',
-    title: 'Is the cooling market moving?',
-    intro: 'Progress is tracked on what is actually sold, not on modelled scenarios. This page follows two signals in new household air conditioners: how many are efficient inverter units, and how much the refrigerant inside them warms the planet. Each signal starts with the global picture, then each region on its own.',
+    eyebrow: 'The CoolProgress Dashboard',
+    title: 'Track progress across five pillars',
+    intro: 'Cooling protects health and food, but it also causes about 7% of global greenhouse gas emissions. CoolProgress shows how fast the world is moving to cooling that is efficient, climate-friendly and within reach of everyone.',
     facts: [], // the page shows only the five pillar cards
   },
   {
@@ -42,9 +42,9 @@ export const SITE_PAGES: SitePage[] = [
     title: 'How much does cooling add to climate change, and where is it heading?',
     intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows household air conditioners, refrigerators and fans from today to 2050.',
     facts: [
-      { value: '2.0 Gt', label: 'CO₂e a year today (2025), about four fifths from electricity and one fifth from refrigerants', source: 'CLASP Mepsy, GCI/HEAT', bar: [53, 53], delta: 'Today' },
-      { value: '3.8 Gt', label: 'a year by 2050 without new policies', source: 'CLASP Mepsy, GCI/HEAT', trend: { up: true, good: false }, bar: [53, 100], delta: 'Almost twice today' },
-      { value: '1.4 Gt', label: 'a year by 2050 with the best technology and the Kigali phase-down', source: 'CLASP Mepsy, GCI/HEAT', trend: { up: false, good: true }, bar: [53, 37], delta: 'About 30% below today', color: '#15803d' },
+      { value: '2.0 Gt', label: 'CO₂e a year today (2025), about four fifths from electricity and one fifth from refrigerants', source: 'HEAT calculation from CLASP Mepsy and GCI' },
+      { value: '3.8 Gt', label: 'a year by 2050 without new policies, almost twice as much as today', source: 'HEAT calculation from CLASP Mepsy and GCI', trend: { up: true, good: false } },
+      { value: '1.4 Gt', label: 'a year by 2050 with the best technology and the Kigali phase-down, about 30% below today', source: 'HEAT calculation from CLASP Mepsy and GCI', trend: { up: false, good: true }, color: '#15803d' },
     ],
   },
   {
@@ -71,9 +71,9 @@ export const SITE_PAGES: SitePage[] = [
     title: 'Who lacks the cooling they need to stay safe?',
     intro: 'Cooling protects health, food and livelihoods as heat rises. This page shows who is most at risk, why the solutions differ from group to group, and how fast access can grow without locking in high emissions.',
     facts: [
-      { value: '1 billion', label: 'people are at high risk because they lack cooling (2024, 77 countries)', source: 'SEforALL Chilling Prospects 2025' },
-      { value: '512 million', label: 'of them are women', source: 'SEforALL Chilling Prospects 2025' },
-      { value: '+50 million', label: 'more people at high risk by 2030, because the population grows faster than access', source: 'SEforALL Chilling Prospects 2025', trend: { up: true, good: false } },
+      { value: '1.09 billion', label: 'people are at high risk because they lack cooling (2025, 77 countries)', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
+      { value: '550 million', label: 'of them are women', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
+      { value: '+61 million', label: 'more people at high risk in 2030 than in 2025', source: 'SEforALL Global Cooling Access Dashboard, 2026', trend: { up: true, good: false } },
     ],
   },
   {
@@ -82,6 +82,20 @@ export const SITE_PAGES: SitePage[] = [
     title: 'Which countries put cooling in their plans and pledges?',
     intro: 'Cooling used to be invisible in climate policy. This page tracks the commitments that changed that, from the Global Cooling Pledge to National Cooling Action Plans, and lets you look up any country.',
     facts: [], // live figures, see PolicyPillar
+  },
+  {
+    view: 'news', label: 'Cool News', icon: 'fa-newspaper', color: '#15803d',
+    eyebrow: 'Cool News',
+    title: 'What is new in the world of cooling?',
+    intro: 'Interesting stories from around the world of cooling, newest first.',
+    facts: [],
+  },
+  {
+    view: 'feedback', label: 'Give Feedback', icon: 'fa-comment-dots', color: '#15803d',
+    eyebrow: 'Feedback',
+    title: 'Share your feedback',
+    intro: 'Help us improve CoolProgress. Your input shapes what gets built next.',
+    facts: [],
   },
 ];
 

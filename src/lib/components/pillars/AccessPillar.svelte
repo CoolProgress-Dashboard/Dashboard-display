@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { ACCESS_ALL_YEARS } from '$lib/components/shared/config';
+  import { ACCESS_LAST_ESTIMATE, ACCESS_TOTAL_YEARS, accessTotals } from '$lib/data/cooling-access';
   import type { AccessRecord, AccessForecastRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
   import { NO_DATA } from '$lib/components/shared/colors';
 
@@ -348,7 +349,7 @@
         el.style.width = '';
         if (!el.style.height) el.style.height = el.style.minHeight || '280px';
         void el.offsetWidth;
-        charts[id] = echarts.init(el);
+        charts[id] = echarts.init(el, { textStyle: { fontFamily: CHART_FONT } });
       }
       charts[id].setOption(option, true);
       if (needsInit && !chartObservers.has(id)) {
@@ -441,10 +442,10 @@
               <strong>${country?.country_name || code}</strong><br>
               <span style="font-weight:600;">High risk: ${highPop != null ? fmtM(highPop) : 'n/a'}${pct != null ? ` (${(pct * 100).toFixed(1)}% of population)` : ''}</span><br>
               ${summary?.total_at_risk ? `<span style="font-size:0.85em;">All risk groups: ${fmtM(summary.total_at_risk)}</span><br>` : ''}
-              <span style="color:#94a3b8;font-size:0.8em;">Click for breakdown by risk level and gender</span>
+              <span style="color: #64748b;font-size:0.8em;">Click for breakdown by risk level and gender</span>
             ` : `
               <strong>${country?.country_name || code}</strong><br>
-              <span style="color:#94a3b8;font-size:0.85em;">No data: not among the 77 countries in SEforALL Chilling Prospects</span>
+              <span style="color: #64748b;font-size:0.85em;">No data: not among the 77 countries in SEforALL Chilling Prospects</span>
             `;
             tt.style.opacity = '1';
             tt.style.left = (event.pageX + 10) + 'px';
@@ -513,49 +514,14 @@
     }
 
     // -------------------------------------------------------
-    // renderAccessTimeline: unified 2013-2050 stacked area chart
+    // renderAccessTimeline: stacked area chart, 2022 to 2030
     // -------------------------------------------------------
-    function buildHistoricalRegionMap(): Record<string, string> {
-      const map: Record<string, string> = {};
-      for (const r of accessData) {
-        if (r.country_code && r.region) map[r.country_code] = r.region;
-      }
-      return map;
-    }
-
     function renderAccessTimeline() {
-      const histRegionMap = buildHistoricalRegionMap();
-
-      const normalizedForecast = accessForecast.map(r => ({
-        ...r,
-        region: (r.country_code && histRegionMap[r.country_code])
-          ? histRegionMap[r.country_code]
-          : r.region
-      }));
-
-      // Range: 2022–2030 — SEforALL data only (AC-04: start 2022; no HEAT projections beyond 2030)
-      const allRecords = [...accessData, ...normalizedForecast].filter(r => r.year >= 2022 && r.year <= 2030);
-
-      // Apply risk level filter only
-      const filtered = allRecords.filter(r => {
-        if (accessImpactLevels.length > 0 && r.impact_level && !accessImpactLevels.includes(r.impact_level)) return false;
-        return true;
-      });
-
-      const years = Array.from(new Set(filtered.map(r => r.year))).sort((a, b) => a - b);
+      // World totals from SEforALL's 2026 dashboard; the map and country view use the 2025 edition
+      const years = ACCESS_TOTAL_YEARS;
+      const seriesData = accessTotals;
       // Low first → High last so High renders on top of the stack
       const riskLevels = ['Low', 'Medium', 'High'];
-
-      const seriesData: Record<string, number[]> = {};
-      riskLevels.forEach(lvl => { seriesData[lvl] = []; });
-
-      years.forEach(y => {
-        riskLevels.forEach(lvl => {
-          const records = filtered.filter(r => r.year === y && r.impact_level === lvl);
-          const total = records.reduce((sum, r) => sum + (r.population_without_cooling || 0), 0);
-          seriesData[lvl].push(Math.round(total / 1e6 * 10) / 10);
-        });
-      });
 
       const activeRisks = riskLevels.filter(lvl =>
         accessImpactLevels.includes(lvl) && seriesData[lvl].some(v => v > 0)
@@ -579,15 +545,16 @@
           trigger: 'axis',
           formatter: function(params: any) {
             const yr = params[0].axisValue;
-            const isProjected = Number(yr) > 2024;
-            let html = `<strong>${yr}</strong>${isProjected ? ' <em style="color:#94a3b8">(HEAT projection)</em>' : ''}<br/>`;
+            const isProjected = Number(yr) > ACCESS_LAST_ESTIMATE;
+            let html = `<strong>${yr}</strong>${isProjected ? ' <em style="color: #64748b">(SEforALL projection)</em>' : ''}<br/>`;
             let total = 0;
             let high: number | null = null;
             const fmt = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
             params.forEach((p: any) => {
-              total += p.value;
-              if (p.seriesName === 'High') high = p.value;
-              html += `${p.marker} ${p.seriesName} risk: <strong>${fmt(p.value)}M</strong><br/>`;
+              const v = p.value;
+              total += v;
+              if (p.seriesName === 'High') high = v;
+              html += `${p.marker} ${p.seriesName} risk: <strong>${fmt(v)}M</strong><br/>`;
             });
             const label = params.length === 3 ? 'All risk groups' : 'Selected risk groups';
             html += `<hr style="margin:4px 0;border-color:#e2e8f0"/><strong>${label}: ${fmt(total)}M</strong>`;
@@ -599,19 +566,16 @@
         // Names and 2030 values sit at the end of each band instead of a legend
         grid: { left: 4, right: narrow ? 92 : 132, bottom: 8, top: 44, containLabel: true },
         xAxis: {
-          type: 'category',
-          data: years,
+          type: 'category', boundaryGap: false, data: years,
           axisLabel: {
-            fontSize: 13, color: '#334155', fontWeight: 600,
-            interval: 0,
+            fontSize: 13, color: '#334155', fontWeight: 600, interval: 0,
             showMaxLabel: true,
-            formatter: (val: string | number) => (narrow ? [2022, 2030] : [2022, 2024, 2026, 2028, 2030]).includes(Number(val)) ? String(val) : ''
+            formatter: (val: string | number) => (narrow ? [2022, 2025, 2030] : [2022, 2025, 2028, 2030]).includes(Number(val)) ? String(val) : ''
           },
-          boundaryGap: false
         },
         yAxis: {
           type: 'value',
-          name: 'Population (billions)',
+          name: narrow ? 'Billion' : 'Population (billions)',
           splitNumber: 4,
           nameTextStyle: { fontSize: 13, color: '#334155', fontWeight: 700, align: 'left' },
           axisLabel: { fontSize: 12, color: '#64748b', formatter: (v: number) => String(v / 1000) },
@@ -637,11 +601,10 @@
             silent: true,
             symbol: 'none',
             data: [{
-              xAxis: '2024',
-              lineStyle: { color: '#94a3b8', type: 'dashed', width: 1.5 },
+              xAxis: String(ACCESS_LAST_ESTIMATE),
+              lineStyle: { type: 'solid', color: '#94a3b8', width: 1.5 },
               label: {
-                show: !narrow,
-                formatter: 'Projection after 2024',
+                formatter: narrow ? 'Projection' : `Projection after ${ACCESS_LAST_ESTIMATE}`,
                 position: 'end',
                 rotate: 0,
                 align: 'left',
@@ -821,9 +784,9 @@
         if (accessCountryPieChart) { accessCountryPieChart.dispose(); accessCountryPieChart = null; }
 
         if (stackedContainer) {
-          accessCountryStackedChart = echarts.init(stackedContainer);
+          accessCountryStackedChart = echarts.init(stackedContainer, { textStyle: { fontFamily: CHART_FONT } });
           accessCountryStackedChart.setOption({
-            grid: { top: 30, right: 30, bottom: 28, left: 70 },
+            grid: { top: 46, right: 30, bottom: 28, left: 70 },
             legend: {
               show: true, top: 0, left: 'center',
               itemWidth: 14, itemHeight: 10,
@@ -841,12 +804,12 @@
             yAxis: {
               type: 'value',
               axisLabel: {
-                fontSize: 11, fontWeight: 500, color: '#475569',
+                fontSize: 12, fontWeight: 500, color: '#475569',
                 formatter: (v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(0)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v)
               },
               splitLine: { lineStyle: { color: '#e2e8f0' } },
               name: 'Population', nameLocation: 'middle', nameGap: 55,
-              nameTextStyle: { fontSize: 10, color: '#64748b', fontWeight: 500 }
+              nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 }
             },
             series: stackedData.map((cat, idx) => ({
               name: cat.name,
@@ -863,14 +826,14 @@
                 markLine: {
                   silent: true,
                   symbol: 'none',
-                  data: [{ xAxis: '2024', lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 }, label: { show: true, formatter: 'Historical | Projected', position: 'insideEndTop', fontSize: 9, color: '#94a3b8' } }]
+                  data: [{ xAxis: '2024', lineStyle: { type: 'solid', color: '#94a3b8', width: 1 }, label: { show: true, formatter: 'Projection', position: 'end', rotate: 0, align: 'left', fontSize: 12, color: '#475569' } }]
                 }
               } : {})
             })),
             tooltip: {
               trigger: 'axis',
               textStyle: { fontSize: 12 },
-              axisPointer: { type: 'cross', label: { backgroundColor: '#6a7985' } },
+              axisPointer: { type: 'cross', lineStyle: { type: 'solid' }, crossStyle: { type: 'solid' }, label: { backgroundColor: '#6a7985' } },
               formatter: (params: any) => {
                 let total = 0;
                 let html = `<strong style="font-size:13px">${params[0].axisValue}</strong><br/>`;
@@ -892,7 +855,7 @@
         const maleTotal = genderSummary?.male_at_risk ?? 0;
 
         if (genderContainer && (femaleTotal > 0 || maleTotal > 0)) {
-          accessCountryPieChart = echarts.init(genderContainer);
+          accessCountryPieChart = echarts.init(genderContainer, { textStyle: { fontFamily: CHART_FONT } });
           const genderSum = femaleTotal + maleTotal;
           const femalePct = genderSum > 0 ? ((femaleTotal / genderSum) * 100).toFixed(1) : '0';
           const malePct   = genderSum > 0 ? ((maleTotal   / genderSum) * 100).toFixed(1) : '0';
@@ -908,7 +871,7 @@
               bottom: 0,
               left: 'center',
               itemWidth: 12, itemHeight: 10,
-              textStyle: { fontSize: 11, color: '#1e293b', fontWeight: 600 },
+              textStyle: { fontSize: 12, color: '#1e293b', fontWeight: 600 },
               data: [
                 { name: 'Female', icon: 'circle' },
                 { name: 'Male',   icon: 'circle' }
@@ -923,7 +886,7 @@
               avoidLabelOverlap: false,
               itemStyle: { borderRadius: 3, borderColor: '#fff', borderWidth: 2 },
               label: {
-                show: true, position: 'outside', fontSize: 11, fontWeight: 700,
+                show: true, position: 'outside', fontSize: 12, fontWeight: 700,
                 formatter: (params: any) => `${params.percent?.toFixed(1)}%`
               },
               labelLine: { show: true, length: 8, length2: 6 },
@@ -934,7 +897,7 @@
             }]
           });
         } else if (genderContainer) {
-          genderContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No gender data available</div>';
+          genderContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color: #64748b;font-size:0.75rem;">No gender data available</div>';
         }
       }, 100);
     }
@@ -961,7 +924,7 @@
       container.innerHTML = `
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
-          <h4 style="color: #8B5E3C; margin-bottom: 0.5rem;">Select a Country</h4>
+          <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
           <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
       `;
@@ -1086,7 +1049,7 @@
     <!-- WHY IT MATTERS -->
 
     <div class="access-narrative-section" class:revealed>
-      <h2 data-topic="Why it matters" class="access-section-title">Cooling protects lives, work and food.</h2>
+      <h2 data-topic="Why it matters" class="sec-title">Cooling protects lives, work and food.</h2>
       <div class="access-impact-grid">
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-heart-crack"></i></div>
@@ -1139,26 +1102,26 @@
     <!-- WHO IS AT RISK -->
 
     <div class="access-narrative-section" class:revealed>
-      <h2 data-topic="Who is at risk" class="access-section-title">Three groups face different risks.</h2>
+      <h2 data-topic="Who is at risk" class="sec-title">Three groups face different risks.</h2>
       <div class="access-risk-groups">
         <div class="access-risk-group access-risk-high">
           <div class="access-risk-group-header">
             <span class="access-risk-badge" style="background:#C5443A;">HIGH RISK</span>
-            <strong>1 billion+ people</strong>
+            <strong>1.09 billion people</strong>
           </div>
-          <p>The rural and urban poor who cannot afford or access any cooling solution. This group faces the most severe and immediate threat from extreme heat to their health, food security, and livelihoods. Over 309 million are among the rural poor; 695 million among the urban poor.</p>
+          <p>The rural and urban poor who cannot afford or access any cooling solution. This group faces the most severe and immediate threat from extreme heat to their health, food security, and livelihoods. In 2025, 339 million of them were rural poor and 746 million urban poor.</p>
         </div>
         <div class="access-risk-group access-risk-medium">
           <div class="access-risk-group-header">
             <span class="access-risk-badge" style="background:#C9921A;">MEDIUM RISK</span>
-            <strong>2.83 billion people</strong>
+            <strong>2.43 billion people</strong>
           </div>
           <p>Lower-middle-income households who face a <strong>double burden</strong>: quality cooling solutions remain unaffordable, leaving them exposed to heat, but the cheaper, inefficient options available risk locking in a high-emissions trajectory for decades.</p>
         </div>
         <div class="access-risk-group access-risk-low">
           <div class="access-risk-group-header">
             <span class="access-risk-badge" style="background:#2D7D32;">LOW RISK</span>
-            <strong>1.2 billion people</strong>
+            <strong>1.33 billion people</strong>
           </div>
           <p>Middle-income households who can access efficient cooling solutions today. As heat extremes increase globally, this group must be supported by policy and technology to make sustainable choices, or they will drive significant emissions growth.</p>
         </div>
@@ -1174,8 +1137,8 @@
         </div>
         <span class="viewing-pill">Viewing: <strong id="access-viewing">Global</strong></span>
       </div>
-      <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem; padding: 0 0.5rem;">
-        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country, or choose it under "Country Selected" in the menu, for details.
+      <div class="chart-subtitle">
+        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country, or choose it under "Country Selected" in the menu, for details. Source: <a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a>
       </div>
       <div id="access-map-container" class="map-surface"></div>
       <div class="legend legend-row">
@@ -1193,16 +1156,14 @@
       <!-- Global Timeline Chart (2022-2030) -->
       <div id="access-timeline-container" style="margin-top: 0.5rem;">
         <div class="chart-card-header" style="padding: 0.75rem 0; border-bottom: none;">
-          <h3 style="font-size: 0.88rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.4rem; margin: 0;">
-            <i class="fa-solid fa-chart-area" style="color: #D4A843;"></i>
+          <h3>
             Population by Cooling Risk Level: 2022&ndash;2030
           </h3>
-          <p style="font-size: 0.75rem; color: #334155; font-weight: 600; margin: 0.2rem 0 0;">
-            2022&ndash;2024: SEforALL Chilling Prospects 2025 &middot; 2025&ndash;2030: HEAT projection based on SEforALL data. It reaches 1,015 million people at high risk in 2030; SEforALL itself expects 1,050 million.
+          <p class="chart-subtitle">
+            World totals: estimates to 2025 and projection to 2030, 77 countries. Source: <a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a>. This is a newer edition than the map, so country figures do not add up to these totals.
           </p>
         </div>
         <div class="chart-card-body">
-          <p class="chart-hint">Map colours show the high-risk share only. The timeline below stacks all three risk groups; use the filter to adjust it.</p>
           <div id="chart-access-timeline" class="chart-surface" style="width: 100%; height: 280px; min-height: 280px;"></div>
         </div>
       </div>
@@ -1210,7 +1171,7 @@
       <!-- Risk Level filter, below the timeline chart -->
       <div class="access-checkboxes" id="access-filters-panel">
         <div class="checkbox-group">
-          <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.75rem;color:#94a3b8;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
+          <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.75rem;color: #64748b;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
           <div class="checkbox-items" id="access-impact-checks">
             <label class="tick-box" title="HIGH RISK: Populations facing the most severe cooling vulnerability: lack of energy access, extreme poverty, high exposure to dangerous heat."><input type="checkbox" value="High" checked /><span class="tick-mark risk-high"></span>High</label>
             <label class="tick-box" title="MEDIUM RISK: Populations on the brink of purchasing inefficient cooling devices; at risk of locking into high-emissions solutions without access to efficient alternatives."><input type="checkbox" value="Medium" checked /><span class="tick-mark risk-medium"></span>Medium</label>
@@ -1224,7 +1185,7 @@
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
-          <h4 style="color: #8B5E3C; margin-bottom: 0.5rem;">Select a Country</h4>
+          <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
           <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
       </div>
@@ -1233,8 +1194,8 @@
     <!-- WHAT HELPS -->
 
     <div class="access-narrative-section" class:revealed>
-      <h2 data-topic="What helps" class="access-section-title">Protect people first, then build lasting solutions.</h2>
-      <p class="access-body-text">Economic growth alone will not close the gap for the poorest households. SEforALL orders the solutions into five approaches. The <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">#ThisIsCool directory</a> helps communities find the ones that fit.</p>
+      <h2 data-topic="What helps" class="sec-title">Protect people first, then build lasting solutions.</h2>
+      <p class="sec-body">Economic growth alone will not close the gap for the poorest households. SEforALL orders the solutions into five approaches. The <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">#ThisIsCool directory</a> helps communities find the ones that fit.</p>
       <div class="sol-approach-flow">
         <div class="sol-approach-step">
           <div class="sol-approach-num" style="background:#2D7D32;">1</div>
@@ -1357,7 +1318,7 @@
       </div>
         </div>
       </details>
-      <div class="access-source-footer">
+      <div class="page-sources">
         Sources:
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects</a>
         &middot;
@@ -1376,25 +1337,10 @@
      DESIGN SYSTEM — narrative sections
      =========================== */
   .access-narrative-section {
-    padding: 32px 64px;
+    padding: 48px 64px;
   }
 
-  .access-section-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.025em;
-    margin: 0 0 12px;
-    line-height: 1.15;
-  }
 
-  .access-body-text {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.78;
-    margin: 0 0 16px;
-  }
 
   /* ===========================
      IMPACT / STRATEGY 2×2 GRID CARDS
@@ -1699,27 +1645,9 @@
   }
 
   /* Source footer */
-  .access-source-footer {
-    text-align: center;
-    font-size: 0.75rem;
-    color: #64748b;
-    padding-top: 0.5rem;
-    border-top: 1px solid #f1f5f9;
-    opacity: 0;
-    transition: opacity 0.6s ease 1.1s;
-  }
 
-  .revealed .access-source-footer { opacity: 1; }
 
-  .access-source-footer a {
-    color: #64748b;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: color 0.2s ease, border-color 0.2s ease;
-  }
 
-  .access-source-footer a:hover { color: #0369a1; border-bottom-color: #0369a1; }
-  .access-source-footer a:last-child { color: #0369a1; font-weight: 600; }
 
   /* Pill-style filters — matching Emissions green pill aesthetic */
   .access-checkboxes {
@@ -1758,18 +1686,18 @@
     flex-wrap: wrap;
   }
 
-  /* Pill button — unselected state: blue outline, light bg */
+  /* Pill button — unselected state: outline in the page colour */
   .tick-box {
     display: inline-flex;
     align-items: center;
     gap: 0;
     font-size: 0.8rem;
     font-weight: 500;
-    color: #0369a1;
+    color: var(--ct);
     cursor: pointer;
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
-    border: 1.5px solid #0369a1;
+    border: 1.5px solid var(--ct);
     background: transparent;
     transition: all 0.15s ease;
     user-select: none;
@@ -1778,22 +1706,17 @@
   }
 
   .tick-box:hover {
-    background: rgba(3, 105, 161, 0.1);
-    border-color: #0284c7;
-    color: #0284c7;
+    background: rgba(0, 0, 0, 0.04);
+    border-color: var(--ct);
+    color: var(--ct);
   }
 
-  /* Pill button — selected state: filled blue, white text */
+  /* Pill button — selected state: page colour, white text */
   .tick-box:has(input:checked) {
-    background: #0369a1;
-    border-color: #0369a1;
+    background: var(--ct);
+    border-color: var(--ct);
     color: #ffffff;
     font-weight: 600;
-  }
-
-  .tick-box:has(input:checked):hover {
-    background: #0284c7;
-    border-color: #0284c7;
   }
 
   .tick-box input { display: none; }
@@ -1813,14 +1736,5 @@
     vertical-align: middle;
   }
 
-  /* ===========================
-     CHART HINT
-     =========================== */
-  .chart-hint {
-    font-size: 0.75rem;
-    color: #6b7280;
-    margin: 0 0 8px 0;
-    font-style: italic;
-  }
 
 </style>

@@ -142,14 +142,14 @@ export const viewMetaV2: ViewMetaMap = {
 		subhead:
 			'Cooling is health infrastructure. 420,000 die annually from food spoiled by broken cold chains.',
 		insight:
-			'Urban poor (695M) and rural poor (309M) are most at risk. In Africa, only 5% of households own an AC. ' +
+			'Urban poor (746M) and rural poor (339M) are most at risk. In Africa, only 5% of households own an AC. ' +
 			'40% of food production in Africa is lost post-harvest. Heat stress could reduce global working hours by 2.2% by 2030, equivalent to 80 million jobs. ' +
 			'Passive cooling, solar cold chains, and community centers can close the gap sustainably.',
 		entryStat: 'More than 1 billion people at high risk; 420,000 deaths a year from unsafe food',
 		sources: [
 			{
-				name: 'SEforALL Chilling Prospects 2025',
-				url: 'https://www.seforall.org/data-stories/chilling-prospects-2025',
+				name: 'SEforALL Global Cooling Access Dashboard, 2026',
+				url: 'https://www.seforall.org/global-cooling-access',
 				logo: '/images/seforall-logo.jpg',
 				logoLarge: true
 			},

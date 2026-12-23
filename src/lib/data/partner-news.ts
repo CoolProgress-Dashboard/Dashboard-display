@@ -37,9 +37,9 @@ export const partnerNews: NewsItem[] = [
     color: '#ea580c',
     date: '2026-09-10',
     dateLabel: 'Aug & Sep 2026',
-    headline: 'Hottest summer on record in more countries than ever',
+    headline: 'Hottest summer on record in the US and France',
     summary:
-      'Summer 2026 broke records across the US and France, and globally August 2026 became Earth’s hottest month ever recorded.',
+      'Summer 2026 broke national records in the US and France, and August 2026 tied with July 2023 as the hottest month measured worldwide.',
     links: [
       { label: 'NOAA', url: 'https://www.ncei.noaa.gov/news/national-climate-202608' },
       { label: 'Le Monde', url: 'https://www.lemonde.fr/en/environment/article/2026/09/04/summer-2026-becomes-by-far-the-hottest-ever-recorded-in-france-beating-the-record-by-almost-1-c-in-a-single-season-is-huge_6757141_114.html' },
@@ -172,9 +172,9 @@ export const partnerNews: NewsItem[] = [
     icon: 'fa-people-group',
     color: '#db2777',
     date: '2026-07-01',
-    headline: 'Extreme heat cuts Thai women’s earnings by half',
+    headline: 'Extreme heat can halve the earnings of Thai women in informal work',
     summary:
-      'A HERA report on the 11 million women in Thailand’s informal sector finds heat can halve earnings while driving severe health impacts.',
+      'A HERA report on the 11 million women in Thailand’s informal sector finds that heat can cut earnings by half and causes severe health problems.',
     links: [
       { label: 'HERA', url: 'https://heranow.org/resources/weathering-change-how-extreme-heat-is-reshaping-womens-lives-in-thailand/' }
     ]

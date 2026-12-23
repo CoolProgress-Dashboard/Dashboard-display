@@ -218,7 +218,7 @@
     justify-content: center;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
+    border-radius: 12px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     cursor: default;
@@ -274,7 +274,7 @@
     background: #0f172a !important;
     color: #ffffff !important;
     border: 1px solid rgba(148, 163, 184, 0.4);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 0.85rem 1.1rem;
     font-size: 0.85rem;
     font-weight: 500;

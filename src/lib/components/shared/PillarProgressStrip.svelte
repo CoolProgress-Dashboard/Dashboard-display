@@ -11,11 +11,14 @@
     note     - optional small line under the strip (e.g. a draft notice)
   Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
   GCP waterfall); keep them in step with the pillar pages.
-  Access: SEforALL Chilling Prospects 2025, high-risk population in the same 77 countries, sum of
-  access_to_cooling_seeforall (impact_level High): 1,070 M in 2017, 1,005 M in 2024. 2017 matches the inverter card.
+  Refrigerators (Dietram, 23 Dec 2026), supporting lines only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
+  477 kWh in 1990 and 181 kWh in 2020 (European Commission, energy-efficient-products.ec.europa.eu, Fridges and freezers; model-based); R-600a share of new units 36% in 2008 (RTOC 2010, p. 6), about 75% in 2020 (RTOC 2022, p. 85).
+  Access: SEforALL Global Cooling Access Dashboard (2026), high-risk population in the same 77 countries, sum of
+  the dashboard's high-risk series: 1,137 M in 2017, 1,085 M in 2025. 2017 matches the inverter card.
   Emissions is the only card with a projection (2050), because no measured value after 2022 is published.
 -->
 <script lang="ts">
+  import PageLanding from './PageLanding.svelte';
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
 
   type Move = { from: string; fromYear: number; to: string; toYear: number; est?: boolean } | null;
@@ -23,7 +26,7 @@
   export let gwp: Move = null;
   export let note = '';
 
-  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string };
+  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string; source: string; also?: string; alsoSource?: string };
   type Pillar = { view: string; num: string; title: string; icon: string; color: string; bg: string; phrase: string; upIsGood: boolean; stat: Stat | null };
 
   const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
@@ -40,44 +43,38 @@
       view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
       phrase: 'Cooling emissions are still rising. Today’s policies slow the growth but do not stop it.',
       stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
-        label: 'CO₂e a year from cooling, with policies already in place (9.0 Gt without them)' },
+        label: 'CO₂e a year from cooling, with policies already in place (9.0 Gt without them)', source: 'Cool Coalition' },
     },
     {
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
       phrase: 'New air conditioners are getting more efficient.',
       stat: inv && { ...inv, show: v => `${v}%`, mark: inverter?.est ? 'HEAT estimate' : '', change: `${signed(inv.to - inv.from)} points`,
-        label: 'of new household split ACs in seven world regions have an inverter (variable speed)' },
+        label: 'of new household split ACs in seven world regions have an inverter (variable speed)', source: 'JRAIA, ChinaIOL',
+        also: 'A new refrigerator sold in the EU used 62% less electricity in 2020 than in 1990.', alsoSource: 'European Commission' },
     },
     {
       view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
       stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to),
-        label: 'average refrigerant GWP in new household split ACs in seven world regions' },
+        label: 'average refrigerant GWP in new household split ACs in seven world regions', source: 'JRAIA',
+        also: 'About 75% of new units worldwide used climate-friendly isobutane in 2020, up from 36% in 2008.', alsoSource: 'UNEP RTOC (2010, 2022), estimates' },
     },
     {
       view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,
       phrase: 'Slightly fewer people are at high risk than in 2017, but the number could rise again by 2030.',
-      stat: { from: 1070, to: 1005, show: v => (Math.round(v / 10) / 100).toFixed(2), unit: 'bn', fromYear: '2017', toYear: '2024', change: pct(1070, 1005),
-        label: 'people at high risk from lack of cooling in 77 countries' },
+      stat: { from: 1137, to: 1085, show: v => (Math.round(v / 10) / 100).toFixed(2), unit: 'bn', fromYear: '2017', toYear: '2025', change: pct(1137, 1085),
+        label: 'people at high risk from lack of cooling in 77 countries', source: 'SEforALL dashboard, 2026' },
     },
     {
       view: 'policy', num: '5', title: 'National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed', bg: '#faf5ff', upIsGood: true,
       phrase: 'More countries are committing to sustainable cooling.',
       stat: { from: gcp.signatoryCountriesAtLaunch, to: gcp.signatoryCountries, show: v => `${v}`, fromYear: '2023', toYear: '2026',
-        change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)' },
+        change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)', source: 'Cool Coalition' },
     },
   ] as Pillar[];
 </script>
 
-<section class="pps" aria-labelledby="pps-title">
-  <div class="pps-header">
-    <div class="pps-header-left">
-      <span class="pps-eyebrow">The CoolProgress Dashboard</span>
-      <h2 id="pps-title" class="pps-title">Track Progress Across Five Pillars</h2>
-    </div>
-    <p class="pps-sub">Cooling protects health and food, but it also causes about 7% of global greenhouse gas emissions. CoolProgress shows how fast the world is moving to cooling that is efficient, climate-friendly and within reach of everyone.</p>
-  </div>
-
+<PageLanding view="progress">
   <div class="pps-strip">
     {#each pillars as p (p.view)}
       <a class="pps-item" href="/dashboard/{p.view}" style="--dp-color:{p.color};--dp-bg:{p.bg}">
@@ -93,7 +90,7 @@
             <span class="pps-big">{s.show(s.to)}{#if s.unit}<small>{s.unit}</small>{/if}
               <i class="pps-arrow fa-solid {up ? 'fa-arrow-up' : 'fa-arrow-down'}" role="img" aria-label={up ? 'rising' : 'falling'}></i></span>
             <span class="pps-change">{s.change} <span>{up === p.upIsGood ? 'Progress' : 'Wrong direction'}</span></span>
-            <p class="pps-stat-label">{s.label}</p>
+            <p class="pps-stat-label">{s.label}<em>{s.source}</em></p>
           </div>
           <div class="pps-trend">
             <div class="pps-plot">
@@ -108,23 +105,21 @@
         {:else}
           <div class="pps-now"><span class="pps-big">…</span></div><div></div>
         {/if}
-        <p class="pps-phrase">{p.phrase}</p>
+        <div>
+          <p class="pps-phrase">{p.phrase}</p>
+          {#if p.stat?.also}<p class="pps-also"><strong>Refrigerators</strong> {p.stat.also} <em>{p.stat.alsoSource}</em></p>{/if}
+        </div>
         <span class="pps-cta">Explore <i class="fa-solid fa-arrow-right"></i></span>
       </a>
     {/each}
   </div>
   {#if note}<p class="pps-note">{note}</p>{/if}
-</section>
+</PageLanding>
 
 <style>
-  .pps { padding: 56px 64px 24px; }
-  .pps-header { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 32px; }
-  .pps-header-left { display: flex; flex-direction: column; }
-  .pps-eyebrow { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #0369a1; }
-  .pps-title { font-size: 1.9rem; font-weight: 900; color: #0f172a; margin: 6px 0 0; line-height: 1.2; letter-spacing: -0.02em; }
-  .pps-sub { font-size: 1rem; font-weight: 500; color: #1e293b; line-height: 1.7; margin: 0; }
 
   .pps-strip {
+    margin-top: 32px;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     /* Each card spans the same five rows (title, figure with label, trend, phrase, link), so the
@@ -180,6 +175,9 @@
   .pps-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.78rem; color: #475569; }
   .pps-stat-label { font-size: 0.82rem; color: #475569; line-height: 1.45; margin: 0; }
   .pps-phrase { font-size: 0.92rem; font-weight: 600; color: #1e293b; line-height: 1.5; margin: 0; }
+  .pps-also { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08); font-size: 0.82rem; color: #475569; line-height: 1.45; }
+  .pps-also strong { display: block; color: #0f172a; margin-bottom: 2px; }
+  .pps-also em, .pps-stat-label em { display: block; font-style: normal; font-size: 0.75rem; color: #64748b; margin-top: 4px; }
   @media (prefers-reduced-motion: no-preference) {
     .pps-plot svg { animation: pps-draw 0.9s ease-out both; }
     .pps-arrow { animation: pps-pop 0.4s 0.6s ease-out both; }
@@ -203,8 +201,6 @@
     .pps-item { border-left: none; border-top: 1px solid rgba(0,0,0,0.07); }
   }
   @media (max-width: 900px) {
-    .pps { padding: 32px 16px; }
-    .pps-header { grid-template-columns: 1fr; gap: 12px; }
     .pps-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {

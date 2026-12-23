@@ -68,7 +68,7 @@
       </div>
     </div>
     <p>
-      Solid lines show regulations currently in force. Dashed lines show officially adopted standards
+      Solid lines show regulations currently in force. Thin pale lines show officially adopted standards
       with a future effective date, regionally endorsed targets pending national legislation (marked in
       tooltips), or estimated phase-in values. Analyst scenarios and unlegislated proposals are excluded.
     </p>
@@ -204,19 +204,19 @@
         <tr>
           <td>Minimum MEPS</td>
           <td><strong>6.10</strong></td><td>5.00</td><td>5.30</td>
-          <td><span class="line-preview ref"></span> Grey dashed</td>
+          <td><span class="line-preview ref"></span> Thin grey</td>
           <td>Table 5</td>
         </tr>
         <tr>
           <td>Intermediate Label floor</td>
           <td><strong>7.10</strong></td><td>5.80</td><td>6.00</td>
-          <td><span class="line-preview intermediate"></span> Amber dashed</td>
+          <td><span class="line-preview intermediate"></span> Thin amber</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
         <tr>
           <td>High Efficiency Label</td>
           <td><strong>8.00</strong></td><td>6.50</td><td>6.70</td>
-          <td><span class="line-preview gcp"></span> Green dotted</td>
+          <td><span class="line-preview gcp"></span> Thin green</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
       </tbody>
@@ -294,19 +294,19 @@
           <td>Minimum MEPS</td>
           <td>R ≥ 1.00</td>
           <td><strong>100</strong></td>
-          <td><span class="line-preview ref"></span> Grey dashed</td>
+          <td><span class="line-preview ref"></span> Thin grey</td>
         </tr>
         <tr>
           <td>Intermediate</td>
           <td>R ≥ 1.25</td>
           <td><strong>80</strong></td>
-          <td><span class="line-preview intermediate"></span> Amber dashed</td>
+          <td><span class="line-preview intermediate"></span> Thin amber</td>
         </tr>
         <tr>
           <td>High Efficiency</td>
           <td>R ≥ 1.50</td>
           <td><strong>67</strong></td>
-          <td><span class="line-preview gcp"></span> Green dotted</td>
+          <td><span class="line-preview gcp"></span> Thin green</td>
         </tr>
       </tbody>
     </table>
@@ -339,14 +339,14 @@
         </div>
       </div>
       <div class="legend-item">
-        <span class="line-demo dashed"></span>
+        <span class="line-demo future"></span>
         <div>
           <strong>Adopted, future effective date:</strong> a formal regulatory decision exists
           but the requirement has not yet come into force, or applies to a future compliance
-          schedule. Dashed line. Two special cases are also dashed and flagged in the tooltip:
+          schedule. Thin pale line. Two special cases are also drawn this way and flagged in the tooltip:
           <em>regionally endorsed targets</em> (ASEAN roadmap steps, endorsed by energy ministers but
-          legislated country by country) and <em>estimated values</em> (Nigeria's phased MEPS, where
-          the improvement percentages are official but absolute thresholds are unpublished).
+          legislated country by country) and <em>estimated values</em> (Nigeria's 2029 and 2031 steps, where
+          the improvement percentages are official but the thresholds are unpublished).
         </div>
       </div>
     </div>
@@ -464,9 +464,10 @@
         fleet averages, not per-unit MEPS; individual units below the target may be sold.
       </li>
       <li>
-        <strong>Nigeria absolute values are estimates:</strong> only the phased improvement percentages
-        (6% by 2026, 36% by 2029, 48% by 2031) are published; the plotted values assume an NSEER 3.0
-        baseline pending publication of the SON standard text.
+        <strong>Nigeria:</strong> the 2026 value, NSEER 3.10, is where one star starts in the labelling
+        guideline of the Standards Organisation of Nigeria (2026); its draft regulation defines one star as
+        the minimum standard. The 2029 and 2031 values (3.98 and 4.33) are estimates: we take 3.10 as the
+        published 6% step and scale the published 36% and 48% steps from it.
       </li>
       <li>
         <strong>Excluded jurisdictions:</strong> Australia (no valid AEER→CSPF conversion) and, on the
@@ -794,9 +795,9 @@
     margin-right: 2px;
   }
 
-  .line-preview.ref { border-top: 2px dashed #94a3b8; }
-  .line-preview.intermediate { border-top: 2px dashed #F59E0B; }
-  .line-preview.gcp { border-top: 2px dotted #52B788; }
+  .line-preview.ref { border-top: 1px solid #94a3b8; }
+  .line-preview.intermediate { border-top: 1px solid #F59E0B; }
+  .line-preview.gcp { border-top: 2px solid #52B788; }
 
   /* Timeline legend */
   .timeline-legend {
@@ -823,7 +824,7 @@
   }
 
   .line-demo.solid { border-top: 2.5px solid #334155; }
-  .line-demo.dashed { border-top: 2px dashed #94a3b8; }
+  .line-demo.future { border-top: 1px solid #94a3b8; }
 
   /* Source blocks */
   .source-block {

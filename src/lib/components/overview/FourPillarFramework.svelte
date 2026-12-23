@@ -66,8 +66,8 @@
 
 <div class="way-forward-section">
   <div class="way-forward-header">
-    <h2 class="way-forward-title" data-topic="Where to act">Four areas need action.</h2>
-    <p class="way-forward-subtitle">All four are needed. The Emissions page shows their combined effect.</p>
+    <h2 class="sec-title" data-topic="Where to act">Four areas need action.</h2>
+    <p class="sec-body">All four are needed. The Emissions page shows their combined effect.</p>
   </div>
 
   <div class="way-forward-grid">
@@ -100,7 +100,7 @@
   .way-forward-section {
     background: transparent;
     border-radius: 0;
-    padding: 40px 64px;
+    padding: 48px 64px;
   }
 
   .way-forward-header {
@@ -117,21 +117,7 @@
     margin-bottom: 12px;
   }
 
-  .way-forward-title {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 900;
-    color: #0f172a;
-    margin: 0 0 8px 0;
-    letter-spacing: -0.02em;
-  }
 
-  .way-forward-subtitle {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #334155;
-    margin: 0;
-    line-height: 1.6;
-  }
 
   .way-forward-grid {
     display: grid;
@@ -181,7 +167,7 @@
 
   .way-icon {
     width: 64px; height: 64px;
-    border-radius: 14px;
+    border-radius: 12px;
     background: color-mix(in srgb, var(--way-color) 14%, transparent);
     color: var(--way-color);
     display: flex; align-items: center; justify-content: center;

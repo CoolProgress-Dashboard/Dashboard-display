@@ -86,7 +86,7 @@
           silent: true,
           symbol: 'none',
           data: [{ yAxis: PLEDGE_GT }],
-          lineStyle: { color: '#0f172a', type: 'dashed', width: 1.5 },
+          lineStyle: { type: 'solid', color: '#0f172a', width: 1.5 },
           label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: narrow ? 11 : 12, ...(narrow ? { backgroundColor: 'rgba(248,250,252,0.88)', padding: [2, 3] } : {}), fontWeight: 700, lineHeight: 15, color: '#0f172a' },
         },
       },
@@ -104,7 +104,7 @@
             ? {
                 show: true,
                 position: 'top',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 700 as const,
                 color: '#334155',
                 formatter: (p: any) => {
@@ -139,7 +139,7 @@
           return (
             `<strong>${col.group}</strong><br/>` +
             `${sign}${Math.abs(col.value).toFixed(1)} Gt CO₂e ` +
-            `<span style="color:#94a3b8">(${col.from.toFixed(1)} → ${col.to.toFixed(1)})</span>`
+            `<span style="color: #64748b">(${col.from.toFixed(1)} → ${col.to.toFixed(1)})</span>`
           );
         },
       },
@@ -150,7 +150,7 @@
         itemWidth: 12,
         itemHeight: 12,
         selectedMode: false,
-        textStyle: { fontSize: 11, color: '#475569' },
+        textStyle: { fontSize: 12, color: '#475569' },
         data: seriesNames,
       },
       grid: { left: '3%', right: '3%', top: '10%', bottom: narrow ? 84 : '22%', containLabel: true },
@@ -213,7 +213,7 @@
     </div>
     <span class="chart-subtitle">
       Global cooling-related emissions in Gt CO&#8322;e. Without measures, emissions more than double by 2050;
-      best cooling measures plus zero-carbon electricity bring them to near zero. The dashed line is the pledge target, at least 68% below 2022. Select a country on the map further down to see what 68% would mean there.
+      best cooling measures plus zero-carbon electricity bring them to near zero. The dark line is the pledge target, at least 68% below 2022. Select a country on the map further down to see what 68% would mean there.
     </span>
   </div>
 
@@ -274,7 +274,7 @@
   .chart-source a {
     color: #2D7D5A;
     text-decoration: none;
-    border-bottom: 1px dotted rgba(45, 125, 90, 0.3);
+    border-bottom: 1px solid rgba(45, 125, 90, 0.3);
   }
 
   @media (max-width: 768px) {

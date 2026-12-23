@@ -66,12 +66,11 @@ describe('Pillar route prop wiring', () => {
     expect(pillar('ProgressPillar.svelte')).toContain('<JraiaProgress section="cards" />');
   });
 
-  it('meps passes mepsData, countries, peakLoadData, mepsTimeline, mepsLevels', () => {
+  it('meps passes mepsData, countries, mepsTimeline, mepsLevels', () => {
     const c = route('meps/+page.svelte');
     expect(c).toContain('MepsPillar');
     expect(c).toContain('mepsData');
     expect(c).toContain('countries');
-    expect(c).toContain('peakLoadData');
     expect(c).toContain('mepsTimeline');
     expect(c).toContain('mepsLevels');
   });

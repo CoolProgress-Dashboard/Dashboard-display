@@ -72,10 +72,10 @@ export const VIEW_META: Record<string, ViewMeta> = {
     headline: 'More than 1 billion people face dangerous heat without cooling',
     subhead: 'Cooling is health infrastructure. The access gap is a matter of climate equity.',
     insight:
-      'Just over 1 billion people in 77 high-impact countries are at high risk from a lack of cooling (SEforALL Chilling Prospects 2025): 309 million rural poor and 696 million urban poor. Those most exposed to rising heat are the least able to afford protection. Closing this gap is a defining equity challenge of the climate crisis.',
-    methodology: 'Cooling access data: SEforALL Chilling Prospects 2025. Risk levels by income group, region, and infrastructure. Dashboard integration: HEAT GmbH.',
+      'About 1.09 billion people in 77 countries are at high risk from a lack of cooling (SEforALL, 2025 data): 339 million rural poor and 746 million urban poor. Those most exposed to rising heat are the least able to afford protection. Closing this gap is a defining equity challenge of the climate crisis.',
+    methodology: 'Cooling access data: SEforALL Global Cooling Access Dashboard, 2026. Risk levels by income group, region, and infrastructure. Dashboard integration: HEAT GmbH.',
     sources: [
-      { name: 'SEforALL Chilling Prospects 2025', url: 'https://www.seforall.org/data-stories/chilling-prospects-2025', logo: '/images/seforall-logo.jpg', logoLarge: true },
+      { name: 'SEforALL Global Cooling Access Dashboard, 2026', url: 'https://www.seforall.org/global-cooling-access', logo: '/images/seforall-logo.jpg', logoLarge: true },
       { name: 'HEAT GmbH (integration)', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' }
     ]
   },

@@ -271,28 +271,28 @@
   },
   {
     "country_code": "NG", "country_name": "Nigeria", "appliance_type": "AC", "year": 2026,
-    "meps_level_national": 3.18, "metric_name": "NSEER (est.)", "meps_level_cspf_equiv": 3.18,
+    "meps_level_national": 3.1, "metric_name": "NSEER", "meps_level_cspf_equiv": 3.1,
     "standard_version": "SON/ECN MEPS (U4E supported), approved 25 Feb 2025; Phase 1 (+6%)", "is_projected": true,
-    "source": "SON / ECN / U4E", "status": "adopted_future_estimated",
-    "conversion": "NSEER ~ CSPF (Nigeria-specific bins); absolute value ESTIMATED from assumed NSEER 3.0 baseline (unpublished)", "conversion_source": "U4E announcement (percentages verified; thresholds unpublished)",
-    "source_url": "https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/",
-    "notes": "U4E: '6% by 2026, 36% by 2029, 48% by 2031'. Absolute thresholds await SON standard text."
+    "source": "SON", "status": "adopted_future",
+    "conversion": "NSEER ~ CSPF (ISO 16358-1 with Nigerian climate bins)", "conversion_source": "SON labelling guideline v1.1 (2026), p. 10",
+    "source_url": "https://son.gov.ng/wp-content/uploads/2026/05/SON-Mandatory-Energy-Labelling-Scheme-Guideline_Ver.-1.1.pdf",
+    "notes": "One star starts at NSEER 3.10. The draft SON labelling regulation (2026) defines one star as the minimum standard. Mandatory from December 2026."
   },
   {
     "country_code": "NG", "country_name": "Nigeria", "appliance_type": "AC", "year": 2029,
-    "meps_level_national": 4.08, "metric_name": "NSEER (est.)", "meps_level_cspf_equiv": 4.08,
+    "meps_level_national": 3.98, "metric_name": "NSEER (est.)", "meps_level_cspf_equiv": 3.98,
     "standard_version": "SON/ECN MEPS Phase 2 (+36% cumulative)", "is_projected": true,
     "source": "SON / ECN / U4E", "status": "adopted_future_estimated",
-    "conversion": "ESTIMATED from assumed NSEER 3.0 baseline", "conversion_source": "U4E announcement",
+    "conversion": "ESTIMATED: SON one star (3.10) taken as the +6% step, later steps scaled from it", "conversion_source": "U4E announcement",
     "source_url": "https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/",
     "notes": "Refrigerant GWP cap also applies from 2029."
   },
   {
     "country_code": "NG", "country_name": "Nigeria", "appliance_type": "AC", "year": 2031,
-    "meps_level_national": 4.44, "metric_name": "NSEER (est.)", "meps_level_cspf_equiv": 4.44,
+    "meps_level_national": 4.33, "metric_name": "NSEER (est.)", "meps_level_cspf_equiv": 4.33,
     "standard_version": "SON/ECN MEPS Phase 3 (+48% cumulative)", "is_projected": true,
     "source": "SON / ECN / U4E", "status": "adopted_future_estimated",
-    "conversion": "ESTIMATED from assumed NSEER 3.0 baseline", "conversion_source": "U4E announcement",
+    "conversion": "ESTIMATED: SON one star (3.10) taken as the +6% step, later steps scaled from it", "conversion_source": "U4E announcement",
     "source_url": "https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/",
     "notes": ""
   },

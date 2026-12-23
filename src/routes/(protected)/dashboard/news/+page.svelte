@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { partnerNews, NEWS_LAST_UPDATED, type NewsItem } from '$lib/data/partner-news';
   import { supabaseBrowser } from '$lib/supabase/client';
@@ -34,15 +35,9 @@
 </script>
 
 <section class="news-page">
+  <PageLanding view="news" note="Last updated {formatNewsDate(NEWS_LAST_UPDATED)}" />
   <div class="news-page-inner">
-    <a class="news-back" href="/dashboard/overview"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a>
-
-    <header class="news-page-head">
-      <h1 class="news-page-title">Cool News</h1>
-      <p class="news-page-sub">Interesting stories from around the world of cooling</p>
-      <p class="news-page-updated">Last updated {formatNewsDate(NEWS_LAST_UPDATED)}</p>
-      {#if canReview}<p><a href="/dashboard/news/review">Review new items waiting for approval</a></p>{/if}
-    </header>
+    {#if canReview}<p><a href="/dashboard/news/review">Review new items waiting for approval</a></p>{/if}
 
     <div class="news-list">
       {#each allNews as item (item.id)}
@@ -75,43 +70,10 @@
 </section>
 
 <style>
-  .news-page {
-    padding: 2rem 88px 4rem; /* same left and right edge as the pillar pages */
-  }
-  @media (max-width: 768px) { .news-page { padding: 1.5rem 44px 3rem; } }
-  .news-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #64748b;
-    text-decoration: none;
-    margin-bottom: 1.4rem;
-  }
-  .news-back:hover { color: #0f2a47; }
-
-  .news-page-head {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid #cbd5e1;
-  }
-  .news-page-title {
-    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
-    font-weight: 800;
-    letter-spacing: -0.6px;
-    color: #0f2a47;
-    margin: 0 0 0.4rem;
-  }
-  .news-page-sub { font-size: 1.05rem; color: #475569; margin: 0 0 0.35rem; }
-  .news-page-updated {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    color: #94a3b8;
-    margin: 0;
-  }
+  .news-page { padding: 0 24px; } /* same edges as the pillar pages */
+  @media (max-width: 768px) { .news-page { padding: 0; } }
+  .news-page-inner { padding: 24px 64px 48px; }
+  @media (max-width: 768px) { .news-page-inner { padding: 16px 20px 32px; } }
 
   /* Editorial single feed: hairline between items, no boxes, no color bars */
   .news-list { display: flex; flex-direction: column; }
@@ -141,14 +103,14 @@
     font-weight: 700;
     letter-spacing: 0.4px;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: #64748b;
     margin-bottom: 0.3rem;
   }
   .news-headline {
     display: block;
-    font-size: 1.3rem;
+    font-size: 1.15rem;
     font-weight: 800;
-    color: #0f2a47;
+    color: #0f172a;
     line-height: 1.32;
     letter-spacing: -0.2px;
     margin: 0 0 0.45rem;
@@ -167,14 +129,14 @@
     text-decoration: none;
   }
   .news-headline-static .news-src a:hover {
-    color: #0f2a47;
+    color: #0f172a;
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
   .news-summary {
     font-size: 0.98rem;
-    color: #52606d;
+    color: #475569;
     line-height: 1.62;
     margin: 0;
   }

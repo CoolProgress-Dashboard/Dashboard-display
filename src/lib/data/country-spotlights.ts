@@ -37,7 +37,7 @@ export const countrySpotlights: CountrySpotlight[] = [
       { label: 'Domestic shipments', value: '100M+ units', detail: '2024, slight dip of 1.5% YoY' },
       { label: 'Exports', value: '85M units', detail: '2024, up 29.1% YoY' },
       { label: 'Household AC ownership', value: '~80%', detail: 'Urban areas near saturation' },
-      { label: 'Peak load from cooling', value: '~16%', detail: '2017 baseline; IEA' },
+      { label: 'Peak load from cooling', value: '~16%', detail: '2016; IEA' },
     ],
     narrative:
       'China is the world\'s largest AC market and manufacturer, producing over 200 million units annually. Following stringent MEPS updates, variable-speed technology rose from 60% to 98% of the market in just two years, demonstrating the transformative power of efficiency standards.',
