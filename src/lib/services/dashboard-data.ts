@@ -210,45 +210,52 @@ export const loadJraiaRegionalData = async (
   return applyJraiaSplitWeights(applyJraia2017DemandWeights(rows));
 };
 
-// Loads only the columns needed for the Kigali direct-emissions chart.
-// Fetches scenario_name + year + direct_emission_mt from global_model_subcool so
-// the caller can aggregate globally without transferring all columns.
+// Refrigerant emissions per scenario for the Kigali chart
 export const loadSubcoolGlobalSummary = async (
   url: string,
   key: string
-): Promise<{ scenario_name: string; year: number; direct_emission_mt: number }[]> => {
-  return safeFetch<{ scenario_name: string; year: number; direct_emission_mt: number }>(
-    url, key, 'global_model_subcool', 'scenario_name,year,direct_emission_mt', '', 100000
-  );
-};
+): Promise<{ scenario_name: string; year: number; direct_emission_mt: number }[]> =>
+  coolingToSubcool(await loadCooling(url, key)).filter((r) => r.scenario_name !== 'NET_ZERO') as any;
 
-// Lightweight fetch for ApplianceGrowthChart aggregation only.
-// Fetches far fewer columns than loadEmissionsHeavyData and filters HEAT to the
-// two subsectors and two scenarios the chart actually needs, so it completes
-// well before the full heavy-data load that powers the emissions map.
-export const loadApplianceChartData = async (
-  url: string,
-  key: string
-): Promise<{ clasp: ClaspEnergyRecord[]; subcool: SubcoolRecord[] }> => {
-  const [clasp, subcool] = await Promise.all([
-    // CLASP: 7 columns instead of 22 — stock, BAU energy/CO2, GB energy/CO2
-    // EUR (European Union) is excluded: it is a regional aggregate that sits
-    // alongside individual EU member states, causing double-counting in global totals.
-    safeFetch<ClaspEnergyRecord>(
-      url, key, 'clasp_energy_consumption',
-      'appliance,year,appliance_units_in_use,bau_final_energy_twh,bau_co2_mt,gb_final_energy_twh,gb_co2_mt',
-      '&country_code=neq.EUR', 50000
-    ),
-    // HEAT: 4 columns instead of 11, filtered to the only 2 subsectors and
-    // 2 scenarios used by buildApplianceTimeseries — dramatically smaller payload
-    safeFetch<SubcoolRecord>(
-      url, key, 'global_model_subcool',
-      'subsector,year,scenario_name,direct_emission_mt',
-      '&scenario_name=in.(BAU,KIP_PLUS)', 100000
-    ),
-  ]);
-  return { clasp, subcool };
+// ── Corrected household cooling data (HEAT calculation, cooling_emissions_v2) ──────────────
+// One row per country, year (2020 to 2050) and appliance. It replaces the two model tables below wherever
+// they were read, so every page shows the same figures. The table must exist before this version goes online.
+type CoolingRow = {
+  country_code: string; country_name: string; appliance: 'AC' | 'REF' | 'FAN'; year: number; stock: number; energy_twh: number;
+  indirect_mt: number; indirect_nz_mt: number; share_gb: number; share_bat: number;
+  direct_bau_mt: number; direct_kip_mt: number; direct_kip_plus_mt: number;
+  grid_zero_year: number; national_target_year: number | null;
 };
+const COOLING_COLUMNS = 'country_code,country_name,appliance,year,stock,energy_twh,indirect_mt,indirect_nz_mt,share_gb,share_bat,direct_bau_mt,direct_kip_mt,direct_kip_plus_mt,grid_zero_year,national_target_year';
+const CLASP_NAME = { AC: 'Air Conditioning', REF: 'Refrigerator-Freezers', FAN: 'Ceiling and Portable Fans' };
+const SUBSECTOR_NAME = { AC: 'Split residential air conditioners', REF: 'Domestic refrigeration', FAN: 'Ceiling and portable fans' };
+
+let coolingCache: Promise<CoolingRow[]> | null = null;
+// All rows are loaded once per visit; a failed load is not kept, so the next call tries again
+const loadCooling = (url: string, key: string): Promise<CoolingRow[]> =>
+  (coolingCache ??= safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', COOLING_COLUMNS, '', 50000).then((rows) => {
+    if (!rows.length) coolingCache = null;
+    return rows;
+  }));
+
+/** Electricity view: baseline, two efficiency levels and the emission-free grid */
+export const coolingToClasp = (rows: CoolingRow[]): ClaspEnergyRecord[] => rows.map((r) => ({
+  country_code: r.country_code, country_name: r.country_name, year: r.year, appliance: CLASP_NAME[r.appliance],
+  appliance_units_in_use: r.stock,
+  bau_final_energy_twh: r.energy_twh, gb_final_energy_twh: r.energy_twh * r.share_gb, bat_final_energy_twh: r.energy_twh * r.share_bat,
+  bau_co2_mt: r.indirect_mt, gb_co2_mt: r.indirect_mt * r.share_gb, bat_co2_mt: r.indirect_mt * r.share_bat,
+  nz_co2_mt: r.indirect_nz_mt, bat_co2_nzg_mt: r.indirect_nz_mt * r.share_bat,
+}) as unknown as ClaspEnergyRecord);
+
+/** Refrigerant view: one row per scenario. Net zero = Kigali+ refrigerants with emission-free electricity. */
+export const coolingToSubcool = (rows: CoolingRow[]): SubcoolRecord[] => rows.flatMap((r) =>
+  ([['BAU', r.direct_bau_mt, r.indirect_mt], ['KIP', r.direct_kip_mt, r.indirect_mt],
+    ['KIP_PLUS', r.direct_kip_plus_mt, r.indirect_mt], ['NET_ZERO', r.direct_kip_plus_mt, r.indirect_nz_mt]] as const)
+    .map(([scenario_name, direct_emission_mt, indirect_emission_mt]) => ({
+      scenario_name, direct_emission_mt, indirect_emission_mt, country_code: r.country_code, country_name: r.country_name,
+      year: r.year, subsector: SUBSECTOR_NAME[r.appliance],
+      grid_zero_year: r.grid_zero_year, national_target_year: r.national_target_year,
+    }) as unknown as SubcoolRecord));
 
 export type CountryPledgeData = { start: number; bau: number; best: number; clean: number };
 
@@ -256,13 +263,8 @@ export type CountryPledgeData = { start: number; bau: number; best: number; clea
 // null when one of the parts is missing, so that no partial sum is ever shown.
 export const loadCountryPledgeData = async (url: string, key: string, code: string): Promise<CountryPledgeData | null> => {
   const where = `&country_code=eq.${encodeURIComponent(code)}&year=in.(2022,2050)`;
-  const [power, leaks] = await Promise.all([
-    safeFetch<{ year: number; bau_co2_mt: number; bat_co2_mt: number; bat_co2_nzg_mt: number }>(
-      url, key, 'clasp_energy_consumption', 'year,bau_co2_mt,bat_co2_mt,bat_co2_nzg_mt', where),
-    safeFetch<{ year: number; scenario_name: string; direct_emission_mt: number }>(
-      url, key, 'global_model_subcool', 'year,scenario_name,direct_emission_mt', where),
-  ]);
-  return sumCountryPledge(power, leaks);
+  const rows = await safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', COOLING_COLUMNS, where);
+  return sumCountryPledge(coolingToClasp(rows) as any, coolingToSubcool(rows) as any);
 };
 
 export function sumCountryPledge(
@@ -284,37 +286,13 @@ export function sumCountryPledge(
   return d.start > 0 ? d : null;
 }
 
-// Loads clasp_energy_consumption + global_model_subcool separately.
-// These tables have 27k and 34k rows respectively — parallel pagination +
-// column pruning + year filter keep this as lean as possible.
+// Household cooling data for the Emissions page: electricity view and refrigerant view of the same rows
 export const loadEmissionsHeavyData = async (
   url: string,
   key: string
 ): Promise<{ claspEnergy: ClaspEnergyRecord[]; subcool: SubcoolRecord[] }> => {
-  const [claspEnergy, subcool] = await Promise.all([
-    safeFetch<ClaspEnergyRecord>(
-      url,
-      key,
-      'clasp_energy_consumption',
-      // id and appliance_ownership_rate dropped — unused in EmissionsPillar
-      // EUR (European Union) excluded — regional aggregate; individual EU member
-      // states are already in the table so including EUR causes double-counting.
-      'country_code,country_name,year,appliance,bau_final_energy_twh,bau_co2_mt,gb_final_energy_twh,gb_co2_mt,gb_annual_co2_red_mt,gb_cumul_co2_red_mt,nzh_final_energy_twh,nzh_co2_mt,nzh_annual_co2_red_mt,nzh_cumul_co2_red_mt,bat_final_energy_twh,bat_co2_mt,bat_annual_co2_red_mt,bat_cumul_co2_red_mt,bat_co2_nzg_mt,bat_cumul_co2_red_nzg_mt,appliance_units_in_use',
-      '&year=gte.2020&year=lte.2050&country_code=neq.EUR',
-      50000
-    ),
-    safeFetch<SubcoolRecord>(
-      url,
-      key,
-      'global_model_subcool',
-      // Pruned to only the 7 columns EmissionsPillar reads; id/scenario_id/
-      // subsector_id/stock/unit_sales/ec_gwh are never accessed (~46% less data)
-      'scenario_name,country_code,country_name,year,subsector,indirect_emission_mt,direct_emission_mt',
-      '&year=gte.2020&year=lte.2050',
-      100000
-    )
-  ]);
-  return { claspEnergy, subcool };
+  const rows = await loadCooling(url, key);
+  return { claspEnergy: coolingToClasp(rows), subcool: coolingToSubcool(rows) };
 };
 
 export const loadDashboardData = async (
@@ -459,151 +437,40 @@ export const loadDashboardData = async (
   };
 };
 
-// =============================================================================
-// buildApplianceTimeseries
-// =============================================================================
-// Combines two Supabase tables into a unified ApplianceTimeseriesRecord[]:
-//
-//  CLASP Mepsy  (clasp_energy_consumption)
-//    • stock_millions      ← appliance_units_in_use   (global sum per appliance+year)
-//    • energy_twh  BAU     ← bau_final_energy_twh     (global sum)
-//    • energy_twh  DECARB  ← gb_final_energy_twh      (Green Buildings MEPS efficiency)
-//    • indirect_mt BAU     ← bau_co2_mt               (global sum)
-//    • indirect_mt DECARB  ← gb_co2_mt × IEA grid ratio
-//      → GB removes appliance inefficiency; IEA STEPS ratio removes grid carbon on top
-//
-//  GCI / HEAT  (global_model_subcool)
-//    • direct_mt   BAU     ← direct_emission_mt where scenario_name = 'BAU'
-//    • direct_mt   DECARB  ← direct_emission_mt where scenario_name = 'KIP_PLUS'
-//      (KIP_PLUS = full Kigali phase-down, most ambitious refrigerant scenario)
-//    Subsector mapping: 'Split residential air conditioners' → AC
-//                       'Domestic refrigeration'             → DomRef
-//    Fans carry zero direct emissions (no refrigerant — not modelled by HEAT)
-//
-//  IEA STEPS grid decarbonisation ratios (vs frozen-BAU grid assumption)
-//  Source: IEA Electricity 2025, Stated Policies Scenario
-//  Applied to CLASP GB indirect emissions for DECARB scenario only (2025 onward)
-//
-//  Combination point: total_emission_mt = indirect_mt + direct_mt
-//  The join key is (appliance_type, year); no country-level data is retained.
-// =============================================================================
-
+/** World totals per appliance and year without new policies, for ApplianceGrowthChart */
 export const buildApplianceTimeseries = (
   claspEnergy: ClaspEnergyRecord[],
   subcool: SubcoolRecord[]
 ): ApplianceTimeseriesRecord[] => {
-
-  // ── Name mappings ────────────────────────────────────────────────────────
-  const CLASP_TO_TYPE: Record<string, string> = {
-    'Air Conditioning':          'AC',
-    'Refrigerator-Freezers':     'DomRef',
-    'Ceiling and Portable Fans': 'Fans',
-  };
-  // HEAT models only refrigerant-bearing subsectors; Fans have no direct emissions
-  const HEAT_TO_TYPE: Record<string, string> = {
-    'Split residential air conditioners': 'AC',
-    'Domestic refrigeration':             'DomRef',
-  };
-
-  // IEA STEPS grid decarbonisation ratios (2025–2050)
-  // Pre-2025 ratio = 1.0 (BAU and DECARB are identical for historical years)
-  const IEA_GRID_RATIO: Record<number, number> = {
-    2025: 0.95, 2030: 0.80, 2035: 0.65, 2040: 0.55, 2045: 0.47, 2050: 0.40,
-  };
-
-  type AggKey = string; // `${type}_${year}`
-
-  // ── Step 1: aggregate CLASP (stock, energy, indirect) ────────────────────
-  const claspBau: Record<AggKey, { stock: number; energy: number; indirect: number }> = {};
-  const claspGb:  Record<AggKey, { energy: number; indirect: number }> = {};
-
+  const TYPE: Record<string, string> = { 'Air Conditioning': 'AC', 'Refrigerator-Freezers': 'DomRef', 'Ceiling and Portable Fans': 'Fans' };
+  const LEAK_TYPE: Record<string, string> = { 'Split residential air conditioners': 'AC', 'Domestic refrigeration': 'DomRef' };
+  const sums: Record<string, { type: string; year: number; stock: number; energy: number; indirect: number; direct: number }> = {};
   for (const r of claspEnergy) {
-    const type = CLASP_TO_TYPE[r.appliance];
+    const type = TYPE[r.appliance];
     if (!type) continue;
-    const k = `${type}_${r.year}`;
-    if (!claspBau[k]) claspBau[k] = { stock: 0, energy: 0, indirect: 0 };
-    claspBau[k].stock    += r.appliance_units_in_use  ?? 0;
-    claspBau[k].energy   += r.bau_final_energy_twh    ?? 0;
-    claspBau[k].indirect += r.bau_co2_mt              ?? 0;
-    if (!claspGb[k])  claspGb[k]  = { energy: 0, indirect: 0 };
-    claspGb[k].energy    += r.gb_final_energy_twh     ?? 0;
-    claspGb[k].indirect  += r.gb_co2_mt               ?? 0;
+    const s = (sums[`${type}_${r.year}`] ??= { type, year: r.year, stock: 0, energy: 0, indirect: 0, direct: 0 });
+    s.stock += r.appliance_units_in_use ?? 0;
+    s.energy += r.bau_final_energy_twh ?? 0;
+    s.indirect += r.bau_co2_mt ?? 0;
   }
-
-  // ── Step 2: aggregate HEAT/GCI (direct emissions only) ───────────────────
-  const heatDirect: Record<AggKey, { bau: number; kipPlus: number }> = {};
-
   for (const r of subcool) {
-    const type = HEAT_TO_TYPE[r.subsector ?? ''];
-    if (!type) continue;
-    const k = `${type}_${r.year}`;
-    if (!heatDirect[k]) heatDirect[k] = { bau: 0, kipPlus: 0 };
-    if (r.scenario_name === 'BAU')      heatDirect[k].bau     += r.direct_emission_mt ?? 0;
-    if (r.scenario_name === 'KIP_PLUS') heatDirect[k].kipPlus += r.direct_emission_mt ?? 0;
+    const s = sums[`${LEAK_TYPE[r.subsector ?? '']}_${r.year}`];
+    if (s && r.scenario_name === 'BAU') s.direct += r.direct_emission_mt ?? 0;
   }
-
-  // ── Step 3: build combined rows per appliance × year × scenario ──────────
-  const r1 = (v: number) => Math.round(v * 10) / 10; // megatons keep one decimal
-  const TYPES = ['AC', 'DomRef', 'Fans'];
-  const years = [...new Set(claspEnergy.map(r => r.year))].sort((a, b) => a - b);
-  const rows: ApplianceTimeseriesRecord[] = [];
-  let id = 1;
-
-  for (const year of years) {
-    for (const type of TYPES) {
-      const k     = `${type}_${year}`;
-      const clasp = claspBau[k];
-      if (!clasp || clasp.stock === 0) continue;
-
-      const gb        = claspGb[k]     ?? { energy: 0, indirect: 0 };
-      const heat      = heatDirect[k]  ?? { bau: 0, kipPlus: 0 };
-      const gridRatio = IEA_GRID_RATIO[year] ?? 1.0;
-      const projected = year > 2025; // 2025 = observed baseline; 2026+ = projected
-
-      // BAU: CLASP BAU columns + HEAT BAU direct
-      // appliance_units_in_use is in actual units → divide by 1,000,000 for "millions" field
-      const bauIndirect = clasp.indirect;
-      const bauDirect   = heat.bau;
-      rows.push({
-        id: id++,
-        year,
-        appliance_type: type,
-        scenario: 'BAU',
-        stock_millions:       Math.round(clasp.stock / 1_000_000),
-        energy_twh:           Math.round(clasp.energy),
-        indirect_emission_mt: r1(bauIndirect),
-        direct_emission_mt:   r1(bauDirect),
-        total_emission_mt:    r1(bauIndirect + bauDirect),
-        is_projected: projected,
-        source: 'CLASP Mepsy (stock/energy/indirect) + GCI/HEAT BAU (direct)',
-        source_url: 'https://www.clasp.ngo/tools/mepsy/',
-      });
-
-      // DECARB: CLASP GB energy × IEA grid ratio + HEAT KIP_PLUS direct
-      // Pre-2025 DECARB = BAU (scenarios haven't diverged yet)
-      const decarbEnergy   = projected ? Math.round(gb.energy   * gridRatio) : Math.round(clasp.energy);
-      const decarbIndirect = projected ? gb.indirect * gridRatio : clasp.indirect;
-      const decarbDirect   = projected ? heat.kipPlus : heat.bau;
-      rows.push({
-        id: id++,
-        year,
-        appliance_type: type,
-        scenario: 'DECARB',
-        stock_millions:       Math.round(clasp.stock / 1_000_000),
-        energy_twh:           decarbEnergy,
-        indirect_emission_mt: r1(decarbIndirect),
-        direct_emission_mt:   r1(decarbDirect),
-        total_emission_mt:    r1(decarbIndirect + decarbDirect),
-        is_projected: projected,
-        source: projected
-          ? 'CLASP GB efficiency × IEA STEPS grid ratio (indirect) + GCI/HEAT KIP_PLUS (direct)'
-          : 'CLASP Mepsy (stock/energy/indirect) + GCI/HEAT BAU (direct)',
-        source_url: 'https://www.clasp.ngo/tools/mepsy/',
-      });
-    }
-  }
-
-  return rows;
+  return Object.values(sums).sort((a, b) => a.year - b.year).map((s, i) => ({
+    id: i + 1,
+    year: s.year,
+    appliance_type: s.type,
+    scenario: 'BAU',
+    stock_millions: Math.round(s.stock / 1_000_000),
+    energy_twh: Math.round(s.energy),
+    indirect_emission_mt: s.indirect,
+    direct_emission_mt: s.direct,
+    total_emission_mt: s.indirect + s.direct,
+    is_projected: s.year > 2025,
+    source: 'HEAT calculation',
+    source_url: '/methodology/emissions-map',
+  }));
 };
 
 export const getEmissionsData = (
