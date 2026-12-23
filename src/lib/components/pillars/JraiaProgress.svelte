@@ -606,8 +606,9 @@
   /* One topic per section; inside it, small multiples (Global first, then each region), separated by space and thin rules only */
   #topic-inverter, #topic-gwp { scroll-margin-top: 80px; }
   /* Two charts per row (Manuel, 18 Dec) */
-  .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 0; }
-  .pg-cell { min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
+  .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Title, subtitle, chart and note share their rows with the neighbour, so both x-axes sit at the same height */
+  .pg-cell { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); grid-row: span 4; align-content: start; min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
   .pg-grid > .pg-cell:nth-child(2n + 1) { padding-left: 0; border-left: none; }
   .pg-grid > .pg-cell:nth-child(2n) { padding-right: 0; }
   .pg-chart-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.01em; }
@@ -642,6 +643,8 @@
   .pg-gwp-strip dd span { color: #64748b; }
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
   /* Regional charts fold away behind the global ones (Dietram, 21 Dec 2026) */
+  .pg-grid > .pg-cell:nth-child(n + 3) { margin-top: 2.25rem; }
+  .pg-cell > .pg-flat { grid-row: 2 / -1; align-self: start; }
   .pg-grid > .pg-cell:only-child { grid-column: 1 / -1; }
   .pg-notes-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; font-size: 0.85rem; color: #334155; line-height: 1.6; }
   .pg-notes-body h4 { font-size: 0.82rem; font-weight: 800; color: #0f172a; margin: 0 0 0.3rem; }
@@ -674,6 +677,7 @@
   @media (max-width: 760px) {
     .pg-grid { grid-template-columns: 1fr; }
     .pg-grid > .pg-cell { padding: 0 !important; border-left: none !important; }
+    .pg-grid > .pg-cell + .pg-cell { margin-top: 2.25rem; }
   }
 
 </style>
