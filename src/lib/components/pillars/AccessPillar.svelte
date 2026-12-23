@@ -7,6 +7,12 @@
   import type { AccessRecord, AccessCountryPct, Country } from '$lib/services/dashboard-types';
   import { NO_DATA } from '$lib/components/shared/colors';
 
+  const SEFORALL_RISK_COLORS: Record<string, string> = {
+    'High':   '#C5443A',  // SEforALL red
+    'Medium': '#C9921A',  // SEforALL amber
+    'Low':    '#2D7D32',  // SEforALL green
+  };
+
   // -------------------------------------------------------
   // Props
   // -------------------------------------------------------
@@ -209,12 +215,6 @@
       '#7F1D1D', // >50%   — Critical (dark red)
     ] as const;
     const PCT_LABELS = ['Under 5%', '5–30%', '30–50%', 'Over 50%'];
-
-    const SEFORALL_RISK_COLORS: Record<string, string> = {
-      'High':   '#C5443A',  // SEforALL red
-      'Medium': '#C9921A',  // SEforALL amber
-      'Low':    '#2D7D32',  // SEforALL green
-    };
 
     // -------------------------------------------------------
     // Chart instances
@@ -530,7 +530,7 @@
           xAxis: { show: false }, yAxis: { show: false }, series: [],
           graphic: [{
             type: 'text', left: 'center', top: 'middle',
-            style: { text: 'Select at least one risk level below to show the chart.', fill: '#64748b', fontSize: 13, fontWeight: 600 }
+            style: { text: 'Select at least one risk level above to show the chart.', fill: '#64748b', fontSize: 13, fontWeight: 600 }
           }]
         });
         return;
@@ -561,7 +561,7 @@
         },
         textStyle: { fontFamily: CHART_FONT },
         // Names and 2030 values sit at the end of each band instead of a legend
-        grid: { left: 4, right: narrow ? 92 : 132, bottom: 8, top: 44, containLabel: true },
+        grid: { left: 4, right: narrow ? 122 : 140, bottom: 8, top: 44, containLabel: true },
         xAxis: {
           type: 'category', boundaryGap: false, data: years,
           axisLabel: {
@@ -585,7 +585,7 @@
           areaStyle: { opacity: 0.55, color: SEFORALL_RISK_COLORS[lvl] },
           endLabel: {
             show: true, distance: 10, offset: [0, 12], lineHeight: 18,
-            formatter: () => `{v|${Math.round(seriesData[lvl][years.length - 1]).toLocaleString('en-US')} M}\n{t|${lvl} risk}`,
+            formatter: () => `{v|${Math.round(seriesData[lvl][years.length - 1]).toLocaleString('en-US')} million}\n{t|${lvl} risk}`,
             rich: { v: { fontSize: 17, fontWeight: 800, color: '#0f172a' }, t: { fontSize: 13, fontWeight: 600, color: '#334155' } }
           },
           labelLayout: { moveOverlap: 'shiftY' },
@@ -652,8 +652,8 @@
         if (accessCountryPieChart) { accessCountryPieChart.dispose(); accessCountryPieChart = null; }
         accessDetail.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
-            <h4 style="color:#8B5E3C;font-size:1.1rem;margin:0;display:flex;align-items:center;gap:0.5rem;">
-              <i class="fa-solid fa-flag" style="color:#D4A843;"></i>
+            <h4 style="color:#0f172a;font-size:1.1rem;margin:0;display:flex;align-items:center;gap:0.5rem;">
+              <i class="fa-solid fa-flag" style="color:var(--c);"></i>
               ${country.country_name}
             </h4>
             ${backButton}
@@ -723,8 +723,8 @@
 
       accessDetail.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-          <h4 style="color: #8B5E3C; font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-            <i class="fa-solid fa-flag" style="color: #D4A843;"></i>
+          <h4 style="color: #0f172a; font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-flag" style="color: var(--c);"></i>
             ${country.country_name}
             <span style="font-size: 0.75rem; font-weight: 400; color: #64748b; margin-left: 0.5rem;">${region}</span>
           </h4>
@@ -742,26 +742,26 @@
         </div>
         <div class="country-charts-grid">
           <div class="chart-box" style="background: transparent; border: none; border-top: 1px solid rgba(0,0,0,0.06); padding: 0.75rem 0;">
-            <div style="font-size: 0.75rem; font-weight: 600; color: #8B5E3C; margin-bottom: 0.5rem;">
-              <i class="fa-solid fa-chart-area" style="margin-right: 0.3rem; color: #D4A843;"></i>
+            <div style="font-size: 0.75rem; font-weight: 600; color: #0f172a; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-chart-area" style="margin-right: 0.3rem; color: var(--c);"></i>
               Population by risk level over time
             </div>
             <div class="access-stacked-chart" style="width: 100%; height: 200px;"></div>
           </div>
           <div class="chart-box" style="background: transparent; border: none; border-top: 1px solid rgba(0,0,0,0.06); padding: 0.75rem 0;">
-            <div style="font-size: 0.75rem; font-weight: 600; color: #8B5E3C; margin-bottom: 0.5rem;">
-              <i class="fa-solid fa-venus-mars" style="margin-right: 0.3rem; color: #D4A843;"></i>
+            <div style="font-size: 0.75rem; font-weight: 600; color: #0f172a; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-venus-mars" style="margin-right: 0.3rem; color: var(--c);"></i>
               2024 gender split, all risk groups
             </div>
             <div class="access-gender-chart" style="width: 100%; height: 200px;"></div>
           </div>
         </div>
-        <div class="country-insight" style="background: transparent; border-radius: 0; padding: 1rem 0 1rem 1rem; border: none; border-left: 3px solid #D4A843;">
-          <div style="font-size: 0.8rem; font-weight: 600; color: #8B5E3C; margin-bottom: 0.5rem;">
-            <i class="fa-solid fa-lightbulb" style="color: #D4A843; margin-right: 0.35rem;"></i>
+        <div class="country-insight" style="background: transparent; border-radius: 0; padding: 1rem 0 1rem 1rem; border: none; border-left: 3px solid var(--c);">
+          <div style="font-size: 0.8rem; font-weight: 600; color: #0f172a; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-lightbulb" style="color: var(--c); margin-right: 0.35rem;"></i>
             Analysis for ${country.country_name}
           </div>
-          <p style="font-size: 0.85rem; color: #6B4423; line-height: 1.6; margin: 0;">
+          <p style="font-size: 0.85rem; color: #1e293b; line-height: 1.6; margin: 0;">
             ${trendDescription} ${breakdownDescription}
             <span style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">
               <em>Data: SEforALL Chilling Prospects 2025 (2022 to 2024)</em>
@@ -913,7 +913,7 @@
       if (!container) return;
       container.innerHTML = `
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
-          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
+          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: var(--c); margin-bottom: 0.75rem; display: block;"></i>
           <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
           <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
@@ -1040,28 +1040,12 @@
 
     <div class="access-narrative-section" class:revealed>
       <h2 data-topic="Why it matters" class="sec-title">Cooling protects lives, work and food.</h2>
-      <div class="access-impact-grid">
-        <div class="access-impact-card">
-          <div class="access-impact-icon"><i class="fa-solid fa-heart-crack"></i></div>
-          <h4 class="access-impact-title">The Human Cost</h4>
-          <p class="access-impact-body">Heat is now the leading weather-related cause of death. In the Global South, where data is often under-reported, the impact is most severe in dense informal settlements that act as heat traps, particularly for the elderly, young children, and outdoor workers.</p>
-        </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon"><i class="fa-solid fa-briefcase"></i></div>
-          <h4 class="access-impact-title">Economic Fragility</h4>
-          <p class="access-impact-body">Heat stress is a direct threat to global labour. The ILO estimated in 2019 that by 2030, the world could lose 2.2% of total working hours (equivalent to 80 million full-time jobs) due to extreme heat, concentrated in agriculture and construction across South Asia and Africa.</p>
-        </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon"><i class="fa-solid fa-temperature-low"></i></div>
-          <h4 class="access-impact-title">The Cold Chain Crisis</h4>
-          <p class="access-impact-body">A lack of cooling leads to significant post-harvest food losses and breaks down the supply of life-saving medicines and vaccines. For rural communities, sustainable cooling is the foundation of food security and economic resilience.</p>
-        </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon"><i class="fa-solid fa-person-dress"></i></div>
-          <h4 class="access-impact-title">Gender &amp; Vulnerability</h4>
-          <p class="access-impact-body">Women are more vulnerable to heat than men due to intersecting disparities: higher care burdens in crowded and poorly built homes; limited access to safe water and sanitation; and a higher likelihood of working in low-paid, strenuous and exploitative jobs.</p>
-        </div>
-      </div>
+      <ul class="plain-cols">
+        <li><h3>Health</h3><p>Heat stress is a leading cause of weather-related deaths. Older people, young children and outdoor workers are most at risk, above all in dense informal settlements that trap the heat.</p><span class="col-source"><a href="https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health" target="_blank" rel="noopener noreferrer">WHO, 2026</a></span></li>
+        <li><h3>Work</h3><p>By 2030, extreme heat could cost 2.2% of all working hours worldwide, equal to 80 million full-time jobs. Farming and construction in South Asia and Africa lose most.</p><span class="col-source"><a href="https://www.ilo.org/publications/major-publications/working-warmer-planet-effect-heat-stress-productivity-and-decent-work" target="_blank" rel="noopener noreferrer">ILO, 2019</a>, projection</span></li>
+        <li><h3>Food and medicine</h3><p>In 2017, about 12% of the food produced worldwide was lost because it was not kept cool. Vaccines and many medicines also spoil without cooling.</p><span class="col-source"><a href="https://www.unep.org/resources/report/sustainable-food-cold-chains-opportunities-challenges-and-way-forward" target="_blank" rel="noopener noreferrer">UNEP and FAO, 2022</a></span></li>
+        <li><h3>Women</h3><p>Women face more heat risk than men. They do more care work in crowded homes, have less access to safe water, and more often have low-paid, strenuous jobs.</p><span class="col-source"><a href="https://www.seforall.org/data-stories/chilling-prospects-2025/access-to-cooling-risk-2025" target="_blank" rel="noopener noreferrer">SEforALL, 2025</a></span></li>
+      </ul>
       <details class="page-fold">
         <summary>Why humidity makes heat more dangerous</summary>
         <div>
@@ -1093,88 +1077,46 @@
 
     <div class="access-narrative-section" class:revealed>
       <h2 data-topic="Who is at risk" class="sec-title">Three groups face different risks.</h2>
-      <div class="access-risk-groups">
-        <div class="access-risk-group access-risk-high">
-          <div class="access-risk-group-header">
-            <span class="access-risk-badge" style="background:#C5443A;">HIGH RISK</span>
-            <strong>1.09 billion people</strong>
-          </div>
-          <p>The rural and urban poor who cannot afford or access any cooling solution. This group faces the most severe and immediate threat from extreme heat to their health, food security, and livelihoods. In 2025, 339 million of them were rural poor and 746 million urban poor.</p>
-        </div>
-        <div class="access-risk-group access-risk-medium">
-          <div class="access-risk-group-header">
-            <span class="access-risk-badge" style="background:#C9921A;">MEDIUM RISK</span>
-            <strong>2.43 billion people</strong>
-          </div>
-          <p>Lower-middle-income households who face a <strong>double burden</strong>: quality cooling solutions remain unaffordable, leaving them exposed to heat, but the cheaper, inefficient options available risk locking in a high-emissions trajectory for decades.</p>
-        </div>
-        <div class="access-risk-group access-risk-low">
-          <div class="access-risk-group-header">
-            <span class="access-risk-badge" style="background:#2D7D32;">LOW RISK</span>
-            <strong>1.33 billion people</strong>
-          </div>
-          <p>Middle-income households who can access efficient cooling solutions today. As heat extremes increase globally, this group must be supported by policy and technology to make sustainable choices, or they will drive significant emissions growth.</p>
-        </div>
-      </div>
+      <ul class="plain-cols">
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.High}"></span>High risk: 1.09 billion people</h3><p>The poorest people in villages and cities, who cannot afford or reach any cooling. In 2025, 339 million of them lived in rural areas and 746 million in cities.</p></li>
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Medium}"></span>Medium risk: 2.43 billion people</h3><p>Households with a lower middle income. They will soon buy cooling, but can often only afford inefficient devices, which cause high emissions for many years.</p></li>
+        <li><h3><span class="col-swatch" style="background:{SEFORALL_RISK_COLORS.Low}"></span>Low risk: 1.33 billion people</h3><p>Households with a middle income, who can already buy efficient cooling. Good rules and products help them to choose it.</p></li>
+      </ul>
+      <p class="chart-source">Estimates for 2025, 77 countries. Source: <a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a></p>
     </div>
 
     <div class="card-panel map-card">
-      <div class="card-header" style="border-bottom: none;">
-        <div class="card-title">
-          <i class="fa-solid fa-earth-americas"></i>
-          Cooling Access Risk by Country
-          <span style="font-size:0.75rem;font-weight:500;color:#64748b;margin-left:0.5rem;letter-spacing:0;">Data: 2024</span>
-        </div>
-        <span class="viewing-pill">Viewing: <strong id="access-viewing">Global</strong></span>
-      </div>
-      <div class="chart-subtitle">
-        Share of the population at high risk from lack of cooling (2024, % of national population). Click a country, or choose it under "Country Selected" in the menu, for details. Source: <a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a>
-      </div>
+      <h3 class="chart-title">In many African countries, more than 30% of people are at high risk</h3>
+      <p class="chart-subtitle">Share of the population at high risk from lack of cooling, 2024. Click a country, or choose it under "Country Selected" in the menu, for details.</p>
       <div id="access-map-container" class="map-surface"></div>
       <div class="legend legend-row">
-        <span class="legend-label">Map: % of population at high risk (2024):</span>
+        <span class="legend-label">Population at high risk:</span>
         <div id="access-legend" class="legend-items"></div>
       </div>
-      <div class="access-progress-caption" style="font-size:0.75rem;color:#64748b;font-weight:600;margin:0.25rem 0;">Countries by high-risk share (same bands as the map)</div>
-      <div class="progress-bar access-progress" id="access-progress-bar" role="img" aria-label="Countries by share of population at high risk">
-        <span class="progress-segment access-low" id="access-progress-low"></span>
-        <span class="progress-segment access-medium" id="access-progress-medium"></span>
-        <span class="progress-segment access-high" id="access-progress-high"></span>
-        <span class="progress-segment access-critical" id="access-progress-critical"></span>
-      </div>
+      <p class="chart-source">Source: <a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a></p>
 
       <!-- Global Timeline Chart (2022-2030) -->
-      <div id="access-timeline-container" style="margin-top: 0.5rem;">
-        <div class="chart-card-header" style="padding: 0.75rem 0; border-bottom: none;">
-          <h3>
-            Population by Cooling Risk Level: 2022&ndash;2030
-          </h3>
-          <p class="chart-subtitle">
-            World totals: estimates to 2025 and projection to 2030, 77 countries. Source: <a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a>. This is a newer edition than the map, so country figures do not add up to these totals.
-          </p>
+      <div id="access-timeline-container" class="chart-block">
+        <h3 class="chart-title">More than a billion people stay at high risk until 2030</h3>
+        <p class="chart-subtitle">People by risk level, 77 countries. Estimates to 2025, then a projection to 2030.</p>
+        <div class="access-checkboxes" id="access-filters-panel">
+          <div class="checkbox-items" id="access-impact-checks">
+            <label class="tick-box" title="People without electricity or in extreme poverty who are exposed to dangerous heat."><input type="checkbox" value="High" checked />High risk</label>
+            <label class="tick-box" title="People who are about to buy cooling but can often only afford inefficient devices."><input type="checkbox" value="Medium" checked />Medium risk</label>
+            <label class="tick-box" title="People who can already buy cooling but may still find efficient devices expensive."><input type="checkbox" value="Low" checked />Low risk</label>
+          </div>
         </div>
         <div class="chart-card-body">
           <div id="chart-access-timeline" class="chart-surface" style="width: 100%; height: 280px; min-height: 280px;"></div>
         </div>
-      </div>
-
-      <!-- Risk Level filter, below the timeline chart -->
-      <div class="access-checkboxes" id="access-filters-panel">
-        <div class="checkbox-group">
-          <span class="checkbox-label"><i class="fa-solid fa-triangle-exclamation"></i> Risk Level <i class="fa-solid fa-circle-info" style="font-size:0.75rem;color: #64748b;margin-left:0.3rem;" title="Hover over each filter for more information"></i></span>
-          <div class="checkbox-items" id="access-impact-checks">
-            <label class="tick-box" title="HIGH RISK: Populations facing the most severe cooling vulnerability: lack of energy access, extreme poverty, high exposure to dangerous heat."><input type="checkbox" value="High" checked /><span class="tick-mark risk-high"></span>High</label>
-            <label class="tick-box" title="MEDIUM RISK: Populations on the brink of purchasing inefficient cooling devices; at risk of locking into high-emissions solutions without access to efficient alternatives."><input type="checkbox" value="Medium" checked /><span class="tick-mark risk-medium"></span>Medium</label>
-            <label class="tick-box" title="LOW RISK: Populations with growing access to cooling but still facing affordability and efficiency challenges."><input type="checkbox" value="Low" checked /><span class="tick-mark risk-low"></span>Low</label>
-          </div>
-        </div>
+        <p class="chart-source">Source: <a href="https://www.seforall.org/global-cooling-access" target="_blank" rel="noopener noreferrer">SEforALL Global Cooling Access Dashboard, 2026</a>. This edition is newer than the one behind the map, so the country figures do not add up to these totals.</p>
       </div>
     </div>
 
     <div class="country-card-inline" id="access-country-detail">
       <div class="country-detail">
         <div class="country-placeholder" style="text-align: center; padding: 2rem; color: #64748b;">
-          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: #D4A843; margin-bottom: 0.75rem; display: block;"></i>
+          <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: var(--c); margin-bottom: 0.75rem; display: block;"></i>
           <h4 style="margin-bottom: 0.5rem;">Select a Country</h4>
           <p style="font-size: 0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view cooling access gap details and population breakdown.</p>
         </div>
@@ -1186,65 +1128,33 @@
     <div class="access-narrative-section" class:revealed>
       <h2 data-topic="What helps" class="sec-title">Protect people first, then build lasting solutions.</h2>
       <p class="sec-body">Economic growth alone will not close the gap for the poorest households. SEforALL orders the solutions into five approaches. The <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer">#ThisIsCool directory</a> helps communities find the ones that fit.</p>
-      <div class="sol-approach-flow">
-        <div class="sol-approach-step">
-          <div class="sol-approach-num" style="background:#2D7D32;">1</div>
-          <div class="sol-approach-icon" style="color:#2D7D32;"><i class="fa-solid fa-shield-halved"></i></div>
-          <h4 class="sol-approach-title" style="color:#2D7D32;">Protect</h4>
-          <p class="sol-approach-desc">Reduce vulnerability to heat with cooling solutions that are <strong>affordable, safe and reliable</strong>, prioritising people, businesses, and governments most at risk.</p>
-        </div>
-        <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="sol-approach-step">
-          <div class="sol-approach-num" style="background:#0369a1;">2</div>
-          <div class="sol-approach-icon" style="color:#0369a1;"><i class="fa-solid fa-leaf"></i></div>
-          <h4 class="sol-approach-title" style="color:#0369a1;">Reduce</h4>
-          <p class="sol-approach-desc">Lower demand for active cooling through <strong>passive design, urban planning, and nature-based solutions</strong>: water, trees, earth, and traditional low-tech approaches.</p>
-        </div>
-        <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="sol-approach-step">
-          <div class="sol-approach-num" style="background:#7C3AED;">3</div>
-          <div class="sol-approach-icon" style="color:#7C3AED;"><i class="fa-solid fa-rotate"></i></div>
-          <h4 class="sol-approach-title" style="color:#7C3AED;">Shift</h4>
-          <p class="sol-approach-desc">Change the approach to achieve emissions savings: <strong>renewable energy, natural refrigerants</strong>, and conservation measures that transform how cooling is delivered.</p>
-        </div>
-        <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="sol-approach-step">
-          <div class="sol-approach-num" style="background:#B8860B;">4</div>
-          <div class="sol-approach-icon" style="color:#B8860B;"><i class="fa-solid fa-gauge-high"></i></div>
-          <h4 class="sol-approach-title" style="color:#B8860B;">Improve</h4>
-          <p class="sol-approach-desc">Pure <strong>efficiency measures</strong>, delivering the same cooling with less energy through MEPS, energy labels, and best-available-technology standards.</p>
-        </div>
-        <div class="sol-approach-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="sol-approach-step">
-          <div class="sol-approach-num" style="background:#C25B33;">5</div>
-          <div class="sol-approach-icon" style="color:#C25B33;"><i class="fa-solid fa-people-group"></i></div>
-          <h4 class="sol-approach-title" style="color:#C25B33;">Leverage</h4>
-          <p class="sol-approach-desc"><strong>Collective impact</strong> through cooperation, financing mechanisms, policy coherence, capacity building, and cross-sector partnerships.</p>
-        </div>
-      </div>
+      <ol class="plain-cols five">
+        <li><h3>1. Protect</h3><p>Reach the people most at risk first, with cooling that is affordable, safe and reliable.</p></li>
+        <li><h3>2. Reduce</h3><p>Lower the need for machines with shade, trees, water, good building design and city planning.</p></li>
+        <li><h3>3. Shift</h3><p>Use renewable electricity and natural refrigerants.</p></li>
+        <li><h3>4. Improve</h3><p>Deliver the same cooling with less energy, through efficiency standards and labels.</p></li>
+        <li><h3>5. Leverage</h3><p>Work together on finance, policy and training so that solutions reach more people.</p></li>
+      </ol>
+      <p class="chart-source">Source: SEforALL, #ThisIsCool</p>
       <details class="page-fold">
         <summary>Four types of solutions</summary>
         <div>
-      <div class="access-impact-grid">
-        <div class="access-impact-card">
-          <div class="access-impact-icon" style="background:rgba(3,105,161,0.1);color:#0369a1;"><i class="fa-solid fa-microchip"></i></div>
-          <h4 class="access-impact-title">Technology</h4>
-          <p class="access-impact-body"><strong>Nature-based &amp; passive:</strong> water, trees, plants, earth, with traditional low-tech and modern high-tech approaches. <strong>Active:</strong> fans, air conditioners, refrigerators, and district cooling systems, varying in efficiency and refrigerant type.</p>
+      <div class="plain-cols">
+        <div>
+          <h3>Technology</h3>
+          <p><strong>Nature-based &amp; passive:</strong> water, trees, plants, earth, with traditional low-tech and modern high-tech approaches. <strong>Active:</strong> fans, air conditioners, refrigerators, and district cooling systems, varying in efficiency and refrigerant type.</p>
         </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon" style="background:rgba(22,163,74,0.1);color:#15803d;"><i class="fa-solid fa-briefcase"></i></div>
-          <h4 class="access-impact-title">Services</h4>
-          <p class="access-impact-body"><strong>Preparational:</strong> education, skills training, and project services (engineering, design, architecture). <strong>Operational:</strong> direct operation of cooling centres and district systems, management, and maintenance for optimal performance.</p>
+        <div>
+          <h3>Services</h3>
+          <p><strong>Preparational:</strong> education, skills training, and project services (engineering, design, architecture). <strong>Operational:</strong> direct operation of cooling centres and district systems, management, and maintenance for optimal performance.</p>
         </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon" style="background:rgba(124,58,237,0.1);color:#7C3AED;"><i class="fa-solid fa-landmark"></i></div>
-          <h4 class="access-impact-title">Policy</h4>
-          <p class="access-impact-body"><strong>Regulatory:</strong> building codes and product standards. <strong>Information:</strong> voluntary labels, certifications, and awareness campaigns. <strong>Incentive:</strong> financial and non-financial incentives that shift market behaviour toward sustainable solutions.</p>
+        <div>
+          <h3>Policy</h3>
+          <p><strong>Regulatory:</strong> building codes and product standards. <strong>Information:</strong> voluntary labels, certifications, and awareness campaigns. <strong>Incentive:</strong> financial and non-financial incentives that shift market behaviour toward sustainable solutions.</p>
         </div>
-        <div class="access-impact-card">
-          <div class="access-impact-icon" style="background:rgba(184,134,11,0.1);color:#B8860B;"><i class="fa-solid fa-coins"></i></div>
-          <h4 class="access-impact-title">Financial</h4>
-          <p class="access-impact-body"><strong>Finance:</strong> loans enabling access to sustainable technology. <strong>Fiscal:</strong> tax credits, energy and carbon pricing, import duties and subsidy reform. <strong>Funding:</strong> grants and rebates that require no repayment, critical for reaching the poorest households.</p>
+        <div>
+          <h3>Financial</h3>
+          <p><strong>Finance:</strong> loans enabling access to sustainable technology. <strong>Fiscal:</strong> tax credits, energy and carbon pricing, import duties and subsidy reform. <strong>Funding:</strong> grants and rebates that require no repayment, critical for reaching the poorest households.</p>
         </div>
       </div>
         </div>
@@ -1335,58 +1245,14 @@
   /* ===========================
      IMPACT / STRATEGY 2×2 GRID CARDS
      =========================== */
-  .access-impact-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 28px 0 28px;
-  }
 
-  .access-impact-card {
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    padding: 28px 0;
-  }
 
-  .access-impact-card:hover {
-    transform: none;
-  }
 
-  .access-impact-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    background: rgba(3,105,161,0.1);
-    color: #0369a1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    margin-bottom: 16px;
-    flex-shrink: 0;
-  }
 
-  .access-impact-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 8px;
-    line-height: 1.3;
-  }
 
-  .access-impact-body {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #475569;
-    line-height: 1.65;
-    margin: 0;
-  }
 
   @media (max-width: 768px) {
     .access-narrative-section { padding: 36px 24px; }
-    .access-impact-grid { grid-template-columns: 1fr; }
     .access-resources-grid { grid-template-columns: 1fr; }
     .card-panel { padding-left: 24px; padding-right: 24px; }
     .country-card-inline { padding-left: 24px; padding-right: 24px; }
@@ -1505,123 +1371,23 @@
   .access-humidity-note i { color: #5A8FC2; flex-shrink: 0; margin-top: 0.15rem; }
 
   /* Risk groups (High / Medium / Low three-column) */
-  .access-risk-groups {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
-    margin: 1rem 0;
-  }
 
-  .access-risk-group {
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
-    border-left: 4px solid transparent;
-    background: #f8fafc;
-    font-size: 0.75rem;
-    color: #334155;
-    line-height: 1.5;
-  }
 
-  .access-risk-group-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.45rem;
-  }
 
-  .access-risk-group-header strong {
-    font-size: 0.82rem;
-    color: #0f172a;
-  }
 
-  .access-risk-badge {
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    color: #fff;
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-    white-space: nowrap;
-  }
 
-  .access-risk-high  { border-left-color: #C5443A; }
-  .access-risk-medium { border-left-color: #C9921A; }
-  .access-risk-low   { border-left-color: #2D7D32; }
 
   /* Trajectory callout */
 
-  @media (max-width: 700px) {
-    .access-risk-groups { grid-template-columns: 1fr; }
-  }
 
   /* 5-approach horizontal flow */
-  .sol-approach-flow {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-    margin: 1.25rem 0 2rem;
-    flex-wrap: wrap;
-  }
 
-  .sol-approach-step {
-    flex: 1;
-    min-width: 140px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 0.5rem;
-  }
 
-  .sol-approach-num {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.5rem;
-    flex-shrink: 0;
-  }
 
-  .sol-approach-icon {
-    font-size: 1.4rem;
-    margin-bottom: 0.4rem;
-  }
 
-  .sol-approach-title {
-    font-size: 0.88rem;
-    font-weight: 800;
-    margin: 0 0 0.4rem;
-    letter-spacing: 0.01em;
-  }
 
-  .sol-approach-desc {
-    font-size: 0.75rem;
-    color: #475569;
-    line-height: 1.55;
-    margin: 0;
-  }
 
-  .sol-approach-arrow {
-    display: flex;
-    align-items: center;
-    padding-top: 2.4rem;
-    color: #cbd5e1;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-  }
 
-  @media (max-width: 700px) {
-    .sol-approach-flow { flex-direction: column; align-items: stretch; }
-    .sol-approach-step { flex-direction: row; text-align: left; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0; }
-    .sol-approach-arrow { display: none; }
-    .sol-approach-num { margin-bottom: 0; }
-    .sol-approach-icon { margin-bottom: 0; font-size: 1.1rem; }
-  }
 
   /* Align map card, country detail, and other full-width blocks to the 64px text margins */
   .card-panel {
@@ -1651,24 +1417,8 @@
     border-radius: 0;
   }
 
-  .checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
 
-  .checkbox-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: #334155;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    white-space: nowrap;
-  }
 
-  .checkbox-label i { font-size: 0.75rem; opacity: 0.7; }
 
   .checkbox-items {
     display: flex;
@@ -1678,6 +1428,7 @@
 
   /* Pill button — unselected state: outline in the page colour */
   .tick-box {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0;
@@ -1709,13 +1460,13 @@
     font-weight: 600;
   }
 
-  .tick-box input { display: none; }
+  /* Invisible but still reachable with the keyboard */
+  .tick-box input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tick-box:focus-within { outline: 2px solid var(--c); outline-offset: 2px; }
 
   /* Hide tick mark — pills are self-indicating */
-  .tick-mark { display: none; }
 
   /* Risk level pills retain colour-coded active states */
-  .tick-box:has(input:checked) .tick-mark { display: none; }
 
   :global(.risk-dot) {
     display: inline-block;
