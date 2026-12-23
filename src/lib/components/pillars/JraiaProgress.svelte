@@ -8,23 +8,23 @@
 <script lang="ts">
   import PillarProgressStrip from '$lib/components/shared/PillarProgressStrip.svelte';
   import { onMount } from 'svelte';
-  import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
-  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
-  import { CAT, SEQ, CHROME, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
+  import { loadJraiaRegionalData, loadRegionWeights, REGION_WEIGHT_YEAR, type RegionWeight } from '$lib/services/dashboard-data';
+  import { SUPABASE_URL, SUPABASE_KEY, mt } from '$lib/components/shared/config';
+  import { CAT, SEQ, CHROME, EMISSION, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { topicSlug } from '$lib/data/site-map';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
   export let section: 'cards' | 'inverter' | 'refrigerant';
 
-  // JRAIA regions grouped by geography, Asia first (display order is never a ranking)
+  // JRAIA regions. The page orders them by the emissions of home air conditioners, largest first (Dietram, 23 Dec 2026)
   const REGIONS: { code: string; label: string; note?: string }[] = [
     { code: 'AFR',          label: 'Africa' },
     { code: 'CHN',          label: 'China',
       note: "Context: China's room AC efficiency standard (MEPS) GB 21455-2019 (SAMR) took effect on 1 July 2020. The timing coincides with the rise; this chart alone does not show that the MEPS caused it." },
     { code: 'JPN',          label: 'Japan' },
     { code: 'ASIA_EX_JPCN', label: 'Rest of Asia',
-      note: 'JRAIA reports this region as "Asia (excl. Japan/China)": the Asian markets other than Japan and China, combined. JRAIA does not list the countries. Japan and China have their own cards.' },
+      note: 'JRAIA reports this region as "Asia (excl. Japan/China)": the Asian markets other than Japan and China, combined. Its demand report names some of them. Japan and China have their own cards.' },
     { code: 'EUR',          label: 'Europe' },
     { code: 'LAC',          label: 'Latin America' },
     { code: 'MEA',          label: 'Middle East' },
@@ -191,7 +191,7 @@
 
   // ── REGION BY REGION: each region on its own, both topics ─────────────────
   // Objective: show how each region moved, up to three years per chart, without comparing regions in one chart.
-  // Misread: regions are not ranked (grouped by geography); gaps are not zeros.
+  // Misread: the order ranks emissions, not progress; gaps are not zeros.
   // Proof: JRAIA RAC split-type shares for that region only.
   $: regionData = REGIONS.map(r => {
     const mine = published.filter(x => x.region_code === r.code).sort((a, b) => a.year - b.year);
@@ -218,7 +218,14 @@
   });
   type RegionData = (typeof regionData)[number];
   $: withData = regionData.filter(r => r.inv.length || r.mix.length);
-  $: shown = [...withData.filter(r => !r.flat), ...withData.filter(r => r.flat)];
+  let weights: RegionWeight[] = [];
+  $: share = (code: string) => weights.find(w => w.code === code)?.pct;
+  // Without the emission data: the order of the list above, regions without a chart last
+  $: shown = [...withData].sort((a, b) => (share(b.code) ?? 0) - (share(a.code) ?? 0) || Number(a.flat) - Number(b.flat));
+  const labelOf = (code: string) => REGIONS.find(r => r.code === code)?.label ?? code;
+  const pctText = (v: number) => (v < 1 ? 'below 1%' : `${Math.round(v)}%`);
+  $: shareText = (code: string) => { const p = pctText(share(code) ?? 0); return `${p[0].toUpperCase()}${p.slice(1)} of the emissions of all home air conditioners in use in ${REGION_WEIGHT_YEAR}.`; };
+  $: sumPct = (codes: string[]) => codes.reduce((s, c) => s + (share(c) ?? 0), 0);
 
   // ── ECharts: one instance per chart element via a Svelte action ─────────
   let echartsMod: Promise<any> | null = null;
@@ -352,6 +359,28 @@
     };
   }
 
+  // Regions ranked by the emissions of home air conditioners
+  // Misread: emissions of all units in use, not of new units; the charts around it show new units.
+  // Proof: cooling_emissions_v2 (HEAT calculation), the same rows as the Emissions page.
+  const rankOption = (ws: RegionWeight[]) => ({
+    tooltip: {
+      ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
+      formatter: (ps: any[]) => {
+        const w = ws[ps[0].dataIndex];
+        return `<b>${labelOf(w.code)}</b><br/>${swatch(EMISSION.INDIRECT)}Electricity: <b>${mt(w.electricity)} Mt</b><br/>${swatch(EMISSION.DIRECT)}Refrigerant leaks: <b>${mt(w.refrigerant)} Mt</b>`;
+      },
+    },
+    legend: legend(['Electricity', 'Refrigerant leaks']),
+    grid: { left: 4, right: 110, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'value', show: false, max: 'dataMax' },
+    yAxis: { ...axisCat(ws.map(w => labelOf(w.code))), inverse: true, axisLine: { show: false } },
+    series: [
+      { name: 'Electricity', type: 'bar', stack: 'rank', barWidth: 18, itemStyle: { color: EMISSION.INDIRECT }, data: ws.map(w => w.electricity) },
+      { name: 'Refrigerant leaks', type: 'bar', stack: 'rank', barWidth: 18, itemStyle: { color: EMISSION.DIRECT }, data: ws.map(w => w.refrigerant),
+        label: { show: true, position: 'right', color: '#0f172a', fontSize: 12, fontWeight: 700, formatter: (p: any) => `${mt(ws[p.dataIndex].total)} Mt, ${pctText(ws[p.dataIndex].pct)}` } },
+    ],
+  });
+
   const invPoints = (xs: typeof gInv) => xs.map(g => ({ label: String(g.year), inv: g.inverter, demandK: g.demandK }));
   $: gInvOpt = inverterOption(invPoints(gInv), true);
   const gwpLabel = (g: GwpPoint) => (g.est ? `${g.year}*` : String(g.year));
@@ -410,6 +439,7 @@
       rows = r;
       loading = false;
     });
+    if (section !== 'cards') loadRegionWeights(SUPABASE_URL, SUPABASE_KEY).then(w => (weights = w));
     return () => clearTimeout(t);
   });
 </script>
@@ -448,17 +478,17 @@
           </div>
         </details>
         <details class="pg-regions">
-          <summary><span>By region: {shown.map(r => r.label).join(', ')}</span></summary>
+          <summary><span>By region{weights.length ? ', largest emissions first' : ''}: {shown.map(r => r.label).join(', ')}</span></summary>
           <div class="pg-grid">
           {#each shown as r (r.code)}
-            <div class="pg-cell">
+            <div class="pg-cell" class:pg-full={r.flat}>
               <div class="pg-title-row">
                 <h3 class="pg-chart-title">{r.label}</h3>
               </div>
               {#if r.flat}
-                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatInv}</span></p>
+                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatInv}{#if weights.length}{' '}{shareText(r.code)}{/if}</span></p>
               {:else}
-                <p class="pg-chart-sub">Household split ACs, share of new units sold{#if r.alreadySwitched}. This region has already switched (95% or more).{/if}</p>
+                <p class="pg-chart-sub">{#if weights.length}{shareText(r.code)} {/if}Household split ACs, share of new units sold{#if r.alreadySwitched}. This region has already switched (95% or more).{/if}</p>
                 <div class="pg-chart" use:chart={regionInvOpt(r)}></div>
                 {#if r.code === 'CHN'}<p class="pg-est">Chinese sources report about 95% or more for units sold in China, see the notes below.</p>{:else if r.code === 'NAM'}<p class="pg-est">JRAIA has not published 2025 for this region.</p>{/if}
               {/if}
@@ -496,6 +526,7 @@
         <ol class="pg-footnotes">
           <li><strong>Source.</strong> JRAIA, <em>Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type</em> (editions 2017, July 2024 and August 2026), split room ACs. These are industry estimates, not government statistics.</li>
           <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units (2024). {/if}JRAIA publishes no shares for Africa and Latin America, and none for North America in 2025. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to many fixed-speed units (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
+          {#if weights.length}<li><strong>Order of the regions.</strong> By the emissions of all home air conditioners in use in {REGION_WEIGHT_YEAR} (HEAT calculation). The ranking is on <a href="/dashboard/kigali#topic={topicSlug('Refrigerant GWP')}">Refrigerant Transition</a>.</li>{/if}
           <li><strong>Method.</strong> <a href="/methodology/progress">How the numbers are built, with all sources</a>.</li>
         </ol>
         <p class="pg-disclaimer"><i class="fa-solid fa-lock"></i> Internal draft. JRAIA republication terms have not been confirmed; do not publish.</p>
@@ -504,7 +535,7 @@
       <!-- ═══ TOPIC 2: REFRIGERANT GWP, global then every region ═══ -->
       <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: #0e7490">
         <h2 data-topic="Refrigerant GWP" class="sec-title">Refrigerants in new air conditioners warm the planet less than in 2017.</h2>
-        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. Global first, then each region on its own.</p>
+        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. The world comes first, then the regions{#if weights.length}{' '}in the order of their emissions{/if}.</p>
         <p class="pg-gwp-key">Colours follow the <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">warming bands in the next section</a>. R-32 counts as medium: its GWP is 675 in the 2007 IPCC report, the basis of these bands, and 771 in the 2021 report, used in the charts.</p>
         <div class="pg-grid">
           <div class="pg-cell">
@@ -518,6 +549,18 @@
             <p class="pg-chart-sub">Household split ACs, share of units by class; legend shows the GWP used</p>
             <div class="pg-chart" use:chart={gMixOpt}></div>
           </div>
+        </div>
+        {#if weights.length}
+          <div class="pg-rank">
+            <h3 class="pg-chart-title">Which regions cause the most emissions</h3>
+            <p class="pg-chart-sub">All home air conditioners in use, electricity and refrigerant leaks, Mt CO₂e in {REGION_WEIGHT_YEAR} and share of the total</p>
+            <div class="pg-chart" use:chart={rankOption(weights)}></div>
+            <p class="pg-est">Asia, with China and Japan, causes about {pctText(sumPct(['CHN', 'JPN', 'ASIA_EX_JPCN']))} of these emissions. North America and the Middle East are practically level. Qatar is missing from the data and could put the Middle East ahead. Japan and Europe are close: with Central Asia and the Caucasus counted in Europe instead of Asia, Europe would come first. By refrigerants alone, Latin America comes before the Middle East, and Europe before Japan.</p>
+            <p class="pg-est">This ranking counts all units in use and includes electricity. The other charts here show new units or new models only. JRAIA publishes no refrigerant shares for Latin America and Africa, so they have no chart below.</p>
+            <p class="chart-source">Source: HEAT calculation for 181 countries, as on the <a href="/dashboard/emissions">Emissions page</a> (<a href="/methodology/emissions-map">method</a>). Some places are missing, such as Qatar and Taiwan. Regions follow the <a href="https://www.jraia.or.jp/english/" target="_blank" rel="noopener noreferrer">JRAIA</a> demand report of August 2026, where Turkey counts as Europe. HEAT assigned the countries it does not name, such as Mexico to Latin America and Egypt to Africa. Shares are rounded.</p>
+          </div>
+        {/if}
+        <div class="pg-grid pg-grid-next">
           <div class="pg-cell">
             <h3 class="pg-chart-title">Asia: average GWP</h3>
             <p class="pg-chart-sub">China, Japan and rest of Asia, weighted by demand, warming over 100 years (IPCC, 2021)</p>
@@ -543,15 +586,15 @@
           </div>
         </div>
         <details class="pg-regions">
-          <summary><span>By region: {shown.map(r => r.label).join(', ')}</span></summary>
+          <summary><span>By region{weights.length ? ', largest emissions first' : ''}: {shown.map(r => r.label).join(', ')}</span></summary>
           <div class="pg-grid">
           {#each shown as r (r.code)}
-            <div class="pg-cell">
+            <div class="pg-cell" class:pg-full={r.flat}>
               <h3 class="pg-chart-title">{r.label}</h3>
               {#if r.flat}
-                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatGwp}</span></p>
+                <p class="pg-flat"><i class="fa-solid fa-circle-check"></i> <span><strong>No change to show.</strong> {r.flatGwp}{#if weights.length}{' '}{shareText(r.code)}{/if}</span></p>
               {:else}
-                <p class="pg-chart-sub">Household split ACs, refrigerant class mix; legend shows the GWP used</p>
+                <p class="pg-chart-sub">{#if weights.length}{shareText(r.code)} {/if}Household split ACs, refrigerant class mix; legend shows the GWP used</p>
                 <div class="pg-chart" use:chart={regionMixOpt(r)}></div>
                 {#if r.mix.some(x => x.avg_gwp_ar6 != null)}
                   <dl class="pg-gwp-strip">
@@ -609,6 +652,7 @@
   .pg-cell { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); grid-row: span 4; align-content: start; min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
   .pg-grid > .pg-cell:nth-child(2n + 1) { padding-left: 0; border-left: none; }
   .pg-grid > .pg-cell:nth-child(2n) { padding-right: 0; }
+  .pg-rank, .pg-grid-next { margin-top: 2.25rem; }
   .pg-chart-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.01em; }
   .pg-chart-title::before {
     content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;
@@ -644,6 +688,13 @@
   .pg-grid > .pg-cell:nth-child(n + 3) { margin-top: 2.25rem; }
   .pg-cell > .pg-flat { grid-row: 2 / -1; align-self: start; }
   .pg-grid > .pg-cell:only-child { grid-column: 1 / -1; }
+  .pg-regions[open] > .pg-grid { padding-bottom: 1.5rem; }
+  /* A region without a chart takes the whole row, so the cells after it swap sides. ponytail: works for one such region (Japan) */
+  .pg-grid > .pg-cell.pg-full { grid-column: 1 / -1; grid-row: span 2; padding: 0; border-left: none; }
+  @media (min-width: 761px) {
+    .pg-grid > .pg-full ~ .pg-cell:nth-child(2n) { padding: 0 1.75rem 0 0; border-left: none; }
+    .pg-grid > .pg-full ~ .pg-cell:nth-child(2n + 1) { padding: 0 0 0 1.75rem; border-left: 1px solid #e2e8f0; }
+  }
   .pg-notes-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; font-size: 0.85rem; color: #334155; line-height: 1.6; }
   .pg-notes-body h4 { font-size: 0.82rem; font-weight: 800; color: #0f172a; margin: 0 0 0.3rem; }
   .pg-notes-body p { margin: 0 0 0.9rem; }
@@ -661,7 +712,7 @@
   .pg-footnotes { margin: 1.75rem 0 0; padding: 0.9rem 0 0 1.1rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; color: #475569; line-height: 1.55; }
   .pg-footnotes li { margin: 0 0 0.35rem; }
   .pg-footnotes strong { color: #334155; }
-  .pg-footnotes a, .pg-est a { color: #0369a1; }
+  .pg-footnotes a, .pg-est a, .pg-rank a { color: #0369a1; }
 
   .pg-disclaimer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #64748b; font-style: italic; margin: 0.75rem 0 0; }
 

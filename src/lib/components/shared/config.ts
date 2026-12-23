@@ -99,7 +99,7 @@ export const PILLAR_INFO: Record<string, { title: string; subtitle: string; body
     title: 'Progress',
     subtitle: 'Observed market progress: inverter share and refrigerant GWP of new household split ACs',
     body: `<p>The Progress page shows how the household split air conditioner market is actually moving, using JRAIA’s <em>Estimates of World Air Conditioner Demand</em> (RAC split-type). It tracks two indicators: the share of new units that are inverter (variable-speed) models, and the average 100-year global warming potential (GWP100, IPCC AR6) of the refrigerants they use.</p>
-<p>The global view combines the same JRAIA regions every year, weighted by JRAIA's demand for single split units, so years are compared like for like. Each region is also shown on its own. Regions are grouped by geography, not ranked, and gaps in the data are not zeros.</p>
+<p>The global view combines the same JRAIA regions every year, weighted by JRAIA's demand for single split units, so years are compared like for like. Each region is also shown on its own. Where the page lists them, they follow the emissions of home air conditioners in use in 2025, largest first. This order does not rank their progress. Gaps in the data are not zeros.</p>
 <p class="pillar-modal-insight"><strong>Coverage note:</strong> JRAIA does not publish every region (for example Africa and much of Latin America), so the global figures are not world coverage. The page states the share of JRAIA's world demand for split units that the regions cover. Mapping refrigerant classes to an average GWP is approximate, and the latest JRAIA year (an estimate) is held back until actual values are published.</p>`
   },
   overview: {
