@@ -1,7 +1,7 @@
 <!--
   ActionAreas.svelte
   The table under the five-step chart of the Strategic Summary: one row per step, in the same order.
-  "Who must act" and "What funding can do" are HEAT's reading
+  "Who can act" and "What funding can do" are HEAT's reading
   of the measures in UNEP Global Cooling Watch 2025, not a quote; the note under the table says so.
 -->
 <script lang="ts">
@@ -26,9 +26,9 @@
     },
     {
       what: 'Better appliances give the same cooling with less electricity.',
-      gap: 'The average new air conditioner uses about twice as much electricity as the best models for the same cooling.', source: 'IEA, 2025', url: 'https://www.iea.org/commentaries/staying-cool-without-overheating-the-energy-system',
+      gap: 'Worldwide, the average new air conditioner uses about twice as much electricity as the best models available, for the same cooling.', source: 'IEA, 2025', url: 'https://www.iea.org/commentaries/staying-cool-without-overheating-the-energy-system',
       act: 'Governments raise their minimum standards. Manufacturers stop selling the least efficient models.',
-      fund: 'Funding can equip test laboratories and help households with the higher purchase price.', page: 'meps',
+      fund: 'Funding can equip test laboratories and help households where efficient models cost more.', page: 'meps',
     },
     {
       what: 'Countries phase down climate-warming refrigerants faster than the Kigali Amendment, the global agreement on these gases, requires.',
@@ -48,7 +48,7 @@
 
 <table class="areas">
   <thead>
-    <tr><th scope="col">Step</th><th scope="col">What is missing today</th><th scope="col">Who must act</th><th scope="col">What funding can do</th></tr>
+    <tr><th scope="col">Step</th><th scope="col">What is missing today</th><th scope="col">Who can act</th><th scope="col">What funding can do</th></tr>
   </thead>
   <tbody>
     {#each COOLING_STEPS as s, i}
@@ -60,7 +60,7 @@
           <a href="/dashboard/{a.page}">{name(a.page)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </th>
         <td><b class="area-head">What is missing today</b>{a.gap} <a class="area-src" href={a.url} target="_blank" rel="noopener noreferrer">{a.source}</a></td>
-        <td><b class="area-head">Who must act</b>{a.act}</td>
+        <td><b class="area-head">Who can act</b>{a.act}</td>
         <td><b class="area-head">What funding can do</b>{a.fund}</td>
       </tr>
     {/each}
