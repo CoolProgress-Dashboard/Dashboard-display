@@ -1,7 +1,9 @@
 <!--
   PillarProgressStrip.svelte
   Landing of the Progress page (Manuel, 22 Dec 2026): the five pillars side by side, each with
-  one phrase and one figure that shows the move from an earlier to a later year, and a link to the pillar page.
+  the newest figure as the big number, an arrow for its direction, a small trend line and a link to the pillar page.
+  The arrow follows the number. Its colour and the word next to it say whether that is progress (emissions up is not).
+  The trend line starts at zero, so a small change looks small.
 
   Props:
     inverter - live JRAIA inverter share (first year and latest or estimate), from JraiaProgress
@@ -21,38 +23,48 @@
   export let gwp: Move = null;
   export let note = '';
 
-  type Stat = { value: string; label: string };
-  type Pillar = { view: string; num: string; title: string; icon: string; color: string; bg: string; phrase: string; stat: Stat };
+  type Stat = { from: number; to: number; show: (v: number) => string; unit?: string; fromYear: string; toYear: string; mark?: string; change: string; label: string };
+  type Pillar = { view: string; num: string; title: string; icon: string; color: string; bg: string; phrase: string; upIsGood: boolean; stat: Stat | null };
 
+  const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
+  const signed = (v: number) => `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))}`;
+  const pct = (a: number, b: number) => `${signed((b / a - 1) * 100)}%`;
+  const move = (m: NonNullable<Move>) => ({ from: num(m.from), to: num(m.to), fromYear: `${m.fromYear}`, toYear: `${m.toYear}` });
+  // Height of a value in the 40-unit trend graphic, measured from zero
+  const y = (v: number, s: Stat) => 38 - (v / Math.max(s.from, s.to)) * 32;
+
+  $: inv = inverter && move(inverter);
+  $: ref = gwp && move(gwp);
   $: pillars = [
     {
-      view: 'emissions', num: '01', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5',
+      view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
       phrase: 'Cooling emissions are still rising. Today’s policies slow the growth but do not stop it.',
-      stat: { value: '4.1 → 6.1 Gt', label: 'CO₂e a year from cooling, 2022 to 2050 (projection with policies already in place; 9.0 Gt without them)' },
+      stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
+        label: 'CO₂e a year from cooling, with policies already in place (9.0 Gt without them)' },
     },
     {
-      view: 'meps', num: '02', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb',
+      view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
       phrase: 'New air conditioners are getting more efficient.',
-      stat: inverter
-        ? { value: `${inverter.from} → ${inverter.to}`, label: `penetration rate of split ACs with an inverter function (variable speed) from ${inverter.fromYear} to ${inverter.toYear}${inverter.est ? ' (HEAT estimate)' : ''}` }
-        : { value: '…', label: 'penetration rate of split ACs with an inverter function (variable speed)' },
+      stat: inv && { ...inv, show: v => `${v}%`, mark: inverter?.est ? 'HEAT estimate' : '', change: `${signed(inv.to - inv.from)} points`,
+        label: 'of new split ACs have an inverter (variable speed)' },
     },
     {
-      view: 'kigali', num: '03', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff',
+      view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
-      stat: gwp
-        ? { value: `${gwp.from} → ${gwp.to}`, label: `average refrigerant GWP in new household split ACs, ${gwp.fromYear} to ${gwp.toYear}` }
-        : { value: '…', label: 'average refrigerant GWP in new household split ACs' },
+      stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to),
+        label: 'average refrigerant GWP in new household split ACs' },
     },
     {
-      view: 'access', num: '04', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4',
+      view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,
       phrase: 'Slightly fewer people are at high risk than in 2017, but the number could rise again by 2030.',
-      stat: { value: '1.07 → 1.01 bn', label: 'people at high risk from lack of cooling in 77 countries, 2017 to 2024' },
+      stat: { from: 1070, to: 1005, show: v => (Math.round(v / 10) / 100).toFixed(2), unit: 'bn', fromYear: '2017', toYear: '2024', change: pct(1070, 1005),
+        label: 'people at high risk from lack of cooling in 77 countries' },
     },
     {
-      view: 'policy', num: '05', title: 'National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed', bg: '#faf5ff',
+      view: 'policy', num: '5', title: 'National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed', bg: '#faf5ff', upIsGood: true,
       phrase: 'More countries are committing to sustainable cooling.',
-      stat: { value: `${gcp.signatoryCountriesAtLaunch} → ${gcp.signatoryCountries}`, label: 'countries in the Global Cooling Pledge, December 2023 to October 2026' },
+      stat: { from: gcp.signatoryCountriesAtLaunch, to: gcp.signatoryCountries, show: v => `${v}`, fromYear: '2023', toYear: '2026',
+        change: `${signed(gcp.signatoryCountries - gcp.signatoryCountriesAtLaunch)} countries`, label: 'countries in the Global Cooling Pledge (December 2023 to October 2026)' },
     },
   ] as Pillar[];
 </script>
@@ -71,14 +83,32 @@
       <a class="pps-item" href="/dashboard/{p.view}" style="--dp-color:{p.color};--dp-bg:{p.bg}">
         <div class="pps-top">
           <div class="pps-icon"><i class="fa-solid {p.icon}"></i></div>
-          <div class="pps-num">{p.num}</div>
+          <h3 class="pps-label">{p.num}. {p.title}</h3>
         </div>
-        <h3 class="pps-label">{p.title}</h3>
+        {#if p.stat}
+          {@const s = p.stat}
+          {@const up = s.to > s.from}
+          <div class="pps-now" class:good={up === p.upIsGood}>
+            <span class="pps-year">{s.toYear}{#if s.mark}<em>{s.mark}</em>{/if}</span>
+            <span class="pps-big">{s.show(s.to)}{#if s.unit}<small>{s.unit}</small>{/if}
+              <i class="pps-arrow fa-solid {up ? 'fa-arrow-up' : 'fa-arrow-down'}" role="img" aria-label={up ? 'rising' : 'falling'}></i></span>
+            <span class="pps-change">{s.change} <span>{up === p.upIsGood ? 'Progress' : 'Wrong direction'}</span></span>
+            <p class="pps-stat-label">{s.label}</p>
+          </div>
+          <div class="pps-trend">
+            <div class="pps-plot">
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                <path class="pps-area" d="M0 {y(s.from, s)} L100 {y(s.to, s)} V40 H0 Z" />
+                <path class="pps-line" d="M0 {y(s.from, s)} L100 {y(s.to, s)}" />
+              </svg>
+              <b style="left:0;top:{y(s.from, s) * 2.5}%"></b><b class="end" style="left:100%;top:{y(s.to, s) * 2.5}%"></b>
+            </div>
+            <div class="pps-ends"><span><strong>{s.show(s.from)}{s.unit ? ` ${s.unit}` : ''}</strong> {s.fromYear}</span><span>{s.toYear}</span></div>
+          </div>
+        {:else}
+          <div class="pps-now"><span class="pps-big">…</span></div><div></div>
+        {/if}
         <p class="pps-phrase">{p.phrase}</p>
-        <div class="pps-stat">
-          <span class="pps-stat-value">{p.stat.value}</span>
-          <span class="pps-stat-label">{p.stat.label}</span>
-        </div>
         <span class="pps-cta">Explore <i class="fa-solid fa-arrow-right"></i></span>
       </a>
     {/each}
@@ -97,7 +127,7 @@
   .pps-strip {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    /* Each card spans the same five rows (icon, title, phrase, figure, link), so the
+    /* Each card spans the same five rows (title, figure with label, trend, phrase, link), so the
        figures and links line up across the cards whatever the text length */
     grid-auto-rows: auto;
     row-gap: 0;
@@ -110,9 +140,9 @@
     display: grid;
     grid-row: span 5;
     grid-template-rows: subgrid;
-    row-gap: 10px;
+    row-gap: 16px;
     align-content: start;
-    padding: 28px 22px 24px;
+    padding: 24px 20px 22px;
     text-decoration: none;
     color: inherit;
     position: relative;
@@ -124,25 +154,51 @@
   .pps-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--dp-color); opacity: 0; transition: opacity 0.2s ease; }
   .pps-item:hover, .pps-item:focus-visible { background: var(--dp-bg); outline: none; }
   .pps-item:hover::before, .pps-item:focus-visible::before { opacity: 1; }
-  .pps-top { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .pps-top { display: flex; align-items: center; gap: 10px; }
   .pps-icon {
-    width: 52px; height: 52px; border-radius: 50%;
+    width: 40px; height: 40px; border-radius: 50%;
     background: color-mix(in srgb, var(--dp-color) 10%, #fff);
     display: flex; align-items: center; justify-content: center;
-    font-size: 1.3rem; color: var(--dp-color); flex-shrink: 0;
+    font-size: 1.05rem; color: var(--dp-color); flex-shrink: 0;
   }
-  .pps-num { font-size: 2.6rem; font-weight: 900; letter-spacing: -0.03em; color: var(--dp-color); opacity: 0.55; line-height: 1; }
-  .pps-label { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.3; }
+  .pps-label { font-size: 0.98rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.25; }
+  .pps-now { --tone: #b91c1c; display: flex; flex-direction: column; gap: 4px; }
+  .pps-now.good { --tone: #15803d; }
+  .pps-year { font-size: 0.95rem; font-weight: 800; color: #334155; }
+  .pps-year em { font-style: normal; font-weight: 600; font-size: 0.78rem; color: #64748b; margin-left: 6px; }
+  .pps-big { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font-size: clamp(2.4rem, 3.2vw, 2.9rem); font-weight: 900; line-height: 1; letter-spacing: -0.045em; color: color-mix(in srgb, var(--dp-color) 85%, #000); font-variant-numeric: tabular-nums; }
+  .pps-big small { font-size: 1.1rem; font-weight: 800; letter-spacing: 0; }
+  .pps-arrow { align-self: center; margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--tone); color: #fff; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pps-change { font-size: 0.9rem; font-weight: 800; color: var(--tone); }
+  .pps-change span { font-weight: 600; font-size: 0.8rem; }
+  .pps-plot { position: relative; height: 64px; margin-right: 5px; }
+  .pps-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .pps-area { fill: var(--dp-color); opacity: 0.13; }
+  .pps-line { fill: none; stroke: var(--dp-color); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .pps-plot b { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--dp-color); }
+  .pps-plot b.end { width: 14px; height: 14px; margin: -7px; background: var(--dp-color); border-color: #fff; }
+  .pps-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.78rem; color: #475569; }
+  .pps-stat-label { font-size: 0.82rem; color: #475569; line-height: 1.45; margin: 0; }
   .pps-phrase { font-size: 0.92rem; font-weight: 600; color: #1e293b; line-height: 1.5; margin: 0; }
-  .pps-stat { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; align-self: start; }
-  .pps-stat-value { font-size: 1.25rem; white-space: nowrap; font-weight: 900; color: color-mix(in srgb, var(--dp-color) 85%, #000); letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .pps-stat-label { font-size: 0.8rem; color: #475569; line-height: 1.45; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pps-plot svg { animation: pps-draw 0.9s ease-out both; }
+    .pps-arrow { animation: pps-pop 0.4s 0.6s ease-out both; }
+    @keyframes pps-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+    @keyframes pps-pop { from { transform: scale(0); } }
+  }
   .pps-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: var(--dp-color); margin-top: 6px; align-self: end; justify-self: start; transition: gap 0.15s ease; }
   .pps-item:hover .pps-cta { gap: 8px; }
   .pps-cta i { font-size: 0.75rem; }
   .pps-note { font-size: 0.8rem; color: #64748b; margin: 14px 0 0; }
 
-  @media (max-width: 1200px) {
+  @media (max-width: 1400px) {
+    .pps-item { padding-left: 14px; padding-right: 14px; }
+    .pps-top { gap: 8px; }
+    .pps-icon { width: 34px; height: 34px; font-size: 0.95rem; }
+    .pps-label { font-size: 0.92rem; }
+    .pps-arrow { width: 30px; height: 30px; }
+  }
+  @media (max-width: 1279px) {
     .pps-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pps-item { border-left: none; border-top: 1px solid rgba(0,0,0,0.07); }
   }
