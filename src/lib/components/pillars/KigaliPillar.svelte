@@ -1058,7 +1058,7 @@
     <!-- THE PHASE-DOWN -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="The phase-down" class="k-title k-title-xl">The world has agreed to cut HFCs by more than 80%.</h2>
+      <h2 data-topic="The phase-down" class="k-title k-title-xl">The world has agreed to cut HFCs by 80 to 85%.</h2>
       <p class="k-body">The Montreal Protocol ended almost all ozone-depleting substances. Its Kigali Amendment of 2016 now reduces HFCs step by step, with later dates for developing countries.</p>
       <div class="kigali-stages-grid">
         <div class="kigali-stage-item" style="--step-accent:#0369a1;">
@@ -1186,7 +1186,7 @@
           <div class="k-map-key-body">
           <p class="k-map-key-intro"><strong>Ratified</strong> means a country has completed its national approval of the Kigali Amendment and is now legally bound by its HFC phase-down schedule. A <strong>Kigali Implementation Plan (KIP)</strong> is a developing country's national plan, approved and funded by the Multilateral Fund, that sets how and when it makes its first HFC cut.</p>
           <dl class="k-map-key-grid">
-            <div><dt><span class="k-key-sw" style="background:#2D7D5A"></span>More ambitious HFC reduction plan</dt><dd>Developing (Article 5) countries whose approved KIP commits to a first HFC cut deeper than the Kigali default of 10% by 2029. EU member states are also shown here, because the EU F-Gas Regulation goes further than Kigali.</dd></div>
+            <div><dt><span class="k-key-sw" style="background:#2D7D5A"></span>More ambitious HFC reduction plan</dt><dd>Developing (Article 5) countries whose approved KIP commits to a first HFC cut deeper than the Kigali default of 10% by 2029 (or of more than 12% where the first target year is 2030). EU member states are also shown here, because the EU F-Gas Regulation goes further than Kigali.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#6BADA0"></span>Standard HFC reduction plan</dt><dd>Developing countries whose approved KIP matches the Kigali default first cut, and developed (non-Article 5) countries outside the EU, which follow the Kigali schedule as agreed.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#B8D4C4;border:1px solid #a0c0b4"></span>Ratified only</dt><dd>Countries that have ratified and are bound by the schedule but have no approved KIP on record yet, so no national reduction plan is shown.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#e5e7eb;border:1px solid #cbd5e1"></span>Not ratified</dt><dd>Countries that have not yet ratified the Kigali Amendment, so they are not legally bound by its HFC phase-down.</dd></div>
@@ -1229,7 +1229,7 @@
           <button class="k-bank-toggle-btn" data-bank-view="tonnes" type="button" aria-pressed="false">Bank mass (tonnes)</button>
           <button class="k-bank-toggle-btn" data-bank-view="climate" type="button" aria-pressed="false">Climate impact (Mt CO₂e, AR4 GWP)</button>
         </div>
-        <p class="chart-subtitle" style="color: #334155; font-weight: 600;">Share of the six largest compounds in the global refrigerant bank (A5 + non-A5, tonnes). Static extract from COPA/GIZ (2025). Climate impact uses 100-year IPCC AR4 GWPs.</p>
+        <p class="chart-subtitle" style="color: #334155; font-weight: 600;">Six main compounds in the global refrigerant bank (A5 + non-A5, tonnes). Shares are of these six together, not of the whole bank. Static extract from COPA/GIZ (2025). Climate impact uses 100-year IPCC AR4 GWPs.</p>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
           <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
           <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
@@ -1244,7 +1244,7 @@
       <div class="chart-card-body">
         <div id="chart-kigali-transition" class="chart-surface" style="width: 100%; height: 400px; min-height: 400px;"></div>
       </div>
-      <p class="kigali-chart-caption">HCFC-22 made up more than half of the global bank in 2015 but is declining under Montreal Protocol schedules; by 2025 HFCs together hold about 72%. HFC-32 (from 9% to 28%) and HFC-134a are rising, as AC makers move from R-22 and R-410A to R-32. R-410A appears as its two components, HFC-32 and HFC-125. Colours follow the GWP bands at the top of this page: dark red and red are very high, both oranges high, yellow medium, light green low.</p>
+      <p class="kigali-chart-caption">Among these six compounds, HCFC-22 fell from more than half in 2015 to about 28% in 2025, under Montreal Protocol schedules. HFCs together now hold about 72%. HFC-32 (9% in 2015, 22% in 2025, 28% projected for 2030) and HFC-134a are rising, as AC makers move from R-22 and R-410A to R-32. R-410A appears as its two components, HFC-32 and HFC-125. Colours follow the GWP bands at the top of this page: dark red and red are very high, both oranges high, yellow medium, light green low.</p>
     </div>
 
     <!-- SAFE ALTERNATIVES -->

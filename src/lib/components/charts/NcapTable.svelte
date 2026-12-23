@@ -76,7 +76,7 @@
         {#each shown as { r, cat } (r.country_code)}
           <tr>
             <td class="nt-country">{r.country_name}</td>
-            <td><span class="nt-status"><span class="nt-dot" style="background:{dot(cat)}"></span>{SHORT[cat]}</span></td>
+            <td><span class="nt-status"><span class="nt-dot" style="background:{dot(cat)}"></span>{SHORT[cat]}{cat === 'equivalent' && r.plan_status === 'in_development' ? ' (draft)' : ''}</span></td>
             <td class="nt-num">{r.year ?? ''}</td>
             <td class="nt-plan">{r.plan_name ?? ''}</td>
             <td class="nt-doc">

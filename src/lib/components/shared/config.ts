@@ -50,7 +50,7 @@ export const VIEW_META: Record<string, ViewMeta> = {
     headline: 'The efficiency gap is one of the cheapest climate solutions we are ignoring',
     subhead: 'The best ACs on sale are up to 5 times more efficient than the worst. Strong MEPS could save about 1,300 TWh a year by 2050.',
     insight:
-      'If emerging and developing economies adopted MEPS at the U4E Model Regulation level for lighting, air conditioners, refrigerators, motors and transformers, they would save about 1,300 TWh of electricity a year by 2050, roughly two thirds of India’s annual electricity output (UN SDSN CEET, Energy Rating Labels brief 2024, based on U4E Country Savings Assessments). More than 120 countries and economies already have cooling MEPS.',
+      'If emerging and developing economies adopted MEPS at the U4E Model Regulation level for lighting, air conditioners, refrigerators, motors and transformers, they would save about 1,300 TWh of electricity a year by 2050, roughly two thirds of India’s annual electricity output (UN SDSN CEET, Energy Rating Labels brief 2024, based on U4E Country Savings Assessments). More than 120 countries and economies have cooling MEPS in force, adopted or in preparation.',
     methodology: 'MEPS & Labels data: CLASP Policy Resource Center (CPRC). Efficiency metrics: CSPF, EER, AEC. Coverage: AC, Refrigerators, Fans in more than 120 countries and economies.',
     sources: [
       { name: 'CLASP Policy Resource Center', url: 'https://cprc-clasp.ngo/', logo: '/images/clasp-logo.png' },

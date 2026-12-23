@@ -46,13 +46,13 @@
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
       phrase: 'New air conditioners are getting more efficient.',
       stat: inv && { ...inv, show: v => `${v}%`, mark: inverter?.est ? 'HEAT estimate' : '', change: `${signed(inv.to - inv.from)} points`,
-        label: 'of new split ACs have an inverter (variable speed)' },
+        label: 'of new household split ACs in seven world regions have an inverter (variable speed)' },
     },
     {
       view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
       stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to),
-        label: 'average refrigerant GWP in new household split ACs' },
+        label: 'average refrigerant GWP in new household split ACs in seven world regions' },
     },
     {
       view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,

@@ -1274,7 +1274,7 @@
     <ol class="ep-notes">
       <li>The colours show absolute emissions. They are not adjusted for population or climate, so the map does not rank how well countries perform.</li>
       <li>The map uses the Green Cooling Initiative model. Its electricity emissions are higher than those in the CLASP model used for the two charts, so the totals should not be compared. <a href="/methodology/emissions-map">Methodology</a></li>
-      <li>In the data for China, air conditioners emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much, so China's value should be read with care.</li>
+      <li>In the map data for 2030, air conditioners in China emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much. China's value should therefore be read with care.</li>
     </ol>
     </div><!-- /map-charts-connected -->
 

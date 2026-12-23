@@ -804,7 +804,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="ns-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050.</h2>
-      <p class="ns-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt, and clean electricity to 0.2 Gt. The pledge target is at most 1.3 Gt, so it needs both.</p>
+      <p class="ns-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, brings it to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
       <GcpEmissionsWaterfall />
       <details class="page-fold">
         <summary>What the signatories commit to</summary>
@@ -878,7 +878,7 @@
       <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
       <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
         <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
-        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. Most of these are in the Global North.</p>
+        <p><span class="ncap-swatch" style="background:{NCAP_COLORS.equivalent};"></span><strong>Equivalent cooling plan:</strong> a national plan under another name, such as a cooling strategy, a heat action plan or an energy efficiency plan, that explicitly covers cooling. For most EU members it is the shared EU rules. Drafts are marked in the table. Most of these are in the Global North.</p>
         <p class="ncap-legend-foot">Grey does not mean a country has no cooling policy. Many regulate cooling through energy performance standards and refrigerant rules, covered on the MEPS and Refrigerant Transition pages.</p>
       </div>
     </div>
