@@ -1008,7 +1008,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="sec-body">Weak rules have a cost. Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 15 years. The chart shows how strict each market is today and how its level has changed.</p>
+      <p class="sec-body">Weak rules have a cost. Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). The chart shows how strict each market is today and how its level has changed.</p>
     </div>
 
     <div class="meps-level-wrapper">
@@ -1116,7 +1116,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="Closing the gap">Countries can move straight to high standards.</h2>
-      <p class="sec-body">The best split air conditioners reach a seasonal efficiency (CSPF) above 8, while many unregulated markets still allow units below 3. With the U4E model regulations, a country can skip decades of small steps and adopt a high standard directly.</p>
+      <p class="sec-body">The model regulation of United for Efficiency (U4E) asks for a seasonal efficiency (CSPF) of at least 6.1 for small air conditioners in warm climates. The West African standard of 2017 equals only about 3.0 (<a href="/methodology/meps-stringency">how we compare the levels</a>). With the U4E model regulations, a country can skip decades of small steps and adopt a high standard directly.</p>
     </div>
 
     <a href="https://csa.united4efficiency.org/" target="_blank" rel="noopener noreferrer" class="u4e-cta-box">
@@ -1145,7 +1145,7 @@
       <details class="page-fold">
         <summary>Efficient fans: half the electricity for the same airflow</summary>
         <div>
-      <p class="sec-body">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans (SEFs) now use approximately <strong>50% less electricity</strong> than conventional models while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
+      <p class="sec-body">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans (SEFs) now use approximately <strong>50% less electricity</strong> than conventional models (LBNL, 2013) while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
       <p class="sec-body">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa, regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
         </div>
       </details>

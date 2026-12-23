@@ -184,7 +184,7 @@
   }
 
   .card-eyebrow {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;

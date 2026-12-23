@@ -659,7 +659,7 @@
   }
 
   .source-credit-ext {
-    font-size: 0.5rem;
+    font-size: 0.75rem;
     opacity: 0.6;
   }
 

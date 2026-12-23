@@ -572,7 +572,7 @@
   }
 
   .meth-eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -675,7 +675,7 @@
     margin: 1rem 0;
   }
   .formula-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -708,7 +708,7 @@
   }
   .def-card p { margin: 0; font-size: 0.85rem; color: #444; line-height: 1.55; }
   .def-label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -741,7 +741,7 @@
     border-radius: 50%;
     background: #1A5E56;
     color: #fff;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -774,7 +774,7 @@
   .appliance-card.included  { background: #f0fdf4; border: 1px solid #86efac; }
   .appliance-card.excluded  { background: #fafafa; border: 1px solid #e2e8f0; }
   .appliance-badge {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -802,7 +802,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
@@ -814,7 +814,7 @@
   /* ── Origin tags (inline in table) ── */
   .origin-tag {
     display: inline-block;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 0.1rem 0.3rem;
     border-radius: 3px;
@@ -866,7 +866,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     flex-shrink: 0;
   }
@@ -875,9 +875,9 @@
 
   .source-meta { flex: 1; }
   .source-meta strong { font-size: 0.875rem; color: #1a1a1a; display: block; margin-bottom: 0.15rem; }
-  .source-org  { font-size: 0.72rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem; }
+  .source-org  { font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem; }
   .source-meta p { font-size: 0.82rem; color: #555; margin: 0 0 0.5rem; line-height: 1.5; }
-  .source-url { font-size: 0.7rem; color: #2D7D5A; word-break: break-all; display: block; }
+  .source-url { font-size: 0.75rem; color: #2D7D5A; word-break: break-all; display: block; }
   .source-ext { font-size: 0.85rem; color: #aaa; flex-shrink: 0; margin-top: 0.1rem; }
 
   /* ── Data table ── */
@@ -892,7 +892,7 @@
   .data-table thead th {
     padding: 0.6rem 0.9rem;
     text-align: left;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;

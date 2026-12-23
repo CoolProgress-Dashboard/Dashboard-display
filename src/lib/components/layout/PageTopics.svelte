@@ -133,7 +133,7 @@
   }
   .page-topics.empty { display: none; }
   .pt-label {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -180,7 +180,7 @@
     border-radius: 50%;
     background: color-mix(in srgb, var(--pt-color) 85%, #fff);
     color: #fff;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 800;
   }
   @media (max-width: 768px) {

@@ -1049,7 +1049,7 @@
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-briefcase"></i></div>
           <h4 class="access-impact-title">Economic Fragility</h4>
-          <p class="access-impact-body">Heat stress is a direct threat to global labour. The ILO estimates that by 2030, the world could lose 2.2% of total working hours (equivalent to 80 million full-time jobs) due to extreme heat, concentrated in agriculture and construction across South Asia and Africa.</p>
+          <p class="access-impact-body">Heat stress is a direct threat to global labour. The ILO estimated in 2019 that by 2030, the world could lose 2.2% of total working hours (equivalent to 80 million full-time jobs) due to extreme heat, concentrated in agriculture and construction across South Asia and Africa.</p>
         </div>
         <div class="access-impact-card">
           <div class="access-impact-icon"><i class="fa-solid fa-temperature-low"></i></div>
@@ -1065,7 +1065,7 @@
       <details class="page-fold">
         <summary>Why humidity makes heat more dangerous</summary>
         <div>
-      <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate and the body loses its ability to regulate temperature. At a wet-bulb temperature of around 35°C (a combination of roughly 46°C air temperature at 50% humidity, or lower temperatures at higher humidity), the human body cannot survive outdoors for more than a few hours, even in shade. This threshold is being crossed more frequently in South Asia, the Persian Gulf, and parts of sub-Saharan Africa.</p>
+      <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate and the body loses its ability to regulate temperature. A wet-bulb temperature of 35°C, which combines heat and humidity, is the theoretical limit: after about six hours even healthy people are in mortal danger. Tests with healthy young adults found the limit already at about 31°C in humid heat (<a href="https://doi.org/10.1073/pnas.2305427120" target="_blank" rel="noopener noreferrer">Vecellio and others, 2023</a>). Weather stations in South Asia and on the Persian Gulf have already recorded values close to 35°C for short periods, and extreme humid heat has become more than twice as frequent since 1979 (<a href="https://doi.org/10.1126/sciadv.aaw1838" target="_blank" rel="noopener noreferrer">Raymond and others, 2020</a>).</p>
       <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated: areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
         </div>
       </details>

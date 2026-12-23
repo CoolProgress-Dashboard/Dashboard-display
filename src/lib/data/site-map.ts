@@ -26,7 +26,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'progress', label: 'Progress', icon: 'fa-gauge-high', color: '#15803d',
     eyebrow: 'The CoolProgress Dashboard',
     title: 'Track progress across five pillars',
-    intro: 'Cooling protects health and food, but it also causes about 7% of global greenhouse gas emissions. CoolProgress tracks the shift to efficient, climate-friendly cooling for everyone, with a focus on air conditioners, refrigerators and fans.',
+    intro: 'Cooling protects health and food, but it also causes about 7% of global greenhouse gas emissions (HEAT calculation with UNEP values for 2022). CoolProgress tracks the shift to efficient, climate-friendly cooling for everyone, with a focus on air conditioners, refrigerators and fans.',
     facts: [], // the page shows only the five pillar cards
   },
   {
@@ -73,7 +73,7 @@ export const SITE_PAGES: SitePage[] = [
     facts: [
       { value: '1.09 billion', label: 'people are at high risk because they lack cooling (2025, 77 countries)', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
       { value: '550 million', label: 'of them are women', source: 'SEforALL Global Cooling Access Dashboard, 2026' },
-      { value: '+61 million', label: 'more people at high risk in 2030 than in 2025', source: 'SEforALL Global Cooling Access Dashboard, 2026', trend: { up: true, good: false } },
+      { value: '+61 million', label: 'more people at high risk in 2030 than in 2025 (projection)', source: 'SEforALL Global Cooling Access Dashboard, 2026', trend: { up: true, good: false } },
     ],
   },
   {

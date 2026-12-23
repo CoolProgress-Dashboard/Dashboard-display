@@ -46,7 +46,7 @@
     gap: 0.35rem;
     flex-shrink: 0;
     color: var(--color-text-muted, #888);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
