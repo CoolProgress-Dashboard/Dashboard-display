@@ -11,10 +11,7 @@
   claspEnergy={data.claspEnergy ?? []}
   subcool={data.subcool ?? []}
   countries={data.countries ?? []}
-  emissions={data.emissions ?? []}
   regions={data.regions ?? []}
-  applianceTimeseries={data.applianceTimeseries ?? []}
-  coolingMilestones={data.coolingMilestones ?? []}
   emissionsYear={2025}
   emissionsAppliances={['Air Conditioning', 'Ceiling and Portable Fans', 'Refrigerator-Freezers']}
   onPillarInfoClick={() => pillarModalOpen.set(true)}

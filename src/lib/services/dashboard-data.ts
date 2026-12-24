@@ -1,18 +1,17 @@
+import { readable } from 'svelte/store';
+import { householdFigures, HOUSEHOLD_COLUMNS, HOUSEHOLD_YEARS, type HouseholdFigures, type HouseholdRow } from '$lib/data/household-figures';
+import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
 import type {
   AccessCountryPct,
   AccessFilters,
   AccessForecastRecord,
   AccessRecord,
-  AcGrowthRecord,
   AcInverterRecord,
   ApplianceTimeseriesRecord,
+  CertaintyFields,
   ClaspEnergyRecord,
-  CoolingMilestoneRecord,
   Country,
-  CountrySpotlightRecord,
   DashboardData,
-  EmissionsFilters,
-  EmissionsRecord,
   Kigali,
   KigaliCountryOverride,
   Meps,
@@ -23,7 +22,6 @@ import type {
   NdcTrackerRecord,
   PeakLoadRecord,
   Pledge,
-  RefrigerantRecord,
   RegionRecord,
   SubcoolRecord
 } from './dashboard-types';
@@ -38,9 +36,8 @@ const fetchTable = async <T>(
 ): Promise<T[]> => {
   const batchSize = 1000;
   // Pages are fetched in parallel. Without a fixed order the database may repeat or skip rows between pages,
-  // which silently changes every total. The view has no id, so it is sorted by the columns that identify a row.
-  const order = limit <= batchSize ? '' :
-    `&order=${table === 'v_emissions_summary' ? 'country_code,year,scenario_code,appliance_category' : 'id'}`;
+  // which silently changes every total.
+  const order = limit <= batchSize ? '' : '&order=id';
   const endpoint = (offset: number) =>
     `${url}/rest/v1/${table}?select=${columns}${filter}${order}&limit=${batchSize}&offset=${offset}`;
 
@@ -97,19 +94,13 @@ export const createDefaultData = (): DashboardData => ({
   access: [],
   accessForecast: [],
   ndc: [],
-  emissions: [],
   ndcTracker: [],
   ncap: [],
   claspEnergy: [],
   subcool: [],
   regions: [],
-  refrigerants: [],
   acInverterShare: [],
-  acGrowthData: [],
-  coolingMilestones: [],
-  applianceTimeseries: [],
   peakLoadData: [],
-  countrySpotlights: [],
   mepsTimeline: [],
   mepsLevels: [],
   kigaliGroupSchedules: [],
@@ -217,28 +208,49 @@ export const loadSubcoolGlobalSummary = async (
   url: string,
   key: string
 ): Promise<{ scenario_name: string; year: number; direct_emission_mt: number }[]> =>
-  coolingToSubcool(await loadCooling(url, key)).filter((r) => r.scenario_name !== 'NET_ZERO') as any;
+  coolingToSubcool(await loadCooling(url, key)).filter((r) => ['BAU', 'KIP', 'KIP_PLUS'].includes(r.scenario_name)) as any;
 
-// ── Corrected household cooling data (HEAT calculation, cooling_emissions_v2) ──────────────
-// One row per country, year (2020 to 2050) and appliance. It replaces the two model tables below wherever
-// they were read, so every page shows the same figures. The table must exist before this version goes online.
-type CoolingRow = {
+// ── Household cooling data (HEAT calculation, cooling_emissions_v6) ──────────────
+// One row per country, year (2020 to 2070) and appliance. It is the only emissions table
+// the dashboard reads, so every page shows the same figures.
+const COOLING_TABLE = 'cooling_emissions_v6';
+type CoolingRow = CertaintyFields & {
   country_code: string; country_name: string; appliance: 'AC' | 'REF' | 'FAN'; year: number; stock: number; energy_twh: number;
   indirect_mt: number; indirect_nz_mt: number; share_gb: number; share_bat: number;
   direct_bau_mt: number; direct_kip_mt: number; direct_kip_plus_mt: number;
-  grid_zero_year: number; national_target_year: number | null;
+  /** national_target_year is the first year without electricity emissions in the scenario with national targets; empty = no year used */
+  grid_zero_year: number; national_target_year: number | null; indirect_national_mt: number; indirect_iea_mt: number;
 };
-const COOLING_COLUMNS = 'country_code,country_name,appliance,year,stock,energy_twh,indirect_mt,indirect_nz_mt,share_gb,share_bat,direct_bau_mt,direct_kip_mt,direct_kip_plus_mt,grid_zero_year,national_target_year';
+// Only columns that are open to the public key: a query for a closed or missing column fails and the whole page stays empty.
+// Inverter shares and average global warming potential are closed.
+const COOLING_COLUMNS = 'country_code,country_name,appliance,year,stock,energy_twh,indirect_mt,indirect_iea_mt,indirect_national_mt,indirect_nz_mt,share_gb,share_bat,direct_bau_mt,direct_kip_mt,direct_kip_plus_mt,grid_zero_year,national_target_year,certainty,uncertain_reason,certainty_country_total,uncertain_reason_country_total';
 const CLASP_NAME = { AC: 'Air Conditioning', REF: 'Refrigerator-Freezers', FAN: 'Ceiling and Portable Fans' };
 const SUBSECTOR_NAME = { AC: 'Split residential air conditioners', REF: 'Domestic refrigeration', FAN: 'Ceiling and portable fans' };
 
 let coolingCache: Promise<CoolingRow[]> | null = null;
 // All rows are loaded once per visit; a failed load is not kept, so the next call tries again
 const loadCooling = (url: string, key: string): Promise<CoolingRow[]> =>
-  (coolingCache ??= safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', COOLING_COLUMNS, '', 50000).then((rows) => {
+  (coolingCache ??= safeFetch<CoolingRow>(url, key, COOLING_TABLE, COOLING_COLUMNS, '', 50000).then((rows) => {
     if (!rows.length) coolingCache = null;
     return rows;
   }));
+
+let householdCache: Promise<HouseholdFigures | null> | null = null;
+/** Household totals for the texts: undefined while loading, null when they could not be loaded */
+export const household = readable<HouseholdFigures | null | undefined>(undefined, (set) => {
+  householdCache ??= safeFetch<HouseholdRow>(SUPABASE_URL, SUPABASE_KEY, COOLING_TABLE,
+    HOUSEHOLD_COLUMNS,
+    `&year=in.(${HOUSEHOLD_YEARS})`, 10000).then((rows) => {
+    if (!rows.length) householdCache = null;
+    return rows.length ? householdFigures(rows) : null;
+  });
+  householdCache.then(set);
+});
+
+const certaintyFields = (r: CertaintyFields): CertaintyFields => ({
+  certainty: r.certainty, uncertain_reason: r.uncertain_reason,
+  certainty_country_total: r.certainty_country_total, uncertain_reason_country_total: r.uncertain_reason_country_total,
+});
 
 /** Electricity view: baseline, two efficiency levels and the emission-free grid */
 export const coolingToClasp = (rows: CoolingRow[]): ClaspEnergyRecord[] => rows.map((r) => ({
@@ -247,16 +259,19 @@ export const coolingToClasp = (rows: CoolingRow[]): ClaspEnergyRecord[] => rows.
   bau_final_energy_twh: r.energy_twh, gb_final_energy_twh: r.energy_twh * r.share_gb, bat_final_energy_twh: r.energy_twh * r.share_bat,
   bau_co2_mt: r.indirect_mt, gb_co2_mt: r.indirect_mt * r.share_gb, bat_co2_mt: r.indirect_mt * r.share_bat,
   nz_co2_mt: r.indirect_nz_mt, bat_co2_nzg_mt: r.indirect_nz_mt * r.share_bat,
+  ...certaintyFields(r),
 }) as unknown as ClaspEnergyRecord);
 
-/** Refrigerant view: one row per scenario. Net zero = Kigali+ refrigerants with emission-free electricity. */
+/** Refrigerant view: one row per scenario. Net zero = Kigali+ refrigerants with emission-free electricity (IEA pathway).
+ * IEA = cleaner electricity as in the IEA Current Policies Scenario. NATIONAL = Kigali+ refrigerants with each country's own target year. */
 export const coolingToSubcool = (rows: CoolingRow[]): SubcoolRecord[] => rows.flatMap((r) =>
   ([['BAU', r.direct_bau_mt, r.indirect_mt], ['KIP', r.direct_kip_mt, r.indirect_mt],
-    ['KIP_PLUS', r.direct_kip_plus_mt, r.indirect_mt], ['NET_ZERO', r.direct_kip_plus_mt, r.indirect_nz_mt]] as const)
+    ['KIP_PLUS', r.direct_kip_plus_mt, r.indirect_mt], ['NET_ZERO', r.direct_kip_plus_mt, r.indirect_nz_mt],
+    ['IEA', r.direct_bau_mt, r.indirect_iea_mt], ['NATIONAL', r.direct_kip_plus_mt, r.indirect_national_mt]] as const)
     .map(([scenario_name, direct_emission_mt, indirect_emission_mt]) => ({
       scenario_name, direct_emission_mt, indirect_emission_mt, country_code: r.country_code, country_name: r.country_name,
       year: r.year, subsector: SUBSECTOR_NAME[r.appliance],
-      grid_zero_year: r.grid_zero_year, national_target_year: r.national_target_year,
+      grid_zero_year: r.grid_zero_year, national_target_year: r.national_target_year, ...certaintyFields(r),
     }) as unknown as SubcoolRecord));
 
 // ── Regions ranked by the emissions of home air conditioners ──────────────
@@ -265,7 +280,7 @@ export type RegionWeight = { code: string; electricity: number; refrigerant: num
 // Countries it does not name: Middle East by the list below, all others by continent (HEAT).
 const MIDDLE_EAST = new Set(['ARE', 'BHR', 'IRN', 'IRQ', 'ISR', 'JOR', 'KWT', 'LBN', 'OMN', 'PSE', 'QAT', 'SAU', 'SYR', 'YEM']);
 const CONTINENT: Record<string, string> = { Africa: 'AFR', Americas: 'LAC', Asia: 'ASIA_EX_JPCN', Europe: 'EUR', Oceania: 'OCE' };
-const jraiaRegionOf = (code: string, continent: string | null | undefined): string | undefined =>
+export const jraiaRegionOf = (code: string, continent: string | null | undefined): string | undefined =>
   code === 'CHN' || code === 'JPN' ? code
   : code === 'USA' || code === 'CAN' ? 'NAM'
   : code === 'TUR' || code === 'CYP' ? 'EUR'
@@ -281,7 +296,10 @@ export function rankRegions(
   const sums = new Map<string, { electricity: number; refrigerant: number }>();
   for (const r of rows) {
     const code = jraiaRegionOf(r.country_code, continent.get(r.country_code));
-    if (!code) return [];
+    if (!code) {
+      console.error(`[Dashboard] No region for ${r.country_code}, so the ranking of the regions is not shown.`);
+      return [];
+    }
     const s = sums.get(code) ?? { electricity: 0, refrigerant: 0 };
     s.electricity += Number(r.indirect_mt ?? 0);
     s.refrigerant += Number(r.direct_bau_mt ?? 0);
@@ -295,20 +313,28 @@ export function rankRegions(
 export const REGION_WEIGHT_YEAR = 2025;
 export const loadRegionWeights = async (url: string, key: string): Promise<RegionWeight[]> => {
   const [rows, countries] = await Promise.all([
-    safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', 'country_code,indirect_mt,direct_bau_mt', `&appliance=eq.AC&year=eq.${REGION_WEIGHT_YEAR}`),
+    safeFetch<CoolingRow>(url, key, COOLING_TABLE, 'country_code,indirect_mt,direct_bau_mt', `&appliance=eq.AC&year=eq.${REGION_WEIGHT_YEAR}`),
     safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),
   ]);
   return rankRegions(rows, countries);
 };
 
-export type CountryPledgeData = { start: number; bau: number; best: number; clean: number };
+/** "refrigerators and fans" when a country has no rows for them, else "" */
+export const missingProducts = (appliances: Iterable<string>): string => {
+  const have = new Set(appliances);
+  return ([['AC', 'air conditioners'], ['REF', 'refrigerators'], ['FAN', 'fans']] as const)
+    .filter(([key]) => !have.has(key) && !have.has(SUBSECTOR_NAME[key])).map(([, name]) => name).join(' and ');
+};
+
+export type CountryPledgeData = { start: number; bau: number; best: number; clean: number; missing?: string };
 
 // One country's household cooling emissions (Mt CO2e) in 2022 and 2050, for CountryPledgeChart.
 // null when one of the parts is missing, so that no partial sum is ever shown.
 export const loadCountryPledgeData = async (url: string, key: string, code: string): Promise<CountryPledgeData | null> => {
   const where = `&country_code=eq.${encodeURIComponent(code)}&year=in.(2022,2050)`;
-  const rows = await safeFetch<CoolingRow>(url, key, 'cooling_emissions_v2', COOLING_COLUMNS, where);
-  return sumCountryPledge(coolingToClasp(rows) as any, coolingToSubcool(rows) as any);
+  const rows = await safeFetch<CoolingRow>(url, key, COOLING_TABLE, COOLING_COLUMNS, where);
+  const data = sumCountryPledge(coolingToClasp(rows) as any, coolingToSubcool(rows) as any);
+  return data && { ...data, missing: missingProducts(rows.map((r) => r.appliance)) };
 };
 
 export function sumCountryPledge(
@@ -339,13 +365,16 @@ export const loadEmissionsHeavyData = async (
   return { claspEnergy: coolingToClasp(rows), subcool: coolingToSubcool(rows) };
 };
 
+// Ratified according to the UNEP Ozone Secretariat (all-ratifications, read 24 December 2026) but not yet in the kip table.
+// ponytail: delete once the table is updated, see scripts/check_kigali_ratifications.mjs
+const KIGALI_NEW_PARTIES = ['SSD'];
+
 export const loadDashboardData = async (
   url: string,
   key: string
 ): Promise<DashboardData> => {
-  // clasp_energy_consumption and global_model_subcool are intentionally excluded —
-  // they require 60+ sequential requests. EmissionsPillar loads them lazily.
-  const [countries, pledge, kigali, meps, access, accessForecast, emissions, ndcTracker, ncap, regions, refrigerants, acInverterShare, acGrowthData, coolingMilestones, applianceTimeseries, peakLoadData, countrySpotlights, kigaliCountryOverrides, accessCountryPct, mepsTimelineV2] =
+  // Household cooling data (cooling_emissions_v6) is not loaded here: the pages that show it load it themselves.
+  const [allCountries, pledge, kigali, meps, access, accessForecast, ndcTracker, ncap, regions, acInverterShare, peakLoadData, kigaliCountryOverrides, accessCountryPct, mepsTimelineV2] =
     await Promise.all([
       safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),
       safeFetch<Pledge>(url, key, 'global_cooling_pledge', 'country_code,country_name,signatory'),
@@ -369,14 +398,6 @@ export const loadDashboardData = async (
         key,
         'access_to_cooling_forecast',
         'id,country_code,country_name,region,impact_category,population_category,impact_level,gender_type,year,population_without_cooling',
-        '',
-        10000
-      ),
-      safeFetch<EmissionsRecord>(
-        url,
-        key,
-        'v_emissions_summary',
-        'country_code,country_name,region,year,scenario_code,appliance_category,total_emissions,direct_emissions,indirect_emissions',
         '',
         10000
       ),
@@ -404,37 +425,17 @@ export const loadDashboardData = async (
         'regions',
         'id,country_code,region,subregion,continent'
       ),
-      safeFetch<RefrigerantRecord>(
-        url,
-        key,
-        'refrigerants',
-        'id,refrigerant_code,gwp_100_ar6,gwp_source,ref_type,natural_refrigerant'
-      ),
       safeFetch<AcInverterRecord>(
         url,
         key,
         'ac_inverter_share',
         'id,region,country_code,country_name,year_label,year_start,year_end,inverter_pct,non_inverter_pct,confidence,is_estimate,scope_notes,source_name,source_url'
       ),
-      safeFetch<AcGrowthRecord>(url, key, 'ac_growth_data', 'id,year,stock_millions,is_projected,source'),
-      safeFetch<CoolingMilestoneRecord>(url, key, 'cooling_milestones', 'id,year,label,description,appliance_type'),
-      safeFetch<ApplianceTimeseriesRecord>(
-        url,
-        key,
-        'appliance_timeseries',
-        'id,year,appliance_type,scenario,stock_millions,energy_twh,indirect_emission_mt,direct_emission_mt,total_emission_mt,is_projected,source,source_url'
-      ),
       safeFetch<PeakLoadRecord>(
         url,
         key,
         'peak_load_data',
         'id,country,country_code,baseline_year,baseline_percent,projected_year,projected_percent,source,is_global_avg'
-      ),
-      safeFetch<CountrySpotlightRecord>(
-        url,
-        key,
-        'country_spotlights',
-        'id,spotlight_id,name,region,flag_emoji,narrative,meps_status,dominant_refrigerant,key_challenge,source,stats'
       ),
       safeFetch<KigaliCountryOverride>(url, key, 'kigali_country_schedule_overrides',
         'country_code,group_type,freeze_year,step1_year,step1_pct,step2_year,step2_pct,step3_year,step3_pct,step4_year,step4_pct,step5_year,step5_pct,notes'),
@@ -451,29 +452,29 @@ export const loadDashboardData = async (
   // src/lib/data/meps_timeline_v2.json. The v1 table and JSON remain untouched.
   const mepsTimeline: MepsTimelineRecord[] = mepsTimelineV2 ?? [];
   const mepsLevels: MepsLevelRecord[] = [];
+  // The table lists the European Union twice; all other tables use EUN
+  const countries = allCountries.filter((c) => c.country_code !== 'EUR');
+  // One name per country on every page: the one in the countries table
+  const names = new Map(countries.map((c) => [c.country_code, c.country_name]));
+  const named = <T extends { country_code?: string | null; country_name?: string | null }>(rows: T[]): T[] =>
+    rows.map((r) => ({ ...r, country_name: names.get(r.country_code ?? '') ?? r.country_name }));
 
   return {
     countries,
     pledge,
-    kigali,
+    kigali: kigali.map((k) => (KIGALI_NEW_PARTIES.includes(k.country_code) ? { ...k, kigali_party: 1 } : k)),
     kigaliGroupSchedules: [],
     kigaliCountryOverrides: kigaliCountryOverrides ?? [],
-    meps,
+    meps: named(meps),
     access,
     accessForecast,
-    emissions,
     ndcTracker,
-    ncap,
+    ncap: named(ncap),
     claspEnergy: [],  // loaded lazily by EmissionsPillar
     subcool: [],      // loaded lazily by EmissionsPillar
     regions,
-    refrigerants,
     acInverterShare,
-    acGrowthData,
-    coolingMilestones,
-    applianceTimeseries,
     peakLoadData,
-    countrySpotlights,
     mepsTimeline,
     mepsLevels,
     accessCountryPct: accessCountryPct ?? [],
@@ -515,18 +516,6 @@ export const buildApplianceTimeseries = (
     source: 'HEAT calculation',
     source_url: '/methodology/emissions-map',
   }));
-};
-
-export const getEmissionsData = (
-  data: DashboardData,
-  filters: EmissionsFilters
-): EmissionsRecord[] => {
-  return data.emissions.filter(
-    (record) =>
-      record.scenario_code === filters.scenario &&
-      record.year === filters.year &&
-      (filters.appliance === 'all' || record.appliance_category === filters.appliance)
-  );
 };
 
 export const getNdcRecord = (

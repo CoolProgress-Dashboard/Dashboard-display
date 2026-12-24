@@ -78,18 +78,6 @@ export type AccessFilters = {
   country: string;
 };
 
-export type EmissionsRecord = {
-  country_code: string;
-  country_name?: string | null;
-  region?: string | null;
-  year: number;
-  scenario_code: string;
-  appliance_category: string;
-  total_emissions?: number | null;
-  direct_emissions?: number | null;
-  indirect_emissions?: number | null;
-};
-
 export type NdcTrackerRecord = {
   country_code: string;
   country_name?: string | null;
@@ -137,28 +125,16 @@ export type DashboardData = {
   access: AccessRecord[];
   accessForecast: AccessForecastRecord[];
   ndc: unknown[];
-  emissions: EmissionsRecord[];
   ndcTracker: NdcTrackerRecord[];
   ncap: NcapRecord[];
   claspEnergy: ClaspEnergyRecord[];
   subcool: SubcoolRecord[];
   regions: RegionRecord[];
-  refrigerants: RefrigerantRecord[];
   acInverterShare: AcInverterRecord[];
-  acGrowthData: AcGrowthRecord[];
-  coolingMilestones: CoolingMilestoneRecord[];
-  applianceTimeseries: ApplianceTimeseriesRecord[];
   peakLoadData: PeakLoadRecord[];
-  countrySpotlights: CountrySpotlightRecord[];
   mepsTimeline: MepsTimelineRecord[];
   mepsLevels: MepsLevelRecord[];
   accessCountryPct: AccessCountryPct[];
-};
-
-export type EmissionsFilters = {
-  scenario: string;
-  year: number;
-  appliance: string;
 };
 
 export type NdcFilters = {
@@ -166,8 +142,16 @@ export type NdcFilters = {
   category: string;
 };
 
+/** How well a household result is supported: "published figure", "rough estimate" or "uncertain", for one product and for all three together */
+export type CertaintyFields = {
+  certainty?: string | null;
+  uncertain_reason?: string | null;
+  certainty_country_total?: string | null;
+  uncertain_reason_country_total?: string | null;
+};
+
 // CLASP Energy Consumption data (for Fans, AC, Refrigerators)
-export type ClaspEnergyRecord = {
+export type ClaspEnergyRecord = CertaintyFields & {
   id: number;
   country_code: string;
   country_name: string;
@@ -201,10 +185,10 @@ export type ClaspEnergyRecord = {
 };
 
 // Global Model Subcool data (for AC and Refrigeration with direct/indirect emissions)
-export type SubcoolRecord = {
+export type SubcoolRecord = CertaintyFields & {
   id: number;
   scenario_id: number;
-  scenario_name: string; // "BAU", "KIP"
+  scenario_name: string; // BAU, KIP, KIP_PLUS, IEA, NATIONAL, NET_ZERO
   country_code: string;
   country_name: string;
   subsector_id: number;
@@ -249,32 +233,6 @@ export type AccessForecastRecord = {
   gender_type?: string | null;
   year: number;
   population_without_cooling: number;
-};
-
-// Refrigerant data with GWP values
-export type RefrigerantRecord = {
-  id: number;
-  refrigerant_code: string;
-  gwp_100_ar6: number;
-  gwp_source?: string | null;
-  ref_type: string; // "HFC", "HCFC", "HFO", "NR"
-  natural_refrigerant: boolean;
-};
-
-export type AcGrowthRecord = {
-  id: number;
-  year: number;
-  stock_millions: number;
-  is_projected: boolean;
-  source?: string | null;
-};
-
-export type CoolingMilestoneRecord = {
-  id: number;
-  year: number;
-  label: string;
-  description?: string | null;
-  appliance_type?: string | null;
 };
 
 export type ApplianceTimeseriesRecord = {
@@ -334,20 +292,6 @@ export type JraiaRegionalRecord = {
   source_edition: string | null;
   source_url: string | null;
   notes: string | null;
-};
-
-export type CountrySpotlightRecord = {
-  id: number;
-  spotlight_id: string;
-  name: string;
-  region?: string | null;
-  flag_emoji?: string | null;
-  narrative?: string | null;
-  meps_status?: string | null;
-  dominant_refrigerant?: string | null;
-  key_challenge?: string | null;
-  source?: string | null;
-  stats?: any;
 };
 
 // MEPS stringency timeline (one row per country/appliance/year)

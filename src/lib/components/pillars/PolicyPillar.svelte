@@ -1,6 +1,7 @@
 <script lang="ts">
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
+  import { mapCode } from '$lib/components/shared/map-codes';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { globalCoolingPledge } from '$lib/data/partner-data';
@@ -11,7 +12,7 @@
 
   export let active: boolean = false;
   /** selected country, for the pledge example under the country panel */
-  let pledgeCountry: { code: string; name: string; signed: boolean } | null = null;
+  let pledgeCountry: { code: string; name: string; signed: boolean | null } | null = null;
   export let onPillarInfoClick: (() => void) | null = null;
 
   // Data props - passed from the parent dashboard page
@@ -106,49 +107,7 @@
 
       if (cleanupDone) return;
 
-      // ── ISO numeric → alpha-3 mapping (same as legacy) ──────────────────
-      const countryIdToCode: Record<string, string> = {
-        '4':'AFG','8':'ALB','10':'ATA','12':'DZA','16':'ASM','20':'AND','24':'AGO','28':'ATG','31':'AZE',
-        '32':'ARG','36':'AUS','40':'AUT','44':'BHS','48':'BHR','50':'BGD','51':'ARM','52':'BRB',
-        '56':'BEL','60':'BMU','64':'BTN','68':'BOL','70':'BIH','72':'BWA','76':'BRA','84':'BLZ',
-        '90':'SLB','96':'BRN','100':'BGR','104':'MMR','108':'BDI','112':'BLR','116':'KHM',
-        '120':'CMR','124':'CAN','132':'CPV','140':'CAF','144':'LKA','148':'TCD','152':'CHL',
-        '156':'CHN','158':'TWN','170':'COL','174':'COM','178':'COG','180':'COD','184':'COK',
-        '188':'CRI','191':'HRV','192':'CUB','196':'CYP','203':'CZE','204':'BEN','208':'DNK',
-        '212':'DMA','214':'DOM','218':'ECU','222':'SLV','226':'GNQ','231':'ETH','232':'ERI',
-        '233':'EST','238':'FLK','242':'FJI','246':'FIN','250':'FRA','260':'ATF','262':'DJI',
-        '266':'GAB','268':'GEO','270':'GMB','275':'PSE','276':'DEU','288':'GHA','296':'KIR',
-        '300':'GRC','304':'GRL','308':'GRD','320':'GTM','324':'GIN','328':'GUY','332':'HTI',
-        '340':'HND','348':'HUN','352':'ISL','356':'IND','360':'IDN','364':'IRN','368':'IRQ',
-        '372':'IRL','376':'ISR','380':'ITA','384':'CIV','388':'JAM','392':'JPN','398':'KAZ',
-        '400':'JOR','404':'KEN','408':'PRK','410':'KOR','414':'KWT','417':'KGZ','418':'LAO',
-        '422':'LBN','426':'LSO','428':'LVA','430':'LBR','434':'LBY','440':'LTU','442':'LUX',
-        '450':'MDG','454':'MWI','458':'MYS','462':'MDV','466':'MLI','470':'MLT','478':'MRT',
-        '480':'MUS','484':'MEX','496':'MNG','498':'MDA','499':'MNE','504':'MAR','508':'MOZ',
-        '512':'OMN','516':'NAM','520':'NRU','524':'NPL','528':'NLD','540':'NCL','548':'VUT',
-        '554':'NZL','558':'NIC','562':'NER','566':'NGA','570':'NIU','578':'NOR','583':'FSM',
-        '584':'MHL','585':'PLW','586':'PAK','591':'PAN','598':'PNG','600':'PRY','604':'PER',
-        '608':'PHL','616':'POL','620':'PRT','624':'GNB','626':'TLS','630':'USA','634':'QAT',
-        '642':'ROU','643':'RUS','646':'RWA','659':'KNA','662':'LCA','670':'VCT','678':'STP',
-        '682':'SAU','686':'SEN','688':'SRB','690':'SYC','694':'SLE','702':'SGP','703':'SVK',
-        '704':'VNM','705':'SVN','706':'SOM','710':'ZAF','716':'ZWE','724':'ESP','728':'SSD',
-        '729':'SDN','732':'ESH','740':'SUR','748':'SWZ','752':'SWE','756':'CHE','760':'SYR',
-        '762':'TJK','764':'THA','768':'TGO','776':'TON','780':'TTO','784':'ARE','788':'TUN',
-        '792':'TUR','795':'TKM','798':'TUV','800':'UGA','804':'UKR','807':'MKD','818':'EGY',
-        '826':'GBR','834':'TZA','840':'USA','854':'BFA','858':'URY','860':'UZB','862':'VEN',
-        '882':'WSM','887':'YEM','894':'ZMB'
-      };
 
-      function normalizeId(id: string | number | null | undefined): string {
-        if (id === undefined || id === null) return '';
-        const num = parseInt(String(id), 10);
-        if (isNaN(num)) return String(id);
-        return String(num);
-      }
-
-      // Territories that are not independent UNFCCC parties.
-      // On GCP/NCAP/Kigali maps they inherit the parent country's data.
-      const territoryParentForGcpNcap: Record<string, string> = { 'GRL': 'DNK' };
 
       // ── Filter state ─────────────────────────────────────────────────────
       let policyMapType = 'gcp';
@@ -250,31 +209,25 @@
       }
 
       function handlePolicyHover(event: MouseEvent, d: any) {
-        const rawCode = countryIdToCode[normalizeId(d.id)];
+        const code = mapCode(d.id);
         if (!tooltip) return;
-        if (!rawCode) { tooltip.style.opacity = '0'; return; }
-
-        // Antarctica: no data on all maps
-        if (rawCode === 'ATA') {
-          tooltip.innerHTML = `<strong>Antarctica</strong><br><em>No data</em>`;
+        // Not in the list, for example Antarctica
+        if (!code) {
+          tooltip.innerHTML = `<strong>${d.properties?.name ?? 'Unnamed place'}</strong><br><em>No data</em>`;
           tooltip.style.opacity = '1';
           tooltip.style.left = (event.pageX + 10) + 'px';
           tooltip.style.top = (event.pageY + 10) + 'px';
           return;
         }
 
-        // Resolve territory to parent country for data lookups
-        const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
-        const isTerritory = rawCode !== code;
-
         const country = countries.find((c: any) => c.country_code === code);
-        const countryName = isTerritory ? `Greenland (Denmark)` : (country?.country_name || code);
+        const countryName = country?.country_name || code;
         const region = country?.region || 'N/A';
 
         if (policyMapType === 'gcp') {
           const pledgeRec = pledge.find((p: any) => p.country_code === code);
           const statusColor = pledgeRec?.signatory === 1 ? '#6BADA0' : '#94a3b8';
-          const statusText = pledgeRec?.signatory === 1 ? 'Signatory' : pledge.length ? 'Non-Signatory' : 'No data (pledge data failed to load)';
+          const statusText = pledgeRec?.signatory === 1 ? 'Signatory' : pledgeRec ? 'Non-Signatory' : pledge.length ? 'No data' : 'No data (pledge data failed to load)';
           tooltip.innerHTML = `
             <strong>${countryName}</strong><br>
             <span style="color: var(--text-secondary, #94a3b8)">Global Cooling Pledge</span><br>
@@ -304,11 +257,8 @@
       }
 
       function handlePolicyClick(_event: MouseEvent, d: any) {
-        const rawCode = countryIdToCode[normalizeId(d.id)];
-        // Antarctica is not clickable
-        if (!rawCode || rawCode === 'ATA') return;
-        // Resolve territory to parent (Greenland → Denmark on GCP/NCAP/Kigali)
-        const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
+        const code = mapCode(d.id);
+        if (!code) return;
         const country = countries.find((c: any) => c.country_code === code);
         if (!country) return;
         selectedPolicyCountry = code;
@@ -368,8 +318,8 @@
         const hasNcap = ncapCat === 'ncap' || ncapCat === 'development' || ncapCat === 'equivalent';
         const ncapIconColor = hasNcap ? ncapFill(ncapRec) : '#94a3b8';
 
-        const hasGCP = pledgeRec && pledgeRec.signatory === 1;
-        pledgeCountry = { code, name: country.country_name || code, signed: !!hasGCP };
+        const hasGCP = pledgeRec?.signatory === 1;
+        pledgeCountry = { code, name: country.country_name || code, signed: pledgeRec ? hasGCP : null };
         const ncapYear = ncapRec?.year ? ` (${ncapRec.year})` : '';
         const ncapText = ncapCat === 'ncap' ? 'Adopted' + ncapYear
           : ncapCat === 'development' ? 'In development'
@@ -390,7 +340,7 @@
             <div class="policy-status-box pc-gcp" style="display:flex;flex-direction:row;align-items:center;text-align:left;gap:0.6rem;padding:0.5rem 0;border:none;background:transparent;">
               <i class="fa-solid fa-handshake" style="color: ${hasGCP ? '#6BADA0' : '#94a3b8'}; font-size: 1.1rem;"></i>
               <div style="font-weight: 700; color: ${hasGCP ? '#0f172a' : '#64748b'};">Global Cooling Pledge</div>
-              <div style="font-size: 0.9rem; color: #1e293b;">${hasGCP ? 'Signed' : 'Not signed'}</div>
+              <div style="font-size: 0.9rem; color: #1e293b;">${hasGCP ? 'Signed' : pledgeRec ? 'Not signed' : 'No data'}</div>
             </div>
             <div class="policy-status-box pc-ncap" style="display:flex;flex-direction:row;align-items:center;text-align:left;gap:0.6rem;padding:0.5rem 0;border:none;background:transparent;">
               <i class="fa-solid fa-file-shield" style="color: ${ncapIconColor}; font-size: 1.1rem;"></i>
@@ -447,17 +397,15 @@
           .transition()
           .duration(300)
           .attr('fill', function(this: any) {
-            const rawCode = d3.select(this).attr('data-code');
-            if (!rawCode || rawCode === 'ATA') return '#E5E1D8';
-            // Greenland inherits Denmark
-            const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
+            const code = d3.select(this).attr('data-code');
+            if (!code) return '#E5E1D8';
 
             const country = countries.find((c: any) => c.country_code === code);
             if (selectedRegion && country?.region !== selectedRegion) return '#E5E1D8';
 
             if (mapType === 'gcp') {
               const pledgeRec = pledge.find((p: any) => p.country_code === code);
-              if (!pledgeRec) return pledge.length ? '#b8c0cc' : '#E5E1D8';
+              if (!pledgeRec) return '#E5E1D8';
               return pledgeRec.signatory === 1 ? '#6BADA0' : '#b8c0cc';
             } else if (mapType === 'NCAP') {
               // Colour by plan category (PO-27). Brazil no longer needs a
@@ -570,7 +518,7 @@
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
                       <a href="https://www.epa.gov/hfcs/background-hfcs-and-aim-act" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>AIM Act (2020)</strong></a>: 85% HFC phasedown by 2036, implementing Kigali commitments.<br>
                       <a href="https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>DOE Appliance Standards</strong></a>: mandatory MEPS for AC and refrigeration.<br>
-                      <a href="https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>IRA (2022)</strong></a>: tax credits for efficient heat pumps and cooling appliances.
+                      <a href="https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>IRA (2022)</strong></a>: gave households tax credits for efficient heat pumps and air conditioners. The credits ended on 31 December 2025.
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;border-bottom:1px solid rgba(0,0,0,0.06);">
@@ -650,18 +598,17 @@
             .append('path')
             .attr('d', path)
             .attr('class', 'country-path ndc-path')
-            .attr('data-code', (d: any) => countryIdToCode[normalizeId(d.id)] || '')
+            .attr('data-code', (d: any) => mapCode(d.id) || '')
             .attr('stroke', '#cbd5e1')
             .attr('stroke-width', 0.5)
             .attr('fill', (d: any) => {
-              const rawCode = countryIdToCode[normalizeId(d.id)];
-              if (!rawCode || rawCode === 'ATA') return '#E5E1D8';
-              const code = territoryParentForGcpNcap[rawCode] ?? rawCode;
+              const code = mapCode(d.id);
+              if (!code) return '#E5E1D8';
               const country = countries.find((c: any) => c.country_code === code);
               if (selectedRegion && country?.region !== selectedRegion) return '#E5E1D8';
               // Initialize with GCP view (first active tab)
               const pledgeRec = pledge.find((p: any) => p.country_code === code);
-              if (!pledgeRec) return pledge.length ? '#b8c0cc' : '#E5E1D8';
+              if (!pledgeRec) return '#E5E1D8';
               return pledgeRec.signatory === 1 ? '#6BADA0' : '#b8c0cc';
             })
             .on('mouseover', handlePolicyHover)
@@ -792,7 +739,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050 than in 2022.</h2>
-      <p class="sec-body">Cooling caused about 4.1 Gt CO₂e in 2022. Policies already in place would still let this grow to 6.1 Gt by 2050. The best cooling measures bring it down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, brings it to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
+      <p class="sec-body">All cooling worldwide caused about 4.1 Gt CO₂e in 2022. With the policies already in place, this would grow to 6.1 Gt by 2050. The best cooling measures would bring it down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, would bring it to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
       <GcpEmissionsWaterfall />
       <details class="page-fold">
         <summary>What the signatories commit to</summary>
@@ -922,7 +869,7 @@
           <div class="policy-explainer-icon"><i class="fa-solid fa-file-contract" style="color:#0369a1;"></i></div>
           <div>
             <strong>NDCs (Nationally Determined Contributions)</strong>
-            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s, the current submission round, are a key moment to embed concrete cooling efficiency requirements.</p>
+            <p>Under the Paris Agreement, countries submit NDCs outlining their climate targets and actions. Cooling-specific mentions in NDCs signal government recognition of the sector's importance. NDC 3.0s, the current submission round, are an opportunity to include concrete efficiency requirements for cooling.</p>
           </div>
         </div>
         <div class="policy-explainer-card">
@@ -957,7 +904,7 @@
       <div class="ns-resource-grid">
         <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>UNEP Global Cooling Watch 2025</strong>
-          <p>Outlines the "Sustainable Cooling Pathway" delivering emissions 64% below 2050 business-as-usual (7.2 to 2.6 Gt CO&#8322;e). Advocates for treating cooling as essential infrastructure.</p>
+          <p>Describes the "Sustainable Cooling Pathway". Emissions from all cooling would be 64% lower in 2050 than under Business as usual (UNEP) (7.2 to 2.6 Gt CO&#8322;e). The report recommends treating cooling as essential infrastructure.</p>
         </a>
         <a href="https://coolcoalition.org/toolkits/sustainable-cooling" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>UNEP Cool Coalition Sustainable Cooling Policy Toolkit</strong>

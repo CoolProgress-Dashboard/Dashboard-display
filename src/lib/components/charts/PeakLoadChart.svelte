@@ -140,7 +140,7 @@
       Cooling takes a growing share of peak electricity demand in all nine markets
     </div>
     <span class="chart-subtitle">
-      Share of cooling in peak electricity load, 2016 and 2050, under current and announced policies, read from Figure 3.10 of the IEA report. The line marks the world average in 2016 ({globalBaselineAvg.percent}%).
+      Share of air conditioning in all buildings in peak electricity load, 2016 and 2050, under current and announced policies, read from Figure 3.10 of the IEA report. The line marks the world average in 2016 ({globalBaselineAvg.percent}%).
     </span>
   </div>
   <div class="chart-container" bind:this={chartContainer}></div>

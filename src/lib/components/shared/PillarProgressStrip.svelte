@@ -1,6 +1,6 @@
 <!--
   PillarProgressStrip.svelte
-  Landing of the Progress page (Manuel, 22 Dec 2026): the five pillars side by side, each with
+  Landing of the Progress page (22 Dec 2026): the five pillars side by side, each with
   the newest figure as the big number, an arrow for its direction, a small trend line and a link to the pillar page.
   The arrow follows the number. Colours and the word next to the change follow one rule for all cards: $lib/data/progress-status.ts.
   The trend line starts at zero, so a small change looks small.
@@ -11,10 +11,10 @@
     note     - optional small line under the strip (e.g. a draft notice)
   Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
   GCP waterfall); keep them in step with the pillar pages.
-  Refrigerators (Dietram, 23 Dec 2026), product row only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
+  Refrigerators (23 Dec 2026), product row only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
   477 kWh in 1990 and 181 kWh in 2020 (European Commission, energy-efficient-products.ec.europa.eu, Fridges and freezers; model-based); R-600a share of new units 36% in 2008 (RTOC 2010, p. 6), about 75% in 2020 (RTOC 2022, p. 85).
   Fans: a brushless DC motor cuts a ceiling fan's power by 50% (LBNL for SEAD, Potential Global Benefits of Improved Ceiling Fan Energy Efficiency, 2013, Table 1; CEEW 2022 gives the same).
-  Product focus: shares of 2025 emissions and "almost double by 2050" are the appliance chart on the Emissions page (HEAT calculation, business as usual);
+  Product focus: shares of 2025 emissions and the growth to 2050 are calculated from the emissions table ($lib/data/household-figures.ts);
   "most common" is appliances in use in CLASP Mepsy, 2025.
   Access: SEforALL Global Cooling Access Dashboard (2026), high-risk population in the same 77 countries, sum of
   the dashboard's high-risk series: 1,137 M in 2017, 1,085 M in 2025. 2017 matches the inverter card.
@@ -24,6 +24,9 @@
   import PageLanding from './PageLanding.svelte';
   import { gwpBandAr6 } from './colors';
   import { progressStatus } from '$lib/data/progress-status';
+  import { household } from '$lib/services/dashboard-data';
+  import { gt, riseOrFall } from '$lib/data/household-figures';
+  import { HEAT_SCENARIO_NAMES as NAME } from './config';
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
 
   type Move = { from: string; fromYear: number; to: string; toYear: number } | null;
@@ -46,7 +49,7 @@
   $: pillars = [
     {
       view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
-      phrase: 'Emissions keep rising, despite today’s policies.',
+      phrase: 'With today’s policies, emissions would keep rising.',
       stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
         label: 'CO₂e a year from all cooling, not only at home, with today’s policies (9.0 Gt without them)', source: 'Cool Coalition' },
     },
@@ -59,7 +62,7 @@
     {
       view: 'kigali', num: '3', title: 'Refrigerant Transition', icon: 'fa-flask', color: '#0891b2', bg: '#f0f9ff', upIsGood: false,
       phrase: 'Refrigerants in new ACs are warming the planet less.',
-      stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to), color: gwpBandAr6(ref.to).color, // a GWP value wears the colour of its band (Dietram, 23 Dec 2026)
+      stat: ref && { ...ref, show: v => v.toLocaleString('en-US'), change: pct(ref.from, ref.to), color: gwpBandAr6(ref.to).color, // a GWP value wears the colour of its band (23 Dec 2026)
         label: 'average refrigerant GWP in new household split ACs in six world regions', source: 'JRAIA' },
     },
     {
@@ -76,20 +79,21 @@
     },
   ] as Pillar[];
 
-  const products: { icon: string; name: string; share: string; lines: { text: string; source?: string }[] }[] = [
-    { icon: 'fa-snowflake', name: 'Air conditioners', share: '65%', lines: [
-      { text: 'They grow fastest: without new policies their emissions almost double by 2050.' },
+  $: h = $household;
+  $: products = [
+    { icon: 'fa-snowflake', name: 'Air conditioners', share: h?.share.AC, lines: [
+      { text: h ? `${h.productGrowth.AC >= Math.max(h.productGrowth.REF, h.productGrowth.FAN) ? 'They grow fastest: in' : 'In'} “${NAME.BAU}” their emissions would ${riseOrFall(h.productGrowth.AC)} between 2025 and 2050.` : 'They cause the largest share of these emissions.' },
       { text: 'New models use less electricity and refrigerants that warm the planet less (cards 2 and 3).' },
     ] },
-    { icon: 'fa-temperature-low', name: 'Refrigerators', share: '24%', lines: [
+    { icon: 'fa-temperature-low', name: 'Refrigerators', share: h?.share.REF, lines: [
       { text: 'A new one sold in the EU used 62% less electricity in 2020 than in 1990.', source: 'European Commission' },
       { text: 'About 75% of new units worldwide used climate-friendly isobutane in 2020, up from 36% in 2008.', source: 'UNEP RTOC (2010, 2022), estimates' },
     ] },
-    { icon: 'fa-fan', name: 'Fans', share: '11%', lines: [
+    { icon: 'fa-fan', name: 'Fans', share: h?.share.FAN, lines: [
       { text: 'An efficient (brushless) motor halves the electricity a ceiling fan uses.', source: 'LBNL, 2013' },
       { text: 'They are the most common of the three and contain no refrigerant.', source: 'CLASP Mepsy' },
     ] },
-  ];
+  ] as { icon: string; name: string; share?: number; lines: { text: string; source?: string }[] }[];
 </script>
 
 <PageLanding view="progress">
@@ -130,20 +134,20 @@
     {/each}
   </div>
   <p class="pps-note"><strong>What the colours mean.</strong> A green number is close to its goal, an orange one is improving but still far away. Red means it goes the wrong way or improves by less than 1% a year. The goals are inverters in all new split ACs, refrigerants with a low GWP, nobody at high risk and all countries in the pledge.</p>
-  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling at home only: 1.7 Gt in 2025 and 2.6 Gt in 2050 without new policies. The Strategic Summary shows 7.2 Gt for 2050, because it uses a different UNEP study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling in homes only{h ? `: ${gt(h.today)} in 2025 and ${gt(h.in2050)} in 2050 in “${NAME.BAU}”, or ${gt(h.in2050Kigali)} in “${NAME.KIP}”. In both, emissions per kWh of electricity stay at the last measured level, so these values cannot be compared directly with the 6.1 Gt` : ''}. The Strategic Summary shows 7.2 Gt for 2050, which is Business as usual (UNEP) from a different study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
-    <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. Together they emit about 1.7 Gt CO₂e a year (2025). The cards on emissions, access and national plans cover cooling as a whole.</p>
+    <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. {#if h}Together they emit about {gt(h.today)} CO₂e a year (2025). {/if}The cards on emissions, access and national plans cover cooling as a whole.</p>
     <div class="pps-products">
       {#each products as p}
         <div class="pps-product">
           <h3><i class="fa-solid {p.icon}" aria-hidden="true"></i>{p.name}</h3>
-          <p class="pps-share"><strong>{p.share}</strong> of these emissions</p>
+          <p class="pps-share"><strong>{p.share ? `${p.share}%` : h === null ? 'No data' : '…'}</strong> of these emissions</p>
           {#each p.lines as l}<p>{l.text}{#if l.source} <em>{l.source}</em>{/if}</p>{/each}
         </div>
       {/each}
     </div>
-    <p class="pps-note">Shares: 2025, HEAT calculation. Growth to 2050 follows the IEA projection.</p>
+    <p class="pps-note">Shares: 2025, HEAT calculation. Growth to 2050: HEAT scenario “{NAME.BAU}”. The number of units rises, emissions per kWh of electricity stay at the last measured level, and there are no new refrigerant rules.</p>
   </section>
   {#if note}<p class="pps-note">{note}</p>{/if}
 </PageLanding>

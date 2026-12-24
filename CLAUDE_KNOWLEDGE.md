@@ -37,7 +37,6 @@ src/
 ├── lib/
 │   ├── components/
 │   │   ├── charts/          ← Self-contained ECharts components (WORKING PATTERN)
-│   │   │   ├── AcGrowthChart.svelte
 │   │   │   ├── MepsLevelChart.svelte
 │   │   │   ├── PeakLoadChart.svelte
 │   │   │   └── ApplianceGrowthChart.svelte
@@ -117,7 +116,7 @@ Views are shown/hidden via `.view-section` / `.view-section.active` CSS classes 
 
 ### Background: two types of chart components
 
-**Type A — Self-contained Svelte components** (`AcGrowthChart.svelte`, `MepsLevelChart.svelte`, etc.)
+**Type A — Self-contained Svelte components** (`ApplianceGrowthChart.svelte`, `MepsLevelChart.svelte`, etc.)
 These live in `src/lib/components/charts/` and handle their own data + resize.
 They work correctly and should be the pattern for NEW charts.
 
@@ -260,7 +259,7 @@ Key behaviors:
 
 **Prefer Type A (self-contained component) for all new charts:**
 
-1. Create `src/lib/components/charts/MyNewChart.svelte` using the pattern from `AcGrowthChart.svelte`
+1. Create `src/lib/components/charts/MyNewChart.svelte` using the pattern from `ApplianceGrowthChart.svelte`
 2. Import and use in the relevant pillar: `<MyNewChart data={...} />`
 3. Add any new data types to `dashboard-types.ts`
 4. Add data fetching to `dashboard-data.ts` if a new Supabase table is needed

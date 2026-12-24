@@ -34,6 +34,9 @@
     news: 'Cool News',
     review: 'Cool News review',
     feedback: 'Give Feedback',
+    sources: 'Source Book',
+    data: 'Key Data Tables',
+    mindmap: 'Mind Map',
   };
   $: pageTitle = VIEW_TITLES[currentView] ? `${VIEW_TITLES[currentView]} | CoolProgress` : 'CoolProgress: Global Cooling Dashboard';
 

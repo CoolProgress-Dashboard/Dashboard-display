@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { STATUS, NO_DATA } from '$lib/components/shared/colors';
+  import { mapCode } from '$lib/components/shared/map-codes';
   import MepsLevelChart from '$lib/components/charts/MepsLevelChart.svelte';
   import MepsLookup from '$lib/components/charts/MepsLookup.svelte';
   import PeakLoadChart from '$lib/components/charts/PeakLoadChart.svelte';
@@ -138,57 +139,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    // ---- ISO numeric → alpha-3 mapping (complete; aligned with the Kigali table, ME-30) ----
-    const countryIdToCode: Record<string, string> = {
-      '4': 'AFG', '8': 'ALB', '12': 'DZA', '16': 'ASM', '20': 'AND',
-      '24': 'AGO', '28': 'ATG', '31': 'AZE', '32': 'ARG', '36': 'AUS',
-      '40': 'AUT', '44': 'BHS', '48': 'BHR', '50': 'BGD', '51': 'ARM',
-      '52': 'BRB', '56': 'BEL', '60': 'BMU', '64': 'BTN', '68': 'BOL',
-      '70': 'BIH', '72': 'BWA', '76': 'BRA', '84': 'BLZ', '86': 'IOT',
-      '90': 'SLB', '96': 'BRN', '100': 'BGR', '104': 'MMR', '108': 'BDI',
-      '112': 'BLR', '116': 'KHM', '120': 'CMR', '124': 'CAN', '132': 'CPV',
-      '140': 'CAF', '144': 'LKA', '148': 'TCD', '152': 'CHL', '156': 'CHN',
-      '158': 'TWN', '170': 'COL', '174': 'COM', '178': 'COG', '180': 'COD',
-      '184': 'COK', '188': 'CRI', '191': 'HRV', '192': 'CUB', '196': 'CYP',
-      '203': 'CZE', '204': 'BEN', '208': 'DNK', '212': 'DMA', '214': 'DOM',
-      '218': 'ECU', '222': 'SLV', '226': 'GNQ', '231': 'ETH', '232': 'ERI',
-      '233': 'EST', '238': 'FLK', '242': 'FJI', '246': 'FIN', '250': 'FRA',
-      '260': 'ATF', '262': 'DJI', '266': 'GAB', '268': 'GEO', '270': 'GMB',
-      '275': 'PSE', '276': 'DEU', '288': 'GHA', '296': 'KIR', '300': 'GRC',
-      '304': 'GRL', '308': 'GRD', '320': 'GTM', '324': 'GIN', '328': 'GUY',
-      '332': 'HTI', '340': 'HND', '344': 'HKG', '348': 'HUN', '352': 'ISL',
-      '356': 'IND', '360': 'IDN', '364': 'IRN', '368': 'IRQ', '372': 'IRL',
-      '376': 'ISR', '380': 'ITA', '384': 'CIV', '388': 'JAM', '392': 'JPN',
-      '398': 'KAZ', '400': 'JOR', '404': 'KEN', '408': 'PRK', '410': 'KOR',
-      '414': 'KWT', '417': 'KGZ', '418': 'LAO', '422': 'LBN', '426': 'LSO',
-      '428': 'LVA', '430': 'LBR', '434': 'LBY', '440': 'LTU', '442': 'LUX',
-      '450': 'MDG', '454': 'MWI', '458': 'MYS', '462': 'MDV', '466': 'MLI',
-      '470': 'MLT', '478': 'MRT', '480': 'MUS', '484': 'MEX', '496': 'MNG',
-      '498': 'MDA', '499': 'MNE', '504': 'MAR', '508': 'MOZ', '512': 'OMN',
-      '516': 'NAM', '520': 'NRU', '524': 'NPL', '528': 'NLD', '540': 'NCL',
-      '548': 'VUT', '554': 'NZL', '558': 'NIC', '562': 'NER', '566': 'NGA',
-      '570': 'NIU', '578': 'NOR', '583': 'FSM', '584': 'MHL', '585': 'PLW',
-      '586': 'PAK', '591': 'PAN', '598': 'PNG', '600': 'PRY', '604': 'PER',
-      '608': 'PHL', '616': 'POL', '620': 'PRT', '624': 'GNB', '626': 'TLS',
-      '630': 'PRI', '634': 'QAT', '642': 'ROU', '643': 'RUS', '646': 'RWA',
-      '659': 'KNA', '662': 'LCA', '670': 'VCT', '678': 'STP', '682': 'SAU',
-      '686': 'SEN', '688': 'SRB', '690': 'SYC', '694': 'SLE', '702': 'SGP',
-      '703': 'SVK', '704': 'VNM', '705': 'SVN', '706': 'SOM', '710': 'ZAF',
-      '716': 'ZWE', '724': 'ESP', '728': 'SSD', '729': 'SDN', '732': 'ESH',
-      '740': 'SUR', '748': 'SWZ', '752': 'SWE', '756': 'CHE', '760': 'SYR',
-      '762': 'TJK', '764': 'THA', '768': 'TGO', '776': 'TON', '780': 'TTO',
-      '784': 'ARE', '788': 'TUN', '792': 'TUR', '795': 'TKM', '798': 'TUV',
-      '800': 'UGA', '804': 'UKR', '807': 'MKD', '818': 'EGY', '826': 'GBR',
-      '834': 'TZA', '840': 'USA', '854': 'BFA', '858': 'URY', '860': 'UZB',
-      '862': 'VEN', '882': 'WSM', '887': 'YEM', '894': 'ZMB'
-    };
 
-    function normalizeId(id: string | number | null | undefined): string {
-      if (id === undefined || id === null) return '';
-      const num = parseInt(String(id), 10);
-      if (isNaN(num)) return String(id);
-      return String(num);
-    }
 
     // ---- Region merge map ----
     const REGION_MAP: Record<string, string> = {
@@ -241,7 +192,7 @@
     function getMepsStatus(code: string | undefined): { level: string; label: string } {
       if (!code) return { level: 'none', label: 'No data' };
       const records = getMapFilteredMeps().filter(m => m.country_code === code);
-      if (!records.length) return { level: 'critical', label: 'No policy' };
+      if (!records.length) return { level: 'critical', label: 'No policy on record' };
       const hasMeps = records.some(r => isMepsRecord(r));
       const hasLabel = records.some(r => isLabelRecord(r));
       if (hasMeps && hasLabel) return { level: 'both', label: 'Standard and label' };
@@ -307,7 +258,7 @@
         <div class="legend-item"><div class="legend-color" style="background:#5A8FC2"></div>Standard only</div>
         <div class="legend-item"><div class="legend-color" style="background:${STATUS.DEVELOPING}"></div>Label only</div>
         <div class="legend-item"><div class="legend-color" style="background:${STATUS.MINIMAL}"></div>Other policy</div>
-        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No policy</div>
+        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No policy on record</div>
         <div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No data</div>
       `;
     }
@@ -362,7 +313,7 @@
       const country = countries.find(c => c.country_code === code);
       const countryName = country?.country_name || code;
       const equipTypes = ['Air Conditioning', 'Domestic Refrigeration', 'Fans'];
-      const equipShort: Record<string, string> = { 'Air Conditioning': 'AC', 'Domestic Refrigeration': 'Fridge', 'Fans': 'Fans' };
+      const equipShort: Record<string, string> = { 'Air Conditioning': 'AC', 'Domestic Refrigeration': 'Refrigerator', 'Fans': 'Fans' };
       const equipColors: Record<string, string> = { 'Air Conditioning': '#2D7D5A', 'Domestic Refrigeration': '#52B788', 'Fans': '#D4A843' };
 
       // Update chart title elements
@@ -685,7 +636,7 @@
       try {
         const world = await d3Lib.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
         const countriesGeo = topojsonLib.feature(world, world.objects.countries);
-        countriesGeo.features = countriesGeo.features.filter((d: any) => d.properties?.name !== 'Antarctica' && countryIdToCode[normalizeId(d.id)] !== 'ATA');
+        countriesGeo.features = countriesGeo.features.filter((d: any) => d.properties?.name !== 'Antarctica');
 
         mepsMapSvg.selectAll('path')
           .data(countriesGeo.features)
@@ -693,19 +644,19 @@
           .append('path')
           .attr('d', path)
           .attr('class', 'country-path')
-          .attr('data-code', (d: any) => countryIdToCode[normalizeId(d.id)] || '')
+          .attr('data-code', (d: any) => mapCode(d.id) || '')
           .attr('fill', (d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = mapCode(d.id);
             return getMepsColor(getMepsStatus(code).level);
           })
           .on('mouseover', (event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = mapCode(d.id);
             const country = countries.find(c => c.country_code === code);
             const status = getMepsStatus(code);
             const recs = getMapFilteredMeps().filter(m => m.country_code === code);
             const updateYears = recs.map(r => r.year_revised || r.year_adopted).filter(Boolean) as number[];
             const lastUpdate = updateYears.length ? Math.max(...updateYears) : null;
-            let html = `<strong style="font-size:1.05em;color:#0f2a47">${esc(country?.country_name || code || 'Unknown')}</strong>`
+            let html = `<strong style="font-size:1.05em;color:#0f2a47">${esc(country?.country_name || d.properties?.name || code)}</strong>`
               + `<br><span style="font-size:0.8em;color:#64748b">${EQUIP_LABELS[mepsEquipmentTypes[0]] ?? ''}</span>`
               + `<br><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#0f2a47"><span style="width:9px;height:9px;border-radius:50%;background:${getMepsColor(status.level)};display:inline-block;border:1px solid rgba(0,0,0,0.2)"></span>${status.label}</span>`;
             if (lastUpdate) html += `<br><span style="font-size:1.25em;font-weight:800;color:#0f2a47">Last updated: ${lastUpdate}</span>`;
@@ -718,14 +669,14 @@
           })
           .on('mouseout', () => { if (tooltip) (tooltip as any).style.opacity = 0; })
           .on('click', (_event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = mapCode(d.id);
             if (!code) return;
             const country = countries.find(c => c.country_code === code);
             if (!country) return;
             selectedMepsCountry = code;
             // Highlight selected country on map
             mepsMapSvg.selectAll('.country-path')
-              .classed('country-selected', (pd: any) => countryIdToCode[normalizeId((pd as any).id)] === code);
+              .classed('country-selected', (pd: any) => mapCode((pd as any).id) === code);
             showInLookup(code);
             updateMepsView();
             if (typeof (window as any).__dashboardSetCountry === 'function') {
@@ -766,7 +717,7 @@
         if (selectedMepsCountry && mepsMapSvg) {
           const _code = selectedMepsCountry;
           mepsMapSvg.selectAll('.country-path')
-            .classed('country-selected', (pd: any) => countryIdToCode[normalizeId((pd as any).id)] === _code);
+            .classed('country-selected', (pd: any) => mapCode((pd as any).id) === _code);
         }
 
         // Initial render: keep a deep-linked country instead of resetting to
@@ -883,14 +834,14 @@
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#c51b00;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">China: Household Refrigerators</strong>
-            <p>China issued GB 12021.2-2025 in 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the entry grade demands substantially better performance. As the world's largest refrigerator producer and market, the revision will ripple through export markets globally. Source: SAMR / CLASP.</p>
+            <p>China issued GB 12021.2-2025 in 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the lowest grade allows less electricity use than before. China is the world's largest producer of refrigerators. Source: SAMR / CLASP.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#008751;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">Nigeria: Room Air Conditioners</strong>
-            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency must improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029, a decisive step for one of Africa's fastest-growing AC markets. Source: U4E / ECN.</p>
+            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency has to improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029. Source: U4E / ECN.</p>
           </div>
         </div>
         <div class="meps-update-card">
@@ -929,7 +880,7 @@
           </div>
           <div class="meps-regional-body">
             <strong class="meps-regional-title">Africa: Bridging the Efficiency Gap</strong>
-            <p>Africa is expected to see the world's fastest growth in cooling demand, making the standards set today decisive. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators, including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
+            <p>Africa is expected to see the world's fastest growth in cooling demand. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators, including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
           </div>
         </div>
       </div>
@@ -960,7 +911,7 @@
       <details class="page-fold">
         <summary>Air conditioners lose efficiency on the hottest days</summary>
         <div>
-      <p class="sec-body">Most efficiency ratings for air conditioners are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">Centre for Science and Environment</a> found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
+      <p class="sec-body">Most efficiency ratings for air conditioners are measured at 35°C outdoors. Many of the fastest-growing cooling markets are often hotter than that, and the hotter it gets outside, the harder a unit has to work. Lab tests in India by the <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">Centre for Science and Environment</a> found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
       <p class="sec-body">Humidity adds a second load. Seasonal ratings based on local temperatures, such as India's ISEER or Nigeria's NSEER, give a far truer picture than a single test at 35°C.</p>
         </div>
       </details>
@@ -984,7 +935,7 @@
       <details class="page-fold">
         <summary>Efficient fans: half the electricity for the same airflow</summary>
         <div>
-      <p class="sec-body">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans use about <strong>50% less electricity</strong> than conventional models (<a href="https://energyanalysis.lbl.gov/publications/potential-global-benefits-improved" target="_blank" rel="noopener noreferrer">LBNL, 2013</a>) while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
+      <p class="sec-body">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That is why efficiency standards for fans matter too. Super-efficient fans use about <strong>50% less electricity</strong> than conventional models (<a href="https://energyanalysis.lbl.gov/publications/potential-global-benefits-improved" target="_blank" rel="noopener noreferrer">LBNL, 2013</a>) while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
       <p class="sec-body">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa, regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
         </div>
       </details>

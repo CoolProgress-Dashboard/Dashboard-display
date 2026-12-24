@@ -1,4 +1,4 @@
-// news-lens.js: who a news item matters to, and which part of the dashboard it can change (Dietram, 23 Dec 2026).
+// news-lens.js: who a news item matters to, and which part of the dashboard it can change (23 Dec 2026).
 // Plain JavaScript, because the weekly scan (scripts/check_cooling_news.mjs) and the pages use the same rules.
 //
 // Published names only, from these sources:
@@ -56,7 +56,7 @@ export const UPDATE_TRIGGERS = [
   { key: 'ncap', test: /national cooling (action )?plan|\bNCAPs?\b/i, page: 'National Plans & Commitments',
     where: 'Supabase table `ncap` (year, plan_status, document_url, source_url, verified_on). It feeds the plan map, the plan search and the number of plans.' },
   { key: 'kigali', test: /ratif\w+.*kigali|kigali.*ratif/i, page: 'Refrigerant Transition',
-    where: 'Supabase table `kip` (kigali_party). It feeds the map and the count. The number of parties is also written in config.ts, pillar-content.ts, view-meta-v2.ts and KigaliPillar.svelte.' },
+    where: 'Supabase table `kip` (kigali_party). It feeds the map and the count. The number of parties is also written in config.ts and KigaliPillar.svelte.' },
   { key: 'pledge', test: /join\w* the global cooling pledge|pledge signator/i, page: 'National Plans & Commitments and Progress',
     where: 'Supabase table `global_cooling_pledge` (signatory) and `globalCoolingPledge` in partner-data.ts.' },
   { key: 'meps', test: /minimum energy performance|\bMEPS\b|efficiency (standard|label)/i, page: 'Product Efficiency',

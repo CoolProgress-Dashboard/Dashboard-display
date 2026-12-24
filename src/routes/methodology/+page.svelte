@@ -55,7 +55,7 @@
       <div class="card-body">
         <div class="card-eyebrow">Emissions Pillar</div>
         <h2>Emissions Map and Charts</h2>
-        <p>How electricity and refrigerant emissions are calculated per country up to 2050, including the net zero scenario, and how reliable they are.</p>
+        <p>How electricity and refrigerant emissions are calculated per country in six scenarios, and how reliable they are.</p>
         <span class="card-link">Read methodology <i class="fa-solid fa-arrow-right"></i></span>
       </div>
     </a>

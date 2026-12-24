@@ -3278,7 +3278,7 @@ input[type='range']::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #3D6B6B;
+  background: var(--ct, #3D6B6B);
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -3287,7 +3287,7 @@ input[type='range']::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #3D6B6B;
+  background: var(--ct, #3D6B6B);
   cursor: pointer;
   border: none;
 }

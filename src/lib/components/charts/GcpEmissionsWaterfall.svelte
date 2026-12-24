@@ -48,8 +48,8 @@
   // Plain names for the scenarios and steps of the source
   const SCENARIO_NAMES = ['2022', '2050 without\nmeasures', '2050 with\ntoday\'s policies', '2050 with best\ncooling measures', '2050 with clean\nelectricity too'];
   const STEP_NAMES: Record<string, string> = {
-    Direct: 'Refrigerants',
-    Indirect: 'Electricity',
+    Direct: 'Refrigerant emissions',
+    Indirect: 'Electricity emissions',
     'BAU Cooling Measures': "Today's policies",
     'Best Cooling Measures': 'Best cooling measures',
     'Best Cooling Measures + Zero-Carbon Electricity': 'Clean electricity and further refrigerant cuts',
@@ -149,8 +149,8 @@
           if (col.kind === 'pillar') {
             return (
               `<strong>${col.label.replace(/\n/g, ' ')}</strong><br/>` +
-              `Direct (refrigerants): <strong>${col.direct.toFixed(1)}</strong> Gt CO₂e<br/>` +
-              `Indirect (electricity): <strong>${col.indirect.toFixed(1)}</strong> Gt CO₂e<br/>` +
+              `Refrigerant emissions: <strong>${col.direct.toFixed(1)}</strong> Gt CO₂e<br/>` +
+              `Electricity emissions: <strong>${col.indirect.toFixed(1)}</strong> Gt CO₂e<br/>` +
               `Total: <strong>${col.total.toFixed(1)}</strong> Gt CO₂e`
             );
           }
@@ -239,7 +239,7 @@
 
   <p class="chart-note">
     <strong>Why does this chart say 9.0 and the Strategic Summary 7.2?</strong> The 9.0 Gt is a 2050 without any cooling measures. With today's policies this chart reaches 6.1 Gt.
-    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
+    The Strategic Summary uses UNEP's Global Cooling Watch 2025, in which Business as usual (UNEP) reaches 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
   </p>
 
   <div class="chart-source">

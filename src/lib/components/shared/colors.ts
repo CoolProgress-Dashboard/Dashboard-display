@@ -111,8 +111,8 @@ export const gwpBandAr6 = (gwp: number) =>
 // Scenario colors (CLASP + HEAT)
 // ---------------------------------------------------------------------------
 export const SCENARIO = {
-  BAU:        '#C25B33', // Business as Usual — terracotta
-  KIP:        '#D4A843', // Kigali Implementation — amber
+  BAU:        '#C25B33', // No new policies — terracotta
+  KIP:        '#D4A843', // Agreed Kigali steps — amber
   KIP_PLUS:   '#2D7D5A', // Kigali+ — forest green
   GB:         '#0369a1', // Global Benchmark — blue, same as the Strategic Summary chart
   NZH:        '#52B788', // Net Zero Homes — mint
@@ -148,6 +148,21 @@ export const NO  = '#E07868';
 
 // No data / missing
 export const NO_DATA = '#E5E1D8';
+
+// Emissions map: fixed classes in Mt a year, so a colour means the same amount in every year and for every filter.
+// Each step is about three times the one before: most countries sit below 10, a few above 100.
+export const EMISSION_CLASSES = [
+  { from: 0,   color: '#fff3b0', range: 'below 1' },
+  { from: 1,   color: '#fdd268', range: '1 to 3' },
+  { from: 3,   color: '#f99b3e', range: '3 to 10' },
+  { from: 10,  color: '#e4572e', range: '10 to 30' },
+  { from: 30,  color: '#ad1f23', range: '30 to 100' },
+  { from: 100, color: '#5a0a14', range: '100 and above' },
+];
+
+/** Zero is a value and belongs to the lowest class. Only a country without a row (undefined) has no data. */
+export const emissionsColor = (value: number | undefined): string =>
+  value === undefined ? NO_DATA : EMISSION_CLASSES.findLast(c => value >= c.from)?.color ?? NO_DATA;
 
 // ---------------------------------------------------------------------------
 // Waterfall / savings decomposition layers

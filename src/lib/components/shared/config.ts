@@ -27,7 +27,7 @@ export const VIEW_META: Record<string, ViewMeta> = {
     headline: 'Cooling drives about 7% of global greenhouse gas emissions. Without action that reaches 7.2 billion tonnes CO₂e a year by 2050.',
     subhead: 'The CoolProgress Dashboard tracks whether the world is on the sustainable cooling pathway.',
     insight:
-      'Cooling and refrigeration emitted about 4.1 Gt CO₂e in 2022 (UNEP Global Cooling Watch 2025). On current trends this almost doubles to 7.2 Gt a year by 2050. A sustainable cooling pathway (passive cooling, efficient appliances and the Kigali phase-down) brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation.',
+      'Cooling and refrigeration emitted about 4.1 Gt CO₂e in 2022 (UNEP Global Cooling Watch 2025). On current trends this rises by about three quarters to 7.2 Gt a year by 2050. A sustainable cooling pathway (passive cooling, efficient appliances and the Kigali phase-down) brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
       { name: 'CLASP', url: 'https://www.clasp.ngo/', logo: '/images/clasp-logo.png' },
@@ -35,15 +35,15 @@ export const VIEW_META: Record<string, ViewMeta> = {
     ]
   },
   emissions: {
-    headline: 'Cooling emissions almost double by 2050 unless we act now',
+    headline: 'Cooling emissions rise by three quarters by 2050 unless we act now',
     subhead: 'From 4.1 Gt CO₂e in 2022 to 7.2 Gt a year by 2050 under business as usual. A sustainable pathway is 64% below that.',
     insight:
-      'The whole cooling sector emitted about 4.1 Gt CO₂e in 2022, about two thirds of it indirect (electricity) and one third direct (refrigerant leaks). Under business as usual this reaches 7.2 Gt a year by 2050. Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025). The charts on this page model residential ACs, refrigerators and fans only.',
-    methodology: 'Three-layer DECARB: HEAT GmbH (direct emissions, Kigali phase-down) + CLASP (efficiency scenarios) + IEA STEPS (grid decarbonization). See /methodology for details.',
+      'The whole cooling sector emitted about 4.1 Gt CO₂e in 2022, about two thirds of it from electricity and one third from refrigerants. Under business as usual this reaches 7.2 Gt a year by 2050. Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025). The charts on this page cover air conditioners, refrigerators and fans in homes only.',
+    methodology: 'HEAT calculation with one method for all countries: units, electricity use, emissions per kWh and refrigerant losses. Savings from better appliances: CLASP. Cleaner electricity: IEA. See /methodology/emissions-map.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
       { name: 'Mepsy by CLASP', url: 'https://www.clasp.ngo/tools/mepsy/', logo: '/images/clasp-logo.png' },
-      { name: 'IEA STEPS', url: 'https://www.iea.org/reports/world-energy-outlook-2025' }
+      { name: 'IEA World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025' }
     ]
   },
   meps: {
@@ -58,10 +58,10 @@ export const VIEW_META: Record<string, ViewMeta> = {
     ]
   },
   kigali: {
-    headline: '175 parties have ratified Kigali. But ratification is not implementation.',
+    headline: '176 parties have ratified Kigali. But ratification is not implementation.',
     subhead: 'Full implementation of the Kigali Amendment avoids up to 0.5°C of warming by 2100 (0.3 to 0.5°C), if commitments become refrigerant transitions on the ground.',
     insight:
-      'Per kilogram, HFCs warm the planet hundreds to over 10,000 times more than CO₂ over 100 years (IPCC AR4, the Kigali basis). 175 parties (174 countries plus the EU) have ratified the Kigali Amendment, but the real test is on the factory floor: converting production lines, training technicians and building refrigerant recovery infrastructure.',
+      'Per kilogram, HFCs warm the planet hundreds to over 10,000 times more than CO₂ over 100 years (IPCC AR4, the Kigali basis). 176 parties (175 countries plus the EU) have ratified the Kigali Amendment, but the real test is on the factory floor: converting production lines, training technicians and building refrigerant recovery infrastructure.',
     methodology: 'Kigali ratification and implementation data: UNEP Ozone Secretariat. HFC baselines and allowable emissions: KIP database. GWP values: IPCC AR4 (100-year), as used in Kigali Annex F.',
     sources: [
       { name: 'UNEP Ozone Secretariat', url: 'https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed', logo: '/images/unep.png', logoLarge: true },
@@ -109,9 +109,9 @@ export const PILLAR_INFO: Record<string, { title: string; subtitle: string; body
   },
   emissions: {
     title: 'Emissions',
-    subtitle: 'Tracking Total, Direct, and Indirect emissions to monitor national progress toward net zero',
-    body: `<p>This pillar tracks the sector’s climate footprint by providing country-level data on Total, Direct, and Indirect emissions across three key appliance categories: Air Conditioners, Fans, and Refrigerators. This data distinguishes between direct emissions from high-GWP refrigerant leaks and indirect emissions from electricity consumption. By analyzing these metrics at the national level, the dashboard enables targeted interventions to transition from high-GWP “business as usual” toward a sustainable cooling pathway.</p>
-<p class="pillar-modal-insight"><strong>Strategic Insight:</strong> Under business as usual, cooling emissions almost double from 4.1 Gt CO₂e (2022) to 7.2 Gt a year by 2050. The sustainable cooling pathway brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025).</p>`
+    subtitle: 'Electricity and refrigerant emissions of cooling in homes, by country',
+    body: `<p>This page shows the emissions of air conditioners, refrigerators and fans in homes for each country. Electricity emissions come from the power plants that supply the equipment. Refrigerant emissions come from leaks and disposal. All countries are calculated with the same method, and results are marked as uncertain when one of our five checks finds a problem.</p>
+<p class="pillar-modal-insight"><strong>All cooling, not only in homes:</strong> In UNEP’s business as usual, emissions rise by about three quarters, from 4.1 Gt CO₂e (2022) to 7.2 Gt a year by 2050. The sustainable cooling pathway brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025).</p>`
   },
   meps: {
     title: 'Product Efficiency',
@@ -140,32 +140,35 @@ export const PILLAR_INFO: Record<string, { title: string; subtitle: string; body
   }
 };
 
+// Scenario names: the only place where they are written. BAU has the same name in both views.
 // CLASP scenarios and appliances
 export const CLASP_SCENARIOS = ['BAU', 'GB', 'NZH', 'BAT'];
 export const CLASP_SCENARIO_NAMES: Record<string, string> = {
-  BAU: 'Business as Usual',
+  BAU: 'No new policies',
   GB: 'Global Benchmark',
   NZH: 'Net Zero Homes',
   BAT: 'Best Available Tech'
 };
 export const CLASP_APPLIANCES = ['Air Conditioning', 'Ceiling and Portable Fans', 'Refrigerator-Freezers'];
 export const CLASP_APPLIANCE_SHORT: Record<string, string> = {
-  'Air Conditioning': 'AC',
+  'Air Conditioning': 'Air conditioners',
   'Ceiling and Portable Fans': 'Fans',
   'Refrigerator-Freezers': 'Refrigerators'
 };
 
 // HEAT modelling scenarios and subsectors (in collaboration with GIZ)
-export const HEAT_SCENARIOS = ['BAU', 'KIP', 'KIP_PLUS', 'NET_ZERO'];
+export const HEAT_SCENARIOS = ['BAU', 'KIP', 'KIP_PLUS', 'IEA', 'NATIONAL', 'NET_ZERO'];
 export const HEAT_SCENARIO_NAMES: Record<string, string> = {
-  BAU: 'Business as Usual',
-  KIP: 'Kigali Implementation',
+  BAU: 'No new policies',
+  KIP: 'Agreed Kigali steps',
   KIP_PLUS: 'Kigali+',
-  NET_ZERO: 'Net zero'
+  IEA: 'Current policies (IEA)',
+  NATIONAL: 'Net zero (national targets)',
+  NET_ZERO: 'Net zero (IEA pathway)'
 };
 export const HEAT_SUBSECTORS = ['Split residential air conditioners', 'Domestic refrigeration'];
 export const HEAT_SUBSECTOR_SHORT: Record<string, string> = {
-  'Split residential air conditioners': 'AC',
+  'Split residential air conditioners': 'Air conditioners',
   'Domestic refrigeration': 'Refrigerators',
   'Ceiling and portable fans': 'Fans'
 };
