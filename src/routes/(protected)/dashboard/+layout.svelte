@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
+  import { goto, afterNavigate } from '$app/navigation';
   import { onMount } from 'svelte';
   import '$lib/styles/dashboard.css';
   import Sidebar from '$lib/components/layout/Sidebar.svelte';
@@ -46,6 +46,15 @@
   $: viewMeta = VIEW_META[currentView];
   $: headerVisible = !PILLAR_VIEWS.includes(currentView) && !!viewMeta;
 
+  // Pages scroll inside .main-content, which SvelteKit does not reset: start every page at the top.
+  // Links to a section (#topic=...) and country changes on the same page keep their position.
+  let mainContent: HTMLElement;
+  afterNavigate(({ from, to, type }) => {
+    const samePage = from?.url?.pathname === to?.url.pathname; // from.url is null on the first load, despite its type
+    if (to?.url.hash || (samePage && type !== 'link')) return;
+    mainContent.scrollTop = 0;
+  });
+
   onMount(() => {
     (window as any).__dashboardSetCountry = (code: string) => {
       const url = new URL(window.location.href);
@@ -80,7 +89,7 @@
   <div class="main-container">
     <Sidebar {currentView} countries={data?.countries ?? []} />
 
-    <main class="main-content">
+    <main class="main-content" bind:this={mainContent}>
       <BreakingNewsRibbon />
       <PageTopics color={pageColor} />
       {#if headerVisible && viewMeta}
