@@ -9,7 +9,7 @@ import type { ApplianceTimeseriesRecord, Country, Kigali, MepsTimelineRecord, Nc
 export type Cell = string | number | null | undefined;
 /** mt = megatons with one decimal, count = whole number, share = whole percent, link = web address,
  * short = short name on the page, full text in the csv file */
-export type Column = { label: string; kind?: 'mt' | 'count' | 'share' | 'two' | 'link' | 'short' };
+export type Column = { label: string; kind?: 'mt' | 'count' | 'share' | 'two' | 'link' | 'short' | 'long' };
 export type Table = { columns: Column[]; rows: Cell[][] };
 
 const SCENARIOS: RankScenario[] = ['BAU', 'KIP', 'KIP_PLUS', 'IEA', 'NATIONAL', 'NET_ZERO'];
@@ -54,8 +54,8 @@ export const tableYears = (table: RankTable): number[] => {
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** `certainty` adds how well each figure is supported and why it is uncertain (only for countries) */
 export const placesTable = (table: RankTable, scenario: RankScenario, year: number, place: string, certainty = false): Table => ({
-  columns: [{ label: place }, ...(certainty ? [{ label: 'Certainty' }] : []), { label: 'Electricity emissions, Mt CO₂e', kind: 'mt' }, { label: 'Refrigerant emissions, Mt CO₂e', kind: 'mt' }, { label: 'Total, Mt CO₂e', kind: 'mt' }, { label: 'Share of the world, %', kind: 'share' }, ...(certainty ? [{ label: 'Why it is uncertain' }] : [])],
-  rows: rankAt(table, scenario, year).map((r) => [r.name.replace('*', ''), ...(certainty ? [upper(r.certainty.label) || 'Group of countries'] : []), r.electricity, r.refrigerant, r.total, r.pct, ...(certainty ? [upper(r.certainty.why)] : [])]),
+  columns: [{ label: place }, { label: 'Total, Mt CO₂e', kind: 'mt' }, ...(certainty ? [{ label: 'Certainty' }, { label: 'Why it is uncertain', kind: 'long' as const }] : []), { label: 'Electricity emissions, Mt CO₂e', kind: 'mt' }, { label: 'Refrigerant emissions, Mt CO₂e', kind: 'mt' }, { label: 'Share of the world, %', kind: 'share' }],
+  rows: rankAt(table, scenario, year).map((r) => [r.name.replace('*', ''), r.total, ...(certainty ? [upper(r.certainty.label) || 'Group of countries', upper(r.certainty.why)] : []), r.electricity, r.refrigerant, r.pct]),
 });
 
 /** Which countries lack a product, so that a partial total is never shown without a word. `product` keeps only the gaps of one product. */

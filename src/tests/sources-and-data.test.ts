@@ -33,7 +33,7 @@ describe('key data tables', () => {
 
   it('writes the same megatons as the ranking chart, with one decimal', () => {
     const csv = toCsv(placesTable(table, 'BAU', 2025, 'Country'), 'HEAT calculation, 2025').split('\r\n');
-    expect(csv[1]).toBe('India,1900.0,100.0,2000.0,100');
+    expect(csv[1]).toBe('India,2000.0,1900.0,100.0,100');
     expect(csv[2]).toBe('"Kenya, Republic",below 0.1,below 0.1,below 0.1,below 1');
     expect(csv[4]).toBe('"HEAT calculation, 2025"');
     expect(scenarioTable(table, ['BAU']).rows[0][1]).toBe(rankAt(table, 'BAU', 2025).reduce((s, r) => s + r.total, 0));

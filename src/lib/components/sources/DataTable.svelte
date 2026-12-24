@@ -22,7 +22,10 @@
   let box = 0;
   let wide = 0;
 
-  const isNumber = (kind?: string) => !!kind && kind !== 'link' && kind !== 'short';
+  const isNumber = (kind?: string) => !!kind && !['link', 'short', 'long'].includes(kind);
+
+  // A 'long' column is a reason: it stands below the cell before it, and in its own column in the csv file
+  $: hasReason = (i: number) => table.columns[i + 1]?.kind === 'long';
 
   function download() {
     const url = URL.createObjectURL(new Blob([toCsv(table, `${title}. ${subtitle}. Source: ${source}.${note && ` ${note}`}`)], { type: 'text/csv;charset=utf-8' }));
@@ -43,7 +46,7 @@
     <!-- svelte-ignore a11y-no-noninteractive-tabindex (a keyboard user scrolls the table with the arrow keys) -->
     <div class="dt-scroll" role="region" aria-label={title} tabindex="0" bind:clientWidth={box}>
       <table bind:offsetWidth={wide}>
-        <thead><tr>{#each table.columns as c}<th scope="col" class:num={isNumber(c.kind)}>{c.label.replace('Mt CO₂e', 'Mt\u00a0CO₂e')}</th>{/each}</tr></thead>
+        <thead><tr>{#each table.columns as c, i}{#if c.kind !== 'long'}<th scope="col" class:num={isNumber(c.kind)} class:wide={hasReason(i)}>{c.label.replace('Mt CO₂e', 'Mt\u00a0CO₂e')}</th>{/if}{/each}</tr></thead>
         <tbody>
           {#each table.rows as row}
             <tr>
@@ -51,7 +54,7 @@
                 {#if i === 0}<th scope="row">{cellText(v)}</th>
                 {:else if table.columns[i].kind === 'link'}
                   <td>{#if typeof v === 'string' && isHttpUrl(v)}<a href={v} target="_blank" rel="noopener noreferrer" aria-label="Open the document: {row[0]}">Open</a>{:else}No link{/if}</td>
-                {:else}<td class:num={isNumber(table.columns[i].kind)}>{cellText(v, table.columns[i].kind)}</td>{/if}
+                {:else if table.columns[i].kind !== 'long'}<td class:num={isNumber(table.columns[i].kind)}>{cellText(v, table.columns[i].kind)}{#if hasReason(i) && row[i + 1]}<small>{row[i + 1]}</small>{/if}</td>{/if}
               {/each}
             </tr>
           {/each}
@@ -78,6 +81,8 @@
   thead tr > th:first-child { z-index: 2; background: #f8fafc; }
   .dt-note { margin: 0.6rem 0 0; font-size: 0.85rem; line-height: 1.5; color: #475569; }
   @media (max-width: 768px) { tbody th { min-width: 6.5rem; } }
+  thead th.wide { min-width: 11rem; }
+  td small { display: block; font-size: 0.75rem; line-height: 1.4; color: #475569; }
   .num { text-align: right; }
   td a { color: #0369a1; font-weight: 700; }
 </style>
