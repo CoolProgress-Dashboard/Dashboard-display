@@ -52,7 +52,7 @@
               </button>
               <div id="mm-{b.id}" class="mm-open" hidden={!open.has(b.id)}>
                 <ul class="mm-leaves">
-                  {#each b.leaves as l}<li><strong>{l.label}{#if l.why}{' '}<em>uncertain</em>{/if}</strong><span>{l.value}{#if l.why}{'. '}{l.why[0].toUpperCase() + l.why.slice(1)}.{/if}</span></li>{/each}
+                  {#each b.leaves as l}<li><strong>{l.label}{#if l.why}{' '}<em>uncertain</em>{/if}</strong><span>{l.value.replace(/(20\d\d): /g, '$1:\u00a0')}{#if l.why}{'. '}{l.why[0].toUpperCase() + l.why.slice(1)}.{/if}</span></li>{/each}
                 </ul>
                 <p class="mm-note">{#if b.note}{b.note}{' '}{/if}<a href={b.href}>{b.link}</a></p>
               </div>
@@ -80,16 +80,16 @@
   .mm-branches > li::after { content: ''; position: absolute; left: calc(var(--gap) / -2); top: 0; bottom: 0; border-left: 2px solid var(--line); }
   .mm-branches > li:first-child::after { top: var(--mid); }
   .mm-branches > li:last-child::after { bottom: auto; height: calc(var(--mid) + 2px); }
-  .mm-branch { flex: none; width: 190px; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; color: #0f172a; font: inherit; font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer; }
+  .mm-branch { flex: none; width: 190px; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; color: #0f172a; font: inherit; font-size: 1rem; font-weight: 700; text-align: left; cursor: pointer; }
   .mm-branch i { color: var(--ct); font-size: 0.75rem; }
   .mm-branch[aria-expanded='true'] { border-color: var(--ct); }
   .mm-branch:focus-visible { outline: 2px solid var(--ct); outline-offset: 2px; }
   .mm-open { flex: 1; min-width: 0; margin-left: 14px; padding: 0.2rem 0 0.2rem 14px; border-left: 2px solid var(--ct); }
   .mm-open[hidden] { display: none; }
-  .mm-leaves li { padding: 0.3rem 0; font-size: 0.85rem; line-height: 1.45; color: #1e293b; }
+  .mm-leaves li { padding: 0.35rem 0; font-size: 1rem; line-height: 1.5; color: #1e293b; }
   .mm-leaves strong { display: block; font-weight: 700; color: #0f172a; }
   .mm-leaves em { font-style: normal; font-weight: 500; color: #475569; }
-  .mm-note { margin: 0.3rem 0; font-size: 0.8rem; line-height: 1.5; color: #475569; }
+  .mm-note { margin: 0.3rem 0; font-size: 0.85rem; line-height: 1.5; color: #475569; }
   .mm-note a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
   @media (max-width: 1024px) {
     .mm, .mm-branches > li { display: block; }

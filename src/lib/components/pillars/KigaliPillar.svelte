@@ -1041,6 +1041,15 @@
         </div>
       </div>
       <p class="chart-source">Source: <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer">UNEP Ozone Secretariat, Kigali Amendment (2016)</a>. The treaty calls the first two groups non-Article 5 countries and the last two Article 5 countries, group 1 and group 2.</p>
+    </div>
+
+    <div class="kigali-story-bridge">
+      <h3 class="chart-title">In “No new policies”, refrigerant emissions from air conditioners and refrigerators in homes would {h ? riseOrFall(h.leakGrowthFrom2020) : 'rise'} between 2020 and 2050</h3>
+      <p class="chart-subtitle">World, in three scenarios: No new policies, Agreed Kigali steps and Kigali+ (a faster change than agreed). In “No new policies”, emissions would fall between 2030 and 2040, because the older refrigerant R-22 leaves the market. After that they would rise with the number of units. {#if h}In 2050 they would be {pct(h.leakGrowthFrom2025)} {h.leakGrowthFrom2025 > 0 ? 'higher' : 'lower'} than in 2025. {/if}The percentages at the line ends compare with “No new policies” in 2050.</p>
+      <div class="chart-card-body">
+        <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
+      </div>
+      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042 in all countries. At the end this goes further than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
       <details class="page-fold">
         <summary>How the treaty works and who pays for it</summary>
         <div>
@@ -1061,15 +1070,6 @@
         <p class="sec-body">The Kigali Amendment commits parties to reducing HFC consumption by 80–85% from baseline levels, but not to zero. HFCs will continue to be produced and used at reduced volumes indefinitely under current international law. Closing the climate gap fully requires a complete phase-<em>out</em>: eliminating HFC production and consumption entirely. The EU has already shown it is achievable: the F-Gas Regulation (2024/573) mandates a full HFC phase-out by 2050, going far beyond what Kigali demands. For the world to stay on a 1.5°C pathway, other major economies will need to follow.</p>
         </div>
       </details>
-    </div>
-
-    <div class="kigali-story-bridge">
-      <h3 class="chart-title">In “No new policies”, refrigerant emissions from air conditioners and refrigerators in homes would {h ? riseOrFall(h.leakGrowthFrom2020) : 'rise'} between 2020 and 2050</h3>
-      <p class="chart-subtitle">World, in three scenarios: No new policies, Agreed Kigali steps and Kigali+ (a faster change than agreed). In “No new policies”, emissions would fall between 2030 and 2040, because the older refrigerant R-22 leaves the market. After that they would rise with the number of units. {#if h}In 2050 they would be {pct(h.leakGrowthFrom2025)} {h.leakGrowthFrom2025 > 0 ? 'higher' : 'lower'} than in 2025. {/if}The percentages at the line ends compare with “No new policies” in 2050.</p>
-      <div class="chart-card-body">
-        <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
-      </div>
-      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042 in all countries. At the end this goes further than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
     </div>
 
     <!-- WHO HAS RATIFIED -->

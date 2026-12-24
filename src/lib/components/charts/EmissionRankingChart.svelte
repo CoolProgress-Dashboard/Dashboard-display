@@ -102,7 +102,7 @@
       {#if !fans}<span><i style="background:{EMISSION.DIRECT}"></i>Refrigerant emissions</span>{/if}
       {#if scenario !== 'BAU'}<span><i class="er-base"></i>No new policies, same year</span>{/if}
     </div>
-    <p class="er-hint er-scale">{year <= 2050 ? 'All scenarios and all years up to 2050 use the same scale, so the bars can be compared.' : 'After 2050 the scale is longer, so these bars cannot be compared with those up to 2050.'}</p>
+    <p class="er-hint er-scale">{year <= 2050 ? 'All scenarios and all years up to 2050 use the same scale, so the bars can be compared. Bars for early years can be short, because the scale fits the highest value.' : 'After 2050 the scale is longer, so these bars cannot be compared with those up to 2050.'}</p>
     <ol class="er-list">
       {#each shown as r (r.code)}
         <li animate:flip={{ duration: calm ? 0 : 350 }}>

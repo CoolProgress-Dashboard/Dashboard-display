@@ -28,7 +28,7 @@
   export let figures: Figure[] = [];
 
   const COLORS = [SCENARIO.BAU, '#0369a1', '#15803d'];
-  const GAP = 23; // smallest distance between two end labels, % of the chart height
+  const GAP = 27; // smallest distance between two end labels, % of the chart height
 
   $: yMax = Math.max(start, ...ends.map(e => e.gt)) * 1.11;
   $: pledge = start * (1 - 0.68);
@@ -44,7 +44,7 @@
   })();
   // Where little room is left above the axis, the target label goes above its line; a steep first line pushes the start label up
   $: pledgeAbove = y(pledge) > 92;
-  $: startLift = Math.max(16, Math.min(42, ((ends[0].gt - start) / yMax) * 47));
+  $: startLift = Math.max(16, ((ends[0].gt - start) / yMax) * 70);
   $: label = `${caption}: ${mt(start)} in 2022. In 2050: ${ends.map(e => `${e.name} ${mt(e.gt)}`).join(', ')}. ${pledgeLabel}: ${mt(pledge)}.`;
 </script>
 
@@ -72,20 +72,22 @@
       {/if}
       {#if figures.length}<i class="choice-no choice-no-area" style="top:{mid(0, 1, 0.52)}%">2</i>{/if}
       <span class="choice-pledge" class:above={pledgeAbove} style="top:{y(pledge)}%">{#if figures.length}<i class="choice-no">3</i> {/if}{pledgeLabel}: {mt(pledge)}</span>
-      <span class="choice-year" style="left:0">2022</span>
+      <span class="choice-year" style="left:0">2022<b class="choice-small">{#if figures.length}<i class="choice-no">1</i>{/if}{mt(start)}</b></span>
       <span class="choice-year choice-year-end">2050</span>
     </div>
 
     <div class="choice-ends">
       {#each ends as e, i}
         <div class="choice-end" class:last={i === 2} style="top:{labelY[i]}%; --e:{COLORS[i]}">
-          <strong>{mt(e.gt)}</strong>
+          <strong class:words={e.gt < 0.05}>{mt(e.gt)}</strong>
           <span><b>{e.name}</b><small>{e.text}</small></span>
         </div>
       {/each}
     </div>
   </div>
 
+  <!-- On a phone the target stands outside the plot, where no line can cross it -->
+  <p class="choice-key choice-small">{#if figures.length}<i class="choice-no">3</i>{:else}<span class="choice-key-line"></span>{/if}{pledgeLabel}: {mt(pledge)}</p>
   <p class="choice-point">{point}</p>
   {#if figures.length}
     <ol class="choice-figs">
@@ -107,8 +109,8 @@
 
 <style>
   .choice { margin: 28px 0 0; }
-  .choice-cap { font-size: 0.88rem; font-weight: 700; color: #334155; margin-bottom: 14px; }
-  .choice-row { display: grid; grid-template-columns: minmax(0, 1fr) 250px; height: 260px; margin-bottom: 38px; padding-left: 8px; }
+  .choice-cap { font-size: 0.88rem; font-weight: 700; color: #334155; margin-bottom: 34px; }
+  .choice-row { display: grid; grid-template-columns: minmax(0, 1fr) 310px; height: 300px; margin-bottom: 38px; padding-left: 8px; }
   .choice-plot, .choice-ends { position: relative; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: choice-open 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   svg line { vector-effect: non-scaling-stroke; }
@@ -125,9 +127,14 @@
   .choice-year { position: absolute; top: 100%; margin-top: 6px; font-size: 0.85rem; font-weight: 700; color: #334155; }
   .choice-year-end { right: 0; transform: translateX(50%); }
 
+  .choice-small { display: none; }
+  .choice-key { align-items: center; gap: 8px; margin: 0 0 12px; font-size: 0.85rem; font-weight: 700; color: #334155; }
+  .choice-key-line { width: 18px; border-top: 2px solid #334155; }
+
   .choice-end { position: absolute; left: 20px; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; }
   .choice-end.last { transform: translateY(-70%); }
   .choice-end strong { font-size: 2rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: #0f172a; border-bottom: 3px solid var(--e); font-variant-numeric: tabular-nums; }
+  .choice-end strong.words { font-size: 1.3rem; white-space: nowrap; } /* "below 0.1" */
   .choice-end b { display: block; font-size: 0.9rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
   .choice-start { display: flex; align-items: baseline; gap: 6px; }
   .choice-end small { display: block; font-size: 0.8rem; color: #334155; line-height: 1.35; margin-top: 2px; }
@@ -148,23 +155,24 @@
   .choice-src { font-size: 0.75rem; color: #64748b; line-height: 1.5; margin: 0; }
   .choice-src a { color: #0369a1; }
 
+  @media (max-width: 1200px) {
+    /* a rising line would cross the start value, so it stands under 2022 */
+    .choice-row { margin-bottom: 64px; }
+    .choice-start { display: none; }
+    .choice-year .choice-small { display: flex; align-items: center; gap: 6px; font-size: 1.4rem; font-weight: 900; line-height: 1.2; letter-spacing: -0.03em; color: #0f172a; }
+  }
   @media (max-width: 768px) {
     .choice-figs { grid-template-columns: 1fr; gap: 20px; }
-    .choice-row { grid-template-columns: minmax(0, 1fr) 128px; height: 320px; }
+    .choice-row { grid-template-columns: minmax(0, 1fr) 128px; height: 360px; }
     .choice-end { left: 14px; flex-direction: column; align-items: flex-start; gap: 5px; }
     .choice-end.last { transform: translateY(-62%); }
     .choice-end strong { font-size: 1.6rem; }
     .choice-end b { font-size: 0.85rem; }
     .choice-end small { display: none; }
-    .choice-cap { margin-bottom: 40px; }
+    .choice-cap { margin-bottom: 24px; }
     .choice-year-end { transform: none; }
-    .choice-start strong { font-size: 1.4rem; }
-    .choice-start { margin-bottom: 42px !important; flex-direction: column; gap: 0; }
-    .choice-start .choice-no { align-self: flex-start; }
-    /* too narrow for labels inside the chart: the end labels carry the same words */
-    .choice-start > span, .choice-wedge { display: none; }
-    .choice-pledge { font-size: 0.78rem; margin-top: 4px; }
-    .choice-pledge { max-width: 100%; }
-    .choice-pledge.above { max-width: 50%; }
+    /* too narrow for labels inside the chart: the end labels, the start value under 2022 and the line below the chart carry the same words */
+    .choice-pledge, .choice-wedge { display: none; }
+    .choice-key { display: flex; }
   }
 </style>
