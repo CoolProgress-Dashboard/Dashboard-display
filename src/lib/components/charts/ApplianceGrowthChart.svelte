@@ -2,22 +2,28 @@
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
-  import { mt } from '$lib/components/shared/config';
+  import { mt, HEAT_SCENARIO_NAMES } from '$lib/components/shared/config';
   import {
-    applianceMilestones as hardcodedMilestones,
+    applianceMilestones,
     applianceSummaries,
     APPLIANCE_META,
     METRIC_META
   } from '$lib/data/appliance-timeseries-data';
   import type { ApplianceType, MetricKey, ScenarioType, ApplianceTimeseriesPoint } from '$lib/data/appliance-timeseries-data';
-  import type { ApplianceTimeseriesRecord, CoolingMilestoneRecord } from '$lib/services/dashboard-types';
+  import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
+  import { household } from '$lib/services/dashboard-data';
 
   export let applianceTimeseries: ApplianceTimeseriesRecord[] = [];
-  export let coolingMilestones: CoolingMilestoneRecord[] = [];
+  /** loading has ended without data */
+  export let failed = false;
 
   // Primary data: built in EmissionsPillar from live Supabase tables by combining:
-  //   cooling_emissions_v2 (HEAT calculation), see /methodology/emissions-map
+  //   cooling_emissions_v6 (HEAT calculation), see /methodology/emissions-map
   // See buildApplianceTimeseries() in dashboard-data.ts for full methodology.
+  // Countries with data on the chosen product
+  $: n = $household?.countries;
+  $: countryCount = n && (selectedAppliance === 'Fans' ? n.FAN : selectedAppliance === 'DomRef' ? n.REF : selectedAppliance === 'AC' ? n.AC : n.ALL);
+
   $: isLoading = applianceTimeseries.length === 0;
 
   $: effectiveData = applianceTimeseries.map((r): ApplianceTimeseriesPoint => ({
@@ -34,15 +40,7 @@
     sourceUrl: r.source_url ?? '',
   }));
 
-  // DB milestones are used, but where the curated list has the same year its audited
-  // wording wins (e.g. the cooling_milestones 2025 row still says "3,099 million units",
-  // numbers audit D-8 / A65). Appliance-specific milestones only show on that appliance.
-  $: applianceMilestones = coolingMilestones.length > 0
-    ? coolingMilestones.map(m => {
-        const curated = hardcodedMilestones.find(h => h.year === m.year);
-        return curated ?? { year: m.year, label: m.label, description: m.description ?? '', appliance: (m.appliance_type ?? 'All') as ApplianceType | 'All' };
-      })
-    : hardcodedMilestones;
+  // Appliance-specific milestones only show on that appliance.
   function milestoneFor(year: number) {
     return applianceMilestones.find(m => m.year === year
       && (!m.appliance || m.appliance === 'All' || selectedAppliance === 'All' || m.appliance === selectedAppliance));
@@ -55,6 +53,7 @@
     return effectiveData.filter(d => d.appliance === appliance && d.scenario === scenario);
   }
 
+  const NO_POLICY = HEAT_SCENARIO_NAMES.BAU;
   let chartContainer: HTMLElement;
   let chartInstance: any;
   let echartsLib: any;
@@ -64,20 +63,20 @@
   let selectedMetric: MetricKey = 'emissions';
 
   const applianceOptions: { key: ApplianceType | 'All'; label: string }[] = [
-    { key: 'All', label: 'All Appliances' },
-    { key: 'AC', label: 'Household AC' },
-    { key: 'DomRef', label: 'Household Refrigerators' },
-    { key: 'Fans', label: 'Household Fans' },
+    { key: 'All', label: 'All products' },
+    { key: 'AC', label: 'Air conditioners' },
+    { key: 'DomRef', label: 'Refrigerators' },
+    { key: 'Fans', label: 'Fans' },
   ];
 
   const metricOptions: { key: MetricKey; label: string }[] = [
     { key: 'emissions', label: 'Emissions (Mt CO\u2082e)' },
-    { key: 'energy', label: 'Energy (TWh)' },
+    { key: 'energy', label: 'Electricity (TWh)' },
   ];
 
   // Reactive title
   $: applianceLabel = selectedAppliance === 'All'
-    ? 'Household Cooling Appliance'
+    ? 'Air conditioners, refrigerators and fans'
     : applianceOptions.find(o => o.key === selectedAppliance)?.label ?? APPLIANCE_META[selectedAppliance].label;
   $: metricLabel = METRIC_META[selectedMetric].label;
   $: titleIcon = selectedAppliance === 'All'
@@ -96,7 +95,7 @@
   // Reactive summary (only for single appliance).
   // today/by2050 are derived from the SAME live data the chart plots (CLASP-modelled
   // residential appliances), so the subtitle can never contradict the bars (EM-27).
-  // highlight text stays from the curated summary; falls back to it entirely while loading.
+  // Only the highlight text is written by hand; without live data no figures are shown.
   // NOTE: effectiveData is passed in explicitly so Svelte tracks it as a dependency and
   // recomputes the subtitle when live data arrives (referencing it only inside a called
   // function would not register as a reactive dependency).
@@ -107,7 +106,7 @@
     const bau = data.filter(d => d.appliance === app && d.scenario === 'BAU');
     const todayPt = bau.find(d => d.year === 2025);
     const endPt = bau.find(d => d.year === 2050);
-    if (!todayPt || !endPt) return base; // loading / no live data → curated fallback
+    if (!todayPt || !endPt) return { ...base, today: '', by2050: '' }; // loading, or no data
     return {
       ...base,
       today: formatMetricValue(metric, (todayPt as any)[field] as number),
@@ -173,7 +172,7 @@
 
       // BAU Indirect (bottom stack)
       series.push({
-        name: 'BAU Indirect (electricity)',
+        name: 'Electricity emissions',
         type: 'bar',
         stack: 'bau',
         data: years.map(y => {
@@ -192,7 +191,7 @@
 
       // BAU Direct (top stack)
       series.push({
-        name: 'BAU Direct (refrigerant)',
+        name: 'Refrigerant emissions',
         type: 'bar',
         stack: 'bau',
         data: years.map(y => {
@@ -227,7 +226,7 @@
       const data = getApplianceData('Fans', 'BAU');
       const meta = APPLIANCE_META['Fans'];
       series.push({
-        name: 'BAU (indirect)',
+        name: 'Electricity emissions',
         type: 'bar',
         data: years.map(y => {
           const pt = data.find(d => d.year === y);
@@ -247,7 +246,7 @@
       const data = getApplianceData(selectedAppliance, 'BAU');
       const meta = APPLIANCE_META[selectedAppliance];
       series.push({
-        name: 'BAU',
+        name: NO_POLICY,
         type: 'bar',
         data: years.map(y => {
           const pt = data.find(d => d.year === y);
@@ -291,13 +290,13 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU total: ${mt(entry.totalEmissionMt)} Mt CO₂e</span>`;
+            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">${NO_POLICY}: ${mt(entry.totalEmissionMt)} Mt CO₂e</span>`;
           }
         } else if (selectedMetric === 'emissions' && selectedAppliance === 'Fans') {
           const bauData = getApplianceData('Fans', 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color: #64748b;font-size:0.85em">Indirect only (no refrigerant)</span>`;
+            html += `<br/><span style="color: #64748b;font-size:0.85em">Fans contain no refrigerant</span>`;
           }
         }
 
@@ -417,13 +416,13 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class={titleIcon}></i>
-      Global {applianceLabel} {metricLabel}, {selectedAppliance === 'Fans' ? 162 : selectedAppliance === 'DomRef' ? 180 : 181} countries (2025 to 2050)
+      {applianceLabel} in homes: {metricLabel}, “{NO_POLICY}”{countryCount ? `, ${countryCount} countries` : ''}, 2025 to 2050
     </div>
     {#if summary}
       <div class="chart-subtitle-row">
-        {#if !isLoading}
+        {#if summary.today}
           <span class="chart-subtitle">
-            From {summary.today} in 2025 to {summary.by2050} {selectedMetric === 'stock' ? 'in total ' : ''}by 2050{selectedAppliance === 'AC' && selectedMetric === 'stock' ? '. Household split ACs only (CLASP); all AC types together: 1.6 billion in 2016, 5.6 billion by 2050 (IEA, 2018)' : ''}
+            From {summary.today} in 2025 to {summary.by2050} in 2050
           </span>
         {/if}
         <span class="chart-highlight">
@@ -464,7 +463,9 @@
 
   <div class="chart-wrap">
     <div class="chart-container" bind:this={chartContainer}></div>
-    {#if isLoading}
+    {#if failed}
+      <div class="chart-loading-overlay" role="status">The emissions data could not be loaded. Please reload the page to try again.</div>
+    {:else if isLoading}
       <div class="chart-loading-overlay">
         <i class="fa-solid fa-spinner fa-spin"></i>
         <span>Loading data…</span>
@@ -475,7 +476,7 @@
   <div class="chart-source-bar">
     <div class="chart-source-credits">
 
-      <span style="font-size: 0.75rem; color: #64748b;">Source: HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a> and national statistics.{#if selectedAppliance === 'Fans'} For fans, 19 countries have no data.{/if}</span>
+      <span style="font-size: 0.75rem; color: #64748b;">Source: HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics.{#if n && countryCount && countryCount < n.ALL} {n.ALL - countryCount} of the {n.ALL} countries have no data on {selectedAppliance === 'Fans' ? 'fans' : selectedAppliance === 'DomRef' ? 'refrigerators' : 'air conditioners'}.{/if}</span>
     </div>
 
     <a href="/methodology/emissions-map" class="chart-meth-link">Methodology</a>

@@ -46,7 +46,7 @@
       <p>
         The Japan Refrigeration and Air Conditioning Industry Association publishes yearly estimates of room
         air conditioner (RAC split-type) demand by region, with the inverter rate and the refrigerant used by type.
-        The latest JRAIA year is an estimate and is held back until actual values are published.
+        These are industry estimates, not government statistics. The latest year shown is 2025.
       </p>
     </div>
   </section>
@@ -54,7 +54,7 @@
   <section class="meth-section" id="calculation">
     <h2><i class="fa-solid fa-calculator"></i> How Values Are Calculated</h2>
     <ol class="limit-list">
-      <li><strong>Regions:</strong> each JRAIA region is shown on its own. Where the page lists them, they follow the emissions of home air conditioners in use in 2025, largest first. This order does not rank their progress. The emissions are a HEAT calculation of electricity and refrigerants together (<a href="/methodology/emissions-map">method</a>). Countries belong to the regions named in JRAIA's demand report of August 2026; HEAT assigned those it does not name. Some places are missing, such as Qatar and Taiwan.</li>
+      <li><strong>Regions:</strong> each JRAIA region is shown on its own. Where the page lists them, they follow the emissions of home air conditioners in use in 2025, largest first. This order does not rank their progress. The emissions are a HEAT calculation of electricity and refrigerants together (<a href="/methodology/emissions-map">method</a>). Countries belong to the regions named in JRAIA's demand report of August 2026; HEAT assigned those it does not name. The value for the Middle East is too low, because central cooling of whole buildings is missing in the Gulf states.</li>
       <li><strong>Global view:</strong> the same 6 regions are used every year so years are compared like for like. Regional values are weighted by JRAIA's demand for single split units, the same product the shares describe (editions 2019, 2024 and 2026; Japan: total, because JRAIA gives no breakdown). The regions cover about 90% of JRAIA's world demand for split units in 2024. For 2025, the weight is the demand for all household units, which gives almost the same result. North America is left out, because JRAIA has not published its 2025 shares.</li>
       <li><strong>Refrigerant GWP:</strong> JRAIA reports refrigerant classes, not individual gases. Each class is mapped to a representative GWP100 using IPCC AR6 values (A2L as R-32 = 771, other HFCs as R-410A = 2,256, HCFCs as R-22 = 1,960) and the shares are averaged. Note: Kigali Amendment legal baselines and schedules use IPCC AR4 GWP100 (R-32 = 675, R-410A = 2,088, R-454B = 466 AR4 / 531 AR6).</li>
       <li><strong>Years shown:</strong> 2017, 2021 and 2025. For North America the latest year is 2024. JRAIA published nothing for 2018 to 2020. Arrows run from the first to the last bar.</li>
@@ -72,7 +72,7 @@
       <li><strong>Approximate GWP mapping:</strong> mapping refrigerant classes to one GWP each is approximate.</li>
       <li><strong>Other market universes:</strong> national sources (for example ChinaIOL for China) count different units and can give different shares. They are not corrections of JRAIA.</li>
       <li><strong>Gaps are not zeros:</strong> a missing value means JRAIA did not publish it.</li>
-      <li><strong>Validation roadmap (Dec 2026 peer call):</strong> the target gold standard matches official national product registries (such as India BEE-CEAMA, Brazil Inmetro PBE, EU EPREL, US ENERGY STAR/AHRI, and China CEL) with calendar-year sell-out data using IPCC AR6 GWPs.</li>
+      <li><strong>Validation roadmap:</strong> the target gold standard matches official national product registries (such as India BEE-CEAMA, Brazil Inmetro PBE, EU EPREL, US ENERGY STAR/AHRI, and China CEL) with calendar-year sell-out data using IPCC AR6 GWPs.</li>
     </ul>
   </section>
 

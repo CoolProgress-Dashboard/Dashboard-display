@@ -1,6 +1,6 @@
 <!--
   JraiaProgress.svelte
-  Progress in new household split ACs from public JRAIA data. One calculation, three places (Dietram, 22 Dec 2026):
+  Progress in new household split ACs from public JRAIA data. One calculation, three places (22 Dec 2026):
     section="cards"       - the five pillar cards on the Progress landing page
     section="inverter"    - inverter share, on the Product Efficiency page
     section="refrigerant" - average GWP and refrigerant mix, on the Refrigerant Transition page
@@ -8,16 +8,16 @@
 <script lang="ts">
   import PillarProgressStrip from '$lib/components/shared/PillarProgressStrip.svelte';
   import { onMount } from 'svelte';
-  import { loadJraiaRegionalData, loadRegionWeights, REGION_WEIGHT_YEAR, type RegionWeight } from '$lib/services/dashboard-data';
-  import { SUPABASE_URL, SUPABASE_KEY, mt } from '$lib/components/shared/config';
-  import { CAT, SEQ, CHROME, EMISSION, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
+  import { household, loadJraiaRegionalData, loadRegionWeights, REGION_WEIGHT_YEAR, type RegionWeight } from '$lib/services/dashboard-data';
+  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
+  import { CAT, SEQ, CHROME, GWP_BAND, gwpBandAr6 } from '$lib/components/shared/colors';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { topicSlug } from '$lib/data/site-map';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
   export let section: 'cards' | 'inverter' | 'refrigerant';
 
-  // JRAIA regions. The page orders them by the emissions of home air conditioners, largest first (Dietram, 23 Dec 2026)
+  // JRAIA regions. The page orders them by the emissions of home air conditioners, largest first (23 Dec 2026)
   const REGIONS: { code: string; label: string; note?: string }[] = [
     { code: 'AFR',          label: 'Africa' },
     { code: 'CHN',          label: 'China',
@@ -47,7 +47,7 @@
   const INVERTER = CAT[0];
   const FIXED = SEQ[2];
 
-  // ── CHINA CROSS-CHECK (peer validation call, 1 Dec 2026: LBNL, EF China, CLASP) ──
+  // ── CHINA CROSS-CHECK (1 Dec 2026) ──
   // Objective: stop the JRAIA 2024 China dip (94% to 88%) being read as fixed-speed units returning.
   // Misread: these are other market universes (ChinaIOL counts about twice the units JRAIA does), not corrections of JRAIA.
   // Proof: free ChinaIOL headline figures (cited as 来源：产业在线), CLASP June 2023 (CC BY-SA 4.0), MEE 30 Apr 2025.
@@ -64,11 +64,11 @@
       url: 'https://www.chinaiol.com/News/Content/202305/60_44434.html' },
   ];
   const CHINA_GWP_CHECK = [
-    { src: 'CHEAA (China Household Electrical Appliances Association)', scope: 'room AC market, by refrigerant', vals: 'R-32 70.9%, R-410A 27.1% (2024); more than 10 million R-290 units produced and sold by end 2024',
+    { src: 'CHEAA (China Household Electrical Appliances Association)', scope: 'room AC market, by refrigerant', vals: 'R-32 70.9%, R-410A 27.1% (2024)',
       url: 'https://en.cheaa.org/contents/483/12579.html' },
     { src: 'ChinaIOL', scope: 'household AC, R-32 share', vals: '70.4% (2023), 76.9% (2024)',
       url: 'http://www.chinaiol.com/News/Content/202503/46_57721.html' },
-    { src: 'Ministry of Ecology and Environment', scope: 'R-290 (GWP near 0) ACs', vals: 'more than 10 million produced and sold by end 2024',
+    { src: 'CHEAA, article on the website of the Ministry of Ecology and Environment (April 2025)', scope: 'R-290 (propane, GWP near 0) ACs', vals: 'more than 10 million produced and sold by the end of 2024, of which nearly 600,000 were split units',
       url: 'https://www.mee.gov.cn/zcwj/zcjd/202504/t20250430_1118737.shtml' },
   ];
   const CHINA_FURTHER = {
@@ -96,7 +96,7 @@
   const hasGwp = (r: JraiaRegionalRecord | undefined) => !!r && r.avg_gwp_ar6 != null;
 
   // ── YEARS PER CHART ────────────────────────────────────────────────────
-  // Three columns (ClimateWorks, 22 Dec 2026): 2017, 2021 and the latest year with data (2025 since 23 Dec 2026).
+  // Three columns: 2017, 2021 and the latest year with data (2025 since 23 Dec 2026).
   // Average GWP starts in 2021: the 2017 edition does not split A2L from HFC.
   const shownYears = (avail: number[]) => [...new Set([2017, 2021, Math.max(...avail)])].filter(y => avail.includes(y));
 
@@ -222,10 +222,8 @@
   $: share = (code: string) => weights.find(w => w.code === code)?.pct;
   // Without the emission data: the order of the list above, regions without a chart last
   $: shown = [...withData].sort((a, b) => (share(b.code) ?? 0) - (share(a.code) ?? 0) || Number(a.flat) - Number(b.flat));
-  const labelOf = (code: string) => REGIONS.find(r => r.code === code)?.label ?? code;
   const pctText = (v: number) => (v < 1 ? 'below 1%' : `${Math.round(v)}%`);
   $: shareText = (code: string) => { const p = pctText(share(code) ?? 0); return `${p[0].toUpperCase()}${p.slice(1)} of the emissions of all home air conditioners in use in ${REGION_WEIGHT_YEAR}.`; };
-  $: sumPct = (codes: string[]) => codes.reduce((s, c) => s + (share(c) ?? 0), 0);
 
   // ── ECharts: one instance per chart element via a Svelte action ─────────
   let echartsMod: Promise<any> | null = null;
@@ -359,28 +357,6 @@
     };
   }
 
-  // Regions ranked by the emissions of home air conditioners
-  // Misread: emissions of all units in use, not of new units; the charts around it show new units.
-  // Proof: cooling_emissions_v2 (HEAT calculation), the same rows as the Emissions page.
-  const rankOption = (ws: RegionWeight[]) => ({
-    tooltip: {
-      ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow' },
-      formatter: (ps: any[]) => {
-        const w = ws[ps[0].dataIndex];
-        return `<b>${labelOf(w.code)}</b><br/>${swatch(EMISSION.INDIRECT)}Electricity: <b>${mt(w.electricity)} Mt</b><br/>${swatch(EMISSION.DIRECT)}Refrigerant leaks: <b>${mt(w.refrigerant)} Mt</b>`;
-      },
-    },
-    legend: legend(['Electricity', 'Refrigerant leaks']),
-    grid: { left: 4, right: 110, top: 32, bottom: 4, containLabel: true },
-    xAxis: { type: 'value', show: false, max: 'dataMax' },
-    yAxis: { ...axisCat(ws.map(w => labelOf(w.code))), inverse: true, axisLine: { show: false } },
-    series: [
-      { name: 'Electricity', type: 'bar', stack: 'rank', barWidth: 18, itemStyle: { color: EMISSION.INDIRECT }, data: ws.map(w => w.electricity) },
-      { name: 'Refrigerant leaks', type: 'bar', stack: 'rank', barWidth: 18, itemStyle: { color: EMISSION.DIRECT }, data: ws.map(w => w.refrigerant),
-        label: { show: true, position: 'right', color: '#0f172a', fontSize: 12, fontWeight: 700, formatter: (p: any) => `${mt(ws[p.dataIndex].total)} Mt, ${pctText(ws[p.dataIndex].pct)}` } },
-    ],
-  });
-
   const invPoints = (xs: typeof gInv) => xs.map(g => ({ label: String(g.year), inv: g.inverter, demandK: g.demandK }));
   $: gInvOpt = inverterOption(invPoints(gInv), true);
   const gwpLabel = (g: GwpPoint) => (g.est ? `${g.year}*` : String(g.year));
@@ -439,7 +415,7 @@
       rows = r;
       loading = false;
     });
-    if (section !== 'cards') loadRegionWeights(SUPABASE_URL, SUPABASE_KEY).then(w => (weights = w));
+    if (section !== 'cards') loadRegionWeights(SUPABASE_URL, SUPABASE_KEY).then(w => { weights = w; });
     return () => clearTimeout(t);
   });
 </script>
@@ -526,7 +502,7 @@
         <ol class="pg-footnotes">
           <li><strong>Source.</strong> JRAIA, <em>Estimates of World Air Conditioner Demand: Inverter rate and Refrigerant use by type</em> (editions 2017, July 2024 and August 2026), split room ACs. These are industry estimates, not government statistics.</li>
           <li><strong>Not world coverage.</strong> {#if coveragePct != null}The {gRegions.length} regions make up about {fmt(coveragePct)}% of JRAIA's world demand for split units (2024). {/if}JRAIA publishes no shares for Africa and Latin America, and none for North America in 2025. For Africa, <a href="https://ozone.unep.org/system/files/documents/TEAP-EETF-report-may2021.pdf" target="_blank" rel="noopener noreferrer">UNEP TEAP and CLASP</a> point to many fixed-speed units (10 countries, 2018). For Latin America, see <a href="https://www.clasp.ngo/research/all/environmental-dumping-room-air-conditioners-latin-america-caribbean/" target="_blank" rel="noopener noreferrer">CLASP's 2026 study</a> of 11 countries.</li>
-          {#if weights.length}<li><strong>Order of the regions.</strong> By the emissions of all home air conditioners in use in {REGION_WEIGHT_YEAR} (HEAT calculation). The ranking is on <a href="/dashboard/kigali#topic={topicSlug('Refrigerant GWP')}">Refrigerant Transition</a>.</li>{/if}
+          {#if weights.length}<li><strong>Order of the regions.</strong> By the emissions of all home air conditioners in use in {REGION_WEIGHT_YEAR} (HEAT calculation). The ranking is on <a href="/dashboard/emissions#topic={topicSlug('Where it happens')}">Emissions</a>.</li>{/if}
           <li><strong>Method.</strong> <a href="/methodology/progress">How the numbers are built, with all sources</a>.</li>
         </ol>
         <p class="pg-disclaimer"><i class="fa-solid fa-lock"></i> Internal draft. JRAIA republication terms have not been confirmed; do not publish.</p>
@@ -535,7 +511,7 @@
       <!-- ═══ TOPIC 2: REFRIGERANT GWP, global then every region ═══ -->
       <div class="chapter-card" id="topic-gwp" class:revealed style="--topic: #0e7490">
         <h2 data-topic="Refrigerant GWP" class="sec-title">Refrigerants in new air conditioners warm the planet less than in 2017.</h2>
-        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. The world comes first, then the regions{#if weights.length}{' '}in the order of their emissions{/if}.</p>
+        <p class="sec-body"><span class="pg-scope"><i class="fa-solid fa-house"></i> Household (domestic) split ACs</span> Average global warming potential of the refrigerant in new household split room AC units, and the refrigerant class mix behind it. The world comes first, then the regions{#if weights.length}{' '}in the order of <a href="/dashboard/emissions#topic={topicSlug('Where it happens')}">their emissions</a>{/if}. JRAIA publishes no refrigerant shares for Latin America and Africa.</p>
         <p class="pg-gwp-key">Colours follow the <a href="/dashboard/kigali#topic={topicSlug('What low GWP means')}">warming bands in the next section</a>. R-32 counts as medium: its GWP is 675 in the 2007 IPCC report, the basis of these bands, and 771 in the 2021 report, used in the charts.</p>
         <div class="pg-grid">
           <div class="pg-cell">
@@ -550,16 +526,6 @@
             <div class="pg-chart" use:chart={gMixOpt}></div>
           </div>
         </div>
-        {#if weights.length}
-          <div class="pg-rank">
-            <h3 class="pg-chart-title">Which regions cause the most emissions</h3>
-            <p class="pg-chart-sub">All home air conditioners in use, electricity and refrigerant leaks, Mt CO₂e in {REGION_WEIGHT_YEAR} and share of the total</p>
-            <div class="pg-chart" use:chart={rankOption(weights)}></div>
-            <p class="pg-est">Asia, with China and Japan, causes about {pctText(sumPct(['CHN', 'JPN', 'ASIA_EX_JPCN']))} of these emissions. North America and the Middle East are practically level. Qatar is missing from the data and could put the Middle East ahead. Japan and Europe are close: with Central Asia and the Caucasus counted in Europe instead of Asia, Europe would come first. By refrigerants alone, Latin America comes before the Middle East, and Europe before Japan.</p>
-            <p class="pg-est">This ranking counts all units in use and includes electricity. The other charts here show new units or new models only. JRAIA publishes no refrigerant shares for Latin America and Africa, so they have no chart below.</p>
-            <p class="chart-source">Source: HEAT calculation for 181 countries, as on the <a href="/dashboard/emissions">Emissions page</a> (<a href="/methodology/emissions-map">method</a>). Some places are missing, such as Qatar and Taiwan. Regions follow the <a href="https://www.jraia.or.jp/english/" target="_blank" rel="noopener noreferrer">JRAIA</a> demand report of August 2026, where Turkey counts as Europe. HEAT assigned the countries it does not name, such as Mexico to Latin America and Egypt to Africa. Shares are rounded.</p>
-          </div>
-        {/if}
         <div class="pg-grid pg-grid-next">
           <div class="pg-cell">
             <h3 class="pg-chart-title">Asia: average GWP</h3>
@@ -576,7 +542,7 @@
             <h3 class="pg-chart-title">USA: refrigerants in central systems sold</h3>
             <p class="pg-chart-sub">Ducted air conditioners and heat pumps, share of units sold by distributors</p>
             <div class="pg-chart" use:chart={usSalesOpt}></div>
-            <p class="pg-est"><strong>The USA switched within a year.</strong> Since January 2025, new systems may no longer be made or imported with refrigerants above a GWP of 700. Carrier, Trane, Lennox and Rheem chose R-454B (GWP 466), Daikin chose R-32 (<a href="https://downloads.regulations.gov/EPA-HQ-OAR-2025-0005-0518/attachment_7.pdf" target="_blank" rel="noopener noreferrer">EPA, 2025</a>). Source: <a href="https://hardinet.org/posts/press-release/a2l-equipment-reaches-90-of-market-share-as-cooling-season-ends" target="_blank" rel="noopener noreferrer">HARDI, November 2025</a>.</p>
+            <p class="pg-est"><strong>The USA switched within a year.</strong> Since January 2025, new systems may no longer be made or imported with refrigerants that have a GWP of 700 or more. Systems made or imported before 2025 can still be installed until stocks run out (<a href="https://www.epa.gov/system/files/documents/2026-05/fact-sheet-san-12166-technology-transitions-frm.pdf" target="_blank" rel="noopener noreferrer">EPA, May 2026</a>). Carrier, Trane, Lennox and Rheem chose R-454B (GWP 466), Daikin chose R-32 (<a href="https://downloads.regulations.gov/EPA-HQ-OAR-2025-0005-0518/attachment_7.pdf" target="_blank" rel="noopener noreferrer">EPA, 2025</a>). GWP values here are those of the US rule (IPCC, 2007). Source: <a href="https://hardinet.org/posts/press-release/a2l-equipment-reaches-90-of-market-share-as-cooling-season-ends" target="_blank" rel="noopener noreferrer">HARDI, November 2025</a>.</p>
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">USA: refrigerants in new split models</h3>
@@ -646,13 +612,13 @@
   .pg-loading { padding: 40px 64px; color: #475569; }
   /* One topic per section; inside it, small multiples (Global first, then each region), separated by space and thin rules only */
   #topic-inverter, #topic-gwp { scroll-margin-top: 80px; }
-  /* Two charts per row (Manuel, 18 Dec) */
+  /* Two charts per row (18 Dec) */
   .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Title, subtitle, chart and note share their rows with the neighbour, so both x-axes sit at the same height */
   .pg-cell { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); grid-row: span 4; align-content: start; min-width: 0; padding: 0 1.75rem; border-left: 1px solid #e2e8f0; }
   .pg-grid > .pg-cell:nth-child(2n + 1) { padding-left: 0; border-left: none; }
   .pg-grid > .pg-cell:nth-child(2n) { padding-right: 0; }
-  .pg-rank, .pg-grid-next { margin-top: 2.25rem; }
+  .pg-grid-next { margin-top: 2.25rem; }
   .pg-chart-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.01em; }
   .pg-chart-title::before {
     content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--topic, #15803d); margin-bottom: 0.5rem;
@@ -684,7 +650,7 @@
   .pg-gwp-strip dd { margin: 0; display: inline-flex; gap: 0.3rem; }
   .pg-gwp-strip dd span { color: #64748b; }
   .pg-gwp-strip dd b { color: #0f172a; font-variant-numeric: tabular-nums; }
-  /* Regional charts fold away behind the global ones (Dietram, 21 Dec 2026) */
+  /* Regional charts fold away behind the global ones (21 Dec 2026) */
   .pg-grid > .pg-cell:nth-child(n + 3) { margin-top: 2.25rem; }
   .pg-cell > .pg-flat { grid-row: 2 / -1; align-self: start; }
   .pg-grid > .pg-cell:only-child { grid-column: 1 / -1; }
@@ -712,7 +678,7 @@
   .pg-footnotes { margin: 1.75rem 0 0; padding: 0.9rem 0 0 1.1rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; color: #475569; line-height: 1.55; }
   .pg-footnotes li { margin: 0 0 0.35rem; }
   .pg-footnotes strong { color: #334155; }
-  .pg-footnotes a, .pg-est a, .pg-rank a { color: #0369a1; }
+  .pg-footnotes a, .pg-est a, .sec-body a { color: #0369a1; }
 
   .pg-disclaimer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #64748b; font-style: italic; margin: 0.75rem 0 0; }
 

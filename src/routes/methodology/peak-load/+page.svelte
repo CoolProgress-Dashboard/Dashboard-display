@@ -72,7 +72,7 @@
     <h2><i class="fa-solid fa-snowflake"></i> Appliance Scope</h2>
     <p>
       This chart covers <strong>space cooling only</strong>, meaning air conditioners.
-      It does not include domestic refrigeration (fridges/freezers) or fans, even though
+      It does not include refrigerators and freezers at home or fans, even though
       those appliances are tracked separately elsewhere in the CoolProgress Dashboard.
     </p>
 
@@ -489,7 +489,7 @@
         and Southeast Asia. Updated IEA projections should be incorporated if published.
       </div>
       <div class="limitation">
-        <strong>Business-as-usual projection basis:</strong>
+        <strong>Basis of the projection:</strong>
         The 2050 projected values are the IEA Baseline Scenario: policies in place or announced
         by 2018 and modest efficiency gains. They do not reflect MEPS improvements adopted
         since 2018. The chart therefore quantifies the <em>challenge</em>, not the

@@ -1,7 +1,7 @@
 import { GWP_BAND } from '$lib/components/shared/colors';
 
 /**
- * Colours of the five key figures on the Progress page (Dietram, 23 Dec 2026). Two questions, one rule for all:
+ * Colours of the five key figures on the Progress page (23 Dec 2026). Two questions, one rule for all:
  *   arrow and word: does it go the right way, and by at least 1% a year?
  *   number:         how close is it to the goal? Red whenever the arrow is red.
  * The thresholds (1% a year, three quarters of the goal) are a HEAT choice, stated under the cards.

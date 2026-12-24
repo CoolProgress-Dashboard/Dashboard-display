@@ -127,6 +127,11 @@
       <span class="nav-icon"><i class="fa-solid fa-comment-dots"></i></span>
       <span>Give Feedback</span>
     </a>
+    <p class="nav-quiet">
+      {#each [['mindmap', 'Mind Map'], ['sources', 'Source Book'], ['data', 'Key Data Tables']] as [view, label]}
+        <a href="/dashboard/{view}" data-view={view} aria-current={activeView === view ? 'page' : undefined}>{label}</a>
+      {/each}
+    </p>
   </div>
 
   <!-- Cool News: fixed widget pinned to the bottom of the left pane; hidden on the news page itself -->
@@ -150,7 +155,7 @@
 </aside>
 
 <style>
-  /* The left pane reads as a pane: soft grey ground and a clear edge (Dietram, 21 Dec 2026) */
+  /* The left pane reads as a pane: soft grey ground and a clear edge (21 Dec 2026) */
   .sidebar-left {
     background: #f1f5f9;
     border-right: 1px solid #cbd5e1;
@@ -188,6 +193,11 @@
     --nav-color: #1a6b5a;
     --nav-bg: #1a6b5a12;
   }
+
+  /* Source Book and Key Data Tables: background pages, so plain small links in one row */
+  .nav-quiet { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0.25rem 0 0; padding: 0 1.5rem; font-size: 0.8rem; }
+  .nav-quiet a { display: inline-flex; align-items: center; min-height: 32px; color: #475569; text-decoration: none; }
+  .nav-quiet a:hover, .nav-quiet a[aria-current] { color: #1a6b5a; text-decoration: underline; text-underline-offset: 3px; }
 
   /* Cool News: fixed light widget pinned to the bottom of the left pane */
   .cool-news-widget {
@@ -301,6 +311,6 @@
       color: #1a6b5a;
     }
     .filter-select { font-size: 1rem; min-height: 44px; }
-    .nav-btn { min-height: 44px; }
+    .nav-btn, .nav-quiet a { min-height: 44px; }
   }
 </style>

@@ -1,5 +1,5 @@
 <!--
-  NcapTable.svelte (peer call 1 Dec 2026: "replace the NCAP map with a table or equivalent")
+  NcapTable.svelte (1 Dec 2026)
   Every country in the ncap table with its plan, status, year and document link, in one
   sortable list. Uses ncapCategoryOf from NcapLookup so the table, the map and the lookup
   always classify a country the same way.

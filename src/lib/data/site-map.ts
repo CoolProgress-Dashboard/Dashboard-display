@@ -1,4 +1,4 @@
-// site-map.ts - the landing section at the top of each page (Manuel, 17 Dec 2026)
+// site-map.ts - the landing section at the top of each page (17 Dec 2026)
 // Every page opens with its own landing: what the page answers and three key figures.
 // The sections are listed only in the sticky "On this page" bar (built from data-topic).
 // Figures are taken from the text already on each page, with the same sources.
@@ -40,12 +40,8 @@ export const SITE_PAGES: SitePage[] = [
     view: 'emissions', label: '1. Emissions', icon: 'fa-smog', color: '#dc2626',
     eyebrow: 'Pillar 1 · Emissions',
     title: 'How much does cooling add to climate change, and where is it heading?',
-    intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows household air conditioners, refrigerators and fans from today to 2050.',
-    facts: [
-      { value: '1.7 Gt', label: 'CO₂e a year from household cooling today (2025), 73% from electricity and 27% from refrigerants', source: 'HEAT calculation' },
-      { value: '2.6 Gt', label: 'a year from household cooling by 2050 without new policies, about 50% more than today', source: 'HEAT calculation, growth from IEA (2018)', trend: { up: true, good: false } },
-      { value: 'Near zero', label: 'by 2050 (22.0 Mt) with efficient appliances, better refrigerants and clean electricity', source: 'HEAT calculation, IEA net zero scenario (2023)', trend: { up: false, good: true }, color: '#15803d' },
-    ],
+    intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows air conditioners, refrigerators and fans in homes from today to 2050.',
+    facts: [], // live figures, see EmissionsPillar
   },
   {
     view: 'meps', label: '2. Product Efficiency', icon: 'fa-bolt', color: '#d97706',
@@ -55,7 +51,7 @@ export const SITE_PAGES: SitePage[] = [
     facts: [
       { value: '120+', label: 'countries have an efficiency standard for cooling equipment in force, adopted or in preparation', source: 'CLASP Policy Resource Center, 2026' },
       { value: 'About twice', label: 'as much electricity: what the average new air conditioner uses for the same cooling, compared with the best models available', source: 'IEA, 2025' },
-      { value: '45%', label: 'of India’s peak demand could come from cooling by 2050, up from about 10% in 2016', source: 'IEA, 2018', trend: { up: true, good: false } },
+      { value: '45%', label: 'of India’s peak demand could come from air conditioning in all buildings by 2050, up from about 10% in 2016', source: 'IEA, 2018', trend: { up: true, good: false } },
     ],
   },
   {
@@ -80,7 +76,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'policy', label: '5. National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed',
     eyebrow: 'Pillar 5 · National Plans & Commitments',
     title: 'Which countries put cooling in their plans and pledges?',
-    intro: 'Cooling used to be invisible in climate policy. This page tracks the commitments that changed that, from the Global Cooling Pledge to National Cooling Action Plans, and lets you look up any country.',
+    intro: 'This page tracks what countries have promised on cooling, from the Global Cooling Pledge to National Cooling Action Plans, and lets you look up any country.',
     facts: [], // live figures, see PolicyPillar
   },
   {
@@ -95,6 +91,27 @@ export const SITE_PAGES: SitePage[] = [
     eyebrow: 'Feedback',
     title: 'Share your feedback',
     intro: 'Help us improve CoolProgress. Your input shapes what gets built next.',
+    facts: [],
+  },
+  {
+    view: 'sources', label: 'Source Book', icon: 'fa-book', color: '#15803d',
+    eyebrow: 'Source Book',
+    title: 'Which sources stand behind the figures, and how good are they?',
+    intro: 'Public sources by category, with a rating, the date of the last check and the date of the next one. New sources that we do not use yet have their own part.',
+    facts: [], // counted from the data, see SourceBook
+  },
+  {
+    view: 'data', label: 'Key Data Tables', icon: 'fa-table', color: '#15803d',
+    eyebrow: 'Key Data Tables',
+    title: 'The main figures behind the pages, as tables',
+    intro: 'The tables show the same numbers as the charts. Each one names its source and years and can be downloaded as a csv file for a spreadsheet.',
+    facts: [],
+  },
+  {
+    view: 'mindmap', label: 'Mind Map', icon: 'fa-diagram-project', color: '#15803d',
+    eyebrow: 'Mind Map',
+    title: 'The emission results at a glance',
+    intro: 'Without new policies, emissions from cooling in homes would more than double by 2050. The mind map shows what causes them, what could lower them and how certain the figures are. Each branch links to the page with the details.',
     facts: [],
   },
 ];

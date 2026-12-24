@@ -1,7 +1,7 @@
 // peak-load-data.ts - Share of space cooling in peak electricity load
 // Source: IEA, The Future of Cooling (2018), Figure 3.10, p. 64, Baseline Scenario.
 // Values are read off the printed chart (about ±1 point); India (10% and 45%) is quoted in the text on p. 63.
-// Only countries and regions shown in that figure are listed: no estimates (Dietram, 23 Dec 2026).
+// Only countries and regions shown in that figure are listed: no estimates (23 Dec 2026).
 // The database table peak_load_data still holds older, partly wrong values and is not used by the chart.
 
 export interface PeakLoadEntry {

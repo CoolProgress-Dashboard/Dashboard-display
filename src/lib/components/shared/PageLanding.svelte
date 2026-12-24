@@ -1,6 +1,6 @@
 <!--
   PageLanding.svelte
-  The landing section at the top of each page (Manuel, 17 Dec 2026). Each page has its own
+  The landing section at the top of each page (17 Dec 2026). Each page has its own
   content in src/lib/data/site-map.ts: the question it answers and three key figures.
   The sticky "On this page" bar and the sidebar are the only navigation. Same typography as the page sections, in the page's colour.
 

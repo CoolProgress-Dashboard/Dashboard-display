@@ -13,7 +13,7 @@
   type Row = { label: string; from: number; to: number; cut?: boolean; color: string; note?: string };
   const rows: Row[] = [
     { label: '2022', from: 0, to: COOLING_2022, color: '#475569' },
-    { label: '2050, business as usual', from: 0, to: COOLING_BAU, color: SCENARIO.BAU },
+    { label: '2050, Business as usual (UNEP)', from: 0, to: COOLING_BAU, color: SCENARIO.BAU },
     ...COOLING_STEPS.flatMap((s, i): Row[] => [
       { label: `${i + 1}. ${s.name}`, from: afterStep(i), to: afterStep(i - 1), cut: true, color: s.clean ? GREEN : BLUE, note: s.note },
       ...(COOLING_STEPS[i + 1]?.clean ? [{ label: `2050, after steps 1 to ${i + 1}`, from: 0, to: afterStep(i), color: BLUE }] : []),

@@ -108,7 +108,7 @@ export const partners: Partner[] = [
     description:
       'The IEA provides authoritative analysis, data, and policy recommendations on the global energy sector, including comprehensive cooling demand projections.',
     keyContribution:
-      'Published The Future of Cooling (2018), the definitive projection showing global AC stock growing from 1.6B to 5.6B by 2050 with energy demand tripling without action.',
+      'Published The Future of Cooling (2018), which projects that air conditioners in all buildings grow from 1.6 billion in 2016 to about 5.4 billion by 2050 and that their energy demand triples in the IEA baseline.',
     keyReport: 'The Future of Cooling',
     keyReportUrl: 'https://www.iea.org/reports/the-future-of-cooling',
     category: 'research',

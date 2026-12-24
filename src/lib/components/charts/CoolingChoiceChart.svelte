@@ -14,7 +14,7 @@
   export let start = 4.1;
   /** business as usual, with cooling measures, plus clean electricity */
   export let ends: End[] = [
-    { gt: 7.2, name: 'Business as usual', text: 'Emissions almost double' },
+    { gt: 7.2, name: 'Business as usual (UNEP)', text: 'About three quarters more' },
     { gt: 7.2 * (1 - 0.64), name: 'With cooling measures', text: '64% below business as usual' },
     { gt: 7.2 * (1 - 0.97), name: 'Plus clean electricity', text: '97% below business as usual' },
   ];
@@ -121,7 +121,7 @@
   .choice-wedge { position: absolute; right: 5%; width: 36%; transform: translateY(-50%); text-align: right; font-size: 0.85rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
   .choice-pledge { position: absolute; left: 0; margin-top: 4px; font-size: 0.82rem; font-weight: 700; color: #334155; }
   .choice-start, .choice-pledge { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff; } /* readable where a line crosses */
-  .choice-pledge.above { transform: translateY(calc(-100% - 10px)); }
+  .choice-pledge.above { left: auto; right: 10px; text-align: right; transform: translateY(calc(-100% - 10px)); } /* the falling lines are below the target there */
   .choice-year { position: absolute; top: 100%; margin-top: 6px; font-size: 0.85rem; font-weight: 700; color: #334155; }
   .choice-year-end { right: 0; transform: translateX(50%); }
 
@@ -165,5 +165,6 @@
     .choice-start > span, .choice-wedge { display: none; }
     .choice-pledge { font-size: 0.78rem; margin-top: 4px; }
     .choice-pledge { max-width: 100%; }
+    .choice-pledge.above { max-width: 50%; }
   }
 </style>

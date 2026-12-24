@@ -19,7 +19,7 @@ Agreed state: 23 December 2026. Reference pages: Progress and Emissions.
 
 | Page | Colour | Icon |
 |---|---|---|
-| Progress, Cool News, Give Feedback | `#15803d` | `fa-gauge-high`, `fa-newspaper`, `fa-comment-dots` |
+| Progress, Cool News, Give Feedback, Source Book, Key Data Tables, Mind Map | `#15803d` | `fa-gauge-high`, `fa-newspaper`, `fa-comment-dots`, `fa-book`, `fa-table`, `fa-diagram-project` |
 | Strategic Summary | `#0369a1` | `fa-compass` |
 | 1. Emissions | `#dc2626` | `fa-smog` |
 | 2. Product Efficiency | `#d97706` | `fa-bolt` |
@@ -101,7 +101,7 @@ Nothing new below 0.75rem. Titles and text are left aligned.
 - Solid lines, straight between the data years. No smoothing.
 - Write value and name at the end of a line instead of a legend, where there is room.
 - Bars and small trend lines start at zero.
-- Progress charts for inverters and refrigerants show 2017, 2021 and 2024.
+- Progress charts for inverters and refrigerants show 2017, 2021 and the latest year with data (2025, for North America 2024).
 - Map classes are fixed, so a colour means the same amount in every year. Missing data is `NO_DATA`.
 - When two pages show different figures for the same topic, say why next to the figure.
 
@@ -110,6 +110,22 @@ Nothing new below 0.75rem. Titles and text are left aligned.
 - Short, plain, complete sentences that a reader outside the field understands.
 - No em dashes, internal codes, database names or working notes.
 - Same names everywhere: air conditioners, refrigerators, fans; Kigali+; Global Cooling Pledge.
+- One fixed name per scenario, in charts, texts, tables and downloads:
+
+| Name | What it means, in these words |
+|---|---|
+| No new policies | The number of units rises. Emissions per kWh of electricity stay at the last measured level. No new refrigerant rules. |
+| Agreed Kigali steps | As above, with the refrigerant limits agreed under the Kigali Amendment. |
+| Kigali+ | As above, with a faster change of refrigerants than agreed. |
+| Current policies (IEA) | Electricity gets cleaner as in the Current Policies Scenario of the IEA. |
+| Net zero (national targets) | Emission-free electricity by each country's own target year, with Kigali+. Countries without a target follow Current policies (IEA). |
+| Net zero (IEA pathway) | Emission-free electricity by the years of the IEA net zero pathway, with Kigali+. |
+| Business as usual (UNEP) | Only for UNEP's own scenario, which covers all cooling. Never for our figures. |
+
+- "Electricity emissions" come from power plants, "refrigerant emissions" from leaks and disposal. Do not switch to "indirect" and "direct" in the texts.
+- "In homes" is the scope of our figures. Name the scope again next to any figure for all buildings or all cooling.
+- State facts: figure, year, unit, scope and source. No judging words such as "dramatic" or "alarming". Say "would" for scenarios and "is" only for measured or reported figures. A cause is named only when a source supports it.
+- Write "uncertain" next to the value of a country when the data mark it so, and give the reason in plain words close by.
 - Write "HEAT estimate", "HEAT calculation" or "projection" next to the figure.
 - Megatons and gigatons always have exactly one decimal: 2,141.9 Mt and 6.1 Gt. Use `mt()` from `shared/config.ts`. Values that would round to 0.0 read "below 0.1". Axis marks may be whole numbers, and a figure quoted from another publication keeps the precision of that publication.
 - Numbers in English style: 1,075 and 6.1 Gt. Use "CO₂e", with the small 2.
