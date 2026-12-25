@@ -5024,6 +5024,26 @@
      ]
     },
     {
+     "id": "wb-grid-loss",
+     "name": "Electric power transmission and distribution losses",
+     "publisher": "World Bank",
+     "url": "https://data.worldbank.org/indicator/EG.ELC.LOSS.ZS",
+     "relevance": 8,
+     "authority": 9,
+     "recency": 8,
+     "openness": 10,
+     "total": 8.6,
+     "confidence": 75,
+     "edition": "Updated 16 December 2026",
+     "update": "yearly",
+     "last_checked": "2026-12-25",
+     "next_due": "2027-12-31",
+     "used_for": [
+      "Emissions, Product Efficiency, Refrigerant Transition, National Plans & Commitments: Household cooling emissions by country and appliance",
+      "Emissions: Share of electricity lost in the grid"
+     ]
+    },
+    {
      "id": "iea-weo-2025",
      "name": "World Energy Outlook 2025",
      "publisher": "International Energy Agency",

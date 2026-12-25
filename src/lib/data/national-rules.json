@@ -422,7 +422,7 @@
    "name": "Instrução Normativa Ibama nº 15 of 14 December 2026",
    "status": "in force",
    "date": "In force since 22 December 2026",
-   "what": "From 2030, HCFCs, older refrigerants such as R-22 that damage the ozone layer, may not be used to manufacture new products or equipment in Brazil, including home air conditioners. There is no ban on R-410A or R-32 in new air conditioners, but HFC imports fall under a national quota, with a first cut of 10% in 2029. HFC-134a may not be used to manufacture new household refrigerators and freezers from 2030. The instruction replaces Instructions 5/2018, 20/2022 and 29/2023.",
+   "what": "From 2030, HCFCs, older refrigerants such as R-22 that damage the ozone layer, may not be used to manufacture new products or equipment in Brazil, including home air conditioners. There is no ban on R-410A or R-32 in new air conditioners, but HFC imports fall under a national quota, with a first cut of 10% in 2029. The instruction replaces Instructions 5/2018, 20/2022 and 29/2023.",
    "url": "https://atlaspublico.com.br/regulacao/dou/instrucao-normativa-ibama-n-15-de-14-de-dezembro-de-2026-1063690",
    "due": "2027-06-26",
    "check": "corrected",
@@ -3725,6 +3725,66 @@
    "next": "The next step is the draft of the European Commission.",
    "url": "https://echa.europa.eu/hot-topics/perfluoroalkyl-chemicals-pfas",
    "due": "2027-01-25",
+   "check": "confirmed"
+  },
+  {
+   "by": "BRA",
+   "area": "refrigerant",
+   "product": "Refrigerators",
+   "name": "Instrução Normativa Ibama nº 15 of 14 December 2026, Article 25",
+   "status": "in force",
+   "date": "In force since 22 December 2026, ban from 1 January 2030",
+   "what": "R-134a may not be used to manufacture new home refrigerators and freezers from 2030. Imports of finished units are not named. In our calculation we assume that they follow.",
+   "url": "https://atlaspublico.com.br/regulacao/dou/instrucao-normativa-ibama-n-15-de-14-de-dezembro-de-2026-1063690",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "COL",
+   "area": "refrigerant",
+   "product": "Refrigerators",
+   "name": "Resolución 0634 of 17 June 2022, Article 8",
+   "status": "in force",
+   "date": "Applies from September 2022",
+   "what": "Home refrigerators and combined fridge-freezers may not be made or imported if they use HFCs such as R-134a as refrigerant or to make the foam. Separate freezers are not listed.",
+   "url": "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_minambienteds_0634_2022.htm",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "SGP",
+   "area": "refrigerant",
+   "product": "Refrigerators",
+   "name": "Regulated Goods and Registered Suppliers Regulations 2022 (S 274/2022), First Schedule",
+   "status": "in force",
+   "date": "Applies from October 2022",
+   "what": "Home refrigerators supplied in Singapore need a GWP of at most 15, which rules out R-134a.",
+   "url": "https://sso.agc.gov.sg/SL/EPMA1999-S274-2022?ProvIds=Sc1-",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "VNM",
+   "area": "refrigerant",
+   "product": "Refrigerators",
+   "name": "Decree 06/2022/ND-CP as amended by Decree 119/2025/ND-CP, Annex VI",
+   "status": "adopted, applies later",
+   "date": "Applies from 2029",
+   "what": "Home refrigerators sealed at the factory need a GWP of at most 3 when they are made or imported from 2029.",
+   "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/112-vbhn-bnnmt.signed.pdf",
+   "due": "2027-01-25",
+   "check": "confirmed"
+  },
+  {
+   "by": "USA",
+   "area": "refrigerant",
+   "product": "Refrigerators",
+   "name": "AIM Act Technology Transitions rule, 40 CFR 84.54(a)(3)",
+   "status": "in force",
+   "date": "Applies from 2025",
+   "what": "Home refrigerators and freezers need a GWP below 150 when they are made or imported from 2025.",
+   "url": "https://www.law.cornell.edu/cfr/text/40/84.54",
+   "due": "2027-06-26",
    "check": "confirmed"
   }
  ]

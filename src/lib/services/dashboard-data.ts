@@ -210,10 +210,10 @@ export const loadSubcoolGlobalSummary = async (
 ): Promise<{ scenario_name: string; year: number; direct_emission_mt: number }[]> =>
   coolingToSubcool(await loadCooling(url, key)).filter((r) => ['BAU', 'KIP', 'KIP_PLUS'].includes(r.scenario_name)) as any;
 
-// ── Household cooling data (HEAT calculation, cooling_emissions_v7) ──────────────
+// ── Household cooling data (HEAT calculation, cooling_emissions_v8) ──────────────
 // One row per country, year (2020 to 2070) and appliance. It is the only emissions table
 // the dashboard reads, so every page shows the same figures.
-export const COOLING_TABLE = 'cooling_emissions_v7';
+export const COOLING_TABLE = 'cooling_emissions_v8';
 type CoolingRow = CertaintyFields & {
   country_code: string; country_name: string; appliance: 'AC' | 'REF' | 'FAN'; year: number; stock: number; energy_twh: number;
   indirect_mt: number; indirect_nz_mt: number; share_gb: number; share_bat: number;
@@ -379,7 +379,7 @@ export const loadDashboardData = async (
   url: string,
   key: string
 ): Promise<DashboardData> => {
-  // Household cooling data (cooling_emissions_v7) is not loaded here: the pages that show it load it themselves.
+  // Household cooling data (cooling_emissions_v8) is not loaded here: the pages that show it load it themselves.
   const [allCountries, pledge, kigali, meps, access, accessForecast, ndcTracker, ncap, regions, acInverterShare, peakLoadData, kigaliCountryOverrides, accessCountryPct, mepsTimelineV2] =
     await Promise.all([
       safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),

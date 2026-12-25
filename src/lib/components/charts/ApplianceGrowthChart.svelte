@@ -18,7 +18,7 @@
   export let failed = false;
 
   // Primary data: built in EmissionsPillar from live Supabase tables by combining:
-  //   cooling_emissions_v7 (HEAT calculation), see /methodology/emissions-map
+  //   cooling_emissions_v8 (HEAT calculation), see /methodology/emissions-map
   // See buildApplianceTimeseries() in dashboard-data.ts for full methodology.
   // Countries with data on the chosen product
   $: n = $household?.countries;
@@ -334,9 +334,10 @@
     const top = series[series.length - 1];
     if (top) {
       // Start the first total at its bar, so it does not run into the axis numbers
-      top.data = top.data.map((v: any, i: number) => i === 0 ? { value: v, label: { align: 'left', offset: [-10, chartContainer.clientWidth < 500 ? -22 : -6] } } : v);
+      top.data = top.data.map((v: any, i: number) => i === 0 ? { value: v, label: { align: 'left', offset: chartContainer.clientWidth < 500 ? [-3, -22] : [-10, -6] } } : v);
       top.itemStyle = { ...top.itemStyle, borderRadius: [4, 4, 0, 0] };
       top.label = {
+        opacity: 1,
         show: true, position: 'top', fontSize: 15, fontWeight: 800, color: '#0f172a',
         formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? (selectedMetric === 'emissions' ? mt(totals[p.dataIndex]) : yAxisFormatter(Math.round(totals[p.dataIndex]))) : ''
       };

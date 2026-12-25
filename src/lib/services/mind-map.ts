@@ -42,7 +42,7 @@ export function mindMap(rows: RankRow[], countries: { country_code: string; regi
       leaves: ac.filter((r) => COUNTRIES.includes(r.code) && r.total).sort((a, b) => b.refrigerant / b.total - a.refrigerant / a.total)
         .map((r) => ({ label: r.name, value: pct((r.refrigerant / r.total) * 100), why: r.certainty.why })) },
     { id: 'method', label: 'How we calculate', href: '/methodology/emissions-map#calculation', link: 'The method in detail', note: 'One method for all countries. National values are used where a source exists, and laws in force are counted.', leaves: [
-      { label: 'Electricity emissions', value: 'Units × electricity use per unit × emissions per kWh' },
+      { label: 'Electricity emissions', value: 'Units × electricity use per unit × emissions per kWh, with the losses in the grid' },
       { label: 'Refrigerant emissions', value: 'Units × refrigerant in each unit × losses, by type of refrigerant and size of the unit' },
       { label: 'Use per unit', value: 'A published national figure where it passes our test, otherwise one formula with climate and income' },
     ] },
@@ -50,7 +50,7 @@ export function mindMap(rows: RankRow[], countries: { country_code: string; regi
       { label: 'Electricity for air conditioners and fans in homes', value: `About ${(Math.round(twh / 10) * 10).toLocaleString('en-GB')} TWh, ${gap ? `${pct(gap)} ${gap > 0 ? 'above' : 'below'}` : 'about the same as'} the IEA figure of about ${IEA_TWH_2050.toLocaleString('en-GB')} TWh` },
       { label: 'Number of air conditioners', value: `${(h.acStock2050 / 1e9).toFixed(1)} billion in homes. The IEA expects ${IEA_UNITS_2050} billion in all buildings` },
     ] },
-    { id: 'certainty', label: 'How certain it is', href: '/methodology/emissions-map#certainty', link: 'Scores and weak points', note: 'The ranges apply if all countries were wrong in the same direction. They do not include the error of the emissions per kWh.', leaves: [
+    { id: 'certainty', label: 'How certain it is', href: '/methodology/emissions-map#certainty', link: 'Scores and weak points', note: 'The ranges apply if all countries were wrong in the same direction. They do not include the errors of the emissions per kWh and of the losses in the grid.', leaves: [
       { label: 'Range for 2025', value: range(h.rangeToday) },
       { label: 'Range for 2050 without new policies', value: range(h.range2050) },
       { label: 'Countries marked “uncertain”', value: `${new Set(rows.filter((r) => r.certainty_country_total === 'uncertain').map((r) => r.country_code)).size} for all three products together` },
