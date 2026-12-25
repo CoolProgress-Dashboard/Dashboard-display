@@ -163,51 +163,15 @@
   <h2 class="section" style="margin-top:48px;">Open the dashboard. <em>Tell us what's missing.</em></h2>
   <div class="login-block">
     <a class="login-url" href="https://dashboard-display.pages.dev/login" target="_blank" rel="noopener">🌐 dashboard-display.pages.dev/login</a>
-    <div class="credbox">
-      <div class="credcell">
-        <div class="credlab">Email</div>
-        <div class="credval">london@coolprogress.org</div>
-      </div>
-      <div class="creddiv"></div>
-      <div class="credcell">
-        <div class="credlab">Password</div>
-        <div class="credval">London2026</div>
-      </div>
-    </div>
     <div class="promise">
       <div class="promiselab">Our promise</div>
       <p>All feedback received <span>within 1 week</span> will be considered for the update we'll publish <span>within 2 weeks</span>.</p>
     </div>
   </div>
 
-  <!-- CONTACTS -->
-  <h2 class="section" style="margin-top:48px;">Or reach us directly.</h2>
-  <div class="contacts">
-    <div class="contactcard">
-      <div class="contactlab">Overall</div>
-      <div class="contactname">Dietram Oppelt</div>
-      <a class="contactmail" href="mailto:dietram.oppelt@heat-international.de">dietram.oppelt@heat-international.de</a>
-    </div>
-    <div class="contactcard">
-      <div class="contactlab">Data &amp; Design</div>
-      <div class="contactname">Manuel Prieto</div>
-      <a class="contactmail" href="mailto:manuel.prieto@heat-international.de">manuel.prieto@heat-international.de</a>
-    </div>
-    <div class="contactcard">
-      <div class="contactlab">Policy</div>
-      <div class="contactname">Stefanie Heinemann</div>
-      <a class="contactmail" href="mailto:stefanie.heinemann@heat-international.de">stefanie.heinemann@heat-international.de</a>
-    </div>
-  </div>
-
   <style>
     .login-block { display: flex; flex-direction: column; gap: 14px; max-width: 900px; margin: 0 auto; }
     .login-url { background: rgba(61,107,107,0.08); border: 1px solid rgba(61,107,107,0.3); border-radius: 8px; padding: 12px 32px; font-size: 18px; font-weight: 700; color: var(--accent); text-decoration: none; text-align: center; }
-    .credbox { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; align-items: center; padding: 22px 40px; background: #fff8f5; border: 2px dashed var(--p1); border-radius: 14px; }
-    .credcell { text-align: center; }
-    .credlab { font-size: 13px; font-weight: 800; color: var(--p1); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
-    .credval { font-size: 26px; font-weight: 800; color: var(--ink); font-family: 'JetBrains Mono','Courier New',monospace; letter-spacing: -0.3px; }
-    .creddiv { width: 1px; height: 48px; background: rgba(242,105,73,0.25); }
     .promise { padding: 18px 24px; background: linear-gradient(135deg, var(--ink), #1a6b5a); color: #fff; border-radius: 14px; }
     .promiselab { font-size: 13px; font-weight: 800; color: var(--green); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
     .promise p { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
@@ -218,16 +182,7 @@
     .qnum { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
     .qlist li div { font-size: 19px; line-height: 1.4; color: var(--ink); }
     .qlist li em { color: var(--muted); font-style: italic; font-size: 15px; display: block; margin-top: 4px; font-weight: 400; }
-    .contacts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-    .contactcard { background: #fff; border: 2px dashed var(--p1); border-radius: 14px; padding: 22px 24px; text-align: center; }
-    .contactlab { font-size: 13px; font-weight: 800; color: var(--p1); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
-    .contactname { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.2px; margin-bottom: 8px; }
-    .contactmail { font-size: clamp(13px, 1.15vw, 18px); font-weight: 700; color: var(--accent); text-decoration: none; font-family: 'JetBrains Mono','Courier New',monospace; white-space: nowrap; letter-spacing: -0.02em; display: inline-block; }
-    .contactmail:hover { text-decoration: underline; }
-    @media (max-width: 720px) { .contacts { grid-template-columns: 1fr; } }
     @media (max-width: 720px) {
-      .credbox { grid-template-columns: 1fr; gap: 14px; padding: 18px; }
-      .creddiv { display: none; }
       .qlist li { grid-template-columns: 56px 1fr; gap: 14px; }
       .qnum { font-size: 32px; }
     }
