@@ -3,7 +3,7 @@ import { BAD, GOOD, ON_THE_WAY, progressStatus } from '$lib/data/progress-status
 
 describe('colours of the key figures on the Progress page', () => {
   it('emissions rise: red', () => {
-    expect(progressStatus({ from: 4.1, to: 6.1, years: 28, upIsGood: false })).toEqual({ word: 'Wrong direction', tone: BAD, number: BAD });
+    expect(progressStatus({ from: 4.1, to: 7.2, years: 28, upIsGood: false })).toEqual({ word: 'Wrong direction', tone: BAD, number: BAD });
   });
   it('inverter share rises and is above three quarters of the goal: green', () => {
     expect(progressStatus({ from: 66, to: 82, years: 8, upIsGood: true, goalShare: 0.82 })).toEqual({ word: 'Progress', tone: GOOD, number: GOOD });

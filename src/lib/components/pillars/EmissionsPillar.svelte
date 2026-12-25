@@ -1093,7 +1093,7 @@
 
 <section id="view-emissions" class="view-section" class:active>
   <div class="pillar-stack">
-    <PageLanding view="emissions" facts={landingFacts} note="These figures cover cooling at home only. {h ? `That was about ${pct((h.in2022 / 4100) * 100)} of the 4.1 Gt from all cooling in 2022 (UNEP, 2025; share calculated by HEAT). The figure for 2050 is high because electricity gets cleaner only where a law in force requires it. In “${HEAT_SCENARIO_NAMES.IEA}”, it would be ${gt(h.in2050Iea)}. The calculation is rough: the result for 2050 could be between ${gt(h.range2050[0])} and ${gt(h.range2050[1])}. ` : ''}The Progress page shows 6.1 Gt for 2050 because it covers all cooling with today’s policies." />
+    <PageLanding view="emissions" facts={landingFacts} note="These figures cover cooling at home only. {h ? `That was about ${pct((h.in2022 / 4100) * 100)} of the 4.1 Gt from all cooling in 2022 (UNEP, 2025; share calculated by HEAT). The figure for 2050 is high because electricity gets cleaner only where a law in force requires it. In “${HEAT_SCENARIO_NAMES.IEA}”, it would be ${gt(h.in2050Iea)}. The calculation is rough: the result for 2050 could be between ${gt(h.range2050[0])} and ${gt(h.range2050[1])}. ` : ''}The Progress page shows 7.2 Gt for 2050 because it covers all cooling, under Business as usual (UNEP)." />
 
     <!-- 1 · WHAT DRIVES IT -->
     <div class="ep-chart-wrapper">
@@ -1249,7 +1249,7 @@
         <ul>
           <li><a href="https://climateactiontracker.org" target="_blank" rel="noopener noreferrer">Climate Action Tracker</a></li>
           <li><a href="https://www.climatewatchdata.org" target="_blank" rel="noopener noreferrer">Climate Watch</a></li>
-          <li><a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer">IEA Electricity 2026</a></li>
+          <li><a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer">IEA Electricity 2026</a> and <a href="https://www.iea.org/reports/electricity-mid-year-update-2026" target="_blank" rel="noopener noreferrer">Electricity Mid-Year Update 2026</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R0573" target="_blank" rel="noopener noreferrer">EU F-Gas Regulation 2024</a></li>
           <li><a href="https://www.ceew.in/publications/refrigerant-lifecycle-management-circular-economy-for-sustainable-cooling-india" target="_blank" rel="noopener noreferrer">CEEW (India): Activating Circular Economy for Sustainable Cooling (2023)</a></li>
           <li><a href="https://www.ceew.in/publications/air-conditioner-technician-demand-and-Sustainability" target="_blank" rel="noopener noreferrer">CEEW (India): Formalising Air Conditioner Technician Training and Certification (2025)</a></li>

@@ -2,7 +2,7 @@
 // Source: Christina Hayes / Clean Cooling Collaborative (CCC) weekly "Cooling Updates"
 // digest, supplied most Fridays. Links verified from the supplied News/NEWS.docx.
 // To refresh: paste the new digest into News/NEWS.docx and ask Claude to update this file.
-// Digest date: 2026-09-11
+// Digest date: 2026-09-11 (the newest digest we have; later items are added by hand from the linked sources)
 
 export type NewsSection = 'headlines' | 'events' | 'reads';
 
@@ -32,6 +32,63 @@ export const SECTION_META: Record<NewsSection, { label: string; icon: string; co
 };
 
 export const partnerNews: NewsItem[] = [
+  // Added by hand from the linked sources, 25 December 2026 (not part of a CCC digest)
+  {
+    id: 'mlf-2026-approvals',
+    section: 'headlines',
+    icon: 'fa-snowflake',
+    color: '#0ea5e9',
+    date: '2026-12-21',
+    headline: 'Multilateral Fund approved 352 projects in 2026',
+    summary:
+      'They include first plans to phase down HFC refrigerants for Bangladesh, Brazil and Thailand, and pilot projects for energy efficiency in 35 countries and one region.',
+    needle: 'Three countries with large cooling markets now have an approved plan to phase down HFCs.',
+    links: [
+      { label: 'Multilateral Fund', url: 'https://www.multilateralfund.org/news/2026-advancing-implementation-looking-future' }
+    ]
+  },
+  {
+    id: 'wmo-record-el-nino',
+    section: 'headlines',
+    icon: 'fa-hurricane',
+    color: '#0891b2',
+    date: '2026-12-03',
+    headline: 'El Niño is the strongest since records began in 1950',
+    summary:
+      'The World Meteorological Organization (WMO) expects the peak between December and January. El Niño is almost certain to last through March 2027, and most land areas are likely to be warmer than normal until February.',
+    links: [
+      { label: 'WMO', url: 'https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027' }
+    ]
+  },
+  {
+    id: 'cop31-cooling-roadmap',
+    section: 'headlines',
+    icon: 'fa-handshake',
+    color: '#7c3aed',
+    date: '2026-11-17',
+    headline: 'COP31: 40 countries join work on a roadmap for heat and cooling',
+    summary:
+      'Governments welcomed the Antalya Communiqué on Heat Resilience and Sustainable Cooling. Countries will develop the voluntary roadmap in 2027 and present it at COP32. The Cool Coalition receives over US$20 million in new funding.',
+    needle: 'Countries start to plan together for heat and cooling, and there is new money to put the Global Cooling Pledge into practice.',
+    links: [
+      { label: 'Cool Coalition', url: 'https://coolcoalition.org/news/cop31-advances-joint-agenda-heat-resilience-and-sustainable-cooling' },
+      { label: 'UNEP release on Mirage News', url: 'https://www.miragenews.com/cop31-governments-back-action-on-extreme-heat-1778856/' }
+    ]
+  },
+  {
+    id: 'mop38-replenishment',
+    section: 'headlines',
+    icon: 'fa-file-signature',
+    color: '#0d9488',
+    date: '2026-11-07',
+    headline: 'Countries agree US$695 million for the Multilateral Fund for 2027 to 2029',
+    summary:
+      'The parties to the Montreal Protocol decided this in Kigali. US$360 million are new contributions and US$335 million are carried over from earlier years.',
+    needle: 'The Multilateral Fund pays for the phase-down of HFCs in developing countries, so this sum sets how much support they can get.',
+    links: [
+      { label: 'Ozone Secretariat', url: 'https://ozone.unep.org/mop38-summary' }
+    ]
+  },
   {
     id: 'summer-2026-hottest',
     section: 'headlines',
@@ -59,19 +116,6 @@ export const partnerNews: NewsItem[] = [
       'Carbon Brief finds heat events spreading beyond summer in over half the world: arriving earlier in western Europe, southern Africa and north-western India, and later across much of the US, eastern China and northern Africa.',
     links: [
       { label: 'Carbon Brief', url: 'https://www.carbonbrief.org/guest-post-how-extreme-heat-is-creeping-from-summer-into-autumn-and-spring' }
-    ]
-  },
-  {
-    id: 'un-el-nino-warning',
-    section: 'headlines',
-    icon: 'fa-hurricane',
-    color: '#0891b2',
-    date: '2026-09-03',
-    headline: 'UN warns the current El Niño is turning “very strong”',
-    summary:
-      'Months of extreme heat, floods and drought are expected as it peaks around year-end, with a near-100% chance it persists through February 2027.',
-    links: [
-      { label: 'UN News', url: 'https://news.un.org/en/story/2026/09/1168265' }
     ]
   },
   {
@@ -265,7 +309,7 @@ export const partnerNews: NewsItem[] = [
   }
 ];
 
-export const NEWS_LAST_UPDATED = '2026-09-11';
+export const NEWS_LAST_UPDATED = '2026-12-25'; // the CCC digest in this file is still the one of 11 September 2026
 
 // Source attribution shown on the news page
 export const NEWS_SOURCE = 'Clean Cooling Collaborative weekly Cooling Updates';

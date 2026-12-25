@@ -102,7 +102,7 @@
     </ol>
   {/if}
   <p class="choice-src">
-    <slot>Source: <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>. The Progress page shows 6.1 Gt for 2050, from the Cool Coalition. <a href="/dashboard/policy">National Plans</a> explains the difference.</slot>
+    <slot>Source: <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>. The chart on <a href="/dashboard/policy">National Plans</a> shows 6.1 Gt for 2050, the figure from the 2023 edition of the same UNEP report.</slot>
     The lines join the 2022 and 2050 values and do not show the years between. Pledge target: 68% below 2022.
   </p>
 </figure>

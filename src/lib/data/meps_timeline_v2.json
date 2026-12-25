@@ -51,7 +51,16 @@
     "source": "BEE (advisory 30 Sep 2025)", "status": "in_force",
     "conversion": "ISO CSPF = 7.726 x ln(ISEER) - 5.318", "conversion_source": "Park et al. 2020, Table B1",
     "source_url": "https://www.beestarlabel.com",
-    "notes": "1-star ISEER 3.5 from 1 Jan 2026 (table valid to 31 Dec 2028) corroborated by multiple 2026 sources; gazette number and the 30 Sep 2025 advisory date pending confirmation. 2027/2030/2033 trajectory (ISEER 5.0/6.3/7.4) is an IECC UC Berkeley proposal, NOT notified; excluded."
+    "notes": "1-star ISEER 3.5 from 1 Jan 2026, corroborated by multiple 2026 sources. S.O. 3984(E) of 28 Aug 2025 ends this split table on 31 Dec 2027. 2027/2030/2033 trajectory (ISEER 5.0/6.3/7.4) is an IECC UC Berkeley proposal, NOT notified; excluded."
+  },
+  {
+    "country_code": "IN", "country_name": "India", "appliance_type": "AC", "year": 2028,
+    "meps_level_national": 3.8, "metric_name": "ISEER", "meps_level_cspf_equiv": 5.0,
+    "standard_version": "BEE star table for split units, S.O. 3984(E) of 28 Aug 2025, 1-star min; 1 Jan 2028 to 31 Dec 2029. One star is no longer allowed for inverter units, which then need an ISEER above 4.29", "is_projected": true,
+    "source": "BEE / CLASP", "status": "adopted_future",
+    "conversion": "ISO CSPF = 7.726 x ln(ISEER) - 5.318", "conversion_source": "Park et al. 2020, Table B1",
+    "source_url": "https://cprc-clasp.ngo/policies/energy-efficiency-policy-room-air-conditioners-split-air-conditioners",
+    "notes": "1-star band ISEER 3.80 to 4.29. Not permitted for two-stage, multi-stage and variable-capacity units."
   },
   {
     "country_code": "US", "country_name": "USA (South)", "appliance_type": "AC", "year": 2006,
@@ -221,7 +230,7 @@
     "standard_version": "VC 9008 / SANS 941 (class B minimum), <=7.1 kW", "is_projected": false,
     "source": "NRCS / SABS / IEA", "status": "in_force",
     "conversion": "CSPF = 1.062 x EER (fixed-speed approximation)", "conversion_source": "LBNL/U4E ASEAN 2021 p.19",
-    "source_url": "https://www.iea.org/policies/8418-compulsory-specifications-for-energy-efficiency-and-labelling-of-electrical-and-electronic-apparatus-vc-9008",
+    "source_url": "https://www.iea.org/policies/8418",
     "notes": "SADC HT 110:2023 NOT yet transposed by South Africa (only Mauritius enforcing as of mid-2026)."
   },
   {
@@ -272,11 +281,11 @@
   {
     "country_code": "NG", "country_name": "Nigeria", "appliance_type": "AC", "year": 2026,
     "meps_level_national": 3.1, "metric_name": "NSEER", "meps_level_cspf_equiv": 3.1,
-    "standard_version": "SON/ECN MEPS (U4E supported), approved 25 Feb 2025; Phase 1 (+6%)", "is_projected": true,
+    "standard_version": "SON/ECN MEPS (U4E supported), announced 25 Feb 2025; Phase 1 (+6%). The labelling regulation was still a draft on the SON page in December 2026", "is_projected": true,
     "source": "SON", "status": "adopted_future",
     "conversion": "NSEER ~ CSPF (ISO 16358-1 with Nigerian climate bins)", "conversion_source": "SON labelling guideline v1.1 (2026), p. 10",
     "source_url": "https://son.gov.ng/wp-content/uploads/2026/05/SON-Mandatory-Energy-Labelling-Scheme-Guideline_Ver.-1.1.pdf",
-    "notes": "One star starts at NSEER 3.10. The draft SON labelling regulation (2026) defines one star as the minimum standard. Mandatory from December 2026."
+    "notes": "One star starts at NSEER 3.10. The draft SON labelling regulation (2026) defines one star as the minimum standard. SON plans mandatory labels by December 2026."
   },
   {
     "country_code": "NG", "country_name": "Nigeria", "appliance_type": "AC", "year": 2029,
@@ -362,7 +371,7 @@
   {
     "country_code": "U4E", "country_name": "U4E Recommendation", "appliance_type": "AC", "year": 2019,
     "meps_level_national": 6.1, "metric_name": "ISO CSPF", "meps_level_cspf_equiv": 6.10,
-    "standard_version": "U4E Model Regulation Table 5, MEPS, climate Group 1, <=4.5 kW", "is_projected": false,
+    "standard_version": "U4E Model Regulation, 2019 edition, Table 5, MEPS, climate Group 1, <=4.5 kW", "is_projected": false,
     "source": "UNEP U4E", "status": "reference",
     "conversion": "1:1", "conversion_source": "U4E AC Model Regulation Guidelines (2019, EN 2021-11-08)",
     "source_url": "https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf",
@@ -371,7 +380,7 @@
   {
     "country_code": "U4E_HE", "country_name": "U4E High Efficiency", "appliance_type": "AC", "year": 2019,
     "meps_level_national": 8.0, "metric_name": "ISO CSPF", "meps_level_cspf_equiv": 8.00,
-    "standard_version": "U4E Model Regulation Annex 2 Table 13, High Efficiency, Group 1, <=4.5 kW", "is_projected": false,
+    "standard_version": "U4E Model Regulation, 2019 edition, Annex 2 Table 13, High Efficiency, Group 1, <=4.5 kW", "is_projected": false,
     "source": "UNEP U4E", "status": "reference",
     "conversion": "1:1", "conversion_source": "U4E AC Model Regulation Guidelines (2019, EN 2021-11-08)",
     "source_url": "https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf",

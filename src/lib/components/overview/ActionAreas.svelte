@@ -32,7 +32,7 @@
     },
     {
       what: 'Countries phase down climate-warming refrigerants faster than the Kigali Amendment, the global agreement on these gases, requires.',
-      gap: 'Only 30 of 83 developing countries with an approved plan go beyond the first cut that the Kigali Amendment requires.', source: 'Multilateral Fund, plans up to 2025, counted by HEAT', url: 'https://www.multilateralfund.org/',
+      gap: 'Of the 83 developing countries with a plan approved up to 2025, only 30 go beyond the first cut that the Kigali Amendment requires.', source: 'Multilateral Fund, meeting reports, counted by HEAT', url: 'https://www.multilateralfund.org/meetings',
       act: 'Environment ministries set tighter limits. Manufacturers change their products.',
       fund: 'Funding can help factories to switch and train technicians to prevent leaks.', page: 'kigali',
     },

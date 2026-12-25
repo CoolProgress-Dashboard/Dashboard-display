@@ -17,7 +17,7 @@
       <p class="chart-subtitle">Yearly emissions from all cooling worldwide in billion tonnes of CO₂e (Gt), and change since 2022. Light blue: cuts by cooling steps. Green: cut by cleaner power supply. Dark blue: what remains. The values for 2050 are projections.</p>
       <CoolingStepsChart />
       <p class="sec-body open-point">Steps 1 to 4 still leave emissions at twice the pledge target. It takes clean electricity as well to bring them below it.</p>
-      <p class="chart-source">Source: <a href={GCW} target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>, Figure 4-8. HEAT calculated the percentages, the pledge target in Gt and the sum of UNEP's three steps for clean electricity (0.9, 0.4 and 1.1 Gt). Business as usual (UNEP) means no extra effort on cooling, and cleaner power grids are not yet counted. Progress and National Plans show 6.1 Gt for 2050. That figure comes from a different study by the Cool Coalition. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+      <p class="chart-source">Source: <a href={GCW} target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>, Figure 4-8. HEAT calculated the percentages, the pledge target in Gt and the sum of UNEP's three steps for clean electricity (0.9, 0.4 and 1.1 Gt). Business as usual (UNEP) means no extra effort on cooling, and cleaner power grids are not yet counted. The chart on <a href="/dashboard/policy">National Plans</a> shows 6.1 Gt for 2050, because it uses the 2023 edition of the same UNEP report.</p>
     </div>
   </PageLanding>
 

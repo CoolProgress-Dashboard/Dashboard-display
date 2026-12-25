@@ -378,6 +378,7 @@
   // ── USA: the shift away from R-410A in 2025, from US sources because JRAIA has no 2025 shares for North America ──
   // Misread: the first chart is units sold but does not split R-32 from R-454B; the second splits them but counts models, not sales.
   // Proof: HARDI Unitary Market Intelligence Report (press release, 19 Nov 2025, chart "Low-GWP vs High-GWP Ducted Market Share");
+  // Jun 2026: HARDI distributors, 99% A2L of ducted equipment sales (ACHR News, 12 Aug 2026; the article says "June", the year follows from its date);
   // ENERGY STAR certified mini-split heat pumps (data.energystar.gov, dataset akti-mt5s, read 23 Dec 2026), by year available on the market.
   type Stack = { name: string; color: string; text: string; data: number[] };
   const HIGH = { color: GWP_BAND.HIGH.color, text: GWP_BAND.HIGH.text };
@@ -390,9 +391,9 @@
     yAxis: axisPct,
     series: stacks.map(s => ({ name: s.name, type: 'bar', stack: 'us', barWidth: '46%', barMaxWidth: 52, itemStyle: { color: s.color }, label: segLabel('', s.text), data: s.data })),
   });
-  const usSalesOpt = stackOption(['Dec 2024', 'Mar 2025', 'Jun 2025', 'Sep 2025'], [
-    { name: 'R-410A', ...HIGH, data: [93, 62, 24, 9] },
-    { name: 'R-454B and R-32', ...MEDIUM, data: [7, 38, 76, 91] },
+  const usSalesOpt = stackOption(['Dec\n2024', 'Mar\n2025', 'Jun\n2025', 'Sep\n2025', 'Jun\n2026'], [
+    { name: 'R-410A', ...HIGH, data: [93, 62, 24, 9, 1] },
+    { name: 'R-454B and R-32', ...MEDIUM, data: [7, 38, 76, 91, 99] },
   ]);
   const usModelsOpt = stackOption(['2023', '2024', '2025'], [
     { name: 'R-410A', ...HIGH, data: [99, 21, 9] },
@@ -540,9 +541,9 @@
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">USA: refrigerants in central systems sold</h3>
-            <p class="pg-chart-sub">Ducted air conditioners and heat pumps, share of units sold by distributors</p>
+            <p class="pg-chart-sub">Ducted air conditioners and heat pumps, share of sales by distributors</p>
             <div class="pg-chart" use:chart={usSalesOpt}></div>
-            <p class="pg-est"><strong>The USA switched within a year.</strong> Since January 2025, new systems may no longer be made or imported with refrigerants that have a GWP of 700 or more. Systems made or imported before 2025 can still be installed until stocks run out (<a href="https://www.epa.gov/system/files/documents/2026-05/fact-sheet-san-12166-technology-transitions-frm.pdf" target="_blank" rel="noopener noreferrer">EPA, May 2026</a>). Carrier, Trane, Lennox and Rheem chose R-454B (GWP 466), Daikin chose R-32 (<a href="https://downloads.regulations.gov/EPA-HQ-OAR-2025-0005-0518/attachment_7.pdf" target="_blank" rel="noopener noreferrer">EPA, 2025</a>). GWP values here are those of the US rule (IPCC, 2007). Source: <a href="https://hardinet.org/posts/press-release/a2l-equipment-reaches-90-of-market-share-as-cooling-season-ends" target="_blank" rel="noopener noreferrer">HARDI, November 2025</a>.</p>
+            <p class="pg-est"><strong>The USA switched within a year.</strong> Since January 2025, new systems may no longer be made or imported with refrigerants that have a GWP of 700 or more. Systems made or imported before 2025 can still be installed until stocks run out (<a href="https://www.epa.gov/system/files/documents/2026-05/fact-sheet-san-12166-technology-transitions-frm.pdf" target="_blank" rel="noopener noreferrer">EPA, May 2026</a>). Carrier, Trane, Lennox and Rheem chose R-454B (GWP 466), Daikin chose R-32 (<a href="https://downloads.regulations.gov/EPA-HQ-OAR-2025-0005-0518/attachment_7.pdf" target="_blank" rel="noopener noreferrer">EPA, 2025</a>). GWP values here are those of the US rule (IPCC, 2007). Source: <a href="https://hardinet.org/posts/press-release/a2l-equipment-reaches-90-of-market-share-as-cooling-season-ends" target="_blank" rel="noopener noreferrer">HARDI, November 2025</a>; June 2026: HARDI in <a href="https://www.achrnews.com/articles/166543-theres-plenty-of-r-410a-to-be-found-for-now" target="_blank" rel="noopener noreferrer">ACHR News, August 2026</a>.</p>
           </div>
           <div class="pg-cell">
             <h3 class="pg-chart-title">USA: refrigerants in new split models</h3>
