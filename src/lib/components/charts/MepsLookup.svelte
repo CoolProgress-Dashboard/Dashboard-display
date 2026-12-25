@@ -50,6 +50,7 @@
 
   $: mandatoryMeps = records.some(r => isMeps(r) && r.requirement_type !== 'Voluntary');
   $: anyMeps = records.some(isMeps);
+  $: mepsApplies = records.some(r => isMeps(r) && !['not confirmed as in force', 'in preparation'].includes(statusWord(r)));
   $: anyLabel = records.some(isLabel);
   $: latestYear = records.reduce((y, r) => Math.max(y, r.year_revised ?? 0, r.year_adopted ?? 0), 0);
 
@@ -59,7 +60,7 @@
 
   $: summary = records.length === 0
     ? `No standards or labels for ${applianceLabel} in ${countryName} are recorded in the database.`
-    : `${countryName} has ${mandatoryMeps ? 'a mandatory' : anyMeps ? 'a voluntary' : 'no'} minimum efficiency standard for ${applianceLabel}${anyLabel ? ' and an energy label' : ''}${latestYear ? `, last adopted or revised in ${latestYear}` : ''}.`;
+    : `${countryName} has ${anyMeps && !mepsApplies ? 'adopted or is preparing a' : selectedCountry === 'JPN' ? 'a mandatory average target per manufacturer instead of a' : mandatoryMeps ? 'a mandatory' : anyMeps ? 'a voluntary' : 'no'} minimum efficiency standard for ${applianceLabel}${anyLabel ? `${anyMeps ? ' and' : ', but'} an energy label` : ''}${latestYear ? `, last adopted or revised in ${latestYear}` : ''}.${anyMeps && !mepsApplies ? ' The standard is not confirmed as in force.' : ''}`;
 
   // MEPS level(s) from the July 2026 review. "Current" = latest record whose
   // status is in force; its start year is the first year of that unchanged
@@ -87,11 +88,18 @@
     });
   })();
 
+  // Values that are not a plain limit in force for every model (checked against the legal texts, December 2026)
+  const LEVEL_WORDS: Record<string, { title: string; since: string; next?: string }> = {
+    IND: { title: 'Lowest star class', since: 'in force since', next: ' for fixed-speed units, while inverter units need more than 4.29' },
+    JPN: { title: 'Average efficiency that each manufacturer has to reach', since: 'in force since' },
+    NGA: { title: 'Value of the older standard, which was not enforced', since: 'published in', next: ' (lowest class of the draft label, not confirmed as the legal minimum)' }
+  };
+
   // Plain words for the instrument, the obligation and the status in the CLASP records
   const kind = (r: Meps) => [isMeps(r) && 'Minimum standard', isLabel(r) && 'energy label'].filter(Boolean).join(' and ').replace(/^e/, 'E') || (r.policy_instrument ?? '');
   const statusWord = (r: Meps) => {
     const s = (r.status ?? '').toLowerCase();
-    return s.includes('superseded') ? 'replaced by a newer rule' : s.includes('force') || s === 'mandatory' ? 'in force' : s.includes('development') ? 'in preparation' : s.includes('adopted') ? 'adopted' : '';
+    return s.includes('superseded') ? 'replaced by a newer rule' : s.includes('force') || s === 'mandatory' ? 'in force' : s.includes('development') ? 'in preparation' : s.includes('adopted') ? 'not confirmed as in force' : '';
   };
   const describe = (r: Meps) => [
     `${kind(r)}${/^(voluntary|mandatory)$/i.test(r.requirement_type ?? '') ? ` (${r.requirement_type!.toLowerCase()})` : ''}`, statusWord(r),
@@ -135,11 +143,11 @@
 
     {#each levelRows as row}
       <div class="ml-level">
-        <div class="ml-level-label">Lowest efficiency allowed{levelRows.length > 1 ? ` (${row.name})` : ''}</div>
+        <div class="ml-level-label">{LEVEL_WORDS[selectedCountry]?.title ?? 'Lowest efficiency allowed'}{levelRows.length > 1 ? ` (${row.name.replace('(South)', '(Southeast and Southwest)').replace('(North)', '(other regions)')})` : ''}</div>
         {#if row.current}
           <div class="ml-level-value">
             {row.current.meps_level_national} <span class="ml-metric">{unit(row.current.metric_name)}</span>
-            <span class="ml-year">in force since {row.since}</span>
+            <span class="ml-year">{LEVEL_WORDS[selectedCountry]?.since ?? 'in force since'} {row.since}</span>
           </div>
           {#if row.current.standard_version}<div class="ml-std">Rule: {row.current.standard_version}</div>{/if}
         {:else}
@@ -147,7 +155,7 @@
         {/if}
         {#if row.next}
           <div class="ml-next">
-            Next step: {row.next.meps_level_national} {unit(row.next.metric_name)} from {row.next.year}{row.nextEstimated ? ' (HEAT estimate, because the official value is not published yet)' : ''}
+            Next step: {row.next.meps_level_national} {unit(row.next.metric_name)} from {row.next.year}{row.nextEstimated ? ' (HEAT estimate, because the official value is not published yet)' : ''}{LEVEL_WORDS[selectedCountry]?.next ?? ''}
           </div>
         {/if}
         {#if row.current?.source_url || row.next?.source_url}
@@ -157,7 +165,7 @@
     {/each}
 
     {#if records.length}
-      {#if levelRows.length}<p class="ml-sub ml-list-note">The list below comes from the CLASP policy database and can be older than the value above, which HEAT reviewed in 2026.</p>{/if}
+      {#if levelRows.length}<p class="ml-sub ml-list-note">The list below comes from the CLASP policy database, corrected where our check of the laws in December 2026 found an error.</p>{/if}
       <ul class="ml-list">
         {#each records as r}
           <li>

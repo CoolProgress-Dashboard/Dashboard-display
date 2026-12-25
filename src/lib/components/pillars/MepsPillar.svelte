@@ -799,7 +799,7 @@
         <div class="legend legend-row">
                     <div id="meps-legend" class="legend-items"></div>
         </div>
-        <p class="chart-source">The map includes standards that are only adopted or in preparation, and it does not show how strict they are. EU rules count for all 27 members. The entries for Norway, the standards in Colombia and for air conditioners in Ukraine, and the refrigerator label in Egypt come from our own check of the laws. In Colombia, products that reach no label class may not be imported or made. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
+        <p class="chart-source">The map includes standards that are only adopted or in preparation, and it does not show how strict they are. EU rules count for all 27 members. Where the CLASP database had gaps, we added rules from our own check of the laws, for example for Norway, Serbia, Kuwait and Uzbekistan. The <a href="/dashboard/sources">Source Book</a> lists them. In Armenia, Belarus, Kazakhstan and Kyrgyzstan the common standards of the Eurasian Economic Union apply from September 2028. Colombia and Uzbekistan have no separate standard, but they ban products below a certain label class. In Japan the standard is an average for each manufacturer. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
       </div>
     </div>
 
