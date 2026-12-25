@@ -41,12 +41,12 @@ export function mindMap(rows: RankRow[], countries: { country_code: string; regi
     { id: 'refrigerants', label: 'Refrigerants by country', href: '/dashboard/emissions#topic=where-it-happens', link: 'Emissions by country', note: 'Share of refrigerants in the emissions of air conditioners in homes, 2025, for six large markets.',
       leaves: ac.filter((r) => COUNTRIES.includes(r.code) && r.total).sort((a, b) => b.refrigerant / b.total - a.refrigerant / a.total)
         .map((r) => ({ label: r.name, value: pct((r.refrigerant / r.total) * 100), why: r.certainty.why })) },
-    { id: 'method', label: 'How we calculate', href: '/methodology/emissions-map#calculation', link: 'The method in detail', note: 'One method for all countries, without exceptions.', leaves: [
+    { id: 'method', label: 'How we calculate', href: '/methodology/emissions-map#calculation', link: 'The method in detail', note: 'One method for all countries. National values are used where a source exists, and laws in force are counted.', leaves: [
       { label: 'Electricity emissions', value: 'Units × electricity use per unit × emissions per kWh' },
-      { label: 'Refrigerant emissions', value: 'Units × refrigerant in each unit × losses, by type of refrigerant' },
+      { label: 'Refrigerant emissions', value: 'Units × refrigerant in each unit × losses, by type of refrigerant and size of the unit' },
       { label: 'Use per unit', value: 'A published national figure where it passes our test, otherwise one formula with climate and income' },
     ] },
-    { id: 'iea', label: 'Comparison with the IEA', href: '/methodology/emissions-map#upper-range', link: 'Why our values are high', note: `Year 2050, scenario “${HEAT_SCENARIO_NAMES.BAU}”.`, leaves: [
+    { id: 'iea', label: 'Comparison with the IEA', href: '/methodology/emissions-map#upper-range', link: 'Why our values are high for this scenario', note: `Year 2050, scenario “${HEAT_SCENARIO_NAMES.BAU}”.`, leaves: [
       { label: 'Electricity for air conditioners and fans in homes', value: `About ${(Math.round(twh / 10) * 10).toLocaleString('en-GB')} TWh, ${gap ? `${pct(gap)} ${gap > 0 ? 'above' : 'below'}` : 'about the same as'} the IEA figure of about ${IEA_TWH_2050.toLocaleString('en-GB')} TWh` },
       { label: 'Number of air conditioners', value: `${(h.acStock2050 / 1e9).toFixed(1)} billion in homes. The IEA expects ${IEA_UNITS_2050} billion in all buildings` },
     ] },

@@ -18,7 +18,7 @@
   export let failed = false;
 
   // Primary data: built in EmissionsPillar from live Supabase tables by combining:
-  //   cooling_emissions_v6 (HEAT calculation), see /methodology/emissions-map
+  //   cooling_emissions_v7 (HEAT calculation), see /methodology/emissions-map
   // See buildApplianceTimeseries() in dashboard-data.ts for full methodology.
   // Countries with data on the chosen product
   $: n = $household?.countries;

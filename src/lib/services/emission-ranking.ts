@@ -25,7 +25,7 @@ const PRODUCT_WORDS: Record<string, string> = { AC: 'air conditioners', REF: 're
 export const plainReason = (reason: string | null | undefined): string => (reason ?? '').split(';').map((part) => {
   const [, no, product, text] = part.trim().match(/^(\d): (?:(AC|REF|FAN): )?(.*)$/) ?? [];
   const what = `${/refrigerant/.test(text ?? '') ? 'refrigerant emissions' : 'electricity use'}${product ? ` of ${PRODUCT_WORDS[product]}` : ''}`;
-  return no === '1' ? `the latest published figure for the ${what} in homes is outside our range`
+  return no === '1' ? `the latest published figure for the ${what} in homes is far from the result of our method, so our range was widened to include it`
     : no === '2' ? `our figure for the ${what} is above a published total that covers more than homes`
     : no === '3' ? 'the three products together would use more electricity than all homes are reported to use'
     : no === '4' ? 'central cooling of whole buildings is missing from the number of units, so the value is too low'

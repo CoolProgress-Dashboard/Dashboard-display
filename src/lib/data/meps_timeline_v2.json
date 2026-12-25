@@ -190,18 +190,18 @@
   },
   {
     "country_code": "BR", "country_name": "Brazil", "appliance_type": "AC", "year": 2026,
-    "meps_level_national": 3.50, "metric_name": "IDRS (ISO 16358-1, BR climate)", "meps_level_cspf_equiv": 3.50,
-    "standard_version": "INMETRO Portaria 234/2020 Phase 2 (Class F floor); CGIEE Resolucao 1/2022; manuf./import from 31 Dec 2025", "is_projected": false,
-    "source": "INMETRO / CLASP", "status": "in_force",
+    "meps_level_national": 4.50, "metric_name": "IDRS (ISO 16358-1, BR climate)", "meps_level_cspf_equiv": 4.50,
+    "standard_version": "CGIEE Resolution 1/2022, stage 2, split units below 30,000 Btu/h, manufacture and import from 31 December 2025", "is_projected": false,
+    "source": "CGIEE", "status": "in_force",
     "conversion": "1:1 (IDRS is CSPF per ISO 16358-1 with Brazilian climate)", "conversion_source": "CLASP; IIF/IIR",
-    "source_url": "https://www.clasp.ngo/updates/brazils-latest-ac-policy-to-dramatically-cut-costs-and-emissions/",
-    "notes": "Class A becomes IDRS >= 7.00. 3.50 is the lowest split-class floor; some split categories carry higher minimums (up to IDRS 4.5 per CGIEE Resolucao 1/2022 stage 2)."
+    "source_url": "https://www.gov.br/mme/pt-br/assuntos/ee/governanca-1/cgiee-1/arquivos/resolucoes/Resoluon012022CondicionadoresdeAr.pdf/view",
+    "notes": "Split units from 30,000 Btu/h need 3.90. Window units need 3.30 or 3.15."
   },
   {
     "country_code": "SA", "country_name": "Saudi Arabia", "appliance_type": "AC", "year": 2018,
     "meps_level_national": 11.8, "metric_name": "EER T1 (Btu/Wh)", "meps_level_cspf_equiv": 3.67,
     "standard_version": "SASO 2663:2018/2021 Table 2, split <=65 kBtu/h (EER-only MEPS)", "is_projected": false,
-    "source": "SASO / IEA", "status": "in_force",
+    "source": "SASO / IEA", "status": "superseded",
     "conversion": "EER/3.412 -> x1.062 (fixed-speed approximation; no seasonal MEPS exists)", "conversion_source": "SASO draft cl. 3.36 (units); LBNL/U4E ASEAN 2021 p.19",
     "source_url": "https://www.iea.org/policies/8944-saso-26632018-meps-small-air-conditioners",
     "notes": "T3 (46 C): EER 8.30. SEER labelling-only until 2026. Approximation flag: conversion assumes fixed-speed."
@@ -209,11 +209,11 @@
   {
     "country_code": "SA", "country_name": "Saudi Arabia", "appliance_type": "AC", "year": 2026,
     "meps_level_national": 12.8, "metric_name": "SASO SEER (Btu/Wh)", "meps_level_cspf_equiv": 3.75,
-    "standard_version": "SASO 2663:2025 Table 1, variable-speed split; in force 23 Nov 2026", "is_projected": true,
-    "source": "SASO", "status": "adopted_future",
+    "standard_version": "SASO 2663:2025, variable-speed split, applies from 1 December 2026. The value is from the draft of the standard", "is_projected": false,
+    "source": "SASO", "status": "in_force",
     "conversion": "CSPF = SASO SEER / 3.412 (exact, SASO cl. 3.36)", "conversion_source": "SASO DRAFT 2663 clause 3.36",
-    "source_url": "https://www.iea.org/policies/8944-saso-26632018-meps-small-air-conditioners",
-    "notes": "First seasonal MEPS. Fixed-speed split: SEER 10.10-10.30 = CSPF 2.96-3.02. Effective date from single secondary source (jqccn.com); confirm."
+    "source_url": "https://www.qima.com/saso-updates/04-26",
+    "notes": "First seasonal MEPS. Fixed-speed split: SEER 10.10-10.30 = CSPF 2.96-3.02. Values from the draft of the standard."
   },
   {
     "country_code": "ZA", "country_name": "South Africa", "appliance_type": "AC", "year": 2016,

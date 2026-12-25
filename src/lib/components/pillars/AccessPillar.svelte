@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltipLeft } from '$lib/components/shared/config';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
@@ -391,11 +392,12 @@
               <span style="color: #64748b;font-size:0.85em;">No data: not among the 77 countries in SEforALL Chilling Prospects</span>
             `;
             tt.style.opacity = '1';
-            tt.style.left = (event.pageX + 10) + 'px';
+            tt.style.left = tooltipLeft(event.pageX);
             tt.style.top = (event.pageY + 10) + 'px';
           })
           .on('mouseout', hideTooltip)
           .on('click', (event: MouseEvent, d: any) => {
+            document.getElementById('tooltip')?.style.setProperty('opacity', '0');
             const code = mapCode(d.id);
             if (!code) return;
             const country = countries.find(c => c.country_code === code);

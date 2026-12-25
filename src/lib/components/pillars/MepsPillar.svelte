@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltipLeft } from '$lib/components/shared/config';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import JraiaProgress from './JraiaProgress.svelte';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
@@ -663,12 +664,13 @@
             if (tooltip) {
               tooltip.innerHTML = html;
               (tooltip as any).style.opacity = 1;
-              (tooltip as any).style.left = (event.pageX + 10) + 'px';
+              (tooltip as any).style.left = tooltipLeft(event.pageX);
               (tooltip as any).style.top = (event.pageY + 10) + 'px';
             }
           })
           .on('mouseout', () => { if (tooltip) (tooltip as any).style.opacity = 0; })
           .on('click', (_event: MouseEvent, d: any) => {
+            document.getElementById('tooltip')?.style.setProperty('opacity', '0');
             const code = mapCode(d.id);
             if (!code) return;
             const country = countries.find(c => c.country_code === code);

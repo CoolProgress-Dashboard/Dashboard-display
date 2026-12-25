@@ -213,13 +213,13 @@
         <tr>
           <td>Intermediate Label floor</td>
           <td><strong>7.10</strong></td><td>5.80</td><td>6.00</td>
-          <td><span class="line-preview intermediate"></span> Thin amber</td>
+          <td><span class="line-preview intermediate"></span> Thin grey</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
         <tr>
           <td>High Efficiency Label</td>
           <td><strong>8.00</strong></td><td>6.50</td><td>6.70</td>
-          <td><span class="line-preview gcp"></span> Thin green</td>
+          <td><span class="line-preview gcp"></span> Thin grey</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
       </tbody>
@@ -309,13 +309,13 @@
           <td>Intermediate</td>
           <td>R ≥ 1.25</td>
           <td><strong>80</strong></td>
-          <td><span class="line-preview intermediate"></span> Thin amber</td>
+          <td><span class="line-preview intermediate"></span> Thin grey</td>
         </tr>
         <tr>
           <td>High Efficiency</td>
           <td>R ≥ 1.50</td>
           <td><strong>67</strong></td>
-          <td><span class="line-preview gcp"></span> Thin green</td>
+          <td><span class="line-preview gcp"></span> Thin grey</td>
         </tr>
       </tbody>
     </table>
@@ -808,8 +808,8 @@
   }
 
   .line-preview.ref { border-top: 1px solid #94a3b8; }
-  .line-preview.intermediate { border-top: 1px solid #F59E0B; }
-  .line-preview.gcp { border-top: 2px solid #52B788; }
+  .line-preview.intermediate { border-top: 1px solid #94a3b8; }
+  .line-preview.gcp { border-top: 1px solid #94a3b8; }
 
   /* Timeline legend */
   .timeline-legend {

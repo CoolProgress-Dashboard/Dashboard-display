@@ -3,6 +3,7 @@
   // see its standards and labels (CLASP Policy Resource Center records in the
   // `meps` table) and, where we hold one, the verified MEPS level from the
   // July 2026 review (meps_level_timeline_v2, JSON fallback).
+  import { EU } from '$lib/data/national-rules';
   import mepsTimelineJson from '$lib/data/meps_timeline_v2.json';
   import type { Meps, MepsTimelineRecord } from '$lib/services/dashboard-types';
 
@@ -29,7 +30,7 @@
   export let selectedAppliance = 'Air Conditioning';
 
   $: countryOptions = [...new Map(
-    [...countries.filter(c => c.country_code === selectedCountry), ...mepsData]
+    [...countries.filter(c => c.country_code === selectedCountry || EU.has(c.country_code)), ...mepsData]
       .filter(m => m.country_code && m.country_name)
       .map(m => [m.country_code, m.country_name as string])
   ).entries()]
@@ -39,10 +40,13 @@
   const isMeps = (r: Meps) => !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
   const isLabel = (r: Meps) => !!r.policy_instrument?.includes('Label');
 
+  // EU rules count in all member countries, next to their own records
+  $: ownCodes = EU.has(selectedCountry) ? [selectedCountry, 'EUN'] : [selectedCountry];
+
   // Deduplicate records that differ only by source row
   $: records = [...new Map(
     mepsData
-      .filter(m => m.country_code === selectedCountry && m.equipment_type === selectedAppliance)
+      .filter(m => ownCodes.includes(m.country_code) && m.equipment_type === selectedAppliance)
       .map(m => [`${m.policy_name}|${m.policy_instrument}|${m.requirement_type}`, m])
   ).values()]
     .sort((a, b) => (b.year_revised ?? b.year_adopted ?? 0) - (a.year_revised ?? a.year_adopted ?? 0));
@@ -65,7 +69,7 @@
   // level (the dataset repeats flat continuation points). "Next" = the first
   // adopted-but-not-yet-effective step after it.
   $: levelRows = (() => {
-    const codes = TIMELINE_CODES[selectedCountry];
+    const codes = TIMELINE_CODES[EU.has(selectedCountry) ? 'EUN' : selectedCountry];
     if (!codes || !applianceMeta.timeline) return [];
     return codes.flatMap(code => {
       const recs = effectiveTimeline
@@ -156,7 +160,7 @@
     {/each}
 
     {#if records.length}
-      {#if levelRows.length}<p class="ml-sub ml-list-note">The list below comes from the CLASP policy database and can be older than the value above, which HEAT reviewed in July 2026.</p>{/if}
+      {#if levelRows.length}<p class="ml-sub ml-list-note">The list below comes from the CLASP policy database and can be older than the value above, which HEAT reviewed in 2026.</p>{/if}
       <ul class="ml-list">
         {#each records as r}
           <li>
@@ -173,7 +177,7 @@
 
   <p class="ml-caveat">
     <i class="fa-solid fa-triangle-exclamation"></i>
-    Each country measures efficiency in its own way, for example as CSPF, ISEER, NSEER or EER, so do not compare these numbers between countries. The chart below converts them to one scale. Sources: CLASP Policy Resource Center for the rules, HEAT review of the legal texts (July 2026) for the values.
+    Each country measures efficiency in its own way, for example as CSPF, ISEER, NSEER or EER, so do not compare these numbers between countries. The chart below converts them to one scale. Sources: CLASP Policy Resource Center for the rules, HEAT review of the legal texts (July 2026, Brazil and Saudi Arabia December 2026) for the values.
   </p>
 </div>
 

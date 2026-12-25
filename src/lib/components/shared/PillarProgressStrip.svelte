@@ -26,7 +26,7 @@
   import { progressStatus } from '$lib/data/progress-status';
   import { household } from '$lib/services/dashboard-data';
   import { gt, riseOrFall } from '$lib/data/household-figures';
-  import { HEAT_SCENARIO_NAMES as NAME } from './config';
+  import { BAU_MEANING, HEAT_SCENARIO_NAMES as NAME } from './config';
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
 
   type Move = { from: string; fromYear: number; to: string; toYear: number } | null;
@@ -134,7 +134,7 @@
     {/each}
   </div>
   <p class="pps-note"><strong>What the colours mean.</strong> A green number is close to its goal, an orange one is improving but still far away. Red means it goes the wrong way or improves by less than 1% a year. The goals are inverters in all new split ACs, refrigerants with a low GWP, nobody at high risk and all countries in the pledge.</p>
-  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling in homes only{h ? `: ${gt(h.today)} in 2025 and ${gt(h.in2050)} in 2050 in “${NAME.BAU}”, or ${gt(h.in2050Kigali)} in “${NAME.KIP}”. In both, emissions per kWh of electricity stay at the last measured level, so these values cannot be compared directly with the 6.1 Gt` : ''}. The Strategic Summary shows 7.2 Gt for 2050, which is Business as usual (UNEP) from a different study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling in homes only{h ? `: ${gt(h.today)} in 2025 and ${gt(h.in2050)} in 2050 in “${NAME.BAU}”, or ${gt(h.in2050Kigali)} in “${NAME.KIP}”. In both, electricity gets cleaner only where a law in force requires it, as in the European Union, so these values cannot be compared directly with the 6.1 Gt` : ''}. The Strategic Summary shows 7.2 Gt for 2050, which is Business as usual (UNEP) from a different study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
     <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. {#if h}Together they emit about {gt(h.today)} CO₂e a year (2025). {/if}The cards on emissions, access and national plans cover cooling as a whole.</p>
@@ -147,7 +147,7 @@
         </div>
       {/each}
     </div>
-    <p class="pps-note">Shares: 2025, HEAT calculation. Growth to 2050: HEAT scenario “{NAME.BAU}”. The number of units rises, emissions per kWh of electricity stay at the last measured level, and there are no new refrigerant rules.</p>
+    <p class="pps-note">Shares: 2025, HEAT calculation. Growth to 2050: HEAT scenario “{NAME.BAU}”. {BAU_MEANING}</p>
   </section>
   {#if note}<p class="pps-note">{note}</p>{/if}
 </PageLanding>

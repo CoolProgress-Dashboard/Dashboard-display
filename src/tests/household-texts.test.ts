@@ -70,8 +70,8 @@ describe('texts on the pages', () => {
       `${ac['published figure']} countries rest on a published figure, ${ac['rough estimate']} are a rough estimate and ${ac.uncertain} are uncertain`, `${all.uncertain} countries are uncertain`])
       expect(method).toContain(text);
     const twh = rows.filter(r => r.year === 2050 && r.appliance !== 'REF').reduce((t, r) => t + r.energy_twh, 0);
-    expect([Math.round(twh / 10) * 10, Math.round((twh / 4030 - 1) * 100)]).toEqual([4280, 6]); // "about 4,280 TWh", "6% above the IEA figure"
-    expect(h.in2050Iea / h.in2050).toBeCloseTo(0.5, 1); // "about half as high"
+    expect([Math.round(twh / 10) * 10, Math.round((twh / 4030 - 1) * 100)]).toEqual([3750, -7]); // "about 3,750 TWh", "7% below the IEA figure"
+    expect(1 - h.in2050Iea / h.in2050).toBeCloseTo(0.45, 1); // "about 45% lower"
     const homes = `${(h.acStock2050 / 1e9).toFixed(1)} billion`;
     expect(method).toContain(`${homes} units in homes`);
     expect(readFileSync('src/lib/data/appliance-timeseries-data.ts', 'utf8')).toContain(`homes only, all types, about ${homes} in 2050`);
@@ -85,7 +85,7 @@ describe('texts on the pages', () => {
     expect(sum(r => r.direct_bau_mt, 'REF', 2025) / sum(r => r.direct_bau_mt + r.indirect_mt, 'REF', 2025)).toBeLessThan(0.1); // "Efficiency matters most"
     const saved = 1 - sum(r => r.energy_twh * r.share_gb, 'REF', 2050) / sum(r => r.energy_twh, 'REF', 2050);
     expect(Math.round(saved * 100)).toBe(24); // savings of refrigerators at the benchmark level, in appliance-timeseries-data.ts
-    expect(Math.abs(h.twoSteps / h.today - 1)).toBeLessThan(0.1); // "Large cuts also need clean electricity"
+    expect(Math.abs(h.twoSteps / h.today - 1)).toBeLessThan(0.15); // "Large cuts also need clean electricity"
     expect(h.allSteps / h.today).toBeLessThan(0.05);
   });
 

@@ -81,7 +81,7 @@
       </div>
     </div>
 
-    <DataTable title="World emissions by scenario" subtitle="{product.text}, all scenarios" file="scenarios-{topicSlug(product.label)}" table={scenarioTable(regions, scenarios)} source={HEAT} sourceUrl={METHOD} {loading} note="From 2065 the two Kigali scenarios are equal, because the change of refrigerants is then complete in both. {hint}">. What each scenario means is explained on <a href="/dashboard/emissions">Emissions</a>.</DataTable>
+    <DataTable title="World emissions by scenario" subtitle="{product.text}, all scenarios" file="scenarios-{topicSlug(product.label)}" table={scenarioTable(regions, scenarios)} source={HEAT} sourceUrl={METHOD} {loading} note="From 2065 the two Kigali scenarios differ by less than 1%. The gap that remains comes from air conditioners in the United States, Canada and Puerto Rico, where new units stay with R-454B and R-32 in “Agreed Kigali steps” and change to propane only in “Kigali+”. {hint}">. What each scenario means is explained on <a href="/dashboard/emissions">Emissions</a>.</DataTable>
     <DataTable title="Emissions by region" subtitle={what} file="regions-{choice}" table={placesTable(regions, scenario, year, 'Region')} source={HEAT} sourceUrl={METHOD} {loading} note="Turkey counts as Europe, Mexico as Latin America and Egypt as Africa, as in the chart. {hint}" />
     <DataTable title="Emissions by country" subtitle={what} file="countries-{choice}" table={placesTable(places, scenario, year, 'Country', true)} source={HEAT} sourceUrl={METHOD} {loading} note="“Uncertain” means that one of five checks found a problem; the reason stands below the word. “Published figure” means that the electricity use of the product rests on a published national figure. For all three products together, this refers to air conditioners. “Rough estimate” means that we use our formula or common values, because we found no suitable published figure. The 27 members of the European Union are counted together, as in the chart. {gaps}" />
   </div>
@@ -89,7 +89,7 @@
   <div class="chapter-card revealed">
     <h2 data-topic="Efficiency levels" class="sec-title">Efficiency levels by country</h2>
     <p class="sec-body">The national levels are converted to one scale so that they can be compared. The chart is on <a href="/dashboard/meps">Product Efficiency</a>.</p>
-    <DataTable title="Minimum efficiency of air conditioners" subtitle="Seasonal efficiency (CSPF), a higher value is stricter" file="efficiency-air-conditioners" table={efficiencyTable(timeline, 'AC')} source="National standards, linked in each row. Conversion to one scale by HEAT">. China sets a second limit for units that only cool, which is shown on the chart.</DataTable>
+    <DataTable title="Minimum efficiency of air conditioners" subtitle="Seasonal efficiency (CSPF), a higher value is stricter" file="efficiency-air-conditioners" table={efficiencyTable(timeline, 'AC')} source="National standards, linked in each row. Conversion to one scale by HEAT">. China sets a second limit for units that only cool, which is shown on the chart. The value for Saudi Arabia in 2026 is from the draft of the standard.</DataTable>
     <DataTable title="Maximum electricity use of refrigerators" subtitle="Index, 100 is the reference level and a lower value is stricter" file="efficiency-refrigerators" table={efficiencyTable(timeline, 'Refrigerator')} source="National standards, linked in each row. Conversion to one scale by HEAT" />
   </div>
 

@@ -210,10 +210,10 @@ export const loadSubcoolGlobalSummary = async (
 ): Promise<{ scenario_name: string; year: number; direct_emission_mt: number }[]> =>
   coolingToSubcool(await loadCooling(url, key)).filter((r) => ['BAU', 'KIP', 'KIP_PLUS'].includes(r.scenario_name)) as any;
 
-// ── Household cooling data (HEAT calculation, cooling_emissions_v6) ──────────────
+// ── Household cooling data (HEAT calculation, cooling_emissions_v7) ──────────────
 // One row per country, year (2020 to 2070) and appliance. It is the only emissions table
 // the dashboard reads, so every page shows the same figures.
-const COOLING_TABLE = 'cooling_emissions_v6';
+export const COOLING_TABLE = 'cooling_emissions_v7';
 type CoolingRow = CertaintyFields & {
   country_code: string; country_name: string; appliance: 'AC' | 'REF' | 'FAN'; year: number; stock: number; energy_twh: number;
   indirect_mt: number; indirect_nz_mt: number; share_gb: number; share_bat: number;
@@ -234,6 +234,12 @@ const loadCooling = (url: string, key: string): Promise<CoolingRow[]> =>
     if (!rows.length) coolingCache = null;
     return rows;
   }));
+
+/** Home air conditioners in 2025 with the ranges, one row per country, for the table on the refrigerant share */
+export const loadShareRows = (url: string, key: string): Promise<import('./refrigerant-share').ShareRow[]> =>
+  safeFetch(url, key, COOLING_TABLE,
+    'country_code,country_name,stock,energy_twh,energy_low_twh,energy_high_twh,indirect_mt,direct_bau_mt,direct_bau_low_mt,direct_bau_high_mt',
+    '&year=eq.2025&appliance=eq.AC');
 
 let householdCache: Promise<HouseholdFigures | null> | null = null;
 /** Household totals for the texts: undefined while loading, null when they could not be loaded */
@@ -373,7 +379,7 @@ export const loadDashboardData = async (
   url: string,
   key: string
 ): Promise<DashboardData> => {
-  // Household cooling data (cooling_emissions_v6) is not loaded here: the pages that show it load it themselves.
+  // Household cooling data (cooling_emissions_v7) is not loaded here: the pages that show it load it themselves.
   const [allCountries, pledge, kigali, meps, access, accessForecast, ndcTracker, ncap, regions, acInverterShare, peakLoadData, kigaliCountryOverrides, accessCountryPct, mepsTimelineV2] =
     await Promise.all([
       safeFetch<Country>(url, key, 'countries', 'country_code,country_name,region'),

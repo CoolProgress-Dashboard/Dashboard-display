@@ -52,8 +52,7 @@
   <section class="meth-section" id="calculation">
     <h2><i class="fa-solid fa-calculator"></i> One Method for All Countries</h2>
     <p>
-      Every country is calculated with the same formulas and the same technical values. No country is an exception, and nothing is adjusted so that it meets an official total.
-      National data enter only as inputs, for example the number of units or the climate.
+      Every country is calculated with the same formulas and the same rules. A national value is used wherever a source passes the same test for all countries, for example for the number of units, their size, the hours of use, the refrigerant losses and the laws in force. All other countries get one common value or formula.
     </p>
     <div class="formula-card">
       <div class="formula">
@@ -61,12 +60,12 @@
       </div>
     </div>
     <ol class="limit-list">
-      <li><strong>Units in homes.</strong> Official counts and household surveys come first. Where there are none, we use a model count, such as <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP Mepsy</a>, and yearly sales. For 13 countries, among them Libya and Myanmar, the count of air conditioners comes from the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a>. An air conditioner stays in use for 12.4 years on average. The world grows from 1.6 billion air conditioners in 2025 to 4.1 billion units in homes in 2050, as the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a> expects. In all buildings, with offices and shops, the IEA expects 5.4 billion (projection of 2018).</li>
-      <li><strong>Electricity use per air conditioner.</strong> A published national figure is used where it passes one test, which is the same for every country. The figure comes from an official statistic, a survey, a peer-reviewed study or a national estimate. It covers homes only and the whole country. The number of units behind it was counted or surveyed. 26 countries pass, among them the United States, India, Japan and Saudi Arabia. They have about half of the electricity use.</li>
-      <li><strong>The formula for all other countries.</strong> For 157 countries, use per unit is cooling capacity × hours at full load ÷ efficiency. The hours depend on the climate (cooling degree days), on income and on the number of units per home. The formula was set with the 26 countries that have a published figure. Units with an inverter, which adjusts the speed of the compressor, use 30% less electricity.</li>
+      <li><strong>Units in homes.</strong> Official counts and household surveys come first. Where there are none, we use a model count, such as <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP Mepsy</a>, and yearly sales. For 13 countries, among them Libya and Myanmar, the count of air conditioners comes from the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a>. How long a unit lasts depends on the climate and the type of unit: a room unit stays in use for 9.8 years in Indonesia, 12.5 years in China and 13.4 years in Japan. The world grows from 1.6 billion air conditioners in 2025 to 4.1 billion units in homes in 2050, as the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a> expects. In all buildings, with offices and shops, the IEA expects 5.4 billion (projection of 2018).</li>
+      <li><strong>Electricity use per air conditioner.</strong> A published national figure is used where it passes one test, which is the same for every country. The figure comes from an official statistic, a survey, a peer-reviewed study or a national estimate. It covers homes only and the whole country. The number of units behind it was counted or surveyed. 26 countries pass, among them the United States, India, Japan and Saudi Arabia. They have about 60% of the electricity use.</li>
+      <li><strong>The formula for all other countries.</strong> For 157 countries, use per unit is cooling capacity × hours at full load ÷ efficiency. The capacity is the published average of the country or its region, and 4.1 kW where there is none. The hours depend on the climate (cooling degree days), on income and on the number of units per home. The formula was set with the 26 countries that have a published figure. Units with an inverter, which adjusts the speed of the compressor, use 30% less electricity. For China, Germany, the Netherlands and Morocco, published data give only an upper limit. The formula was above this limit, so we lowered the result to it.</li>
       <li><strong>Refrigerators and fans.</strong> Published national figures are used where they exist, otherwise common values for cool and for warm countries, and for fans a curve that depends on the climate. The European Union uses its official data series for refrigerators.</li>
-      <li><strong>Emissions per kWh.</strong> The last measured value of each country from <a href="https://ourworldindata.org/grapher/carbon-intensity-electricity" target="_blank" rel="noopener noreferrer">Ember</a>, which is from 2025 or 2024 in almost all countries.</li>
-      <li><strong>Refrigerant losses.</strong> An air conditioner loses 2.5% of its refrigerant each year and 0.5% when it is installed. At the end of its life, 84% of the filling escapes. Recovery is counted only where the recovered amount is weighed and published, which is the case in Japan.</li>
+      <li><strong>Emissions per kWh.</strong> The last measured value of each country from <a href="https://ourworldindata.org/grapher/carbon-intensity-electricity" target="_blank" rel="noopener noreferrer">Ember</a>, which is from 2025 or 2024 in almost all countries. It covers the whole life cycle of all power plants. Losses in the grid are not included. With them, electricity emissions would be about 9% higher in 2025.</li>
+      <li><strong>Refrigerant losses.</strong> The yearly loss is a national value where one is published, for example 3% in China and 5% in the United States and Germany. All other countries get 4% if they have a high income and 10% if not. The loss at installation is 0.5%. When a unit is thrown away, at least 80% of the filling is still inside. How much of it is recovered depends on the law and on what is collected (see <a href="#refrigerant-share">refrigerant share</a>).</li>
       <li><strong>Future climate and use.</strong> Cooling degree days rise by 25% until 2050 (IEA). When a home has more units, each unit runs for fewer hours. New units become more efficient at the slow end of the known range.</li>
     </ol>
   </section>
@@ -76,11 +75,18 @@
     <h2><i class="fa-solid fa-route"></i> The Six Scenarios</h2>
     <p>All scenarios are the same up to 2025. They have the same number of units and the same electricity use. Only the emissions per kWh and the refrigerants differ.</p>
     <ul class="limit-list">
-      <li><strong>No new policies:</strong> emissions per kWh stay at the last measured value in every country. Refrigerants change only where a law in force requires it or where the change has already happened in sales. Such laws are counted for the European Union, the United Kingdom, Switzerland, Turkey, Vietnam, Singapore, the United States and Australia. The steps of the Kigali Amendment are not included.</li>
-      <li><strong>Agreed Kigali steps:</strong> as “No new policies”, with the refrigerant steps agreed under the Kigali Amendment. We use one simplified path for all countries. At the end it goes further than the steps require.</li>
-      <li><strong>Kigali+:</strong> as “Agreed Kigali steps”, with an earlier change of refrigerants.</li>
+      <li><strong>No new policies:</strong> the number of units rises, and emissions per kWh stay at the last measured value. Laws in force are counted, plans and targets are not. The steps of the Kigali Amendment are not included.
+        <ul>
+          <li><strong>Refrigerant laws counted:</strong> the laws of the European Union, Norway, Iceland, the United Kingdom, Switzerland, Turkey, the United States, South Korea, Vietnam, Singapore and Australia, and the bans on HCFC-22 in Nigeria and Rwanda. For South Korea we count the schedule that two ministries published in December 2025, although its legal force is still open. New units with a global warming potential above 150 are no longer allowed in the European Union and Switzerland from 2029 and in Vietnam from 2045. We assume that new units there then use propane or a similar gas.</li>
+          <li><strong>Power plant laws counted:</strong> the limits on power plant emissions in the European Union, Norway and Iceland, in the United Kingdom, Switzerland and South Korea until 2030, and in Canada from 2035. These laws limit the emissions of power plants, but they do not set an average per kWh for the whole country. We therefore use the path of “Current policies (IEA)” for these years.</li>
+          <li><strong>End of HCFC-22:</strong> new units with this refrigerant end in all countries by 2030 at the latest, under the Montreal Protocol.</li>
+          <li><strong>Trends that sales already show:</strong> more new units have an inverter, and R-410A is replaced by 2040 at the latest. The replacement is R-32 in most countries. In the United States, Canada and Puerto Rico we assume that it is mainly R-454B. If the refrigerants of new units stayed as last reported instead, refrigerant emissions of air conditioners in 2050 would be about 492.2 Mt and not 285.9 Mt.</li>
+        </ul>
+      </li>
+      <li><strong>Agreed Kigali steps:</strong> as “No new policies”, with the refrigerant steps agreed under the Kigali Amendment. We use one simplified path: R-410A ends in new air conditioners by 2035, and new units change to propane between 2030 and 2042. Where a law sets an earlier date, that date counts. In China, Thailand, Indonesia, Brazil and Egypt, R-410A ends earlier, as in their national Kigali plans. For air conditioners this scenario changes nothing in the European Union and Switzerland, where the law is stricter. It also changes nothing in the United States, Canada and Puerto Rico, where we assume that new units stay with R-454B and R-32. In all other countries the path goes further at the end than the steps require.</li>
+      <li><strong>Kigali+:</strong> as “Agreed Kigali steps”, with an earlier change of refrigerants: R-410A ends by 2030, and new air conditioners change to propane between 2027 and 2039. This includes the United States, Canada and Puerto Rico.</li>
       <li><strong>Current policies (IEA):</strong> as “No new policies”, but electricity becomes cleaner as in the Current Policies Scenario of the <a href="https://www.iea.org/reports/world-energy-outlook-2025" target="_blank" rel="noopener noreferrer">IEA World Energy Outlook 2025</a>.</li>
-      <li><strong>Net zero (national targets):</strong> refrigerants as in Kigali+. The emissions per kWh fall in a straight line to zero in the country’s own target year. The years come mostly from the <a href="https://unfccc.int/process/the-paris-agreement/long-term-strategies" target="_blank" rel="noopener noreferrer">long-term strategies</a> at the UN and from EU law, compared with the <a href="https://zerotracker.net/" target="_blank" rel="noopener noreferrer">Net Zero Tracker</a>. These targets cover the whole economy, and using them for electricity is a HEAT assumption. 73 countries have no target year that we use, because they have no target or because the announced year does not cover electricity. Their electricity follows “Current policies (IEA)”.</li>
+      <li><strong>Net zero (national targets):</strong> refrigerants as in Kigali+. The emissions per kWh fall in a straight line to zero in the country’s own target year. Where “Current policies (IEA)” gives a lower value before that year, we use the lower value. No country reaches zero before its year in the IEA pathway. The years come mostly from the <a href="https://unfccc.int/process/the-paris-agreement/long-term-strategies" target="_blank" rel="noopener noreferrer">long-term strategies</a> at the UN and from EU law, compared with the <a href="https://zerotracker.net/" target="_blank" rel="noopener noreferrer">Net Zero Tracker</a>. These targets cover the whole economy, and using them for electricity is a HEAT assumption. 73 countries have no target year that we use, because they have no target or because the announced year does not cover electricity. Their electricity follows “Current policies (IEA)”.</li>
       <li><strong>Net zero (IEA pathway):</strong> refrigerants as in Kigali+. The emissions per kWh fall in a straight line to zero by 2035 in advanced economies, by 2040 in China and by 2045 in all other countries, as in the <a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA net zero roadmap</a> (2023). Zero is a simplification, because building power plants would still cause small emissions.</li>
       <li><strong>Better appliances</strong> are a separate step: the savings from the Global Benchmark and the Best Available Technology in CLASP Mepsy. Gains that are already part of the scenarios are not counted twice.</li>
       <li><strong>Business as usual (UNEP)</strong> on other pages is a scenario of UNEP for all cooling. It includes the agreed Kigali steps, so it cannot be compared with “No new policies”.</li>
@@ -91,12 +97,27 @@
   <section class="meth-section" id="upper-range">
     <h2><i class="fa-solid fa-arrow-up-right-dots"></i> Why “No New Policies” Gives High Values</h2>
     <p>
-      This scenario shows what would happen if nothing else is done. Electricity therefore does not become cleaner, although many countries plan cleaner electricity. In “Current policies (IEA)”, emissions in 2050 would be about half as high.
+      This scenario shows what would happen if nothing else is done. Electricity therefore becomes cleaner only where a law in force requires it, although many countries plan cleaner electricity. In “Current policies (IEA)”, emissions in 2050 would be about 45% lower.
     </p>
     <p>
-      The electricity use is also slightly higher than a published figure. Air conditioners and fans in homes would use about 4,280 TWh in 2050. That is 6% above the IEA figure of about 4,030 TWh, which is nearly 65% of the 6,200 TWh for all buildings (IEA, 2018).
-      It is not the highest possible case: if every unit ran for as many hours as today, emissions in 2050 would be about a quarter higher.
+      The electricity use itself is not high. Air conditioners and fans in homes would use about 3,750 TWh in 2050. That is 7% below the IEA figure of about 4,030 TWh, which is nearly 65% of the 6,200 TWh for all buildings (IEA, 2018).
+      We assume that each unit runs for fewer hours when homes have more units. Without this effect, emissions in 2050 would be about a quarter higher.
     </p>
+  </section>
+
+  <!-- Refrigerant share -->
+  <section class="meth-section" id="refrigerant-share">
+    <h2><i class="fa-solid fa-scale-unbalanced"></i> Why the Refrigerant Share Differs</h2>
+    <p>
+      For home air conditioners in 2025, refrigerant is about 12% of the emissions in Saudi Arabia, 38% in the world, 49% in China and 57% in the European Union. The rule is the same everywhere. The difference comes mainly from the electricity: how many hours a unit runs, and how much CO₂ each kWh causes. The refrigerants in use, the losses and the size of the units also differ by country.
+    </p>
+    <ul class="limit-list">
+      <li><strong>Filling:</strong> it depends on the refrigerant and on the size. A room unit of 3.5 kW holds 0.98 kg of HCFC-22, 0.95 kg of R-410A or 0.67 kg of R-32. A unit of twice the size holds about 1.8 times as much. The values come from the product data of 89 models and from the <a href="https://ozone.unep.org/science/assessment/teap" target="_blank" rel="noopener noreferrer">technical panel of the Montreal Protocol</a>. A ducted system for a whole house holds about 4 kg of R-410A (<a href="https://www.epa.gov/system/files/documents/2025-04/us-ghg-inventory-2025-annex-3-additional-source-or-sink-categories-part-b.pdf" target="_blank" rel="noopener noreferrer">US inventory, 2025, Annex 3</a>). This is why the United States and Canada lose more refrigerant per unit.</li>
+      <li><strong>Loss in use:</strong> 1% to 10% a year, depending on the country. The <a href="https://www.ipcc-nggip.iges.or.jp/wp-content/uploads/2026/03/19R_V3_Ch07_ODS_Substitutes.pdf" target="_blank" rel="noopener noreferrer">IPCC</a> gives a range of 1% to 10%, so no country gets more than 10%. The 10% for countries without a high income is the middle of ten national values, each limited to 10%. Published values above the limit, such as 19% in Thailand, are used for the high result.</li>
+      <li><strong>Recovery at the end of life:</strong> 40% of the refrigerant left in a unit where the law covers homes and collected amounts are published, for example in the European Union, where release is banned and old units go back for recycling. The value follows from 46% of old cooling equipment that is collected and 90% of the gas that is removed there. It is 10% where a law exists but homes or amounts are not shown, and 5% everywhere else. Japan has 43% and China 9% from recovered amounts. Many national inventories assume 40% to 85%, which nobody has measured.</li>
+      <li><strong>Published shares for India:</strong> two sources lead to <a href="https://energyforum.in/fileadmin/india/media_elements/publications/10_Cooling_Demand_AEEE.pdf" target="_blank" rel="noopener noreferrer">32% (2017)</a> and <a href="https://iforest.global/indias-acs-cool-homes-and-are-a-hot-problem/" target="_blank" rel="noopener noreferrer">33% (2024)</a>, calculated by HEAT from their figures. Our value is 23%. They count all room air conditioners, not only those in homes. The second relies on a survey in which about 40% of the units are refilled every year.</li>
+      <li><strong>Where the share may be too low or too high:</strong> it may be too low in countries where units are refilled more often than we assume, and too high where more refrigerant is recovered than published amounts show.</li>
+    </ul>
   </section>
 
   <!-- Certainty -->
@@ -109,18 +130,18 @@
     <table class="col-table full">
       <thead><tr><th>Value</th><th>Score</th><th>Range, million tonnes of CO₂e</th></tr></thead>
       <tbody>
-        <tr><td>World, 2025</td><td>6/10 (confidence 60%)</td><td>1,295.8 (847.6 to 2,110.2)</td></tr>
-        <tr><td>World, 2050, No new policies</td><td>5/10 (confidence 50%)</td><td>3,024.3 (1,314.8 to 6,007.9)</td></tr>
-        <tr><td>World, 2070, No new policies</td><td>3/10 (confidence 50%)</td><td>4,493.6 (1,718.5 to 9,820.0)</td></tr>
+        <tr><td>World, 2025</td><td>6/10 (confidence 60%)</td><td>1,219.1 (772.1 to 2,272.5)</td></tr>
+        <tr><td>World, 2050, No new policies</td><td>5/10 (confidence 50%)</td><td>2,694.2 (1,135.5 to 5,870.4)</td></tr>
+        <tr><td>World, 2070, No new policies</td><td>3/10 (confidence 50%)</td><td>4,025.7 (1,474.8 to 9,664.2)</td></tr>
         <tr><td>Country with a published figure</td><td>6/10 (confidence 70%)</td><td>Differs by country</td></tr>
         <tr><td>Country with the formula</td><td>4/10 (confidence 60%)</td><td>Differs by country</td></tr>
         <tr><td>Country marked “uncertain”</td><td>3/10 (confidence 75%)</td><td>Differs by country</td></tr>
       </tbody>
     </table>
     <p>The range applies if all countries were wrong in the same direction. It does not include the error of the emissions per kWh. Values after 2050 are HEAT’s own extension, because no published figure exists to compare them with.</p>
-    <p><strong>Three labels.</strong> For air conditioners, 21 countries rest on a published figure, 124 are a rough estimate and 38 are uncertain. For all three products together, 37 countries are uncertain. The label never changes a result. A result is marked “uncertain” if at least one of these five checks finds a problem:</p>
+    <p><strong>Three labels.</strong> For air conditioners, 22 countries rest on a published figure, 127 are a rough estimate and 34 are uncertain. Four of the 26 countries with a published figure for electricity count as uncertain: Indonesia because of its electricity use, and Canada, France and Serbia because of their refrigerant emissions. For all three products together, 34 countries are uncertain. The label never changes a result. If a published figure for homes lies outside the range of our method, we widen the range so that it includes this figure. A result is marked “uncertain” if at least one of these five checks finds a problem:</p>
     <ol class="limit-list">
-      <li>The latest published figure for homes is outside our range.</li>
+      <li>The latest published figure for homes is outside the range of our method.</li>
       <li>Our value is above a published total that covers more than homes.</li>
       <li>Air conditioners, refrigerators and fans together would use more electricity than all homes are reported to use.</li>
       <li>Central cooling of whole buildings is known to be missing from the number of units, and no published figure covers it.</li>
@@ -134,12 +155,12 @@
     <h2><i class="fa-solid fa-triangle-exclamation"></i> Known Weak Points</h2>
     <ul class="limit-list">
       <li><strong>Use per unit in the future:</strong> this is the largest open question. How much less each unit runs when homes have more units was measured in 19 European countries only.</li>
-      <li><strong>China:</strong> no published figure covers all homes, so China uses the formula. Its electricity use is probably too high. Its refrigerant emissions are far below a figure in a national report that we read as covering room air conditioners. That reading is our own, and the figure may include units outside homes. The checks therefore do not count this gap, and China is labelled a rough estimate.</li>
-      <li><strong>India:</strong> the electricity use per unit comes from a national survey, but our number of units in homes is probably too high for today.</li>
+      <li><strong>China:</strong> no published figure covers all homes, so China uses the formula. We lowered the result by about 30%, because two published figures, one for homes in towns and one for homes in the countryside, set an upper limit. Published sales differ widely, from 50 to 87 million units a year. Our refrigerant emissions are far below a figure in a national report that covers more than homes. China is labelled a rough estimate.</li>
+      <li><strong>India:</strong> the number of units follows the official household survey of 2020-21 and published sales. A newer survey points to 15% to 20% more units in 2025.</li>
       <li><strong>Gulf states:</strong> the values for Kuwait, the United Arab Emirates, Qatar, Oman and Bahrain are too low, because central cooling is missing. The Middle East as a region is therefore too low as well.</li>
-      <li><strong>Mexico and Indonesia:</strong> the published figure for Mexico is three times the result of the formula. For Indonesia we count about twice as many units as the published study. Both are marked as uncertain.</li>
+      <li><strong>Mexico and Indonesia:</strong> the published figure for Mexico is almost twice the result of the formula. For Indonesia we count about twice as many units as the published study, so Indonesia is marked as uncertain.</li>
       <li><strong>Ten countries with a low supply of electricity:</strong> the three products together would use more than all homes are reported to use. Eight of them are in Africa. The other two are Papua New Guinea and the Solomon Islands.</li>
-      <li><strong>Refrigerant in Canada:</strong> our value is above the national inventory.</li>
+      <li><strong>Canada:</strong> our refrigerant value is above the national inventory. The rule for power plants from 2035 has exemptions, a planned change and an open court case, so its effect is uncertain.</li>
       <li><strong>European Union:</strong> the split of the units between the member states in 2050 is our own.</li>
       <li><strong>Not included:</strong> cooling in offices and shops, the cold chain, vehicles, central cooling of whole buildings and district cooling. National cooling emissions are therefore higher than shown.</li>
       <li><strong>Calculated, not reported:</strong> the values are not official national inventories. The map is not adjusted for population or climate, so it does not rank the performance of countries.</li>
@@ -416,6 +437,8 @@
   }
 
   ol.limit-list { list-style: decimal; }
+
+  .limit-list ul { list-style: circle; padding-left: 1.25rem; margin: 0.4rem 0 0; }
 
   .limit-list li {
     font-size: 0.87rem;

@@ -114,7 +114,7 @@ export const partners: Partner[] = [
     category: 'research',
     resources: [
       { label: 'The Future of Cooling', url: 'https://www.iea.org/reports/the-future-of-cooling', icon: 'fa-chart-line', description: 'Definitive 2018 study on global cooling demand growth' },
-      { label: 'World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025', icon: 'fa-book-open', description: 'STEPS grid decarbonization projections used in DECARB' },
+      { label: 'World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025', icon: 'fa-book-open', description: 'Electricity by region in the Current Policies Scenario, used for our scenario of the same name' },
       { label: 'Electricity 2025', url: 'https://www.iea.org/reports/electricity-2025', icon: 'fa-bolt', description: 'Grid emission intensity trends and projections' },
     ],
   },
@@ -288,7 +288,7 @@ export const partners: Partner[] = [
     keyReportUrl: '/methodology',
     category: 'data',
     resources: [
-      { label: 'CoolProgress Methodology', url: '/methodology', icon: 'fa-book', description: 'Three-layer DECARB pathway documentation' },
+      { label: 'CoolProgress Methodology', url: '/methodology', icon: 'fa-book', description: 'How the figures on this dashboard are calculated' },
       { label: 'Green Cooling Initiative', url: 'https://www.green-cooling-initiative.org/', icon: 'fa-leaf', description: 'Global cooling sector data and policy tracker' },
     ],
   },

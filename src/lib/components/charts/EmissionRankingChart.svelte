@@ -7,18 +7,19 @@
 -->
 <script lang="ts">
   import { flip } from 'svelte/animate';
-  import { mt, HEAT_SCENARIO_NAMES } from '$lib/components/shared/config';
+  import { mt, BAU_MEANING, HEAT_SCENARIO_NAMES } from '$lib/components/shared/config';
   import { EMISSION } from '$lib/components/shared/colors';
+  import RefrigerantShareTable from './RefrigerantShareTable.svelte';
   import { buildRankTable, rankAt, rankMax, lastYear, RANK_START, type RankRow, type RankScenario } from '$lib/services/emission-ranking';
 
   export let rows: RankRow[] = [];
   export let countries: { country_code: string; region?: string | null }[] = [];
 
   const SCENARIOS: { key: RankScenario; label: string; hint: string }[] = [
-    { key: 'BAU', label: HEAT_SCENARIO_NAMES.BAU, hint: 'The number of units rises, and emissions per kWh of electricity stay at the last measured level. There are no new refrigerant rules.' },
-    { key: 'KIP', label: HEAT_SCENARIO_NAMES.KIP, hint: 'Refrigerants follow a simplified path for the steps agreed under the Kigali Amendment. Units and electricity are the same as with no new policies.' },
+    { key: 'BAU', label: HEAT_SCENARIO_NAMES.BAU, hint: BAU_MEANING },
+    { key: 'KIP', label: HEAT_SCENARIO_NAMES.KIP, hint: 'Refrigerants follow a simplified path for the steps agreed under the Kigali Amendment. Where a national or EU law is stricter, the law counts. Units and electricity are the same as with no new policies.' },
     { key: 'KIP_PLUS', label: HEAT_SCENARIO_NAMES.KIP_PLUS, hint: 'Refrigerants change faster than agreed. Units and electricity are the same as with no new policies.' },
-    { key: 'IEA', label: HEAT_SCENARIO_NAMES.IEA, hint: 'Electricity gets cleaner as in the Current Policies Scenario of the IEA (2025), applied by region. Refrigerants are the same as with no new policies.' },
+    { key: 'IEA', label: HEAT_SCENARIO_NAMES.IEA, hint: 'Electricity gets cleaner as in the Current Policies Scenario of the IEA (2025), applied by region. In the European Union this is the same as with no new policies, because EU law already limits the emissions of power plants. Refrigerants are the same as with no new policies.' },
     { key: 'NATIONAL', label: HEAT_SCENARIO_NAMES.NATIONAL, hint: 'In addition to Kigali+, electricity becomes free of emissions by the year of each country’s own net zero target. These targets cover the whole economy; applying them to electricity is a HEAT assumption. Countries without a target year follow Current policies (IEA).' },
     { key: 'NET_ZERO', label: HEAT_SCENARIO_NAMES.NET_ZERO, hint: 'In addition to Kigali+, electricity becomes free of emissions by 2035 in advanced economies, by 2040 in China and by 2045 elsewhere. The IEA gives these years for groups of countries (IEA, 2023); HEAT applies them to each country in a straight line.' },
   ];
@@ -46,6 +47,8 @@
   $: stops = [RANK_START, 2050, 2070].filter((y) => y <= end);
   $: ranked = rankAt(table, scenario, year);
   $: shown = by === 'country' ? ranked.filter((r) => r.rank <= TOP || r.code === 'EU') : ranked;
+  $: acTable = buildRankTable(rows.filter((r) => r.subsector === PRODUCTS[0].key), countries, by);
+  $: acOrder = rankAt(acTable, 'BAU', RANK_START).filter((r) => by === 'region' || r.rank <= TOP || r.code === 'EU').map((r) => r.code);
   $: unsure = shown.filter((r) => r.certainty.label === 'uncertain');
   $: total = ranked.reduce((s, r) => s + r.total, 0);
   $: startTotal = rankAt(table, scenario, RANK_START).reduce((s, r) => s + r.total, 0);
@@ -129,6 +132,7 @@
     {:else if by === 'region'}<p class="er-hint">Regions have no mark, because they add up many countries. The value for the Middle East is too low, because central cooling of whole buildings is missing in the Gulf states.</p>{/if}
     {#if by === 'country'}<p class="er-hint">* The European Union is not a country. Its 27 member states are counted together here and are not listed one by one. It is always shown, also when it is not among the first {TOP}. It has no mark of its own, although some of its members are uncertain. Territories with their own data are listed separately.</p>{/if}
     <p class="chart-source">Source: HEAT calculation, the same data as the map (<a href="/methodology/emissions-map">method</a>). All values are rough. Values after {RANK_START} are scenarios{#if end > 2050}, and those after 2050 are HEAT’s own extension, because no published figure exists to compare them with{/if}. More efficient appliances are not included in these scenarios. The heading above the map counts all three products together.{#if scenario === 'NATIONAL'}{' '}Target years: mostly the countries’ <a href="https://unfccc.int/process/the-paris-agreement/long-term-strategies" target="_blank" rel="noopener noreferrer">long-term strategies</a> and climate plans at the UN and EU law, compared with the <a href="https://zerotracker.net/" target="_blank" rel="noopener noreferrer">Net Zero Tracker</a>.{/if}{#if scenario === 'NET_ZERO'}{' '}Years for clean electricity: <a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a>.{/if} Regions follow the <a href="https://www.jraia.or.jp/english/" target="_blank" rel="noopener noreferrer">JRAIA</a> demand report of August 2026, which counts Turkey in Europe. HEAT assigned the countries it does not name, such as Mexico to Latin America and Egypt to Africa.</p>
+    <RefrigerantShareTable {countries} {by} order={acOrder} />
   </div>
 {:else}
   <p class="er-hint" role="status">The ranking cannot be shown at the moment. Either the emissions data could not be loaded, or a country in the data has not been assigned to a region yet. We show no ranking rather than an incomplete one.</p>
