@@ -4,6 +4,7 @@
   // `meps` table) and, where we hold one, the verified MEPS level from the
   // July 2026 review (meps_level_timeline_v2, JSON fallback).
   import { EU } from '$lib/data/national-rules';
+  import { isLabelRecord as isLabel, isMepsRecord as isMeps, ruleCodes } from '$lib/data/meps-rules';
   import mepsTimelineJson from '$lib/data/meps_timeline_v2.json';
   import type { Meps, MepsTimelineRecord } from '$lib/services/dashboard-types';
 
@@ -37,11 +38,7 @@
     .map(([code, name]) => ({ code, name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const isMeps = (r: Meps) => !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
-  const isLabel = (r: Meps) => !!r.policy_instrument?.includes('Label');
-
-  // EU rules count in all member countries, next to their own records
-  $: ownCodes = EU.has(selectedCountry) ? [selectedCountry, 'EUN'] : [selectedCountry];
+  $: ownCodes = ruleCodes(selectedCountry);
 
   // Deduplicate records that differ only by source row
   $: records = [...new Map(

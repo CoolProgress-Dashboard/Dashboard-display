@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { STATUS, NO_DATA } from '$lib/components/shared/colors';
+  import { isLabelRecord, isMepsRecord, ruleCodes } from '$lib/data/meps-rules';
   import { mapCode } from '$lib/components/shared/map-codes';
   import MepsLevelChart from '$lib/components/charts/MepsLevelChart.svelte';
   import MepsLookup from '$lib/components/charts/MepsLookup.svelte';
@@ -163,15 +164,6 @@
       return REGION_MAP[region] || 'Other';
     }
 
-    // ---- Policy record classification helpers ----
-    function isMepsRecord(r: Meps): boolean {
-      return !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
-    }
-
-    function isLabelRecord(r: Meps): boolean {
-      return !!(r.policy_instrument?.includes('Label'));
-    }
-
     // ---- Filter helpers (operate on the mepsData prop) ----
     function getFilteredMeps(): Meps[] {
       return mepsData.filter(m => {
@@ -192,7 +184,7 @@
     // ---- MEPS status / colour helpers ----
     function getMepsStatus(code: string | undefined): { level: string; label: string } {
       if (!code) return { level: 'none', label: 'No data' };
-      const records = getMapFilteredMeps().filter(m => m.country_code === code);
+      const records = getMapFilteredMeps().filter(m => ruleCodes(code).includes(m.country_code));
       if (!records.length) return { level: 'critical', label: 'No policy on record' };
       const hasMeps = records.some(r => isMepsRecord(r));
       const hasLabel = records.some(r => isLabelRecord(r));
@@ -654,7 +646,7 @@
             const code = mapCode(d.id);
             const country = countries.find(c => c.country_code === code);
             const status = getMepsStatus(code);
-            const recs = getMapFilteredMeps().filter(m => m.country_code === code);
+            const recs = getMapFilteredMeps().filter(m => ruleCodes(code ?? '').includes(m.country_code));
             const updateYears = recs.map(r => r.year_revised || r.year_adopted).filter(Boolean) as number[];
             const lastUpdate = updateYears.length ? Math.max(...updateYears) : null;
             let html = `<strong style="font-size:1.05em;color:#0f2a47">${esc(country?.country_name || d.properties?.name || code)}</strong>`
@@ -807,7 +799,7 @@
         <div class="legend legend-row">
                     <div id="meps-legend" class="legend-items"></div>
         </div>
-        <p class="chart-source">The map includes standards that are only adopted or in preparation, and it does not show how strict they are. Sweden appears as "Label only" because the source lists only its own label; the EU standards for air conditioners and refrigerators apply there too. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
+        <p class="chart-source">The map includes standards that are only adopted or in preparation, and it does not show how strict they are. EU rules count for all 27 members. The entries for Norway and the refrigerator label in Egypt come from our own check of the laws. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
       </div>
     </div>
 
