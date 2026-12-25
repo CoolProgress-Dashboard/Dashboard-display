@@ -39,7 +39,7 @@ export const VIEW_META: Record<string, ViewMeta> = {
     subhead: 'From 4.1 Gt CO₂e in 2022 to 7.2 Gt a year by 2050 under business as usual. A sustainable pathway is 64% below that.',
     insight:
       'The whole cooling sector emitted about 4.1 Gt CO₂e in 2022, about two thirds of it from electricity and one third from refrigerants. Under business as usual this reaches 7.2 Gt a year by 2050. Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025). The charts on this page cover air conditioners, refrigerators and fans in homes only.',
-    methodology: 'HEAT calculation with one method for all countries: units, electricity use, emissions per kWh, refrigerant losses and laws in force. Savings from better appliances: CLASP. Cleaner electricity: IEA. See /methodology/emissions-map.',
+    methodology: 'HEAT calculation with one method for all countries: units, electricity use, losses in the grid, emissions per kWh, refrigerant losses and laws in force. Savings from better appliances: CLASP. Cleaner electricity: IEA. See /methodology/emissions-map.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
       { name: 'Mepsy by CLASP', url: 'https://www.clasp.ngo/tools/mepsy/', logo: '/images/clasp-logo.png' },

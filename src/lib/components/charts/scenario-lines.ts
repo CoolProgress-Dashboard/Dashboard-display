@@ -91,7 +91,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
           },
           emphasis: { disabled: true },
           endLabel: {
-            show: true, distance: 14, valueAnimation: false, formatter: () => label(i, false), lineHeight: 20,
+            show: true, distance: 14, minMargin: 8, valueAnimation: false, formatter: () => label(i, false), lineHeight: 20,
             rich: {
               v: { fontSize: 24, fontWeight: 800, color: INK, lineHeight: 26 },
               n: { fontSize: 13, fontWeight: 700, color: INK },

@@ -48,14 +48,14 @@
                 <small>Electricity {whole(p.electricity)} kg, refrigerant {whole(p.refrigerant)} kg</small>
               </td>
               <td role="cell" class="rs-share"><span class="rs-label" aria-hidden="true">Refrigerant share </span><strong>{Math.round(p.share)}%</strong> <small>{Math.round(p.low)} to {Math.round(p.high)}%</small></td>
-              <td role="cell">{#if p.code !== 'ALL'}{upper(p.reasons.join(', ')) || 'Close to the average'}{/if}<small>{whole(p.kwh)} kWh a year, {p.grid.toFixed(2)} kg CO₂e per kWh</small></td>
+              <td role="cell">{#if p.code !== 'ALL'}{upper(p.reasons.join(', ')) || 'Close to the average'}{/if}<small>{whole(p.kwh)} kWh a year, {p.grid.toFixed(2)} kg CO₂e per kWh used</small></td>
             </tr>
           {/each}
         </tbody>
       </table>
     <details class="page-fold">
     <summary>How to read the range, and a published example</summary>
-    <p class="rs-note">The range combines the errors of the number of units, the electricity use and the refrigerant losses. The error of the number of units is counted twice, so the range is probably too wide. It leaves out the error of the emissions per kWh. For groups of countries it assumes that all are wrong in the same direction.</p>
+    <p class="rs-note">The range combines the errors of the number of units, the electricity use and the refrigerant losses. The error of the number of units is counted twice, so the range is probably too wide. It leaves out the errors of the emissions per kWh and of the losses in the grid. The emissions per kWh used include these losses, so they are higher than the published values per kWh generated. For groups of countries it assumes that all are wrong in the same direction.</p>
     <p class="rs-note">A published example shows the same pattern. The US Department of Energy compares one home air conditioner in three cities, with a loss of 5% a year and 15% at the end of its life. Refrigerant is 6% of its emissions in Phoenix, 8% in Miami and 79% in Seattle (<a href="https://www.energy.gov/sites/prod/files/2016/07/f33/The%20Future%20of%20AC%20Report%20-%20Full%20Report_0.pdf" target="_blank" rel="noopener noreferrer">2016 report</a>, shares calculated by HEAT).</p>
     </details>
     <p class="rs-note"><strong>What is uncertain.</strong> Losses in use and at the end of life are rarely measured. We use a national value where one is published, otherwise a loss of 4% of the refrigerant a year in countries with a high income and 10% in all others. The IPCC gives a range of 1% to 10%. Where the law bans the release and collected amounts are published, as in the European Union, we count 40% of the remaining refrigerant as recovered. For most other countries we count 5%, because we found no working collection. For India, two published sources lead to 32% and 33%. They cover all room units, not only homes. China has no published figure for all homes, so its share is a rough estimate.</p>
