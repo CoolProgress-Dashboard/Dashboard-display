@@ -20,7 +20,6 @@
   let rulesTab = false;
   let rulesCountry: { code: string; name: string } | null = null;
   let recolourMap: (() => void) | null = null;
-  $: countryRules = rulesCountry ? rulesOf(rulesCountry.code, ruleTopic) : [];
   const chooseTopic = (key: RuleTopic) => { ruleTopic = key; recolourMap?.(); };
   /** selected country, for the pledge example under the country panel */
   let pledgeCountry: { code: string; name: string; signed: boolean | null } | null = null;
@@ -86,6 +85,8 @@
     const _code = $page?.url?.searchParams?.get('country') ?? null;
     if (_applyPolicyCountry) _applyPolicyCountry(_code);
   }
+  // Has to stay below the block above: that block sets rulesCountry, and Svelte runs these lines in this order
+  $: countryRules = rulesCountry ? rulesOf(rulesCountry.code, ruleTopic) : [];
 
   onMount(() => {
     // ── Reveal animation ──────────────────────────────────────────────────
