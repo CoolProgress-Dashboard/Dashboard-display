@@ -29,8 +29,9 @@
 </script>
 
 {#if places.length}
-  <section class="rs" aria-labelledby="rs-title">
-    <h3 id="rs-title" class="chart-title">Why the refrigerant share differs so much</h3>
+  <details class="page-fold rs">
+    <summary id="rs-title">Why the refrigerant share differs so much</summary>
+    <div>
     <p class="chart-subtitle">Emissions of one air conditioner in homes in 2025, kg CO₂e, average of all units in use</p>
     <p class="rs-text">The electricity emissions of one unit differ by a factor of {times('electricity')} between these {by === 'region' ? 'regions' : 'countries'}, the refrigerant emissions by a factor of {times('refrigerant')}. Where units run for many hours and electricity causes high emissions, refrigerant is a small share of the total. Where they run for few hours or electricity is clean, it is a large share. </p>
     <p class="rs-text">The rules are the same everywhere, but the size of the units, the refrigerants in use, the losses and the recovery differ by country. The refrigerant emissions of one unit are high in the United States and Canada, because many homes there have large ducted systems. They are low in Japan, where most units use R-32, losses are small and refrigerant is recovered.</p>
@@ -60,7 +61,8 @@
     </details>
     <p class="rs-note"><strong>What is uncertain.</strong> Losses in use and at the end of life are rarely measured. We use a national value where one is published, otherwise a loss of 4% of the refrigerant a year in countries with a high income and 10% in all others. The IPCC gives a range of 1% to 10%. Where the law bans the release and collected amounts are published, as in the European Union, we count 40% of the remaining refrigerant as recovered. For most other countries we count 5%, because we found no working collection. For India, two published sources lead to 32% and 33%. They cover all room units, not only homes. China has no published figure for all homes, so its share is a rough estimate.</p>
     <p class="chart-source">Source: HEAT calculation, the same data as the ranking (<a href="/methodology/emissions-map#refrigerant-share">method and sources</a>). HFCs and HCFC-22, global warming potential over 100 years (IPCC, 2021).</p>
-  </section>
+    </div>
+  </details>
 {:else if rows}
   <p class="rs-note" role="status">The table on the refrigerant share cannot be shown at the moment, because its data could not be loaded.</p>
 {/if}
