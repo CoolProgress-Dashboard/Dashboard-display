@@ -22,7 +22,7 @@
       for cross-country comparison.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-circle-check"></i> Values checked against legal texts where available (July 2026); estimates and unconfirmed points are flagged in the tooltips
+      <i class="fa-solid fa-circle-check"></i> Values checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026); estimates and unconfirmed points are flagged in the tooltips
     </div>
   </header>
 
@@ -46,9 +46,11 @@
     <p>
       The chart tracks how MEPS stringency has changed over time for Air Conditioners (from 2006) and
       Refrigerators (from 2021). Each country line shows the efficiency floor required by law, plotted in a
-      harmonized metric so that countries using different national standards can be compared. All
-      values were re-verified against their legal instruments in July 2026; every data point carries
-      its standard citation, source link, and conversion method in the chart tooltip.
+      harmonized metric so that countries using different national standards can be compared. Values
+      were checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026).
+      The value for Saudi Arabia from 2026 and the EAC values for air conditioners come from drafts of the
+      standards, and the EAC values for refrigerators and the next step for India come from secondary sources.
+      The chart tooltip shows the standard, the name of the source and, where a value was converted, the method.
     </p>
     <div class="concept-grid">
       <div class="concept-card">
@@ -100,8 +102,9 @@
         <tr><td>APF, JIS C 9612</td><td>Japan</td><td>1.735 × e^(0.220 × APF)</td><td>0.976</td></tr>
         <tr><td>CSPF, KS C 9306</td><td>South Korea</td><td>0.970 × X + 0.048</td><td>0.991</td></tr>
         <tr><td>SEER / SEER2, Btu/Wh</td><td>USA</td><td>(÷0.957 for SEER2) ÷3.412, then 0.962 × X + 0.087</td><td>0.999</td></tr>
+        <tr><td>SASO SEER, Btu/Wh</td><td>Saudi Arabia (from December 2026)</td><td>÷3.412</td><td>n/a</td></tr>
         <tr><td>EU SEER, EN 14825</td><td>EU</td><td>1.113 × X − 0.639</td><td>0.999</td></tr>
-        <tr><td>EER fixed-speed, W/W</td><td>Saudi Arabia (÷3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</td><td>× 1.062</td><td>exact under ISO bins</td></tr>
+        <tr><td>EER fixed-speed, W/W</td><td>Saudi Arabia 2018 (÷3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</td><td>× 1.062</td><td>exact under ISO bins</td></tr>
         <tr><td>Weighted COP</td><td>Singapore</td><td>1.1917 × X + 0.3111 (NEA/LBNL)</td><td>n/a</td></tr>
       </tbody>
     </table>
@@ -148,7 +151,7 @@
       <p class="formula-note">
         U4E/SADC/EAC: AEC<sub>max</sub> = 0.222 × AV + 161 kWh/yr for refrigerator-freezers
         (IEC 62552 at 24°C), AV = adjusted volume. Index 100 = exactly on the reference line;
-        Index 80 = must use at most 80% of the reference line (R ≥ 1.25); lower = more stringent.
+        Index 80 = uses at most 80% of the reference line (R ≥ 1.25); lower = more stringent.
       </p>
     </div>
     <p>
@@ -170,7 +173,7 @@
       <i class="fa-solid fa-circle-info"></i>
       <div>
         <strong>Why China is not shown:</strong> China's TEEI is a percentage of a national baseline that
-        was redefined roughly 40% tighter in GB 12021.2-2025 (mandatory June 2026). A "TEEI 90" under the
+        was redefined in GB 12021.2-2025 (mandatory June 2026). A "TEEI 90" under the
         old and new baselines are different stringency levels, so no consistent time series exists on an
         index axis.
       </div>
@@ -191,7 +194,10 @@
     <p>
       Source: <em>U4E Model Regulation Guidelines for Energy-Efficient and Climate-Friendly Air
       Conditioners</em> (September 2019), Table 5 (MEPS floors), Annex 2 Tables 13–15 (label tiers by
-      climate group), Annex 3 Table 19 (countries by climate group). The U4E reference values depend on
+      climate group), Annex 3 Table 19 (countries by climate group). All U4E values for air conditioners on this page and
+      in the chart come from this 2019 edition (file version of November 2021). U4E published an
+      <a href="https://united4efficiency.org/resource/model-regulation-guidelines-for-energy-efficient-and-climate-friendly-air-conditioners-and-air-to-air-heat-pumps/" target="_blank" rel="noopener noreferrer">updated edition</a>
+      in 2026 with a wider scope. We have not compared its values yet and do not mix the two editions. The U4E reference values depend on
       <strong>climate group</strong> and <strong>capacity band</strong>. The chart offers a selector for
       the three primary climate groups; all values shown are for the ≤4.5 kW band (typical residential
       split ACs are 2.5–3.5 kW). Group 1 is the default: it covers the humid and hot climates where most
@@ -324,7 +330,7 @@
       <i class="fa-solid fa-calculator"></i>
       <div>
         <strong>How the index works:</strong> R = AEC<sub>max</sub> / AEC<sub>actual</sub> (U4E Eq. 5), so
-        R ≥ 1.25 means the appliance must consume at most 1/1.25 = 80% of the reference line.
+        R ≥ 1.25 means the appliance consumes at most 1/1.25 = 80% of the reference line.
         SADC HT 111:2023 and EAS 1214:2025 adopt the same structure: R ≥ 1.00 in phase 1, R ≥ 1.25 from
         2027. Note for readers of earlier chart versions: the former "EEI 102" was the intercept constant
         of the U4E refrigerator formula (0.163 × AV + 102), not an EEI, and "EEI 50" matched no U4E value;
@@ -415,7 +421,7 @@
           </a>
         </div>
       </div>
-      <p>Model Regulation Guidelines for Air Conditioners (Table 5, Annex 2 Table 13) and Refrigerating Appliances (Table 2, Annex 3 Table 8). Source for all reference tier lines.</p>
+      <p>Model Regulation Guidelines for Air Conditioners, 2019 edition (Table 5, Annex 2 Table 13) and Refrigerating Appliances (Table 2, Annex 3 Table 8). Source for all reference tier lines.</p>
     </div>
 
     <div class="source-block">
@@ -450,7 +456,7 @@
       </li>
       <li>
         <strong>EER-derived points are approximations:</strong> values converted from full-load EER
-        (Saudi Arabia, South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010) assume fixed-speed
+        (Saudi Arabia 2018, South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010) assume fixed-speed
         behaviour and are drawn with hollow markers on the chart.
       </li>
       <li>
@@ -494,7 +500,7 @@
       <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
       using published data from the sources cited on this page.
     </p>
-    <p class="meth-version">Chart methodology v2.0 · July 2026 · full source review, all values re-verified against legal instruments</p>
+    <p class="meth-version">Chart methodology v2.1 · December 2026 · values checked against legal texts where available</p>
   </footer>
 
 </div>

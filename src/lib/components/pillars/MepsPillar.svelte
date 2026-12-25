@@ -80,8 +80,8 @@
       country: 'Philippines',
       programme: 'DOE Philippine Energy Labelling Programme',
       fact: '',
-      source: 'Philippine Energy Plan 2023 to 2050, Vol. II',
-      url: 'https://doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20%28Volume%20II%29.pdf'
+      source: 'Philippine Energy Plan 2023 to 2050',
+      url: 'https://climate-laws.org/document/philippine-energy-plan-2023-2050_04d6'
     },
     {
       country: 'ASEAN',
@@ -819,7 +819,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommends for small units in hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
+      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommended in its 2019 edition for small units in hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
     </div>
 
     <div class="meps-level-wrapper">
@@ -836,28 +836,28 @@
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#c51b00;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">China: Household Refrigerators</strong>
-            <p>China issued GB 12021.2-2025 in 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the lowest grade allows less electricity use than before. China is the world's largest producer of refrigerators. Source: SAMR / CLASP.</p>
+            <p>China issued GB 12021.2-2025 in 2025, mandatory from 1 June 2026. The limits on electricity use are about 30% to 40% stricter than before, according to a researcher of the China National Institute of Standardization (<a href="https://finance.sina.cn/stock/jdts/2025-07-18/detail-inffxeuh3951730.d.html?vt=4" target="_blank" rel="noopener noreferrer">Sina Finance, 2025</a>). China is the world's largest producer of refrigerators. Source for the dates: CLASP.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#008751;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">Nigeria: Room Air Conditioners</strong>
-            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency has to improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029. Source: U4E / ECN.</p>
+            <p>On 25 February 2025, U4E announced that Nigeria had approved new minimum standards for air conditioners, developed with its support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency has to improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029. The Standards Organisation of Nigeria (SON) plans mandatory labels by December 2026, but <a href="https://son.gov.ng/son-mandatory-energy-labeling-scheme/" target="_blank" rel="noopener noreferrer">its page</a> still shows the regulation as a draft (December 2026). Source: U4E / SON.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#0369a1;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">ASEAN: Regional Harmonization</strong>
-            <p>ASEAN aims for a common minimum of CSPF 3.7 as a first step and 6.09 as a second. U4E recommended the second step for 2025; the <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy</a> now gives 2030. The second step is equal to China's floor for cooling-only inverter ACs (the line in the chart above shows the lower limit for units that also heat, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Several member states still sit near the old regional target of CSPF 3.08 (U4E, 2022), so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
+            <p>ASEAN aims for a common minimum of CSPF 3.7 as a first step and 6.09 as a second. U4E recommended the second step for 2025; the <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy</a> now gives 2030. The second step is equal to China's floor for cooling-only inverter ACs (the line in the chart above shows the lower limit for units that also heat, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation of 2019. In 2022, several member states were still near the old regional target of CSPF 3.08 (U4E, 2022). Source: ACE / U4E / NEA.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#7B5269;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">East &amp; Southern Africa: Harmonized Regional MEPS</strong>
-            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce the AC standard nationally, from 1 September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
+            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation of 2019), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce the AC standard nationally, from 1 September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
           </div>
         </div>
       </div>
@@ -873,7 +873,7 @@
           </div>
           <div class="meps-regional-body">
             <strong class="meps-regional-title">ASEAN Harmonization</strong>
-            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. <strong>Singapore</strong> raised its MEPS again in April 2025 to CSPF 6.10, the U4E Group 1 level. <strong>Malaysia</strong> has had MEPS for room ACs since 2013 (CLASP records). <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> combines a minimum standard with efficiency labels in several steps. CLASP and U4E are supporting the region toward common test protocols, a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
+            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. <strong>Singapore</strong> raised its MEPS again in April 2025 to CSPF 6.10, the U4E Group 1 level of 2019. <strong>Malaysia</strong> has had MEPS for room ACs since 2013 (CLASP records) and revised them in January 2026. The minimum is two stars, which now means a CSPF of at least 4.1 for units below 4.5 kW, and 6.09 from 2030 (<a href="https://united4efficiency.org/new-energy-standards-malaysias-eeca-and-meps-update/" target="_blank" rel="noopener noreferrer">U4E</a>, <a href="https://www.st.gov.my/sites/default/files/2026-08/GUIDELINES-ON-ENERGY-USING-PRODUCTS.pdf" target="_blank" rel="noopener noreferrer">Energy Commission</a>). <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> combines a minimum standard with efficiency labels in several steps. CLASP and U4E are supporting the region toward common test protocols, a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
           </div>
         </div>
         <div class="meps-regional-card">
@@ -930,9 +930,9 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="Closing the gap">Countries can move straight to high standards.</h2>
-      <p class="sec-body">The model regulation of United for Efficiency (U4E) asks for a seasonal efficiency (CSPF) of at least 6.1 for small air conditioners in warm climates. The West African standard of 2017 equals only about 3.0 (<a href="/methodology/meps-stringency">how we compare the levels</a>). With the U4E model regulations, a country can skip decades of small steps and adopt a high standard directly.</p>
+      <p class="sec-body">The 2019 edition of the model regulation of United for Efficiency (U4E) asks for a seasonal efficiency (CSPF) of at least 6.1 for small air conditioners in warm climates. U4E published an <a href="https://united4efficiency.org/resource/model-regulation-guidelines-for-energy-efficient-and-climate-friendly-air-conditioners-and-air-to-air-heat-pumps/" target="_blank" rel="noopener noreferrer">updated edition in 2026</a>, which our figures do not use yet. The West African standard of 2017 equals only about 3.0 (<a href="/methodology/meps-stringency">how we compare the levels</a>). With the U4E model regulations, a country can skip decades of small steps and adopt a high standard directly.</p>
       <div class="side-note">
-        <p><strong>What stronger standards could save.</strong> United for Efficiency has calculated the savings in electricity, emissions and money for <a href="https://csa.united4efficiency.org/" target="_blank" rel="noopener noreferrer">156 developing countries</a>. In Nigeria, the standard for air conditioners approved in February 2025 is expected to save 11.5 TWh of electricity a year by 2040, and 39 million tonnes of CO₂ in total between 2025 and 2040 (<a href="https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/" target="_blank" rel="noopener noreferrer">U4E, 2025</a>).</p>
+        <p><strong>What stronger standards could save.</strong> United for Efficiency has calculated the savings in electricity, emissions and money for <a href="https://csa.united4efficiency.org/" target="_blank" rel="noopener noreferrer">156 developing countries</a>. In Nigeria, the standard for air conditioners announced in February 2025 is expected to save 11.5 TWh of electricity a year by 2040, and 39 million tonnes of CO₂ in total between 2025 and 2040 (<a href="https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/" target="_blank" rel="noopener noreferrer">U4E, 2025</a>).</p>
       </div>
       <details class="page-fold">
         <summary>Efficient fans: half the electricity for the same airflow</summary>
@@ -965,17 +965,17 @@
             <p class="meps-resource-desc">Toolkits to compare MEPS and labelling requirements across countries and calculate carbon savings of shifting to higher standards.</p>
           </div>
         </a>
-        <a href="https://www.iea.org/reports/energy-efficiency-2025" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+        <a href="https://www.iea.org/reports/energy-efficiency-2026" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-chart-line"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">IEA: Energy Efficiency 2025/2026</strong>
-            <p class="meps-resource-desc">Annual report providing the global benchmark for how efficiency is progressing across sectors, with latest CSPF and EER trend data.</p>
+            <strong class="meps-resource-title">IEA: Energy Efficiency 2026</strong>
+            <p class="meps-resource-desc">Annual report on how energy efficiency is progressing worldwide, with chapters on sectors such as buildings and appliances.</p>
           </div>
         </a>
         <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-toolbox"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">IEA Energy Efficiency Policy Toolkit 2025</strong>
+            <strong class="meps-resource-title">IEA Energy Efficiency Policy Toolkit 2026</strong>
             <p class="meps-resource-desc">Interactive tool providing a "how-to" for implementing MEPS and labelling schemes, including quality infrastructure requirements.</p>
           </div>
         </a>

@@ -16,7 +16,7 @@ describe('national rules', () => {
   });
   it('shows the strongest status, and says so when nothing was checked', () => {
     expect(ruleLevel('DEU', 'refrigerant').label).toMatch(/^Law in force limits/);
-    expect(ruleLevel('KOR', 'refrigerant').label).toMatch(/applies later/);
+    expect(ruleLevel('KOR', 'refrigerant').label).toMatch(/not yet law/);
     expect(ruleLevel('CHN', 'refrigerant').label).toMatch(/planned/);
     expect(ruleLevel('IND', 'refrigerant').label).toMatch(/R-22/);
     expect(ruleLevel('CAN', 'refrigerant').label).toMatch(/without a limit/);

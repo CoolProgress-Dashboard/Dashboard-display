@@ -238,8 +238,8 @@
   <div class="chart-container" bind:this={chartContainer}></div>
 
   <p class="chart-note">
-    <strong>Why does this chart say 9.0 and the Strategic Summary 7.2?</strong> The 9.0 Gt is a 2050 without any cooling measures. With today's policies this chart reaches 6.1 Gt.
-    The Strategic Summary uses UNEP's Global Cooling Watch 2025, in which Business as usual (UNEP) reaches 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
+    <strong>Why does this chart say 6.1 and other pages 7.2?</strong> The chart shows the values of the Cool Coalition dashboard. Its 6.1 Gt for 2050 with today's policies is also the figure in UNEP's Global Cooling Watch 2023.
+    Progress and the Strategic Summary use the <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">2025 edition</a>, in which Business as usual (UNEP) reaches 7.2 Gt. UNEP updated its model in between, for example for the effect of extreme heat. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. The best cooling measures reach 2.4 Gt here and 2.6 Gt there.
   </p>
 
   <div class="chart-source">

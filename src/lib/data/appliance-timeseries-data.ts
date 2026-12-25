@@ -29,7 +29,7 @@ export const applianceMilestones: ApplianceMilestone[] = [
   { year: 1987, label: 'Montreal Protocol', description: 'International treaty to phase out ozone-depleting substances (CFCs, HCFCs) used as refrigerants.', appliance: 'All' },
   { year: 2016, label: 'Kigali Amendment', description: 'Amendment to phase down HFCs by 80 to 85% by 2047. Could avoid 0.3 to 0.5\u00B0C of warming by 2100 (WMO/UNEP 2022).', appliance: 'All' },
   { year: 2018, label: 'IEA Future of Cooling', description: 'IEA report with a projection of about 5.4 billion air conditioners in all buildings by 2050.', appliance: 'AC' },
-  { year: 2023, label: 'COP28 Global Cooling Pledge', description: 'At launch (COP28), 66 nations signed, committing to cut cooling emissions at least 68% below 2022 levels by 2050 and raise the efficiency of new ACs 50% by 2030.', appliance: 'All' },
+  { year: 2023, label: 'COP28 Global Cooling Pledge', description: '63 countries joined at the launch on 5 December 2023, committing to cut cooling emissions at least 68% below 2022 levels by 2050 and raise the efficiency of new ACs 50% by 2030.', appliance: 'All' },
   { year: 2025, label: 'About 2.4 billion ACs in all buildings', description: 'The IEA estimates about 2.4 billion air conditioners in all buildings in 2025 and expects about 5.4 billion by 2050. This chart covers homes only, all types, about 4.1 billion in 2050.', appliance: 'AC' },
 ];
 

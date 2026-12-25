@@ -5,6 +5,7 @@
   export let active = true;
 
   const recentNews = partnerNews.filter(n => n.section === 'headlines').slice(0, 3);
+  const newest = new Date(recentNews[0].date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 </script>
 
 <!-- The landing page of the dashboard: the five pillars, how far each has moved, and recent news.
@@ -20,7 +21,7 @@
           <span class="pg-eyebrow" style="margin-bottom:6px;">Cool News</span>
           <h2 class="sec-title">Recent Cooling Developments</h2>
         </div>
-        <a href="/dashboard/news" class="pg-news-all">All updates (latest CCC digest: September 2026) <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/dashboard/news" class="pg-news-all">All updates (newest item: {newest}) <i class="fa-solid fa-arrow-right"></i></a>
       </div>
       <div class="pg-news-strip">
         {#each recentNews as item (item.id)}

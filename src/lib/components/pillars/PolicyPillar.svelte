@@ -772,7 +772,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="The goal">The Global Cooling Pledge asks for 68% lower emissions by 2050 than in 2022.</h2>
-      <p class="sec-body">All cooling worldwide caused about 4.1 Gt CO₂e in 2022. With the policies already in place, this would grow to 6.1 Gt by 2050. The best cooling measures would bring it down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, would bring it to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
+      <p class="sec-body">All cooling worldwide caused about 4.1 Gt CO₂e in 2022. With today's policies, the chart expects 6.1 Gt by 2050, the figure from UNEP's 2023 report. The note under the chart compares it with the 2025 edition. In the chart, the best cooling measures would bring emissions down to 2.4 Gt. Clean electricity, together with a further cut in refrigerant emissions, would bring them to 0.2 Gt. The pledge target is at most 1.3 Gt, so cooling measures alone are not enough.</p>
       <GcpEmissionsWaterfall />
       <details class="page-fold">
         <summary>What the signatories commit to</summary>
@@ -967,9 +967,9 @@
           <strong>UNEP Cool Coalition Sustainable Cooling Policy Toolkit</strong>
           <p>Maps interventions across refrigerant management, energy efficiency, passive cooling, and cross-cutting policies.</p>
         </a>
-        <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit-2025" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
-          <strong>IEA Energy Efficiency Policy Toolkit 2025</strong>
-          <p>How-to for implementing MEPS and labelling schemes, including quality infrastructure requirements.</p>
+        <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
+          <strong>IEA Energy Efficiency Policy Toolkit 2026</strong>
+          <p>Guide to rules, information and incentives for energy efficiency, with chapters on appliances and buildings.</p>
         </a>
         <a href="https://www.ccacoalition.org/sites/default/files/resources/files/Guidance%20on%20Sustainable%20Cooling%20Approaches%20for%20Enhanced%20NDCs_1_0.pdf" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>CCAC: Guidance on Sustainable Cooling for Enhanced NDCs</strong>
@@ -977,7 +977,7 @@
         </a>
         <a href="https://www.unep.org/resources/toolkits-manuals-and-guides/national-cooling-action-plan-methodology" target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>National Cooling Action Plan Methodology</strong>
-          <p>Framework for governments to move from pledges to implementation, adapted for High-Ambient-Temperature regions.</p>
+          <p>Framework for governments to develop a national cooling plan, which each country can adapt to its own needs.</p>
         </a>
         <a href={GCP_PROGRESS_REPORT_URL} target="_blank" rel="noopener noreferrer" class="ns-resource-card">
           <strong>Global Cooling Pledge Progress Report 2025 <span style="font-size:0.75rem;font-weight:500;color:#64748b;">(November 2025)</span></strong>

@@ -2,7 +2,7 @@
 
 - **Generated:** 2026-12-20 (Dietram Oppelt / HEAT GmbH)
 - **Engines run:**
-  - `util-research-nblm-dr` (NotebookLM Deep Research on `dietramoppelt@gmail.com`, notebook [CoolProgress - NCAP PDFs & Official Links (2026-12)](https://notebook.google.com/notebook/f9a1dcc7-f2d3-40ef-b8f5-809459975541), task `8921cd18-743b-44d4-8573-b8542c1694f8`, 64 web URLs checked, 10 top sources imported)
+  - `util-research-nblm-dr` (NotebookLM Deep Research, 64 web URLs checked, 10 top sources imported)
   - `util-research-dr` (`deep-research-preview-04-2026`, `task-580`, interaction `v1_Chd1elFvYTdqQUFhR1F2ZElQcmUyVHlBZxIXdXpRb2E3akFBYUdRdmRJUHJlMlR5QWc`, 137 citations / 103 resolved)
 - **Live baseline checked:** CoolProgress Supabase `public.ncap` (`44` rows total: `30` with `document_url`, `14` without `document_url` as of `2026-12-20`)
 

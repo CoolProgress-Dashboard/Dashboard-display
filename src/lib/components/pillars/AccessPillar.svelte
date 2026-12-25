@@ -56,7 +56,7 @@
     {
       country: 'Japan',
       figures: [
-        '10,857 heatstroke emergency transports in one week (13 to 19 July 2026): 62.0% were aged 65 or older and 41.7% happened at home.',
+        '10,857 heatstroke emergency transports in one week (13 to 19 July 2026, preliminary): 62.0% were aged 65 or older and 41.7% happened at home.',
         '77,638 transports from May to September 2026, against 100,510 in the same months of 2025.'
       ],
       publisher: 'Fire and Disaster Management Agency (FDMA)',
@@ -67,22 +67,22 @@
     {
       country: 'South Korea',
       figures: [
-        '4,459 heat illness cases and 29 estimated deaths reported by participating emergency rooms from 15 May to 24 September 2025.'
+        '4,066 heat illness cases and 36 estimated deaths reported by participating emergency rooms from 15 May to 30 September 2026, against 4,460 cases and 29 deaths in 2025.'
       ],
       publisher: 'Korea Disease Control and Prevention Agency (KDCA)',
-      year: '2025',
-      linkLabel: 'KDCA surveillance report',
-      url: 'https://www.kdca.go.kr/bbs/kdca/258/265697/download.do'
+      year: '2026',
+      linkLabel: 'KDCA results for summer 2026',
+      url: 'https://www.kdca.go.kr/bbs/kdca/42/312898/artclView.do'
     },
     {
       country: 'Pakistan',
       figures: [
-        'Seven districts forecast to face heatwaves in May and June 2024: five in Sindh and two in Punjab.'
+        'In early May 2026, the authority expected daytime temperatures above normal from May through June.'
       ],
       publisher: 'National Disaster Management Authority (NDMA)',
-      year: '2024',
-      linkLabel: 'Heatwave Guidelines 2024',
-      url: 'https://ndma.gov.pk/public/storage/publications/July2024/oxTpPKvfpQjxCZTrLiuv.pdf'
+      year: '2026',
+      linkLabel: 'Report in Dawn, 5 May 2026',
+      url: 'https://www.dawn.com/news/1997631/extreme-heat-prompts-nationwide-emergency-protocols'
     },
     {
       country: 'India',
@@ -998,11 +998,11 @@
         <summary>Why humidity makes heat more dangerous</summary>
         <div>
       <p class="access-humidity-body">The human body cools itself by sweating. But sweating only works when the air can absorb that moisture. In high humidity, sweat cannot evaporate and the body loses its ability to regulate temperature. A wet-bulb temperature of 35°C, which combines heat and humidity, is the theoretical limit: after about six hours even healthy people are in mortal danger. Tests with healthy young adults found the limit already at about 31°C in humid heat (<a href="https://doi.org/10.1073/pnas.2305427120" target="_blank" rel="noopener noreferrer">Vecellio and others, 2023</a>). Weather stations in South Asia and on the Persian Gulf have already recorded values close to 35°C for short periods, and extreme humid heat has become more than twice as frequent since 1979 (<a href="https://doi.org/10.1126/sciadv.aaw1838" target="_blank" rel="noopener noreferrer">Raymond and others, 2020</a>).</p>
-      <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The maps and data on this dashboard reflect heat risk. Humidity data is not yet integrated: areas with moderate temperature but high humidity may be more dangerous than the data suggests.</p>
+      <p class="access-humidity-note"><i class="fa-solid fa-circle-info"></i> The map on this page shows who is likely to lack cooling, based on income and access to electricity in 77 countries. It does not show temperature or humidity.</p>
         </div>
       </details>
       <details class="page-fold">
-        <summary>Heat and health in Asia: what governments report</summary>
+        <summary>Heat and health in Asia: what official reports and studies show</summary>
         <div>
       <div class="access-asia-grid">
         {#each asiaHeatEvidence as item (item.country)}
@@ -1041,7 +1041,7 @@
         <span class="legend-label">Population at high risk:</span>
         <div id="access-legend" class="legend-items"></div>
       </div>
-      <p class="chart-source">Source: <a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a></p>
+      <p class="chart-source">Source: <a href="https://www.seforall.org/data-stories/chilling-prospects-2025" target="_blank" rel="noopener noreferrer">SEforALL Chilling Prospects 2025</a>. The world totals on this page come from the newer 2026 edition, with estimates for 2025.</p>
 
       <!-- Global Timeline Chart (2022-2030) -->
       <div id="access-timeline-container" class="chart-block">
@@ -1113,7 +1113,7 @@
       <div class="access-resources-grid">
         <a href="https://www.seforall.org/our-work/research-analysis/chilling-prospects-series" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Chilling Prospects Series (SEforALL)</strong>
-          <span class="access-resource-desc">The definitive annual tracker of cooling access gaps across 77 countries, identifying who is at risk, where, and why. Includes the 2025 data release and all previous editions.</span>
+          <span class="access-resource-desc">SEforALL's series on gaps in access to cooling, with the 2026 special edition on heat vulnerability and mortality, the 2025 edition and earlier ones.</span>
         </a>
         <a href="https://thisiscool.seforall.org/solutions" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">#ThisIsCool: Sustainable Cooling Solutions Tool</strong>
@@ -1135,9 +1135,9 @@
           <strong class="access-resource-title">Japan FDMA: Heatstroke Emergency Transport Statistics</strong>
           <span class="access-resource-desc">Weekly and seasonal heatstroke transport data by age and place, published by the Fire and Disaster Management Agency since 2008.</span>
         </a>
-        <a href="https://www.kdca.go.kr/bbs/kdca/258/265697/download.do" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+        <a href="https://www.kdca.go.kr/bbs/kdca/42/312898/artclView.do" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Korea KDCA: Heat Illness Surveillance</strong>
-          <span class="access-resource-desc">Emergency room surveillance of heat related illness and deaths, published by the Korea Disease Control and Prevention Agency.</span>
+          <span class="access-resource-desc">Results of the emergency room surveillance of heat illness and deaths in summer 2026, published by the Korea Disease Control and Prevention Agency.</span>
         </a>
         <a href="https://ndma.gov.pk/public/storage/publications/July2024/oxTpPKvfpQjxCZTrLiuv.pdf" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">Pakistan NDMA: Heatwave Guidelines 2024</strong>
@@ -1153,15 +1153,15 @@
         </a>
         <a href="https://www.green-cooling-initiative.org/news-media/publications/publication-detail/2025/08/27/climate-and-environmentally-friendly-solar-cooling-technology-solutions" target="_blank" rel="noopener noreferrer" class="access-resource-card">
           <strong class="access-resource-title">GIZ Proklima: Solar Cooling Solutions</strong>
-          <span class="access-resource-desc">Technical guideline on the intersection of solar energy and passive architectural principles for rural and off-grid contexts.</span>
+          <span class="access-resource-desc">Case studies of solar cooling with natural refrigerants for cold chains and buildings, with guidance on buying, installing and running the systems (2025).</span>
         </a>
-        <a href="https://www.iea-dhc.org/" target="_blank" rel="noopener noreferrer" class="access-resource-card">
-          <strong class="access-resource-title">IEA DHC: Thermal Networks Case Studies 2025/2026</strong>
-          <span class="access-resource-desc">Factsheets on District Heating and Cooling showing how centralised networks replace thousands of individual AC units and reduce peak loads.</span>
+        <a href="https://www.iea-dhc.org/the-research/iea-dhc-cross-cutting-research" target="_blank" rel="noopener noreferrer" class="access-resource-card">
+          <strong class="access-resource-title">IEA DHC: Thermal Networks Case Studies (2025)</strong>
+          <span class="access-resource-desc">Short factsheets on projects in several countries, covering solar and geothermal heat, heat storage, surplus heat from industry and large heat pumps.</span>
         </a>
         <a href="https://www.unep.org/resources/report/district-energy-cities-unlocking-potential-energy-efficiency-and-renewable-energy" target="_blank" rel="noopener noreferrer" class="access-resource-card">
-          <strong class="access-resource-title">UNEP: Sustainable District Cooling Guidelines</strong>
-          <span class="access-resource-desc">Strategic guide for city planners on financing, designing, and regulating district cooling systems as part of a low-carbon urban transition.</span>
+          <strong class="access-resource-title">UNEP: District Energy in Cities (2015)</strong>
+          <span class="access-resource-desc">Report on district heating and cooling in cities, with guidance on policy, finance and technology.</span>
         </a>
       </div>
         </div>

@@ -584,7 +584,7 @@
           or start from an estimated baseline; they are not measured seasonal values.
         </p>
         <p>
-          The U4E reference lines depend on the climate group (Model Regulation Table 5 and Annex 2 Tables 13–15,
+          The U4E reference lines depend on the climate group (Model Regulation, 2019 edition, Table 5 and Annex 2 Tables 13–15,
           units up to 4.5 kW). U4E assigns climate groups to developing and emerging economies only (Annex 3 Table 19).
         </p>
         <h4><i class="fa-solid fa-flask"></i> CSPF Harmonization Note</h4>
@@ -601,8 +601,9 @@
           <div class="meps-conv-row"><span>APF (JIS C 9612)</span><span>Japan</span><span>1.735 x e^(0.220 x APF)</span></div>
           <div class="meps-conv-row"><span>CSPF (KS C 9306)</span><span>South Korea</span><span>0.970 x X + 0.048</span></div>
           <div class="meps-conv-row"><span>SEER / SEER2 (Btu/Wh)</span><span>USA</span><span>(/0.957 for SEER2) /3.412, then 0.962 x X + 0.087</span></div>
+          <div class="meps-conv-row"><span>SASO SEER (Btu/Wh)</span><span>Saudi Arabia from December 2026</span><span>/3.412</span></div>
           <div class="meps-conv-row"><span>EU SEER (EN 14825)</span><span>EU</span><span>1.113 x X - 0.639</span></div>
-          <div class="meps-conv-row"><span>EER, fixed-speed (W/W)</span><span>Saudi Arabia (/3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</span><span>x 1.062</span></div>
+          <div class="meps-conv-row"><span>EER, fixed-speed (W/W)</span><span>Saudi Arabia 2018 (/3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</span><span>x 1.062</span></div>
           <div class="meps-conv-row"><span>Weighted COP</span><span>Singapore</span><span>1.1917 x X + 0.3111 (NEA)</span></div>
         </div>
         <p>
@@ -643,7 +644,7 @@
   {/if}
 
   <div class="chart-source">
-    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. China has two limits for inverter units: the line shows units that also heat, the single point units that only cool. Japan's value is an average that each manufacturer must reach, not a limit for every unit. The U4E lines start in 2019, when the <a href="https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf" target="_blank" rel="noopener noreferrer">model regulation</a> was published (Table 5). They are for developing and emerging countries and for units up to 4.5 kW that only cool. Larger units have lower values, and units that also heat are measured differently, so China's line is only a rough comparison. {/if}Values checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026). Sources: national regulations (point at a marker);
+    {#if selectedAppliance === 'AC'}Brazil's small drop in 2023 comes from a new way of measuring. The EU limit has not changed since 2014. China has two limits for inverter units: the line shows units that also heat, the single point units that only cool. Japan's value is an average that each manufacturer must reach, not a limit for every unit. The U4E lines start in 2019, when the <a href="https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf" target="_blank" rel="noopener noreferrer">model regulation</a> was published, and show the values of that edition (Table 5). U4E published an <a href="https://united4efficiency.org/resource/model-regulation-guidelines-for-energy-efficient-and-climate-friendly-air-conditioners-and-air-to-air-heat-pumps/" target="_blank" rel="noopener noreferrer">updated edition</a> in 2026, which the chart does not use yet. The lines are for developing and emerging countries and for units up to 4.5 kW that only cool. Larger units have lower values, and units that also heat are measured differently, so China's line is only a rough comparison. {/if}Values checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026). Sources: national regulations (point at a marker);
     <a href="https://escholarship.org/uc/item/5jh2g8v5" target="_blank" rel="noopener noreferrer">Park et al. 2020 (conversions)</a>;
     <a href="https://united4efficiency.org" target="_blank" rel="noopener noreferrer">UNEP U4E</a>;
     <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP CPRC</a>;

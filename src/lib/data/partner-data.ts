@@ -85,7 +85,7 @@ export const partners: Partner[] = [
     description:
       'A UNEP-led initiative supporting developing countries and emerging economies in transitioning to energy-efficient lighting, appliances, and equipment.',
     keyContribution:
-      'Developed Model Regulation Guidelines for ACs with recommended performance metrics (seasonal 5.1 Wh/Wh or greater) adopted in multiple countries.',
+      'Developed Model Regulation Guidelines for ACs with recommended performance metrics adopted in multiple countries.',
     keyReport: 'Model Regulation Guidelines for Air Conditioners',
     keyReportUrl:
       'https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf',
@@ -145,8 +145,7 @@ export const partners: Partner[] = [
     fullName: 'Sustainable Energy for All',
     tagline: 'Action towards affordable, reliable, sustainable and modern energy for all',
     website: 'https://www.seforall.org',
-    coolingUrl:
-      'https://www.seforall.org/data-stories/chilling-prospects-2025',
+    coolingUrl: 'https://www.seforall.org/global-cooling-access',
     logoPath: '/images/seforall-logo.jpg',
     logoPlaceholder: 'se4all',
     description:

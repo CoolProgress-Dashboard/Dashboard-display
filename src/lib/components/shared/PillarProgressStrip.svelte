@@ -9,8 +9,8 @@
     inverter - live JRAIA inverter share (first and latest year), from JraiaProgress
     gwp      - live JRAIA average refrigerant GWP (first and latest year), from JraiaProgress
     note     - optional small line under the strip (e.g. a draft notice)
-  Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, kip and
-  GCP waterfall); keep them in step with the pillar pages.
+  Static figures are the dashboard's canonical ones (numbers audit, partner-data.ts, cooling-steps.ts); keep them in step with the pillar pages.
+  Emissions: UNEP Global Cooling Watch 2025, Figure 4-8, "BAU Cooling Pathway" (Kigali steps and usual efficiency progress counted, cleaner grids not).
   Refrigerators (23 Dec 2026), product row only, no like-for-like yearly series exists: average use of refrigerators sold in the EU,
   477 kWh in 1990 and 181 kWh in 2020 (European Commission, energy-efficient-products.ec.europa.eu, Fridges and freezers; model-based); R-600a share of new units 36% in 2008 (RTOC 2010, p. 6), about 75% in 2020 (RTOC 2022, p. 85).
   Fans: a brushless DC motor cuts a ceiling fan's power by 50% (LBNL for SEAD, Potential Global Benefits of Improved Ceiling Fan Energy Efficiency, 2013, Table 1; CEEW 2022 gives the same).
@@ -28,6 +28,7 @@
   import { gt, riseOrFall } from '$lib/data/household-figures';
   import { BAU_MEANING, HEAT_SCENARIO_NAMES as NAME } from './config';
   import { globalCoolingPledge as gcp } from '$lib/data/partner-data';
+  import { COOLING_2022, COOLING_BAU } from '$lib/data/cooling-steps';
 
   type Move = { from: string; fromYear: number; to: string; toYear: number } | null;
   export let inverter: Move = null;
@@ -49,9 +50,9 @@
   $: pillars = [
     {
       view: 'emissions', num: '1', title: 'Emissions', icon: 'fa-smog', color: '#dc2626', bg: '#fff5f5', upIsGood: false,
-      phrase: 'With today’s policies, emissions would keep rising.',
-      stat: { from: 4.1, to: 6.1, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(4.1, 6.1),
-        label: 'CO₂e a year from all cooling, not only at home, with today’s policies (9.0 Gt without them)', source: 'Cool Coalition' },
+      phrase: 'Without extra effort, emissions would keep rising.',
+      stat: { from: COOLING_2022, to: COOLING_BAU, show: v => v.toFixed(1), unit: 'Gt', fromYear: '2022', toYear: '2050', mark: 'projection', change: pct(COOLING_2022, COOLING_BAU),
+        label: 'CO₂e a year from all cooling, not only at home, under Business as usual (UNEP)', source: 'UNEP Global Cooling Watch 2025' },
     },
     {
       view: 'meps', num: '2', title: 'Product Efficiency', icon: 'fa-bolt', color: '#d97706', bg: '#fffbeb', upIsGood: true,
@@ -67,7 +68,7 @@
     },
     {
       view: 'access', num: '4', title: 'Access & Vulnerability', icon: 'fa-people-roof', color: '#2D7D5A', bg: '#f0fdf4', upIsGood: false,
-      phrase: 'Slightly fewer people at high risk, but this could reverse by 2030.',
+      phrase: 'Slightly fewer people at high risk than in 2017, but the number is rising again.',
       stat: { from: 1137, to: 1085, show: v => (Math.round(v / 10) / 100).toFixed(2), unit: 'bn', fromYear: '2017', toYear: '2025', change: pct(1137, 1085),
         label: 'people at high risk from lack of cooling in 77 countries', source: 'SEforALL dashboard, 2026' },
     },
@@ -134,7 +135,7 @@
     {/each}
   </div>
   <p class="pps-note"><strong>What the colours mean.</strong> A green number is close to its goal, an orange one is improving but still far away. Red means it goes the wrong way or improves by less than 1% a year. The goals are inverters in all new split ACs, refrigerants with a low GWP, nobody at high risk and all countries in the pledge.</p>
-  <p class="pps-note">The 6.1 Gt cover all cooling, with commercial cooling and the cold chain. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling in homes only{h ? `: ${gt(h.today)} in 2025 and ${gt(h.in2050)} in 2050 in “${NAME.BAU}”, or ${gt(h.in2050Kigali)} in “${NAME.KIP}”. In both, electricity gets cleaner only where a law in force requires it, as in the European Union, so these values cannot be compared directly with the 6.1 Gt` : ''}. The Strategic Summary shows 7.2 Gt for 2050, which is Business as usual (UNEP) from a different study. <a href="/dashboard/policy">National Plans</a> explains the difference.</p>
+  <p class="pps-note">The 7.2 Gt cover all cooling, with commercial cooling and the cold chain. Business as usual (UNEP) counts the agreed Kigali steps and the usual progress in efficiency, but not cleaner power grids. The <a href="/dashboard/emissions">Emissions page</a> looks at cooling in homes only{h ? `: ${gt(h.today)} in 2025 and ${gt(h.in2050)} in 2050 in “${NAME.BAU}”, or ${gt(h.in2050Kigali)} in “${NAME.KIP}”. In both, electricity gets cleaner only where a law in force requires it, as in the European Union. Scope and method differ, so these values cannot be compared directly with the 7.2 Gt` : ''}. The chart on <a href="/dashboard/policy">National Plans</a> shows 6.1 Gt for 2050, because it uses the 2023 edition of the same UNEP report.</p>
   <section class="pps-focus" aria-labelledby="pps-focus-title">
     <h2 id="pps-focus-title">Three key products</h2>
     <p class="pps-focus-intro">CoolProgress focuses on the cooling products people use at home. {#if h}Together they emit about {gt(h.today)} CO₂e a year (2025). {/if}The cards on emissions, access and national plans cover cooling as a whole.</p>

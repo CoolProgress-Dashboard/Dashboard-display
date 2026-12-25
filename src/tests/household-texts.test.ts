@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { householdFigures, gt, riseOrFall, listed, type HouseholdRow } from '$lib/data/household-figures';
 import { missingProducts } from '$lib/services/dashboard-data';
+import { COOLING_2022, COOLING_BAU } from '$lib/data/cooling-steps';
 import fixture from './fixtures/household-totals.json';
 
 const rows = fixture.rows as (HouseholdRow & { share_gb: number })[];
@@ -92,14 +93,15 @@ describe('texts on the pages', () => {
   it('use the same figures of other publications everywhere', () => {
     const text = (f: string) => visible(readFileSync(`src/lib/${f}`, 'utf8'));
     const { approved, beyondFirstCut } = fixture.kigaliPlans;
-    expect(text('components/overview/ActionAreas.svelte')).toContain(`Only ${beyondFirstCut} of ${approved} developing countries`);
+    expect(text('components/overview/ActionAreas.svelte')).toContain(`Of the ${approved} developing countries with a plan approved up to 2025, only ${beyondFirstCut} go`);
     const strip = text('components/shared/PillarProgressStrip.svelte');
-    expect(strip).toContain('from: 4.1, to: 6.1');
-    expect(strip).toContain('9.0 Gt without them');
+    expect(strip).toContain('from: COOLING_2022, to: COOLING_BAU');
+    expect([COOLING_2022, COOLING_BAU]).toEqual([4.1, 7.2]);
+    expect(strip).not.toContain('9.0 Gt');
     const choice = text('components/charts/CoolingChoiceChart.svelte');
     expect(choice).toContain('start = 4.1');
     expect(choice).toContain('gt: 7.2,');
     const policy = text('components/pillars/PolicyPillar.svelte');
-    expect(['about 4.1 Gt CO₂e in 2022', '6.1 Gt by 2050', '(7.2 to 2.6 Gt'].filter(t => !policy.includes(t))).toEqual([]);
+    expect(['about 4.1 Gt CO₂e in 2022', '6.1 Gt by 2050', 'compares it with the 2025 edition', '(7.2 to 2.6 Gt'].filter(t => !policy.includes(t))).toEqual([]);
   });
 });
