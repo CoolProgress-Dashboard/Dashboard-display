@@ -9,7 +9,7 @@
   import { loadSubcoolGlobalSummary, loadRefrigerantBankData, household } from '$lib/services/dashboard-data';
   import { pct, riseOrFall } from '$lib/data/household-figures';
   import type { RefrigerantBankRecord } from '$lib/services/dashboard-types';
-  import { SUPABASE_URL, SUPABASE_KEY, HEAT_SCENARIO_NAMES, mt } from '$lib/components/shared/config';
+  import { SUPABASE_URL, SUPABASE_KEY, HEAT_SCENARIO_NAMES, mt, tooltipLeft } from '$lib/components/shared/config';
 
   export let active: boolean = false;
   // Passed by the route page; not used inside this component.
@@ -375,11 +375,12 @@
               <span style="color:${status.level === 'ratified' ? '#4ade80' : '#f87171'}">${status.label}</span>
             `;
             (tooltip.style as any).opacity = '1';
-            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.left = tooltipLeft(event.pageX);
             tooltip.style.top = (event.pageY + 10) + 'px';
           })
           .on('mouseout', () => { (tooltip.style as any).opacity = '0'; })
           .on('click', (_event: MouseEvent, d: any) => {
+            document.getElementById('tooltip')?.style.setProperty('opacity', '0');
             const code = treatyCode(d.id);
             const country = countries.find((c: any) => c.country_code === code);
             if (!code || !country) return;
@@ -953,7 +954,7 @@
       <div class="k-card-grid-2" style="margin-top:1rem;">
         <div class="k-card">
           <strong class="k-card-title">Where the boundaries come from</strong>
-          <p class="k-card-body"><strong>2,500:</strong> the EU F-Gas Regulation bans refrigerants at or above this GWP for servicing refrigeration equipment. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (tightening to 150 from 2029, followed by a complete ban on fluorinated gases for new single split ACs below 12 kW from 2035 where natural-refrigerant alternatives such as R-290 exist), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
+          <p class="k-card-body"><strong>2,500:</strong> the EU F-Gas Regulation bans refrigerants at or above this GWP for servicing refrigeration equipment. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (150 for split units up to 12 kW from 2029, and no fluorinated gases from 2035, except where safety rules require them), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
         </div>
         <div class="k-card">
           <strong class="k-card-title">Why the low end matters</strong>
@@ -1049,7 +1050,7 @@
       <div class="chart-card-body">
         <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
       </div>
-      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042 in all countries. At the end this goes further than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
+      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042, or earlier where a law in force asks for it. In the United States, Canada and Puerto Rico we assume that new units stay with R-454B and R-32. In all other countries the path goes further at the end than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
       <details class="page-fold">
         <summary>How the treaty works and who pays for it</summary>
         <div>
@@ -1091,7 +1092,7 @@
           <p class="k-map-key-intro"><strong>Ratified</strong> means a country has completed its national approval of the Kigali Amendment and is now legally bound by its HFC phase-down schedule. A <strong>Kigali Implementation Plan (KIP)</strong> is a developing country's national plan, approved and funded by the Multilateral Fund, that sets how and when it makes its first HFC cut.</p>
           <dl class="k-map-key-grid">
             <div><dt><span class="k-key-sw" style="background:#2D7D5A"></span>More ambitious HFC reduction plan</dt><dd>Developing (Article 5) countries whose approved KIP commits to a first HFC cut deeper than the Kigali default of 10% by 2029 (or of more than 12% where the first target year is 2030). EU member states are also shown here, because the EU F-Gas Regulation goes further than Kigali.</dd></div>
-            <div><dt><span class="k-key-sw" style="background:#6BADA0"></span>Standard HFC reduction plan</dt><dd>Developing countries whose approved KIP matches the Kigali default first cut, and developed (non-Article 5) countries outside the EU, which follow the Kigali schedule as agreed.</dd></div>
+            <div><dt><span class="k-key-sw" style="background:#6BADA0"></span>Standard HFC reduction plan</dt><dd>Developing countries whose approved KIP matches the Kigali default first cut, and developed (non-Article 5) countries outside the EU, which follow the Kigali schedule as agreed. Some of them also limit the GWP of new units, for example the United States and Australia. The <a href="/dashboard/policy">map of national rules</a> shows them.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#B8D4C4;border:1px solid #a0c0b4"></span>Ratified only</dt><dd>Countries that have ratified and are bound by the schedule but have no approved KIP on record yet, so no national reduction plan is shown.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#b8c0cc"></span>Not ratified</dt><dd>Countries that have not yet ratified the Kigali Amendment, so they are not legally bound by its HFC phase-down.</dd></div>
           </dl>
@@ -1295,7 +1296,7 @@
       <div class="k-card-grid-2">
         <div class="k-card k-resource-card">
           <strong class="k-card-title">EU F-Gas Regulation (2024/573)</strong>
-          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, sets GWP limits &lt;150 for most small split ACs by 2027/2029, and introduces a complete HFC elimination for new single split ACs below 12 kW from 2035. Entered into force March 2024.</p>
+          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, limits the GWP of new small split air conditioners to below 750 since 2025 and below 150 from 2029, and ends fluorinated gases in new split units up to 12 kW from 2035, except where safety rules require them. Entered into force March 2024.</p>
           <a href="https://eia-international.org/report/a-concise-guide-to-eu-phase-out-of-hydrofluorocarbon-super-pollutants/" target="_blank" rel="noopener noreferrer" class="k-resource-link">EIA plain-language guide <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <a href="https://eia-international.org/wp-content/uploads/2026-EIA-A-Concise-Guide-to-the-EU-F-Gas-Regulation-SINGLE-PAGES.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Download PDF <i class="fa-solid fa-file-pdf"></i></a>
           <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Full legal text <i class="fa-solid fa-arrow-up-right-from-square"></i></a>

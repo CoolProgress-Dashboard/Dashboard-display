@@ -40,7 +40,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'emissions', label: '1. Emissions', icon: 'fa-smog', color: '#dc2626',
     eyebrow: 'Pillar 1 · Emissions',
     title: 'How much does cooling add to climate change, and where is it heading?',
-    intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows air conditioners, refrigerators and fans in homes from today to 2050.',
+    intro: 'Cooling warms the planet twice: through the electricity that runs the equipment and through the refrigerants that leak from it. This page follows air conditioners, refrigerators and fans in homes from today to 2050, and in the ranking to 2070.',
     facts: [], // live figures, see EmissionsPillar
   },
   {
@@ -76,7 +76,7 @@ export const SITE_PAGES: SitePage[] = [
     view: 'policy', label: '5. National Plans & Commitments', icon: 'fa-scale-balanced', color: '#7c3aed',
     eyebrow: 'Pillar 5 · National Plans & Commitments',
     title: 'Which countries put cooling in their plans and pledges?',
-    intro: 'This page tracks what countries have promised on cooling, from the Global Cooling Pledge to National Cooling Action Plans, and lets you look up any country.',
+    intro: 'This page shows what countries have promised on cooling and which rules they have, from the Global Cooling Pledge and National Cooling Action Plans to national laws, and lets you look up any country.',
     facts: [], // live figures, see PolicyPillar
   },
   {

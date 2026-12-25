@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltipLeft } from '$lib/components/shared/config';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { mapCode } from '$lib/components/shared/map-codes';
@@ -10,7 +11,17 @@
   import NcapTable from '$lib/components/charts/NcapTable.svelte';
   import NcapLookup, { ncapCategoryOf, ncapFill, NCAP_COLORS, NCAP_LABELS, isHttpUrl } from '$lib/components/charts/NcapLookup.svelte';
 
+  import RulesList from '$lib/components/shared/RulesList.svelte';
+  import { NOT_CHECKED, RULES_DATE, levelsOf, RULE_TOPICS, ruleLevel, rulesOf, type RuleTopic } from '$lib/data/national-rules';
+
   export let active: boolean = false;
+  /** national rules tab: topic shown on the map, and the country whose rules are listed */
+  let ruleTopic: RuleTopic = 'refrigerant';
+  let rulesTab = false;
+  let rulesCountry: { code: string; name: string } | null = null;
+  let recolourMap: (() => void) | null = null;
+  $: countryRules = rulesCountry ? rulesOf(rulesCountry.code, ruleTopic) : [];
+  const chooseTopic = (key: RuleTopic) => { ruleTopic = key; recolourMap?.(); };
   /** selected country, for the pledge example under the country panel */
   let pledgeCountry: { code: string; name: string; signed: boolean | null } | null = null;
   export let onPillarInfoClick: (() => void) | null = null;
@@ -215,7 +226,7 @@
         if (!code) {
           tooltip.innerHTML = `<strong>${d.properties?.name ?? 'Unnamed place'}</strong><br><em>No data</em>`;
           tooltip.style.opacity = '1';
-          tooltip.style.left = (event.pageX + 10) + 'px';
+          tooltip.style.left = tooltipLeft(event.pageX);
           tooltip.style.top = (event.pageY + 10) + 'px';
           return;
         }
@@ -233,6 +244,14 @@
             <span style="color: var(--text-secondary, #94a3b8)">Global Cooling Pledge</span><br>
             Status: <span style="color: ${statusColor}">${statusText}</span><br>
             Region: ${region}
+          `;
+        } else if (policyMapType === 'RULES') {
+          const level = ruleLevel(code, ruleTopic);
+          const count = rulesOf(code, ruleTopic).length;
+          tooltip.innerHTML = `
+            <strong>${escHtml(countryName)}</strong><br>
+            <span style="color: var(--text-secondary, #94a3b8)">${escHtml(RULE_TOPICS.find(x => x.key === ruleTopic)?.label)}</span><br>
+            ${escHtml(level.label)}${count ? `<br>${count === 1 ? '1 rule or plan, select the country to read it' : `${count} rules and plans, select the country to read them`}` : ''}
           `;
         } else {
           // NCAP (PO-27: NCAP, in development, equivalent plan, or none)
@@ -252,7 +271,7 @@
         }
 
         tooltip.style.opacity = '1';
-        tooltip.style.left = (event.pageX + 10) + 'px';
+        tooltip.style.left = tooltipLeft(event.pageX);
         tooltip.style.top = (event.pageY + 10) + 'px';
       }
 
@@ -261,6 +280,7 @@
         if (!code) return;
         const country = countries.find((c: any) => c.country_code === code);
         if (!country) return;
+        document.getElementById('tooltip')?.style.setProperty('opacity', '0');
         selectedPolicyCountry = code;
 
         // Highlight the selected country on this map
@@ -290,6 +310,7 @@
       // ── Country detail panel ─────────────────────────────────────────────
       function showGlobalPolicyDetail() {
         pledgeCountry = null;
+        rulesCountry = null;
         const container = document.querySelector('#policy-country-detail .country-detail') as HTMLElement;
         if (!container) return;
         container.innerHTML = `
@@ -319,6 +340,7 @@
         const ncapIconColor = hasNcap ? ncapFill(ncapRec) : '#94a3b8';
 
         const hasGCP = pledgeRec?.signatory === 1;
+        rulesCountry = { code, name: country.country_name || code };
         pledgeCountry = { code, name: country.country_name || code, signed: pledgeRec ? hasGCP : null };
         const ncapYear = ncapRec?.year ? ` (${ncapRec.year})` : '';
         const ncapText = ncapCat === 'ncap' ? 'Adopted' + ncapYear
@@ -379,9 +401,14 @@
           `;
         }
 
+        else if (mapType === 'RULES') {
+          legendEl.innerHTML = [...levelsOf(ruleTopic), NOT_CHECKED].map(l =>
+            `<div class="legend-item"><div class="legend-color" style="background:${l.color}"></div>${l.label}</div>`).join('');
+        }
+
         // Explanation of NCAP vs equivalent plan, shown only on the NCAP tab
         const titleEl = document.getElementById('policy-map-title');
-        if (titleEl) titleEl.textContent = mapType === 'NCAP' ? 'Which countries have a national cooling plan' : 'Which countries have signed the Global Cooling Pledge';
+        if (titleEl) titleEl.textContent = mapType === 'RULES' ? 'Which countries have national rules for cooling' : mapType === 'NCAP' ? 'Which countries have a national cooling plan' : 'Which countries have signed the Global Cooling Pledge';
         const ncapNote = document.getElementById('ncap-legend-note');
         if (ncapNote) ncapNote.style.display = mapType === 'NCAP' ? 'block' : 'none';
       }
@@ -411,6 +438,8 @@
               // Colour by plan category (PO-27). Brazil no longer needs a
               // hard-coded override: its row says "Under development".
               return ncapFill(ncap.find((n: any) => n.country_code === code));
+            } else if (mapType === 'RULES') {
+              return ruleLevel(code, ruleTopic).color;
             }
             return '#E5E1D8';
           });
@@ -526,7 +555,7 @@
                     <div style="font-size:0.8rem;color:#475569;line-height:1.65;">
                       <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>F-Gas Regulation (2024)</strong></a>: HFC phasedown ahead of Kigali schedule; ban on high-GWP refrigerants.<br>
                       <a href="https://energy-efficient-products.ec.europa.eu/ecodesign-and-energy-label_en" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>Ecodesign Regulation</strong></a>: mandatory efficiency standards for cooling equipment.<br>
-                      <a href="https://eur-lex.europa.eu/eli/dir/2024/1275/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>EPBD (2024)</strong></a>: near-zero energy requirements for buildings including cooling demand limits.
+                      <a href="https://eur-lex.europa.eu/eli/dir/2024/1275/oj" style="color:#1e293b;text-decoration:none;border-bottom:1px solid rgba(3,105,161,0.3);" target="_blank" rel="noopener noreferrer"><strong>EPBD (2024)</strong></a>: new buildings are to be zero-emission from 2028 (public buildings) and 2030 (all buildings). Air conditioning systems above 70 kW are inspected.
                     </div>
                   </div>
                   <div style="padding:0.9rem 0;">
@@ -661,8 +690,9 @@
         const pledgeChart = document.getElementById('policy-pledge-chart');
         const detail = document.getElementById('policy-country-detail');
         if (lookup) lookup.style.display = isNcap ? '' : 'none';
-        if (pledgeChart) pledgeChart.style.display = isNcap ? 'none' : '';
-        if (detail) detail.dataset.mode = isNcap ? 'ncap' : 'gcp';
+        rulesTab = mapType === 'RULES';
+        if (pledgeChart) pledgeChart.style.display = isNcap || rulesTab ? 'none' : '';
+        if (detail) { detail.dataset.mode = isNcap ? 'ncap' : 'gcp'; detail.style.display = rulesTab ? 'none' : ''; }
       }
 
       // ── Event handlers: policy map tabs ───────────────────────────────────
@@ -684,6 +714,8 @@
       cleanupFns.push(() => {
         policyTabHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
       });
+
+      recolourMap = () => updatePolicyMap('RULES');
 
       // ── Bootstrap ─────────────────────────────────────────────────────────
       try { await initNDCMap(); } catch (e) { console.error('PolicyPillar initNDCMap error:', e); }
@@ -788,7 +820,7 @@
 
     <div class="chapter-card" class:revealed>
       <h2 class="sec-title" data-topic="Where countries stand">Many countries have signed. Fewer have all the policies in place.</h2>
-      <p class="sec-body">Only 54 countries worldwide have policies in all three areas: passive cooling, efficiency standards and refrigerants (Global Cooling Watch 2025). Click a country on the map, or choose it under "Country Selected" in the menu, to see its pledge or, in the second view, its plan.</p>
+      <p class="sec-body">Only 54 countries worldwide have policies in all three areas: passive cooling, efficiency standards and refrigerants (Global Cooling Watch 2025). Click a country on the map, or choose it under "Country Selected" in the menu, to see its pledge, its cooling plan or its national rules.</p>
     </div>
 
     <div class="card-panel map-card">
@@ -797,11 +829,21 @@
       <div class="policy-tabs">
         <button class="tab-btn policy-map-tab active" data-map="gcp" type="button" aria-pressed="true">Global Cooling Pledge</button>
         <button class="tab-btn policy-map-tab" data-map="NCAP" type="button" aria-pressed="false">National cooling plans</button>
+        <button class="tab-btn policy-map-tab" data-map="RULES" type="button" aria-pressed="false">National rules</button>
       </div>
+      {#if rulesTab}
+        <p class="chart-subtitle rules-note">Laws, standards and plans for air conditioners, refrigerators, fans and electricity. {ruleTopic === 'refrigerant' ? 'The colour shows what the law limits in new air conditioners for homes.' : ruleTopic === 'power' ? 'The colour shows whether a law is in force. It does not show whether the law lowers emissions. Click a country to read what its laws do.' : 'The colour shows the strongest rule we found.'} EU rules count for all 27 members.</p>
+        <div class="rules-topics" role="group" aria-label="Topic of the rules">
+          {#each RULE_TOPICS as t}
+            <button class="chart-pill" class:active={ruleTopic === t.key} aria-pressed={ruleTopic === t.key} type="button" on:click={() => chooseTopic(t.key)}>{t.label}</button>
+          {/each}
+        </div>
+      {/if}
             <div id="ndc-map-container" class="map-surface"></div>
       <div class="legend legend-row">
                 <div id="ndc-legend" class="legend-items"></div>
       </div>
+      {#if rulesTab}<p class="chart-source">Source: national laws and official documents, collected by HEAT, checked on {new Date(RULES_DATE).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. All rules with their links are in the <a href="/dashboard/sources">Source Book</a>.{ruleTopic === 'refrigerant' ? ' GWP is the global warming potential of a refrigerant compared with CO₂.' : ''}</p>{/if}
       <!-- PO-27: NCAP vs equivalent plan. Toggled by updatePolicyLegend (vanilla DOM), so style.display, not {#if} -->
       <div id="ncap-legend-note" class="ncap-legend-note" style="display:none;">
         <p><span class="ncap-swatch" style="background:{NCAP_COLORS.ncap};"></span><strong>National Cooling Action Plan (NCAP):</strong> a dedicated national roadmap for sustainable cooling, usually covering efficiency standards, refrigerants, passive cooling and access to cooling across sectors.</p>
@@ -815,6 +857,20 @@
       <p class="sec-body ncap-lookup-help">Search any country to see its plan, status and year. The register is updated as countries publish new plans.</p>
       <NcapLookup {ncap} {countries} />
     </div>
+
+    {#if rulesTab}
+      <div class="chapter-card" class:revealed>
+        <h2 class="sec-title">{rulesCountry ? `${RULE_TOPICS.find((t) => t.key === ruleTopic)?.label} in ${rulesCountry.name}` : 'What do the rules say?'}</h2>
+        {#if !rulesCountry}
+          <p class="sec-body">Click a country on the map, or choose it under "Country Selected" in the menu, to read its rules with the source.</p>
+        {:else if !countryRules.length}
+          <p class="sec-body">Our list has no rule on this topic for {rulesCountry.name}. Either we have not checked it yet, or we found none.</p>
+        {:else}
+          <RulesList rules={countryRules} />
+        {/if}
+        {#if rulesCountry}<p class="rule-source">The buttons above the map show the rules on the other topics.</p>{/if}
+      </div>
+    {/if}
 
     <div class="country-card-inline" id="policy-country-detail" data-mode="gcp">
       <div class="country-detail">
@@ -1355,6 +1411,9 @@
     .pledge-stat-sep { display: none; }
   }
   /* Country box under the map shows only the active tab's status (set by setPolicyTabPanels) */
+  .rules-note { font-size: 0.85rem; color: #475569; margin: 0.5rem 0 0.75rem; }
+  .rules-topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .rule-source { font-size: 0.78rem; color: #64748b; margin: 0.25rem 0 0; }
   :global(#policy-country-detail[data-mode="gcp"] .pc-ncap),
   :global(#policy-country-detail[data-mode="ncap"] .pc-gcp) { display: none !important; }
   :global(#policy-country-detail[data-mode] .pc-boxes) { grid-template-columns: 1fr !important; }

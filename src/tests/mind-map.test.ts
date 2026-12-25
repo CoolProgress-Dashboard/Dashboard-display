@@ -22,7 +22,7 @@ describe('mind map', () => {
     expect(map.regions.map((l) => l.label)).toEqual(['Rest of Asia', 'Latin America']);
     expect(map.refrigerants).toEqual([{ label: 'BRA', value: '60%', why: expect.stringContaining('more electricity') }, { label: 'IND', value: '10%', why: '' }]);
     expect(map.iea[0].value).toBe('About 4,430 TWh, 10% above the IEA figure of about 4,030 TWh');
-    expect(map.results[1].value).toContain('Mt, 133% more than today');
+    expect(map.results[1].value).toContain('Mt, 121% more than today');
     expect(map.results[2].value).toContain('80% in 2025, 81% in 2050');
     expect(map.certainty[2].value).toBe('1 for all three products together');
   });

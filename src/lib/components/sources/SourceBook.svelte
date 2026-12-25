@@ -7,6 +7,8 @@
   import { onMount } from 'svelte';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import book from '$lib/data/source-book.json';
+  import RulesList from '$lib/components/shared/RulesList.svelte';
+  import { RULES, RULES_DATE, RULE_COUNTRIES, rulesOf } from '$lib/data/national-rules';
   import { calendar, lastChecked, matches, plainDate, whyRating, type Source } from '$lib/services/source-book';
 
   let first = 5;
@@ -22,6 +24,8 @@
   let search = '';
   let category = '';
   let onlyUsed = true;
+  let country = 'DEU';
+  const ruleChecks = [...new Set(RULES.map((r) => r.due))].sort().map((due) => ({ due, n: RULES.filter((r) => r.due === due).length }));
   let opened: Record<string, boolean> = {};
 
   $: filtered = !!(search.trim() || category);
@@ -115,6 +119,18 @@
   {/each}
 
   <div class="chapter-card revealed">
+    <h2 data-topic="National rules" class="sec-title">Which national rules stand behind the data?</h2>
+    <p class="sec-body">The list holds {RULES.length} laws, efficiency standards, energy labels and cooling plans of {RULE_COUNTRIES.length} countries. EU rules count for all 27 members. Laws in force also count in our scenario “No new policies”, if they set a limit and a date. The <a href="/dashboard/policy">map of national rules</a> compares the countries.</p>
+    <div class="sb-controls">
+      <label>Country
+        <select bind:value={country}>{#each RULE_COUNTRIES as [code, name]}<option value={code}>{name}</option>{/each}</select>
+      </label>
+    </div>
+    <RulesList rules={rulesOf(country)} showNextCheck />
+    <p class="chart-source">Checked on {plainDate(RULES_DATE)}.</p>
+  </div>
+
+  <div class="chapter-card revealed">
     <h2 data-topic="Update calendar" class="sec-title">When is each source checked again?</h2>
     <p class="sec-body">Each group lists the next check first. The dates are planned checks for a new edition. Nothing changes on the website by itself. A person decides whether a new figure goes on the website.</p>
     {#each groups as g (g.name)}
@@ -135,6 +151,13 @@
         </div>
       </details>
     {/each}
+    <details class="page-fold">
+      <summary>National rules: {RULES.length} rules, next check on {plainDate(ruleChecks[0].due)}</summary>
+      <div class="sb-scroll"><table>
+        <thead><tr><th scope="col">Next check</th><th scope="col">Number of rules</th></tr></thead>
+        <tbody>{#each ruleChecks as r}<tr><td class="sb-date">{plainDate(r.due)}</td><td>{r.n}</td></tr>{/each}</tbody>
+      </table></div>
+    </details>
     <p class="chart-source">Source: HEAT, {plainDate(book.date)}. The main figures are in the <a href="/dashboard/data">Key Data Tables</a>.</p>
   </div>
 </section>

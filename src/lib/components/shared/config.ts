@@ -39,7 +39,7 @@ export const VIEW_META: Record<string, ViewMeta> = {
     subhead: 'From 4.1 Gt CO₂e in 2022 to 7.2 Gt a year by 2050 under business as usual. A sustainable pathway is 64% below that.',
     insight:
       'The whole cooling sector emitted about 4.1 Gt CO₂e in 2022, about two thirds of it from electricity and one third from refrigerants. Under business as usual this reaches 7.2 Gt a year by 2050. Efficient appliances, low-GWP refrigerants and passive cooling bring 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025). The charts on this page cover air conditioners, refrigerators and fans in homes only.',
-    methodology: 'HEAT calculation with one method for all countries: units, electricity use, emissions per kWh and refrigerant losses. Savings from better appliances: CLASP. Cleaner electricity: IEA. See /methodology/emissions-map.',
+    methodology: 'HEAT calculation with one method for all countries: units, electricity use, emissions per kWh, refrigerant losses and laws in force. Savings from better appliances: CLASP. Cleaner electricity: IEA. See /methodology/emissions-map.',
     sources: [
       { name: 'HEAT GmbH', url: 'https://www.heat-international.de/', logo: '/images/heat-logo.png' },
       { name: 'Mepsy by CLASP', url: 'https://www.clasp.ngo/tools/mepsy/', logo: '/images/clasp-logo.png' },
@@ -105,12 +105,12 @@ export const PILLAR_INFO: Record<string, { title: string; subtitle: string; body
   overview: {
     title: 'Strategic Summary',
     subtitle: 'Where the cooling transition stands across emissions, efficiency, refrigerants, access and policy',
-    body: `<p>The Strategic Summary brings together the five pillars of the dashboard: Emissions, Product Efficiency, Refrigerant Transition, Access & Vulnerability, and National Plans & Commitments. Each figure is taken from the pillar page and its cited source.</p>`
+    body: `<p>The Strategic Summary brings together the five pillars of the dashboard: Emissions, Product Efficiency, Refrigerant Transition, Access & Vulnerability, and National Plans & Commitments. Each figure names its source. The figures for all cooling come from UNEP, and those for cooling in homes from the pillar pages.</p>`
   },
   emissions: {
     title: 'Emissions',
     subtitle: 'Electricity and refrigerant emissions of cooling in homes, by country',
-    body: `<p>This page shows the emissions of air conditioners, refrigerators and fans in homes for each country. Electricity emissions come from the power plants that supply the equipment. Refrigerant emissions come from leaks and disposal. All countries are calculated with the same method, and results are marked as uncertain when one of our five checks finds a problem.</p>
+    body: `<p>This page shows the emissions of air conditioners, refrigerators and fans in homes for each country. Electricity emissions come from the power plants that supply the equipment. Refrigerant emissions come from leaks and disposal. All countries are calculated with the same method, laws in force are counted by one rule for all, and results are marked as uncertain when one of our five checks finds a problem.</p>
 <p class="pillar-modal-insight"><strong>All cooling, not only in homes:</strong> In UNEP’s business as usual, emissions rise by about three quarters, from 4.1 Gt CO₂e (2022) to 7.2 Gt a year by 2050. The sustainable cooling pathway brings 2050 emissions 64% below business as usual, or 97% below with rapid power-sector decarbonisation (UNEP Global Cooling Watch 2025).</p>`
   },
   meps: {
@@ -166,6 +166,8 @@ export const HEAT_SCENARIO_NAMES: Record<string, string> = {
   NATIONAL: 'Net zero (national targets)',
   NET_ZERO: 'Net zero (IEA pathway)'
 };
+/** The one definition of "No new policies", used on every page */
+export const BAU_MEANING = 'The number of units rises. Emissions per kWh of electricity stay at the last measured level, and new units change refrigerant only as seen in sales so far. Laws in force are counted, for example the EU rules for refrigerants and power plants.';
 export const HEAT_SUBSECTORS = ['Split residential air conditioners', 'Domestic refrigeration'];
 export const HEAT_SUBSECTOR_SHORT: Record<string, string> = {
   'Split residential air conditioners': 'Air conditioners',
@@ -201,3 +203,6 @@ export const mt = (v: number): string =>
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 export const SUPABASE_URL = PUBLIC_SUPABASE_URL;
 export const SUPABASE_KEY = PUBLIC_SUPABASE_ANON_KEY;
+
+/** Left edge of the information box of a map (at most 250px wide), so that it stays inside the window on a phone */
+export const tooltipLeft = (pageX: number) => `${Math.max(8, Math.min(pageX + 10, document.documentElement.clientWidth - 266))}px`;

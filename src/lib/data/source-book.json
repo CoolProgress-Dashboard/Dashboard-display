@@ -2989,7 +2989,9 @@
       "National Plans & Commitments: Cooling rules in the United States, the European Union and Japan",
       "Refrigerant Transition: EU quota for HFCs",
       "Emissions, Product Efficiency, Refrigerant Transition, Access & Vulnerability: Further reading on the other pages, with single figures",
-      "Refrigerant Transition, Emissions: Refrigerant scenarios: Agreed Kigali steps and Kigali+"
+      "Refrigerant Transition, Emissions: Refrigerant scenarios: Agreed Kigali steps and Kigali+",
+      "National Plans & Commitments: National rules",
+      "Emissions: Laws in force counted in \"No new policies\""
      ]
     },
     {
@@ -3430,7 +3432,10 @@
      "update": "twice a year",
      "last_checked": "2026-12-24",
      "next_due": "2027-06-30",
-     "used_for": []
+     "used_for": [
+      "National Plans & Commitments: National rules",
+      "Emissions: Laws in force counted in \"No new policies\""
+     ]
     },
     {
      "id": "jp-recycling",
@@ -3487,7 +3492,10 @@
      "last_checked": "2026-12-24",
      "next_due": "2027-06-30",
      "opened": false,
-     "used_for": []
+     "used_for": [
+      "National Plans & Commitments: National rules",
+      "Emissions: Laws in force counted in \"No new policies\""
+     ]
     },
     {
      "id": "uba-recovery",
@@ -3802,7 +3810,10 @@
      "last_checked": "2026-12-24",
      "next_due": "2027-06-30",
      "opened": false,
-     "used_for": []
+     "used_for": [
+      "National Plans & Commitments: National rules",
+      "Emissions: Laws in force counted in \"No new policies\""
+     ]
     },
     {
      "id": "us-ny-part494",

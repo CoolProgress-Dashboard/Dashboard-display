@@ -7,10 +7,10 @@
   import { page } from '$app/stores';
   import {
     CLASP_SCENARIO_NAMES, CLASP_APPLIANCES, CLASP_APPLIANCE_SHORT,
-    HEAT_SCENARIOS, HEAT_SCENARIO_NAMES, HEAT_SUBSECTOR_SHORT,
+    BAU_MEANING, HEAT_SCENARIOS, HEAT_SCENARIO_NAMES, HEAT_SUBSECTOR_SHORT,
     SUPABASE_URL, SUPABASE_KEY
   } from '$lib/components/shared/config';
-  import { mt } from '$lib/components/shared/config';
+  import { mt, tooltipLeft } from '$lib/components/shared/config';
   import { EMISSION_APPLIANCE, SCENARIO, EMISSION, EMISSION_CLASSES, NO_DATA, emissionsColor } from '$lib/components/shared/colors';
   import { mapCode } from '$lib/components/shared/map-codes';
   import EmissionRankingChart from '$lib/components/charts/EmissionRankingChart.svelte';
@@ -349,7 +349,7 @@
       if (!code) {
         tt.innerHTML = `<strong>${d.properties?.name ?? 'Unnamed place'}</strong><br><em>No data available</em>`;
         tt.style.opacity = '1';
-        tt.style.left = (event.pageX + 10) + 'px';
+        tt.style.left = tooltipLeft(event.pageX);
         tt.style.top  = (event.pageY + 10) + 'px';
         return;
       }
@@ -416,7 +416,7 @@
       }
       tt.innerHTML = tooltipContent;
       tt.style.opacity = '1';
-      tt.style.left = (event.pageX + 10) + 'px';
+      tt.style.left = tooltipLeft(event.pageX);
       tt.style.top  = (event.pageY + 10) + 'px';
     }
 
@@ -436,6 +436,7 @@
     function handleClick(_event: MouseEvent, d: any) {
       const code = mapCode(d.id);
       if (!code) return;
+      handleOut();
       selectedCountry = code;
       highlightCountryOnMap(code);
       const country = countriesData.find((c: any) => c.country_code === code);
@@ -640,7 +641,7 @@
               <i class="fa-solid fa-location-dot" style="color:#0284c7;font-size:1.1rem;"></i>
             </div>
             <div>
-              <div style="display:flex;align-items:baseline;gap:0.5rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.5rem;">
                 <span style="font-size:1.15rem;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">${country.country_name}</span>${sure.label === 'uncertain' ? '<span style="font-size:0.8rem;font-weight:600;color:#475569;">uncertain</span>' : ''}
                 <span style="font-size:0.75rem;font-weight:500;color:#64748b;background:#f1f5f9;padding:0.15rem 0.5rem;border-radius:999px;">${region}</span>
               </div>
@@ -707,7 +708,7 @@
           if (lineContainer && years.length > 0 && stackedSeriesData.length > 0) {
             emissionsCountryLineChart = echartsLib.init(lineContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryLineChart.setOption({
-              grid: { top: 30, right: 25, bottom: 32, left: 66 },
+              grid: { top: lineContainer.clientWidth < 320 ? 56 : 30, right: 25, bottom: 32, left: 66 },
               legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, itemGap: 10 },
               xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
               yAxis: { type: 'value', minInterval: 0.1, axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569', formatter: (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 1 }) }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 50, nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 } },
@@ -719,10 +720,12 @@
           }
           if (pieContainer && currentYearBreakdown.length > 0) {
             emissionsCountryPieChart = echartsLib.init(pieContainer, { textStyle: { fontFamily: CHART_FONT } });
+            const narrow = pieContainer.clientWidth < 320; // on a phone the names stand below the ring, so that no word is broken
+            const all = currentYearBreakdown.reduce((n, c) => n + c.value, 0);
             emissionsCountryPieChart.setOption({
               tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${mt(params.value)} ${unitLabel()} (${share(params.percent)})` },
-              legend: { show: false },
-              series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: true, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', overflow: 'break', formatter: (params: any) => `${params.name}\n${share(params.percent)}` }, labelLine: { show: true, length: 6, length2: 6 }, emphasis: { label: { show: true, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
+              legend: { show: narrow, bottom: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, formatter: (name: string) => `${name} ${share(((currentYearBreakdown.find((c) => c.name === name)?.value ?? 0) / all) * 100)}` },
+              series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', narrow ? '40%' : '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: !narrow, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', formatter: (params: any) => `${params.name}\n${share(params.percent)}` }, labelLine: { show: !narrow, length: 6, length2: 6 }, emphasis: { label: { show: !narrow, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
             });
           } else if (pieContainer) {
             pieContainer.innerHTML = note(`Zero in ${localEmissionsYear}`);
@@ -938,13 +941,13 @@
 
       // Scenario assumption hints (NZH retired 2026-04-22)
       const SCENARIO_HINTS: Record<string, string> = {
-        'BAU':  'More units, emissions per kWh stay at the last measured level, no new refrigerant rules',
+        'BAU':  BAU_MEANING,
         'GB':   'Appliance standards rise to recommended global benchmark levels',
         'BAT':  'Average efficiency rises to match today\'s best available technology',
-        'KIP':      'As “No new policies”, with the refrigerant limits agreed under the Kigali Amendment',
+        'KIP':      'As “No new policies”, with a simplified path for the refrigerant limits agreed under the Kigali Amendment',
         'KIP_PLUS': 'As “No new policies”, with a faster change of refrigerants than agreed',
-        'IEA':      'Electricity gets cleaner as in the Current Policies Scenario of the IEA',
-        'NATIONAL': 'Kigali+ and emission-free electricity by each country’s own target year',
+        'IEA':      'Electricity gets cleaner as in the Current Policies Scenario of the IEA. The values for the European Union do not change, because its law already counts in “No new policies”.',
+        'NATIONAL': 'Kigali+ and emission-free electricity by each country’s own target year. Countries without a target year follow “Current policies (IEA)”.',
         'NET_ZERO': 'Kigali+ and emission-free electricity between 2035 and 2045 (IEA)',
       };
       function updateScenarioHint() {
@@ -1090,12 +1093,12 @@
 
 <section id="view-emissions" class="view-section" class:active>
   <div class="pillar-stack">
-    <PageLanding view="emissions" facts={landingFacts} note="These figures cover cooling at home only. All cooling together, with commercial cooling and the cold chain, caused 4.1 Gt in 2022 (UNEP, 2025). {h ? `By our own calculation, cooling at home caused ${gt(h.in2022)} that year, which is about ${pct((h.in2022 / 4100) * 100)} of it. The figure for 2050 is higher than in the scenarios with cleaner electricity, because it assumes that electricity does not get cleaner. In “${HEAT_SCENARIO_NAMES.IEA}”, it would be ${gt(h.in2050Iea)}. The calculation itself is rough: instead of ${gt(h.in2050)}, the result could be between ${gt(h.range2050[0])} and ${gt(h.range2050[1])} if all countries were wrong in the same direction. ` : ''}For 2050, the Progress page shows 6.1 Gt for all cooling with today’s policies." />
+    <PageLanding view="emissions" facts={landingFacts} note="These figures cover cooling at home only. {h ? `That was about ${pct((h.in2022 / 4100) * 100)} of the 4.1 Gt from all cooling in 2022 (UNEP, 2025; share calculated by HEAT). The figure for 2050 is high because electricity gets cleaner only where a law in force requires it. In “${HEAT_SCENARIO_NAMES.IEA}”, it would be ${gt(h.in2050Iea)}. The calculation is rough: the result for 2050 could be between ${gt(h.range2050[0])} and ${gt(h.range2050[1])}. ` : ''}The Progress page shows 6.1 Gt for 2050 because it covers all cooling with today’s policies." />
 
     <!-- 1 · WHAT DRIVES IT -->
     <div class="ep-chart-wrapper">
       <h2 data-topic="What drives it" class="sec-title">Air conditioners {!h || h.acShareOfGrowth < 50 ? 'cause the most emissions' : h.acShareOfGrowth >= 95 ? 'cause almost all of the growth' : 'cause most of the growth'}.</h2>
-      <p class="sec-body">{#if h}Without new policies, emissions from air conditioners in homes would {riseOrFall(h.productGrowth.AC)} between 2025 and 2050, because their number would grow from {billion(h.stock.AC)} to {billion(h.acStock2050)} billion. Emissions from refrigerators would {riseOrFall(h.productGrowth.REF)} and those from fans would {riseOrFall(h.productGrowth.FAN)}. {/if}This scenario keeps the emissions per kWh of electricity at the last measured level in every country. Cleaner electricity and the agreed Kigali steps are scenarios of their own.</p>
+      <p class="sec-body">{#if h}Without new policies, emissions from air conditioners in homes would {riseOrFall(h.productGrowth.AC)} between 2025 and 2050, because their number would grow from {billion(h.stock.AC)} to {billion(h.acStock2050)} billion. Emissions from refrigerators would {riseOrFall(h.productGrowth.REF)} and those from fans would {riseOrFall(h.productGrowth.FAN)}. {/if}This scenario keeps the emissions per kWh of electricity at the last measured level, except where a law in force lowers them, as in the European Union. Cleaner electricity in other countries and the agreed Kigali steps are scenarios of their own.</p>
       <ApplianceGrowthChart
         applianceTimeseries={computedApplianceTimeseries}
         failed={mapDataLoaded && !rankRows.length}
@@ -1142,7 +1145,7 @@
             <select id="emissions-scenario-select" class="filter-select" style="min-width: 120px;">
               {#each HEAT_SCENARIOS as s}<option value={s}>{HEAT_SCENARIO_NAMES[s]}</option>{/each}
             </select>
-            <div id="emissions-scenario-hint" class="ep-scenario-hint">More units, emissions per kWh stay at the last measured level, no new refrigerant rules</div>
+            <div id="emissions-scenario-hint" class="ep-scenario-hint">{BAU_MEANING}</div>
           </div>
 
           <!-- Emission Type Toggles (for Subcool/GCI) -->
@@ -1190,7 +1193,7 @@
       <!-- Map Source Citation -->
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
         <span style="font-size: 0.75rem; color: #64748b; font-weight: 500; white-space: nowrap;">Data source:</span>
-        <span style="font-size: 0.75rem; color: #64748b;">HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics. <a href="/methodology/emissions-map">Methodology</a></span>
+        <span style="font-size: 0.75rem; color: #64748b;">HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics, and with <a href="/dashboard/policy">national laws</a>. <a href="/methodology/emissions-map">Methodology</a></span>
       </div>
     </div>
 
@@ -1201,7 +1204,7 @@
     </div>
     <ol class="ep-notes">
       <li>The colours show absolute emissions. They are not adjusted for population or climate, so the map does not rank how well countries perform.</li>
-      <li>The map and the charts use the same data. All countries are calculated with the same method. A published national figure sets the electricity use of air conditioners where it passes one test, which is the same for every country. All other countries use one formula, so a single country can be wrong by a factor of two or more. <a href="/methodology/emissions-map">Methodology</a></li>
+      <li>The map and the charts use the same data. All countries are calculated with the same method. A published national figure sets the electricity use of air conditioners where it passes one test, which is the same for every country. All other countries use one formula, so a single country can be wrong by a factor of two or more. Refrigerant losses, the size of the units and laws in force also follow one rule for all countries. <a href="/methodology/emissions-map">Methodology</a></li>
       <li><strong>Uncertain</strong> means that one of five checks found a problem. For example, the result does not agree with a published figure, the three products would use more electricity than all homes, or central cooling is missing. A country without this mark is not automatically confirmed, because many have no published figure to compare. <a href="/methodology/emissions-map#certainty">The five checks</a></li>
       <li>In “{HEAT_SCENARIO_NAMES.NET_ZERO}”, electricity is free of emissions by 2035 in advanced economies, by 2040 in China and by 2045 elsewhere (<a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a>). “{HEAT_SCENARIO_NAMES.NATIONAL}” uses each country’s own target year, which is mostly later. These targets cover the whole economy, and using them for electricity is a HEAT assumption. The scenarios on the map leave out more efficient appliances; the last chart on this page includes them.</li>
     </ol>
@@ -1297,6 +1300,9 @@
   }
 
   .ep-scenario-hint {
+    /* the long text does not widen its column, so the controls beside it keep their width */
+    width: 0;
+    min-width: 100%;
     font-size: 0.75rem;
     color: #64748b;
     margin-top: 0.3rem;

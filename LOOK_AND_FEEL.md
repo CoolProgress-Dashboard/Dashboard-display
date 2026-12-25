@@ -114,7 +114,7 @@ Nothing new below 0.75rem. Titles and text are left aligned.
 
 | Name | What it means, in these words |
 |---|---|
-| No new policies | The number of units rises. Emissions per kWh of electricity stay at the last measured level. No new refrigerant rules. |
+| No new policies | The number of units rises. Emissions per kWh of electricity stay at the last measured level, and new units change refrigerant only as seen in sales so far. Laws in force are counted, for example the EU rules for refrigerants and power plants. Use `BAU_MEANING` from `shared/config.ts`. |
 | Agreed Kigali steps | As above, with the refrigerant limits agreed under the Kigali Amendment. |
 | Kigali+ | As above, with a faster change of refrigerants than agreed. |
 | Current policies (IEA) | Electricity gets cleaner as in the Current Policies Scenario of the IEA. |
