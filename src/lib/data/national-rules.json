@@ -3786,6 +3786,83 @@
    "url": "https://www.law.cornell.edu/cfr/text/40/84.54",
    "due": "2027-06-26",
    "check": "confirmed"
+  },
+  {
+   "by": "UKR",
+   "area": "efficiency standard",
+   "product": "Air conditioners up to 12 kW",
+   "name": "Cabinet of Ministers Resolution No. 739 of 14 August 2019 (ecodesign for air conditioners and comfort fans)",
+   "status": "in force",
+   "date": "In force since 21 February 2020, with current limits since February 2022",
+   "what": "Ukraine applies the limits of EU Regulation 206/2012. The seasonal efficiency for cooling (SEER) has to be at least 4.60 below 6 kW and 4.30 from 6 to 12 kW. For comfort fans the rule asks only for product information and limits standby power.",
+   "next": "No change is known.",
+   "url": "https://saee.gov.ua/static-objects/saee/sites/1/Files/technichne-reguluvania/english-lang/739-tech-reglament-dlja-kondicioneriv-povitrja-ta-ventyljatoriv-pryznachenych-dlja-osobystogo-komfortu-ecodizain.pdf",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "UKR",
+   "area": "energy label",
+   "product": "Air conditioners up to 12 kW",
+   "name": "Cabinet of Ministers Resolution No. 360 of 24 May 2017 (energy label for air conditioners)",
+   "status": "in force",
+   "date": "Adopted on 24 May 2017, last amended on 1 September 2021",
+   "what": "The label is mandatory and follows EU Regulation 626/2011, with classes from A+++ to D.",
+   "url": "https://law.lica.com.ua/index.php/1/text/1052594",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "UKR",
+   "area": "efficiency standard",
+   "product": "Refrigerators and freezers, 10 to 1,500 litres",
+   "name": "Cabinet of Ministers Resolution No. 1263 of 1 December 2023 (ecodesign for refrigerating appliances)",
+   "status": "in force",
+   "date": "Applies since 18 October 2025",
+   "what": "Ukraine applies EU Regulation 2019/2019 with later dates. The energy efficiency index of ordinary appliances may not exceed 125. The index compares electricity use with a reference appliance, and a lower value is better.",
+   "next": "The limit falls to 100 three years after the start, so in October 2028.",
+   "url": "https://saee.gov.ua/en/news/new-technical-regulations-on-energy-labeling-and-eco-design-have-entered-into-force-in-ukraine",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "UKR",
+   "area": "energy label",
+   "product": "Refrigerators and freezers, 10 to 1,500 litres",
+   "name": "Order No. 796 of 8 September 2023 of the ministry responsible for infrastructure (energy label for refrigerating appliances)",
+   "status": "in force",
+   "date": "In force since 18 October 2025",
+   "what": "Refrigerators and freezers carry a label with classes A to G, as in the EU.",
+   "next": "Suppliers and shops have up to 18 months, so until about April 2027, to supply and show the new label.",
+   "url": "https://qdpro.com.ua/uk/export/document/68931",
+   "due": "2027-06-26",
+   "check": "confirmed"
+  },
+  {
+   "by": "COL",
+   "area": "efficiency standard",
+   "product": "Air conditioners up to 17,580 W, household refrigerators and freezers",
+   "name": "RETIQ, Resolución 40285 of 23 June 2026, Title 15 (before: Resolución 41012 of 2015, Article 26)",
+   "status": "in force",
+   "date": "Principle since 31 August 2016, new text since 25 December 2026",
+   "what": "The label rule also works as a minimum standard, because products that fit no label class may not be imported or made for use in Colombia. For refrigerators the lowest classes were removed in 2021 and 2023. Large air conditioners that only switch on and off have no real lower limit.",
+   "next": "Certificates under the text of 2015 can still be handled for 12 months.",
+   "url": "https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_minminas_40285_2026.htm",
+   "due": "2027-01-25",
+   "check": "confirmed"
+  },
+  {
+   "by": "PER",
+   "area": "energy label",
+   "product": "Air conditioners, household refrigerators and freezers",
+   "name": "Decreto Supremo 009-2017-EM (energy label regulation)",
+   "status": "in force",
+   "date": "Label required since 7 April 2018",
+   "what": "The label with classes A to G is mandatory. The rule sets no minimum efficiency for the market. A separate decree, 004-2016-EM, asks only public buyers to choose the most efficient equipment.",
+   "next": "A draft of July 2026 would change the label rules and add fans.",
+   "url": "https://sinia.minam.gob.pe/sites/default/files/sinia/archivos/public/docs/adecreto-supremo-n-009-2017-em.pdf",
+   "due": "2027-03-27",
+   "check": "confirmed"
   }
  ]
 }
