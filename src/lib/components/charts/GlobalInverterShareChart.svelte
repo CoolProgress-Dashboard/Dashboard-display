@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { loadJraiaRegionalData } from '$lib/services/dashboard-data';
-  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
   import { CAT, SEQ, CHROME } from '$lib/components/shared/colors';
   import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 
@@ -80,7 +79,7 @@
 
   onMount(() => {
     let gone = false;
-    loadJraiaRegionalData(SUPABASE_URL, SUPABASE_KEY)
+    loadJraiaRegionalData()
       .then(r => { rows = r; failed = r.length === 0; })
       .catch(() => { failed = true; })
       .finally(() => { loading = false; });

@@ -48,7 +48,7 @@
   const FIXED = SEQ[2];
 
   // ── CHINA CROSS-CHECK (1 Dec 2026) ──
-  // Objective: stop the JRAIA 2024 China dip (94% to 88%) being read as fixed-speed units returning.
+  // Objective: stop the JRAIA 2024 China dip being read as fixed-speed units returning.
   // Misread: these are other market universes (ChinaIOL counts about twice the units JRAIA does), not corrections of JRAIA.
   // Proof: free ChinaIOL headline figures (cited as 来源：产业在线), CLASP June 2023 (CC BY-SA 4.0), MEE 30 Apr 2025.
   const CHINA_INV_CHECK = [
@@ -131,7 +131,7 @@
     demandK: weightedDemandK(gRegions, y),
   }));
   // HEAT estimate for 2017: JRAIA gives HFC and HCFC shares but does not split R-32 from R-410A in that year.
-  // We take every unit in Japan as R-32 (LBNL, Oct 2017: R-32 dominates there; JRAIA shows 100% in 2021) and assume R-32 units elsewhere.
+  // We take every unit in Japan as R-32 (LBNL, Oct 2017: R-32 dominates there) and assume R-32 units elsewhere.
   // Bound: JARN (via IIR, 13 Mar 2017) puts all R-32 units ever sold outside Japan at 4 to 5 million, so 0 to 5 million a year gives
   // a global GWP of about 2,025 to 1,920. We use the middle, 2.5 million, and round to 50. Thailand, Indonesia, India, Vietnam and
   // Taiwan lead those markets, so 2 million of them are counted in Asia (assumption).
@@ -412,7 +412,7 @@
 
   onMount(() => {
     const t = setTimeout(() => (revealed = true), 150);
-    loadJraiaRegionalData(SUPABASE_URL, SUPABASE_KEY).then(r => {
+    loadJraiaRegionalData().then(r => {
       rows = r;
       loading = false;
     });
@@ -488,7 +488,7 @@
                   <li><a href={c.url} target="_blank" rel="noopener">{c.src}</a>, {c.scope}: <b>{c.vals}</b></li>
                 {/each}
               </ul>
-              <p>About 95% of domestic sales were inverter units in 2023, which is close to JRAIA's 94% for that year{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
+              <p>About 95% of domestic sales were inverter units in 2023, which is close to JRAIA's {fmt(num(row('CHN', 2023)?.inverter_pct))}% for that year{#if chnLatest && chnLatest.inverter_pct != null}, so JRAIA's {fmt(num(chnLatest.inverter_pct))}% for {chnLatest.year} should not be read as fixed-speed units returning to China's home market{/if}.
                 In 2024, AVC retail monitoring also reported Grade 1 efficiency shares rising to 91.6% offline and 86.5% online under GB 21455-2019, making a domestic fixed-speed rebound unlikely.
                 {#if row('CHN', 2024)}For 2024 market size, JRAIA counts {fmt(Number(row('CHN', 2024)?.region_ac_demand_thousand_units) / 1000, 1)} million residential units in China, compared with 59.8 million in AVC all-channel retail and 104.4 million domestic shipments in ChinaIOL.{/if}
                 We have asked JRAIA whether its China figures include exports.</p>
