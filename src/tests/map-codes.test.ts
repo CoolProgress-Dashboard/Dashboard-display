@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { MAP_CODES, TREATY_PARENT, mapCode } from '$lib/components/shared/map-codes';
+import { feature } from 'topojson-client';
+import { MAP_CODES, TREATY_PARENT, crimeaInUkraine, mapCode } from '$lib/components/shared/map-codes';
 import { EMISSION_CLASSES, NO_DATA, emissionsColor } from '$lib/components/shared/colors';
 
 describe('one list of map codes for all maps', () => {
@@ -25,6 +26,19 @@ describe('one list of map codes for all maps', () => {
     for (const f of readdirSync(dir)) expect(readFileSync(dir + f, 'utf8'), f).not.toMatch(/['"]?840['"]?\s*:\s*['"]USA/);
     for (const f of readdirSync(dir).filter((f) => f !== 'KigaliPillar.svelte')) expect(readFileSync(dir + f, 'utf8'), f).not.toContain('TREATY_PARENT');
     expect(TREATY_PARENT).toEqual({ PRI: 'USA' });
+  });
+});
+
+describe('Crimea on the standards map', () => {
+  it('moves exactly one shape from Russia to Ukraine', () => {
+    const world = JSON.parse(readFileSync('static/countries-50m.json', 'utf8'));
+    const features = (feature(world, world.objects.countries) as any).features;
+    const shapes = (code: string) => { const g = features.find((f: any) => mapCode(f.id) === code).geometry; return g.type === 'MultiPolygon' ? g.coordinates.length : 1; };
+    const before = [shapes('RUS'), shapes('UKR')];
+    crimeaInUkraine(features);
+    expect([shapes('RUS'), shapes('UKR')]).toEqual([before[0] - 1, before[1] + 1]);
+    crimeaInUkraine(features);
+    expect([shapes('RUS'), shapes('UKR')]).toEqual([before[0] - 1, before[1] + 1]);
   });
 });
 

@@ -5,6 +5,21 @@ import type { Meps } from '$lib/services/dashboard-types';
 export const isMepsRecord = (r: Meps) => !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
 export const isLabelRecord = (r: Meps) => !!r.policy_instrument?.includes('Label');
 
+/** Drafts, voluntary schemes, replaced rules and standards that are only adopted (for example by a region) do not bind buyers and sellers */
+export const isBinding = (r: Meps) => r.requirement_type !== 'Voluntary' && !/development|superseded/i.test(r.status ?? '') && (!/adopted/i.test(r.status ?? '') || /force/i.test(r.status ?? ''));
+
+/** Level of a country on the standards map: only rules in force count as a standard or label */
+export function mepsLevel(records: Meps[]): { level: string; label: string } {
+  if (!records.length) return { level: 'critical', label: 'No policy on record' };
+  const hasMeps = records.some(r => isMepsRecord(r) && isBinding(r));
+  const hasLabel = records.some(r => isLabelRecord(r) && isBinding(r));
+  if (hasMeps && hasLabel) return { level: 'both', label: 'Standard and label' };
+  if (hasMeps) return { level: 'meps', label: 'Standard only' };
+  if (hasLabel) return { level: 'labels', label: 'Label only' };
+  return { level: 'limited', label: NOT_BINDING };
+}
+export const NOT_BINDING = 'Draft, voluntary or not in force';
+
 /** EU rules count in all 27 member countries, next to their own records */
 export const ruleCodes = (code: string): string[] => (EU.has(code) ? [code, 'EUN'] : [code]);
 

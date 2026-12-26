@@ -40,3 +40,19 @@ export const mapCode = (id: string | number | null | undefined): string | undefi
  * Never use this for emissions, other measured data, pledges or national plans.
  */
 export const TREATY_PARENT: Record<string, string> = { PRI: 'USA' };
+
+/**
+ * The map file draws Crimea as a shape of its own inside Russia. This moves it to Ukraine, its internationally recognised country
+ * (UN General Assembly resolution 68/262). Changes the shapes in place; does nothing when the shape is not found.
+ */
+export function crimeaInUkraine(features: any[]): void {
+  const russia = features.find((f) => mapCode(f.id) === 'RUS')?.geometry;
+  const ukraine = features.find((f) => mapCode(f.id) === 'UKR')?.geometry;
+  if (russia?.type !== 'MultiPolygon' || !ukraine) return;
+  const isCrimea = (polygon: number[][][]) => polygon[0].every(([lon, lat]) => lon > 32 && lon < 37 && lat > 44 && lat < 46.5);
+  const crimea = russia.coordinates.filter(isCrimea);
+  if (!crimea.length) return;
+  russia.coordinates = russia.coordinates.filter((p: number[][][]) => !isCrimea(p));
+  ukraine.coordinates = [...(ukraine.type === 'MultiPolygon' ? ukraine.coordinates : [ukraine.coordinates]), ...crimea];
+  ukraine.type = 'MultiPolygon';
+}
