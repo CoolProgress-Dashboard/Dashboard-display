@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeMeps, isLabelRecord, isMepsRecord, ruleCodes } from '$lib/data/meps-rules';
+import { completeMeps, isLabelRecord, isMepsRecord, mepsLevel, ruleCodes } from '$lib/data/meps-rules';
 
 const row = (country_code: string, equipment_type: string, policy_instrument: string, policy_name = 'x') => ({ country_code, equipment_type, policy_instrument, policy_name });
 const rows = completeMeps([
@@ -36,5 +36,18 @@ describe('standards map and lookup', () => {
     for (const e of ['Air Conditioning', 'Domestic Refrigeration']) expect(of('NOR', e).some(isMepsRecord) && of('NOR', e).some(isLabelRecord)).toBe(true);
     expect(of('EGY', 'Domestic Refrigeration').filter(isLabelRecord)).toHaveLength(1);
     expect(of('EGY', 'Domestic Refrigeration').filter(isMepsRecord)).toHaveLength(1);
+  });
+});
+
+describe('map level', () => {
+  const rec = (requirement_type: string, status: string, policy_instrument = 'MEPS and Label') => ({ ...row('XXX', 'Fans', policy_instrument), requirement_type, status });
+  it('counts only binding rules in force', () => {
+    expect(mepsLevel([rec('Mandatory', 'Entered into force, Adopted, Revised')]).level).toBe('both');
+    expect(mepsLevel([rec('MEPS', 'mandatory')]).level).toBe('both');
+    for (const r of [rec('Mandatory', 'Adopted'), rec('Mandatory', 'Under development'), rec('Voluntary', 'Entered into force, New')]) expect(mepsLevel([r]).level).toBe('limited');
+    expect(mepsLevel([]).level).toBe('critical');
+  });
+  it('keeps a mandatory label next to a voluntary standard', () => {
+    expect(mepsLevel([rec('Voluntary', 'In force', 'MEPS'), rec('Mandatory', 'In force', 'Label')]).label).toBe('Label only');
   });
 });
