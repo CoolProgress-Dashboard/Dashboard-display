@@ -7,7 +7,7 @@
   import { page } from '$app/stores';
   import { STATUS, NO_DATA } from '$lib/components/shared/colors';
   import { isLabelRecord, isMepsRecord, mepsLevel, NOT_BINDING, ruleCodes } from '$lib/data/meps-rules';
-  import { mapCode } from '$lib/components/shared/map-codes';
+  import { crimeaInUkraine, mapCode } from '$lib/components/shared/map-codes';
   import MepsLevelChart from '$lib/components/charts/MepsLevelChart.svelte';
   import MepsLookup from '$lib/components/charts/MepsLookup.svelte';
   import PeakLoadChart from '$lib/components/charts/PeakLoadChart.svelte';
@@ -623,6 +623,7 @@
         const world = await d3Lib.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
         const countriesGeo = topojsonLib.feature(world, world.objects.countries);
         countriesGeo.features = countriesGeo.features.filter((d: any) => d.properties?.name !== 'Antarctica');
+        crimeaInUkraine(countriesGeo.features);
 
         mepsMapSvg.selectAll('path')
           .data(countriesGeo.features)
@@ -792,7 +793,7 @@
         <div class="legend legend-row">
                     <div id="meps-legend" class="legend-items"></div>
         </div>
-        <p class="chart-source">Only rules in force count as a standard or label. Drafts, voluntary schemes and standards that are only adopted, for example by a region, have their own colour. The map does not show how strict the rules are. EU rules count for all 27 members. Where the CLASP database had gaps, we added rules from our own check of the laws, for example for Norway, Serbia, Kuwait and Uzbekistan. The <a href="/dashboard/sources">Source Book</a> lists them. In Armenia, Belarus, Kazakhstan and Kyrgyzstan the common standards of the Eurasian Economic Union apply from September 2028. Colombia and Uzbekistan have no separate standard, but they ban products below a certain label class. In Japan the standard is an average for each manufacturer. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
+        <p class="chart-source">Only rules in force count as a standard or label. Countries that have only drafts, voluntary schemes or standards not in force, for example adopted by a region, have their own colour. The map does not show how strict the rules are. EU rules count for all 27 members. Where the CLASP database had gaps, we added rules from our own check of the laws, for example for Norway, Serbia, Kuwait and Uzbekistan. The <a href="/dashboard/sources">Source Book</a> lists them. In Armenia, Belarus, Kazakhstan and Kyrgyzstan the common standards of the Eurasian Economic Union apply from September 2028. Colombia and Uzbekistan have no separate standard, but they ban products below a certain label class. In Japan the standard is an average for each manufacturer. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
       </div>
     </div>
 

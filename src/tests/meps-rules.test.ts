@@ -44,7 +44,7 @@ describe('map level', () => {
   it('counts only binding rules in force', () => {
     expect(mepsLevel([rec('Mandatory', 'Entered into force, Adopted, Revised')]).level).toBe('both');
     expect(mepsLevel([rec('MEPS', 'mandatory')]).level).toBe('both');
-    for (const r of [rec('Mandatory', 'Adopted'), rec('Mandatory', 'Under development'), rec('Voluntary', 'Entered into force, New')]) expect(mepsLevel([r]).level).toBe('limited');
+    for (const r of [rec('Mandatory', 'Adopted'), rec('Mandatory', 'Under development'), rec('Voluntary', 'Entered into force, New'), rec('Mandatory', 'Entered into force, Revised, Superseded')]) expect(mepsLevel([r]).level).toBe('limited');
     expect(mepsLevel([]).level).toBe('critical');
   });
   it('keeps a mandatory label next to a voluntary standard', () => {
