@@ -84,7 +84,7 @@
               if (v < 0.1) return '';
               return v >= 10 ? `${v.toFixed(0)}` : `${v.toFixed(1)}`;
             },
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 'bold',
             color: '#333'
           }

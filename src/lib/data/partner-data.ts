@@ -85,7 +85,7 @@ export const partners: Partner[] = [
     description:
       'A UNEP-led initiative supporting developing countries and emerging economies in transitioning to energy-efficient lighting, appliances, and equipment.',
     keyContribution:
-      'Developed Model Regulation Guidelines for ACs with recommended performance metrics (seasonal 5.1 Wh/Wh or greater) adopted in multiple countries.',
+      'Developed Model Regulation Guidelines for ACs with recommended performance metrics adopted in multiple countries.',
     keyReport: 'Model Regulation Guidelines for Air Conditioners',
     keyReportUrl:
       'https://united4efficiency.org/wp-content/uploads/2021/11/U4E_AC_Model-Regulation_EN_2021-11-08.pdf',
@@ -108,13 +108,13 @@ export const partners: Partner[] = [
     description:
       'The IEA provides authoritative analysis, data, and policy recommendations on the global energy sector, including comprehensive cooling demand projections.',
     keyContribution:
-      'Published The Future of Cooling (2018), the definitive projection showing global AC stock growing from 1.6B to 5.6B by 2050 with energy demand tripling without action.',
+      'Published The Future of Cooling (2018), which projects that air conditioners in all buildings grow from 1.6 billion in 2016 to about 5.4 billion by 2050 and that their energy demand triples in the IEA baseline.',
     keyReport: 'The Future of Cooling',
     keyReportUrl: 'https://www.iea.org/reports/the-future-of-cooling',
     category: 'research',
     resources: [
       { label: 'The Future of Cooling', url: 'https://www.iea.org/reports/the-future-of-cooling', icon: 'fa-chart-line', description: 'Definitive 2018 study on global cooling demand growth' },
-      { label: 'World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025', icon: 'fa-book-open', description: 'STEPS grid decarbonization projections used in DECARB' },
+      { label: 'World Energy Outlook 2025', url: 'https://www.iea.org/reports/world-energy-outlook-2025', icon: 'fa-book-open', description: 'Electricity by region in the Current Policies Scenario, used for our scenario of the same name' },
       { label: 'Electricity 2025', url: 'https://www.iea.org/reports/electricity-2025', icon: 'fa-bolt', description: 'Grid emission intensity trends and projections' },
     ],
   },
@@ -145,8 +145,7 @@ export const partners: Partner[] = [
     fullName: 'Sustainable Energy for All',
     tagline: 'Action towards affordable, reliable, sustainable and modern energy for all',
     website: 'https://www.seforall.org',
-    coolingUrl:
-      'https://www.seforall.org/data-stories/chilling-prospects-2025',
+    coolingUrl: 'https://www.seforall.org/global-cooling-access',
     logoPath: '/images/seforall-logo.jpg',
     logoPlaceholder: 'se4all',
     description:
@@ -288,7 +287,7 @@ export const partners: Partner[] = [
     keyReportUrl: '/methodology',
     category: 'data',
     resources: [
-      { label: 'CoolProgress Methodology', url: '/methodology', icon: 'fa-book', description: 'Three-layer DECARB pathway documentation' },
+      { label: 'CoolProgress Methodology', url: '/methodology', icon: 'fa-book', description: 'How the figures on this dashboard are calculated' },
       { label: 'Green Cooling Initiative', url: 'https://www.green-cooling-initiative.org/', icon: 'fa-leaf', description: 'Global cooling sector data and policy tracker' },
     ],
   },

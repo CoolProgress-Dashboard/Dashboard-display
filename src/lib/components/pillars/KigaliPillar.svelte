@@ -5,9 +5,11 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { SCENARIO, NO_DATA, GWP_BAND } from '$lib/components/shared/colors';
-  import { loadSubcoolGlobalSummary, loadRefrigerantBankData } from '$lib/services/dashboard-data';
+  import { mapCode, TREATY_PARENT } from '$lib/components/shared/map-codes';
+  import { loadSubcoolGlobalSummary, loadRefrigerantBankData, household } from '$lib/services/dashboard-data';
+  import { pct, riseOrFall } from '$lib/data/household-figures';
   import type { RefrigerantBankRecord } from '$lib/services/dashboard-types';
-  import { SUPABASE_URL, SUPABASE_KEY } from '$lib/components/shared/config';
+  import { SUPABASE_URL, SUPABASE_KEY, HEAT_SCENARIO_NAMES, mt, tooltipLeft } from '$lib/components/shared/config';
 
   export let active: boolean = false;
   // Passed by the route page; not used inside this component.
@@ -16,7 +18,6 @@
   // Data props — passed from parent (dashboard page) after Supabase load
   export let kigaliData: any[] = [];
   export let countries: any[] = [];
-  export let refrigerants: any[] = [];
   export let countryScheduleOverrides: any[] = [];
 
   // Lazily-loaded subcool summary for the direct-emissions chart
@@ -27,18 +28,19 @@
   let bankViewMode: 'share' | 'tonnes' | 'climate' = 'share';
 
   // Derive ratification count live from the kip table. Fallback (used only
-  // before data loads) per UNEP Ozone Secretariat, checked Oct 2026:
-  // 175 parties (174 countries plus the EU) as of 5 Oct 2026, latest Israel
-  // (5 Oct 2026), before that Madagascar (10 Aug 2026). To re-check or sync,
+  // before data loads) per UNEP Ozone Secretariat, checked 24 Dec 2026:
+  // 176 parties (175 countries plus the EU), latest South Sudan (23 Oct 2026),
+  // before that Israel (5 Oct 2026). To re-check or sync,
   // run scripts/check_kigali_ratifications.mjs.
-  $: ratifiedCount = kigaliData.filter((k: any) => k.kigali_party === 1).length || 175;
+  $: ratifiedCount = kigaliData.filter((k: any) => k.kigali_party === 1).length || 176;
+  $: h = $household;
   // The count includes the EU (EUN row), so countries = parties minus one.
   $: landingFacts = [
-    { value: String(ratifiedCount), label: 'parties have ratified the Kigali Amendment, including all major HFC producers', source: 'UNEP Ozone Secretariat' },
-    { value: '80%', label: 'lower refrigerant emissions from home ACs and fridges in 2050 with full Kigali implementation than without', source: 'Green Cooling Initiative' },
+    { value: String(ratifiedCount), label: 'parties have ratified the Kigali Amendment, including all major HFC producers', source: 'UNEP Ozone Secretariat, December 2026' },
+    { value: h ? pct(h.kigaliCut) : h === null ? 'No data' : '…', label: 'lower refrigerant emissions from air conditioners and refrigerators in homes in 2050 in the scenario “Agreed Kigali steps” than in “No new policies”', source: 'HEAT calculation', trend: h ? { up: false, good: true } : undefined },
     { value: 'up to 0.5°C', label: 'of warming avoided by 2100 if the amendment is fully implemented', source: 'WMO/UNEP 2022' },
   ];
-  const LATEST_RATIFICATION = 'Israel, October 2026';
+  const LATEST_RATIFICATION = 'South Sudan, October 2026';
 
   // Animated stat cards
 
@@ -75,14 +77,14 @@
 
   // An approved KIP is "more ambitious" when an Article 5 country commits to
   // a first cut deeper than the Kigali default (more than 10% by 2029, or more
-  // than 12% when the first step falls in another year).
+  // than 12% when the first step falls in another year). Below 10.5% counts as 10% (Nigeria: 10.13%).
   function isAmbitiousOverride(o: any): boolean {
     if (!o) return false;
     const oCat = getGroupCategory(o.group_type ?? '');
     const pct = o.step1_pct ?? 0;
     if (oCat === 'a5g1' || oCat === 'a5g2') {
       const yr = o.step1_year;
-      if (yr === 2029) return pct > 10;
+      if (yr === 2029) return pct >= 10.5;
       return yr != null && pct > 12;
     }
     return pct > 10;
@@ -92,15 +94,16 @@
     return (cat === 'a5g1' || cat === 'a5g2') && isAmbitiousOverride(o);
   }).length;
 
-  // ── EU HFC quota (Reg 517/2014 to 2023, Reg 2024/573 from 2024) ──────────────
-  // Quota as % of the 2009-2012 baseline, key steps only (numbers audit C60).
+  // ── EU HFC quota (Reg 517/2014 to 2024, Reg 2024/573 from 2025) ──────────────
+  // To 2024: % of the 2009-2012 baseline (517/2014 Annex V). From 2025: Annex VII tonnes / 176.7 Mt base value (2024/573).
   // These are remaining quota, not reductions.
   const EU_FGAS_STEPS = [
     { year: 2015, pct: 100 },
     { year: 2016, pct: 93  },
     { year: 2018, pct: 63  },
     { year: 2021, pct: 45  },
-    { year: 2024, pct: 24  },
+    { year: 2024, pct: 31  },
+    { year: 2025, pct: 24  },
     { year: 2027, pct: 12  },
     { year: 2030, pct: 5   },
     { year: 2036, pct: 4   },
@@ -159,58 +162,9 @@
     const chartObservers: Map<string, ResizeObserver> = new Map();
     let forceReinitCharts = false;
 
-    // Complete ISO 3166-1 numeric → alpha-3 mapping (shared with legacy page)
-    const countryIdToCode: Record<string, string> = {
-      '4': 'AFG', '8': 'ALB', '12': 'DZA', '16': 'ASM', '20': 'AND',
-      '24': 'AGO', '28': 'ATG', '31': 'AZE', '32': 'ARG', '36': 'AUS',
-      '40': 'AUT', '44': 'BHS', '48': 'BHR', '50': 'BGD', '51': 'ARM',
-      '52': 'BRB', '56': 'BEL', '60': 'BMU', '64': 'BTN', '68': 'BOL',
-      '70': 'BIH', '72': 'BWA', '76': 'BRA', '84': 'BLZ', '90': 'SLB',
-      '96': 'BRN', '100': 'BGR', '104': 'MMR', '108': 'BDI', '112': 'BLR',
-      '116': 'KHM', '120': 'CMR', '124': 'CAN', '132': 'CPV', '140': 'CAF',
-      '144': 'LKA', '148': 'TCD', '152': 'CHL', '156': 'CHN', '158': 'TWN',
-      '170': 'COL', '174': 'COM', '178': 'COG', '180': 'COD', '184': 'COK',
-      '188': 'CRI', '191': 'HRV', '192': 'CUB', '196': 'CYP', '203': 'CZE',
-      '204': 'BEN', '208': 'DNK', '212': 'DMA', '214': 'DOM', '218': 'ECU',
-      '222': 'SLV', '226': 'GNQ', '231': 'ETH', '232': 'ERI', '233': 'EST',
-      '238': 'FLK', '242': 'FJI', '246': 'FIN', '250': 'FRA', '260': 'ATF',
-      '262': 'DJI', '266': 'GAB', '268': 'GEO', '270': 'GMB', '275': 'PSE',
-      '276': 'DEU', '288': 'GHA', '296': 'KIR', '300': 'GRC', '304': 'DNK',
-      '308': 'GRD', '320': 'GTM', '324': 'GIN', '328': 'GUY', '332': 'HTI',
-      '340': 'HND', '348': 'HUN', '352': 'ISL', '356': 'IND', '360': 'IDN',
-      '364': 'IRN', '368': 'IRQ', '372': 'IRL', '376': 'ISR', '380': 'ITA',
-      '384': 'CIV', '388': 'JAM', '392': 'JPN', '398': 'KAZ', '400': 'JOR',
-      '404': 'KEN', '408': 'PRK', '410': 'KOR', '414': 'KWT', '417': 'KGZ',
-      '418': 'LAO', '422': 'LBN', '426': 'LSO', '428': 'LVA', '430': 'LBR',
-      '434': 'LBY', '440': 'LTU', '442': 'LUX', '450': 'MDG', '454': 'MWI',
-      '458': 'MYS', '462': 'MDV', '466': 'MLI', '470': 'MLT', '478': 'MRT',
-      '480': 'MUS', '484': 'MEX', '496': 'MNG', '498': 'MDA', '499': 'MNE',
-      '504': 'MAR', '508': 'MOZ', '512': 'OMN', '516': 'NAM', '520': 'NRU',
-      '524': 'NPL', '528': 'NLD', '540': 'NCL', '548': 'VUT', '554': 'NZL',
-      '558': 'NIC', '562': 'NER', '566': 'NGA', '570': 'NIU', '578': 'NOR',
-      '583': 'FSM', '584': 'MHL', '585': 'PLW', '586': 'PAK', '591': 'PAN',
-      '598': 'PNG', '600': 'PRY', '604': 'PER', '608': 'PHL', '616': 'POL',
-      '620': 'PRT', '624': 'GNB', '626': 'TLS', '630': 'USA', '634': 'QAT',
-      '642': 'ROU', '643': 'RUS', '646': 'RWA', '659': 'KNA', '662': 'LCA',
-      '670': 'VCT', '678': 'STP', '682': 'SAU', '686': 'SEN', '688': 'SRB',
-      '690': 'SYC', '694': 'SLE', '702': 'SGP', '703': 'SVK', '704': 'VNM',
-      '705': 'SVN', '706': 'SOM', '710': 'ZAF', '716': 'ZWE', '724': 'ESP',
-      '728': 'SSD', '729': 'SDN', '732': 'ESH', '740': 'SUR', '748': 'SWZ',
-      '752': 'SWE', '756': 'CHE', '760': 'SYR', '762': 'TJK', '764': 'THA',
-      '768': 'TGO', '776': 'TON', '780': 'TTO', '784': 'ARE', '788': 'TUN',
-      '792': 'TUR', '795': 'TKM', '798': 'TUV', '800': 'UGA', '804': 'UKR',
-      '807': 'MKD', '818': 'EGY', '826': 'GBR', '834': 'TZA', '840': 'USA',
-      '854': 'BFA', '858': 'URY', '860': 'UZB', '862': 'VEN', '882': 'WSM',
-      '887': 'YEM', '894': 'ZMB'
-    };
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
-    function normalizeId(id: string | number | null | undefined): string {
-      if (id === undefined || id === null) return '';
-      const num = parseInt(String(id), 10);
-      if (isNaN(num)) return String(id);
-      return String(num);
-    }
+    // Puerto Rico follows the United States here; Greenland has no data (see map-codes.ts)
+    const treatyCode = (id: string) => { const c = mapCode(id); return c && (TREATY_PARENT[c] ?? c); };
+    const placeName = (c: string | undefined) => countries.find((x: any) => x.country_code === c)?.country_name || c;
 
     function findParentWidth(el: HTMLElement): number {
       let node: HTMLElement | null = el;
@@ -326,7 +280,7 @@
     }
 
     function getKigaliColor(level: string, code?: string): string {
-      if (level === 'notratified') return '#e5e7eb';
+      if (level === 'notratified') return '#b8c0cc';
       if (level === 'nodata')      return NO_DATA;
       // ratified — shade by KIP ambition
       if (code) {
@@ -345,7 +299,8 @@
     <div class="legend-item"><div class="legend-color" style="background:#2D7D5A"></div>More ambitious HFC reduction plan</div>
     <div class="legend-item"><div class="legend-color" style="background:#6BADA0"></div>Standard HFC reduction plan</div>
     <div class="legend-item"><div class="legend-color" style="background:#B8D4C4;border:1px solid #a0c0b4;"></div>Ratified only</div>
-    <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;border:1px solid #cbd5e1;"></div>Not ratified</div>
+    <div class="legend-item"><div class="legend-color" style="background:#b8c0cc;"></div>Not ratified</div>
+    <div class="legend-item"><div class="legend-color" style="background:${NO_DATA};"></div>No data</div>
   `;
     }
 
@@ -406,32 +361,33 @@
           .append('path')
           .attr('d', path)
           .attr('class', 'kigali-path country-path')
-          .attr('data-code', (d: any) => countryIdToCode[normalizeId(d.id)] || '')
+          .attr('data-code', (d: any) => treatyCode(d.id) || '')
           .attr('fill', (d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = treatyCode(d.id);
             return getKigaliColor(getKigaliStatus(code).level, code);
           })
           .on('mouseover', (event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId((d as any).id)];
-            const country = countries.find((c: any) => c.country_code === code);
+            const code = treatyCode(d.id);
+            const own = mapCode(d.id);
             const status = getKigaliStatus(code);
             tooltip.innerHTML = `
-              <strong>${country?.country_name || code || 'Unknown'}</strong><br>
+              <strong>${own !== code ? `${placeName(own)} (${placeName(code)})` : placeName(code) || d.properties?.name}</strong><br>
               <span style="color:${status.level === 'ratified' ? '#4ade80' : '#f87171'}">${status.label}</span>
             `;
             (tooltip.style as any).opacity = '1';
-            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.left = tooltipLeft(event.pageX);
             tooltip.style.top = (event.pageY + 10) + 'px';
           })
           .on('mouseout', () => { (tooltip.style as any).opacity = '0'; })
           .on('click', (_event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId((d as any).id)];
+            document.getElementById('tooltip')?.style.setProperty('opacity', '0');
+            const code = treatyCode(d.id);
             const country = countries.find((c: any) => c.country_code === code);
-            if (!country) return;
+            if (!code || !country) return;
             // Highlight on map
             kigaliMapSvg.selectAll('.kigali-path')
               .classed('country-selected', (pd: any) =>
-                countryIdToCode[normalizeId((pd as any).id)] === code
+                treatyCode(pd.id) === code
               );
             // Show country detail
             updateKigaliCountryDetail(code);
@@ -525,20 +481,20 @@
 
       if (bankViewMode === 'tonnes') {
         refrs.forEach(r => { displayData[r] = raw[r]; });
-        yAxisName = 'Bank mass (tonnes)';
+        yAxisName = 'Weight in tonnes';
         yAxisFormatter = (v: number) => v >= 1000000 ? `${(v/1000000).toFixed(1)}Mt` : v >= 1000 ? `${(v/1000).toFixed(0)}kt` : `${v}`;
       } else if (bankViewMode === 'climate') {
         refrs.forEach(r => {
           const gwp = REFR_GWP[r] ?? 1;
           displayData[r] = raw[r].map((v: number) => Math.round(v * gwp / 100000) / 10);
         });
-        yAxisName = 'Bank climate impact, stock (Mt CO\u2082e, AR4 GWP)';
+        yAxisName = 'Warming effect of the bank (Mt CO\u2082e)';
         yAxisFormatter = (v: number) => `${v}`;
       } else {
         refrs.forEach(r => {
           displayData[r] = raw[r].map((v: number, i: number) => totals[i] > 0 ? Math.round(v / totals[i] * 1000) / 10 : 0);
         });
-        yAxisName = 'Mass share of bank (%)';
+        yAxisName = 'Share of weight';
         yAxisFormatter = (v: number) => `${v}%`;
       }
 
@@ -554,24 +510,24 @@
             const unit = bankViewMode === 'share' ? '% of bank mass' : bankViewMode === 'climate' ? ' Mt CO₂e (AR4 GWP)' : ' t';
             visible.forEach((p: any) => {
               const val = bankViewMode === 'tonnes'
-                ? (p.value >= 1000000 ? `${(p.value/1000000).toFixed(2)} Mt` : `${Math.round(p.value/1000)} kt`)
-                : `${p.value.toFixed(1)}${unit}`;
+                ? (p.value >= 1000000 ? `${mt(p.value/1000000)} Mt` : `${Math.round(p.value/1000)} kt`)
+                : `${mt(p.value)}${unit}`;
               html += `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${p.color};margin-right:4px;"></span>${p.seriesName}: <strong>${val}</strong><br/>`;
             });
             return html;
           }
         },
-        grid: { left: '6%', right: '6%', bottom: '28%', top: '8%', containLabel: true },
+        grid: { left: '6%', right: '6%', bottom: 64, top: 40, containLabel: true },
         legend: {
           bottom: 0,
-          left: 'center',
+          left: 0, icon: 'circle', itemWidth: 10, itemHeight: 10,
           textStyle: { color: '#1e293b', fontSize: 12, fontWeight: 700 },
           padding: [5, 0, 0, 0]
         },
         xAxis: {
           type: 'category',
-          data: yearLabels,
-          axisLabel: { fontSize: 13, color: '#1e293b', fontWeight: 700 }
+          data: yearLabels.map(y => String(y) === '2030' ? '2030\n(projection)' : y),
+          axisLabel: { interval: 0, fontSize: 13, color: '#1e293b', fontWeight: 700, lineHeight: 16 }
         },
         yAxis: {
           type: 'value',
@@ -587,7 +543,10 @@
           data: displayData[r],
           itemStyle: { color: REFR_COLORS[r] ?? '#94a3b8', borderColor: '#fff', borderWidth: 1 },
           label: {
-            show: false
+            show: bankViewMode === 'share',
+            fontSize: 12, fontWeight: 700,
+            color: r === 'HCFC-22' || r === 'HFC-32' ? '#1e293b' : '#fff',
+            formatter: (p: any) => (p.value >= 6 ? `${Math.round(p.value)}%` : ''),
           }
         }))
       });
@@ -598,11 +557,6 @@
         'BAU': SCENARIO.BAU,
         'KIP': SCENARIO.KIP,
         'KIP_PLUS': SCENARIO.KIP_PLUS
-      };
-      const scenarioNames: Record<string, string> = {
-        'BAU': 'Business as Usual',
-        'KIP': 'Kigali Implementation',
-        'KIP_PLUS': 'Kigali+ (accelerated)'
       };
 
       const el = document.getElementById('chart-kigali-direct-emissions');
@@ -650,20 +604,20 @@
       // scenarios equal BAU in 2020 and diverge after that.
       const activeScenarios = scenarios.filter((s: string) => rawData[s].some((v: any) => v != null && v > 0));
       if (activeScenarios.length === 0) {
-        showMessage('<i class="fa-solid fa-triangle-exclamation" style="color:#C25B33;"></i> No direct-emissions data available.');
+        showMessage('<i class="fa-solid fa-triangle-exclamation" style="color:#C25B33;"></i> No data on refrigerant emissions available.');
         return;
       }
       // Clear any loading message before ECharts takes over the element
       if (el && !charts['chart-kigali-direct-emissions']) el.innerHTML = '';
       const lines: ScenarioLine[] = activeScenarios.map((s: string) => ({
-        name: scenarioNames[s],
+        name: HEAT_SCENARIO_NAMES[s],
         color: scenarioColors[s],
         data: years.map((y, i) => [y, rawData[s][i]]).filter(d => d[1] != null) as [number, number][]
       }));
 
       setChart('chart-kigali-direct-emissions', scenarioLinesOption(lines, {
         min: 2020, max: 2050, startYear: 2020, unit: 'Mt CO₂e/yr',
-        caption: 'Yearly refrigerant emissions, in million tonnes of CO₂e (Mt)',
+        caption: 'Yearly refrigerant emissions, in million tonnes of CO₂e (Mt)', startLabelBelow: true,
       }));
     }
 
@@ -680,7 +634,7 @@
       container.innerHTML = `
         <div class="country-placeholder" style="text-align:center;padding:2rem;color:#64748b;">
           <i class="fa-solid fa-map-location-dot" style="font-size:2rem;color:#52B788;margin-bottom:0.75rem;display:block;"></i>
-          <h4 style="color:#2D5A3D;margin-bottom:0.5rem;">Select a Country</h4>
+          <h4 style="margin-bottom:0.5rem;">Select a Country</h4>
           <p style="font-size:0.85rem;">Click a country on the map, or choose it under "Country Selected" in the menu, to view Kigali Amendment and refrigerant transition details.</p>
         </div>
       `;
@@ -706,21 +660,6 @@
       const mp = kigaliRecord?.montreal_protocol_party;
       const montrealStatus = mp === 1 ? 'Party' : mp === 0 ? 'Not a party' : null;
 
-      // Subcool (direct emissions) data from refrigerants prop
-      const subcool2030BAU = refrigerants.filter((r: any) => r.country_code === code && r.year === 2030 && r.scenario_name === 'BAU');
-      const subcool2030KIP = refrigerants.filter((r: any) => r.country_code === code && r.year === 2030 && r.scenario_name === 'KIP');
-      const bauDirect  = subcool2030BAU.reduce((s: number, r: any) => s + (r.direct_emission_mt || 0), 0);
-      const kipDirect  = subcool2030KIP.reduce((s: number, r: any) => s + (r.direct_emission_mt || 0), 0);
-      const bauIndirect = subcool2030BAU.reduce((s: number, r: any) => s + (r.indirect_emission_mt || 0), 0);
-
-      // Savings badge only when the country has KIP rows (KI-23); a KIP value
-      // above BAU is shown as an increase, not as "--x%".
-      const hasKip = subcool2030KIP.length > 0 && kipDirect > 0;
-      const kipChangePct = hasKip && bauDirect > 0 ? (kipDirect - bauDirect) / bauDirect * 100 : null;
-      const kipChangeLabel = kipChangePct == null ? ''
-        : kipChangePct <= 0 ? `${Math.abs(kipChangePct).toFixed(1)}% below BAU`
-        : `${kipChangePct.toFixed(1)}% above BAU`;
-
       // Normalize raw group type code (e.g. "A2" → "nonA5") for display and logic
       const groupCat = getGroupCategory(groupType, code);
       const groupDisplayName = getGroupDisplayName(groupType, code);
@@ -734,7 +673,7 @@
       let timelineAccent: string;
       let timelineBg: string;
       if (isEU) {
-        timelineLabel = 'EU HFC quota, % of 2009-2012 baseline (Reg 517/2014 to 2023, Reg 2024/573 from 2024)';
+        timelineLabel = 'EU HFC quota, % of the baseline (Regulation 517/2014 to 2024, Regulation 2024/573 from 2025)';
         timelineAccent = '#93c5fd';
         timelineBg = 'linear-gradient(135deg,#1e3a5f,#2d6bb5)';
       } else if (tier === 'ambitious') {
@@ -790,6 +729,11 @@
         ];
       }
 
+      // A general Kigali step below the country's own target would read as a step backwards, so it is left out
+      const ownCut = isEU || !kipOverride ? 0 : Math.max(kipOverride.step1_pct ?? 0, kipOverride.step2_pct ?? 0);
+      const shownSteps = timelineSteps.filter(s => s.isKip || !(parseFloat(s.label.slice(1)) <= ownCut));
+      const stepsHidden = shownSteps.length < timelineSteps.length;
+
       const statusColor = kigaliRecord?.kigali_party !== 1 ? '#94a3b8'
         : tier === 'ambitious' ? '#2D7D5A'
         : tier === 'standard'  ? '#6BADA0'
@@ -814,29 +758,12 @@
     ${tier === 'ambitious' && kipOverride && !isEU ? `<span style="font-size:0.75rem;font-weight:700;color:#fff;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:12px;padding:0.15rem 0.55rem;text-transform:uppercase;letter-spacing:0.3px;">More ambitious first target</span>` : ''}
   </div>
   <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-    ${timelineSteps.map((s: any) => `<span style="background:${s.isKip ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.13)'};color:#fff;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.8rem;font-weight:${s.isKip ? '700' : '600'};white-space:nowrap;border:1px solid ${s.isKip ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)'};">${s.label}</span>`).join('')}
+    ${shownSteps.map((s: any) => `<span style="background:${s.isKip ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.13)'};color:#fff;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.8rem;font-weight:${s.isKip ? '700' : '600'};white-space:nowrap;border:1px solid ${s.isKip ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)'};">${s.label}</span>`).join('')}
   </div>
+  ${stepsHidden ? `<div style="font-size:0.75rem;color:#fff;margin-top:0.6rem;">The country's own target goes further than the general Kigali steps in between, so these are not shown.</div>` : ''}
 </div>` : ''}
-        ${bauDirect > 0 ? `
-        <div style="margin-bottom:0.75rem;">
-          <div style="font-size:0.75rem;font-weight:700;color:#2D7D5A;margin-bottom:0.4rem;"><i class="fa-solid fa-chart-line" style="margin-right:0.3rem;"></i>Direct emissions in 2030 (projected, Mt CO₂e/yr)</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">
-            <div style="text-align:center;background:#fdf0ec;border-radius:6px;padding:0.4rem;">
-              <div style="font-size:0.75rem;color:#C25B33;">Business as usual (BAU)</div>
-              <div style="font-size:0.85rem;font-weight:700;color:#991b1b;">${bauDirect.toFixed(2)} Mt CO₂e/yr</div>
-            </div>
-            ${hasKip ? `<div style="text-align:center;background:#fefce8;border-radius:6px;padding:0.4rem;">
-              <div style="font-size:0.75rem;color:#D4A843;">Kigali Implementation</div>
-              <div style="font-size:0.85rem;font-weight:700;color:#92400e;">${kipDirect.toFixed(2)} Mt CO₂e/yr</div>
-              ${kipChangeLabel ? `<div style="font-size:0.75rem;color:#2D7D5A;">${kipChangeLabel}</div>` : ''}
-            </div>` : ''}
-          </div>
-        </div>
-        ${bauIndirect > 0 ? `<div style="font-size:0.75rem;color:#64748b;">
-          <i class="fa-solid fa-bolt" style="color:#D4A843;margin-right:0.3rem;"></i>Indirect (electricity): ${bauIndirect.toFixed(2)} Mt CO₂/yr (2030, BAU)
-        </div>` : ''}` : ''}
-        <div style="margin-top:0.5rem;font-size:0.75rem;color:#94a3b8;">
-          ${montrealStatus ? `Montreal Protocol: ${montrealStatus} \u00B7 ` : ''}Source: UNEP Ozone Secretariat, HEAT Subcool Model
+        <div style="margin-top:0.5rem;font-size:0.75rem;color: #64748b;">
+          ${montrealStatus ? `Montreal Protocol: ${montrealStatus} \u00B7 ` : ''}Source: UNEP Ozone Secretariat
         </div>
       `;
     }
@@ -930,7 +857,7 @@
           if (kigaliMapSvg) {
             kigaliMapSvg.selectAll('.kigali-path')
               .classed('country-selected', (pd: any) =>
-                countryIdToCode[normalizeId((pd as any).id)] === code
+                treatyCode(pd.id) === code
               );
           }
           updateKigaliCountryDetail(code);
@@ -979,44 +906,40 @@
     <!-- WHAT LOW GWP MEANS -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="What low GWP means" class="k-title k-title-xl">What does "low GWP" actually mean?</h2>
-      <p class="k-body">Global warming potential (GWP) measures how much heat one kilogram of a gas traps over 100 years, compared with CO₂ (GWP 1). There is no single official definition of "low GWP". The bands below use thresholds that already appear in regulation.</p>
+      <h2 data-topic="What low GWP means" class="sec-title">What does "low GWP" actually mean?</h2>
+      <p class="sec-body">Global warming potential (GWP) measures how much heat one kilogram of a gas traps over 100 years, compared with CO₂ (GWP 1). There is no single official definition of "low GWP". The bands below use thresholds that already appear in regulation.</p>
       <div class="k-gwp-wrap">
-      <div class="k-gwp-axis" aria-hidden="true">
-        <span class="k-gwp-line"></span>
-        <span class="k-gwp-target">Target</span>
-      </div>
       <div class="k-gwp-ladder" role="list" aria-label="Refrigerant global warming potential categories, from very high to ultra-low (the target)">
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:{GWP_BAND.VERY_HIGH.color};--band-text:{GWP_BAND.VERY_HIGH.text};width:100%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.VERY_HIGH.color};--band-text:{GWP_BAND.VERY_HIGH.text};">
             <span class="k-gwp-name">Very high</span>
             <span class="k-gwp-range">2,500 and above</span>
             <span class="k-gwp-eg">HFC-23 (14,800), R-404A (3,922), R-507A (3,985)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:{GWP_BAND.HIGH.color};--band-text:{GWP_BAND.HIGH.text};width:90%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.HIGH.color};--band-text:{GWP_BAND.HIGH.text};">
             <span class="k-gwp-name">High</span>
             <span class="k-gwp-range">750 to 2,500</span>
             <span class="k-gwp-eg">R-410A (2,088), HCFC-22 (1,810), R-134a (1,430)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:{GWP_BAND.MEDIUM.color};--band-text:{GWP_BAND.MEDIUM.text};width:80%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.MEDIUM.color};--band-text:{GWP_BAND.MEDIUM.text};">
             <span class="k-gwp-name">Medium</span>
             <span class="k-gwp-range">150 to 750</span>
             <span class="k-gwp-eg">R-32 (675), R-454B (466)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:{GWP_BAND.LOW.color};--band-text:{GWP_BAND.LOW.text};width:70%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.LOW.color};--band-text:{GWP_BAND.LOW.text};">
             <span class="k-gwp-name">Low</span>
             <span class="k-gwp-range">10 to 150</span>
             <span class="k-gwp-eg">HFC/HFO blends such as R-454C (148)</span>
           </div>
         </div>
         <div class="k-gwp-row" role="listitem">
-          <div class="k-gwp-band" style="--band:{GWP_BAND.ULTRA_LOW.color};--band-text:{GWP_BAND.ULTRA_LOW.text};width:60%;">
+          <div class="k-gwp-band" style="--band:{GWP_BAND.ULTRA_LOW.color};--band-text:{GWP_BAND.ULTRA_LOW.text};">
             <span class="k-gwp-name">Ultra-low</span>
             <span class="k-gwp-range">below 10</span>
             <span class="k-gwp-eg">R-290 propane (3), R-600a isobutane (3), R-744 CO₂ (1), R-717 ammonia (0), pure HFOs such as R-1234yf (4)</span>
@@ -1024,21 +947,21 @@
         </div>
       </div>
       </div>
-      <p class="kigali-chart-caption">GWP values are 100-year values from IPCC AR4, the basis of the Kigali Amendment.</p>
+      <p class="chart-source">The aim is the lowest band. Values over 100 years from the Fourth Assessment Report of the IPCC (2007), which the Kigali Amendment uses.</p>
       <details class="page-fold">
         <summary>Where the boundaries come from</summary>
         <div>
       <div class="k-card-grid-2" style="margin-top:1rem;">
         <div class="k-card">
           <strong class="k-card-title">Where the boundaries come from</strong>
-          <p class="k-card-body"><strong>2,500:</strong> the EU F-Gas Regulation bans refrigerants at or above this GWP for servicing refrigeration equipment. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (tightening to 150 from 2029, followed by a complete ban on fluorinated gases for new single split ACs below 12 kW from 2035 where natural-refrigerant alternatives such as R-290 exist), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
+          <p class="k-card-body"><strong>2,500:</strong> in the EU, newly made refrigerants at or above this GWP may no longer be used to service refrigeration equipment (since 2025) or air conditioners and heat pumps (since 2026). Reclaimed and recycled gas stays allowed until the end of 2029 for refrigeration equipment, and until the end of 2031 for air conditioners and heat pumps. <strong>750:</strong> the EU limit for new single split ACs holding less than 3 kg of refrigerant (150 for split units up to 12 kW from 2029, and no fluorinated gases from 2035, except where safety rules require them), close to the US AIM Act limit of 700 for new residential AC. <strong>150:</strong> the EU F-Gas Regulation (2024/573) limit for many categories of new equipment. <strong>10:</strong> the definition of ultra-low GWP in California's SB 1206. New York's Part 494 sets a similar limit of 10, measured over 20 years rather than 100.</p>
         </div>
         <div class="k-card">
           <strong class="k-card-title">Why the low end matters</strong>
           <p class="k-card-body">A refrigerant marketed as "low GWP" can still be hundreds of times more warming than CO₂: R-32 is a big improvement on R-410A, but at 675 it sits in the medium band, a transition step, not the end point. Ultra-low-GWP refrigerants are the long-term target. Whatever the refrigerant, lifecycle management (preventing leaks, recovering gas at servicing and at end of life) cuts emissions from the equipment already installed.</p>
         </div>
       </div>
-      <p class="k-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the market averages at the top of this page use IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
+      <p class="sec-body" style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">GWP values are 100-year figures from the IPCC Fourth Assessment Report (AR4), the basis used under the Kigali Amendment (by contrast, the market averages at the top of this page use IPCC AR6 GWP100, where R-32 is 771 and R-454B is 531). Sources:
         <a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk05/202311/W020231107360722528476.pdf" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">China MEE 2024 HFC quota plan</a> ·
         <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">EU F-Gas Regulation 2024/573</a> ·
         <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">US EPA AIM Act</a>
@@ -1048,8 +971,8 @@
       <details class="page-fold">
         <summary>Why refrigerant leaks matter</summary>
         <div>
-      <p class="k-body">Refrigerants are the essential "working fluids" that enable cooling by circulating through equipment to absorb and release heat, but they present a massive "invisible" climate risk through leakage during manufacturing, operation, servicing, and disposal.</p>
-      <p class="k-body">While the Montreal Protocol has already eliminated ozone-depleting CFCs and is phasing out HCFCs, their common replacements, hydrofluorocarbons (HFCs), are potent greenhouse gases with a Global Warming Potential (GWP) hundreds to thousands of times higher than CO₂. Common refrigerants like R-134a (GWP 1,430) and R-410A (GWP 2,088; 100-year values from IPCC AR4, the Kigali basis) mean that even minor leaks contribute significantly to global heating. Left unchecked, HFC growth alone could add 0.3 to 0.5°C of warming by 2100. To avert this, the Kigali Amendment establishes a legally binding pathway to phase down HFC production and consumption by over 80%, driving the global transition toward climate-friendly, low-GWP alternatives.</p>
+      <p class="sec-body">Refrigerants circulate through cooling equipment to absorb and release heat. When they leak during manufacturing, use, servicing or disposal, they warm the climate.</p>
+      <p class="sec-body">While the Montreal Protocol has already eliminated ozone-depleting CFCs and is phasing out HCFCs, their common replacements, hydrofluorocarbons (HFCs), are potent greenhouse gases with a Global Warming Potential (GWP) hundreds to thousands of times higher than CO₂. Common refrigerants like R-134a (GWP 1,430) and R-410A (GWP 2,088; 100-year values from IPCC AR4, the Kigali basis) mean that even minor leaks contribute significantly to global heating. Left unchecked, HFC growth alone could add 0.3 to 0.5°C of warming by 2100 (WMO/UNEP, 2022). To avert this, the Kigali Amendment establishes a legally binding pathway to phase down HFC production and consumption by over 80%, driving the global transition toward climate-friendly, low-GWP alternatives.</p>
         </div>
       </details>
     </div>
@@ -1058,15 +981,15 @@
     <!-- THE PHASE-DOWN -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="The phase-down" class="k-title k-title-xl">The world has agreed to cut HFCs by more than 80%.</h2>
-      <p class="k-body">The Montreal Protocol ended almost all ozone-depleting substances. Its Kigali Amendment of 2016 now reduces HFCs step by step, with later dates for developing countries.</p>
+      <h2 data-topic="The phase-down" class="sec-title">The world has agreed to cut HFCs by 80 to 85%.</h2>
+      <p class="sec-body">The Montreal Protocol has phased out nearly 99% of the banned ozone-depleting substances (<a href="https://wmo.int/news/media-centre/ozone-layer-recovery-track-helping-avoid-global-warming-05degc" target="_blank" rel="noopener noreferrer">WMO and UNEP, 2023</a>). Its Kigali Amendment of 2016 now reduces HFCs step by step, with later dates for developing countries.</p>
       <div class="kigali-stages-grid">
-        <div class="kigali-stage-item" style="--step-accent:#0369a1;">
-          <div class="kigali-stage-label" style="background:#0369a1;color:#fff;">
-            Non-Article 5
-            <div class="kgsl-sub">Developed countries</div>
+        <div class="kigali-stage-item">
+          <div class="kigali-stage-label">
+            Developed countries
+            <div class="kgsl-sub">EU, USA, Japan, Australia and most other OECD countries</div>
           </div>
-          <div class="kigali-stage-baseline">Avg HFC 2011–2013 + 15% of HCFC baseline</div>
+          <div class="kigali-stage-baseline">Compared with average HFC use in 2011 to 2013, plus 15% of the HCFC baseline</div>
           <div class="kigali-stage-milestones">
             <div class="kgs-step"><span class="kgs-yr">2019</span><span class="kgs-red">−10%</span></div>
             <div class="kgs-step"><span class="kgs-yr">2024</span><span class="kgs-red">−40%</span></div>
@@ -1074,14 +997,13 @@
             <div class="kgs-step"><span class="kgs-yr">2034</span><span class="kgs-red">−80%</span></div>
             <div class="kgs-step kgs-final"><span class="kgs-yr">2036</span><span class="kgs-red">−85%</span></div>
           </div>
-          <p class="kigali-stage-note">EU, USA, Japan, Australia, most OECD countries.</p>
         </div>
-        <div class="kigali-stage-item" style="--step-accent:#1d6d8f;">
-          <div class="kigali-stage-label" style="background:#1d6d8f;color:#fff;">
-            Non-Article 5 ★
-            <div class="kgsl-sub">Belarus, Kazakhstan, Russia, Tajikistan, Uzbekistan</div>
+        <div class="kigali-stage-item">
+          <div class="kigali-stage-label">
+            Five countries with a later start
+            <div class="kgsl-sub">Belarus, Kazakhstan, Russia, Tajikistan and Uzbekistan</div>
           </div>
-          <div class="kigali-stage-baseline">Avg HFC 2011–2013 + 25% of HCFC baseline</div>
+          <div class="kigali-stage-baseline">Compared with average HFC use in 2011 to 2013, plus 25% of the HCFC baseline</div>
           <div class="kigali-stage-milestones">
             <div class="kgs-step"><span class="kgs-yr">2020</span><span class="kgs-red">−5%</span></div>
             <div class="kgs-step"><span class="kgs-yr">2025</span><span class="kgs-red">−35%</span></div>
@@ -1089,14 +1011,13 @@
             <div class="kgs-step"><span class="kgs-yr">2034</span><span class="kgs-red">−80%</span></div>
             <div class="kgs-step kgs-final"><span class="kgs-yr">2036</span><span class="kgs-red">−85%</span></div>
           </div>
-          <p class="kigali-stage-note">Slightly later start, same end target as Non-Article 5.</p>
         </div>
-        <div class="kigali-stage-item" style="--step-accent:#0284c7;">
-          <div class="kigali-stage-label" style="background:#0284c7;color:#fff;">
-            Article 5, Group 1
-            <div class="kgsl-sub">Most developing countries</div>
+        <div class="kigali-stage-item">
+          <div class="kigali-stage-label">
+            Most developing countries
+            <div class="kgsl-sub">Africa, Latin America, Southeast Asia, China and others</div>
           </div>
-          <div class="kigali-stage-baseline">Avg HFC 2020–2022 + 65% of HCFC baseline</div>
+          <div class="kigali-stage-baseline">Compared with average HFC use in 2020 to 2022, plus 65% of the HCFC baseline</div>
           <div class="kigali-stage-milestones">
             <div class="kgs-step"><span class="kgs-yr">2024</span><span class="kgs-freeze-badge">Freeze</span></div>
             <div class="kgs-step"><span class="kgs-yr">2029</span><span class="kgs-red">−10%</span></div>
@@ -1104,14 +1025,13 @@
             <div class="kgs-step"><span class="kgs-yr">2040</span><span class="kgs-red">−50%</span></div>
             <div class="kgs-step kgs-final"><span class="kgs-yr">2045</span><span class="kgs-red">−80%</span></div>
           </div>
-          <p class="kigali-stage-note">Africa, Latin America, Southeast Asia and most other developing countries.</p>
         </div>
-        <div class="kigali-stage-item" style="--step-accent:#0369a1;">
-          <div class="kigali-stage-label" style="background:#0369a1;color:#fff;">
-            Article 5, Group 2
-            <div class="kgsl-sub">High-ambient-temperature countries</div>
+        <div class="kigali-stage-item">
+          <div class="kigali-stage-label">
+            Very hot developing countries
+            <div class="kgsl-sub">Bahrain, India, Iran, Iraq, Kuwait, Oman, Pakistan, Qatar, Saudi Arabia and UAE</div>
           </div>
-          <div class="kigali-stage-baseline">Avg HFC 2024–2026 + 65% of HCFC baseline</div>
+          <div class="kigali-stage-baseline">Compared with average HFC use in 2024 to 2026, plus 65% of the HCFC baseline</div>
           <div class="kigali-stage-milestones">
             <div class="kgs-step"><span class="kgs-yr">2028</span><span class="kgs-freeze-badge">Freeze</span></div>
             <div class="kgs-step"><span class="kgs-yr">2032</span><span class="kgs-red">−10%</span></div>
@@ -1119,15 +1039,24 @@
             <div class="kgs-step"><span class="kgs-yr">2042</span><span class="kgs-red">−30%</span></div>
             <div class="kgs-step kgs-final"><span class="kgs-yr">2047</span><span class="kgs-red">−85%</span></div>
           </div>
-          <p class="kigali-stage-note">Bahrain, India, Iran, Iraq, Kuwait, Oman, Pakistan, Qatar, Saudi Arabia, UAE.</p>
         </div>
       </div>
+      <p class="chart-source">Source: <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer">UNEP Ozone Secretariat, Kigali Amendment (2016)</a>. The treaty calls the first two groups non-Article 5 countries and the last two Article 5 countries, group 1 and group 2.</p>
+    </div>
+
+    <div class="kigali-story-bridge">
+      <h3 class="chart-title">In “No new policies”, refrigerant emissions from air conditioners and refrigerators in homes would {h ? riseOrFall(h.leakGrowthFrom2020) : 'rise'} between 2020 and 2050</h3>
+      <p class="chart-subtitle">World, in three scenarios: No new policies, Agreed Kigali steps and Kigali+ (a faster change than agreed). In “No new policies”, emissions would fall between 2030 and 2040, because the older refrigerant R-22 leaves the market. After that they would rise with the number of units. {#if h}In 2050 they would be {pct(h.leakGrowthFrom2025)} {h.leakGrowthFrom2025 > 0 ? 'higher' : 'lower'} than in 2025. {/if}The percentages at the line ends compare with “No new policies” in 2050.</p>
+      <div class="chart-card-body">
+        <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
+      </div>
+      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042, or earlier where a law in force asks for it. In the United States, Canada and Puerto Rico we assume that new units stay with R-454B and R-32. In all other countries the path goes further at the end than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
       <details class="page-fold">
         <summary>How the treaty works and who pays for it</summary>
         <div>
-      <p class="k-body">The Montreal Protocol (1987) is widely considered the most successful environmental treaty in history: it eliminated nearly 99% of ozone-depleting substances, including the CFCs once standard in cooling, and it is universally ratified. The Kigali Amendment, adopted at the 28th Meeting of the Parties in Kigali, Rwanda in October 2016 and in force since 1 January 2019, extends that proven machinery to HFCs. HFCs do not damage the ozone layer, but they are potent greenhouse gases, so the amendment commits parties to phase down HFC production and consumption by more than 80%, on legally binding schedules differentiated between developed (non-Article 5) and developing (Article 5) countries, shown below.</p>
-      <p class="k-body">Implementation is coordinated by the UNEP Ozone Secretariat and financed for developing countries through the Multilateral Fund (MLF), replenished with a record USD 965 million for 2024 to 2026, the largest replenishment to date, with a major share for Kigali HFC Implementation Plans (KIPs). The Fund's Executive Committee meets twice a year to approve country plans and projects; its 98th meeting took place in Montreal in June 2026.</p>
-      <p class="k-body" style="font-size:0.75rem;">
+      <p class="sec-body">The Montreal Protocol (1987) is widely considered the most successful environmental treaty in history: it phased out nearly 99% of the banned ozone-depleting substances, including the CFCs once standard in cooling, and it is universally ratified. The Kigali Amendment, adopted at the 28th Meeting of the Parties in Kigali, Rwanda in October 2016 and in force since 1 January 2019, extends that proven machinery to HFCs. HFCs do not damage the ozone layer, but they are potent greenhouse gases, so the amendment commits parties to phase down HFC production and consumption by more than 80%, on legally binding schedules differentiated between developed (non-Article 5) and developing (Article 5) countries, shown above.</p>
+      <p class="sec-body">Implementation is coordinated by the UNEP Ozone Secretariat and financed for developing countries through the Multilateral Fund (MLF), replenished with a record USD 965 million for 2024 to 2026, the largest replenishment to date, with a major share for Kigali HFC Implementation Plans (KIPs). For 2027 to 2029, the parties agreed USD 695 million in Kigali in November 2026: USD 360 million in new contributions and USD 335 million carried over (<a href="https://ozone.unep.org/mop38-summary" target="_blank" rel="noopener noreferrer">Ozone Secretariat, 2026</a>). The Fund's Executive Committee meets twice a year to approve country plans and projects; its 99th meeting took place in Montreal in December 2026. In early November 2026, UNEP counted 91 approved first-stage plans (<a href="https://news.fundsforngos.org/2026/11/10/unep-kigali-amendment-progress-mop38-kigali-rwanda/" target="_blank" rel="noopener noreferrer">report on the UNEP speech</a>). Plans approved in December are not included in this number.</p>
+      <p class="sec-body" style="font-size:0.75rem;">
         <a href="https://ozone.unep.org/treaties/montreal-protocol" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">Ozone Secretariat: the Montreal Protocol <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i></a>
         &nbsp;·&nbsp;
         <a href="https://ozone.unep.org/all-ratifications" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">Ratification status <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i></a>
@@ -1139,72 +1068,43 @@
       <details class="page-fold">
         <summary>Why a phase-down is not yet a phase-out</summary>
         <div>
-        <p class="k-body">The Kigali Amendment commits parties to reducing HFC consumption by 80–85% from baseline levels, but not to zero. HFCs will continue to be produced and used at reduced volumes indefinitely under current international law. Closing the climate gap fully requires a complete phase-<em>out</em>: eliminating HFC production and consumption entirely. The EU has already shown it is achievable: the F-Gas Regulation (2024/573) mandates a full HFC phase-out by 2050, going far beyond what Kigali demands. For the world to stay on a 1.5°C pathway, other major economies will need to follow.</p>
+        <p class="sec-body">The Kigali Amendment commits parties to reducing HFC consumption by 80–85% from baseline levels, but not to zero. HFCs will continue to be produced and used at reduced volumes indefinitely under current international law. Closing the climate gap fully requires a complete phase-<em>out</em>: eliminating HFC production and consumption entirely. The EU has already shown it is achievable: the F-Gas Regulation (2024/573) mandates a full HFC phase-out by 2050, going far beyond what Kigali demands. For the world to stay on a 1.5°C pathway, other major economies will need to follow.</p>
         </div>
       </details>
-    </div>
-
-    <div class="kigali-story-bridge">
-      <div class="kigali-bridge-label">
-        <span class="bridge-num">DATA</span>
-        <i class="fa-solid fa-chart-area"></i>
-        Without action, direct refrigerant emissions from home ACs and fridges rise about 80% by 2050
-      </div>
-      <div class="chart-card-header" style="padding: 1rem 0 0;">
-        <p class="chart-subtitle">Global direct (refrigerant) emissions under three scenarios: Business as Usual (no new policies), Kigali Implementation (the agreed HFC phase-down schedules), and Kigali+ (an accelerated transition to low-GWP refrigerants). Scenario lines diverge after 2020.</p>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
-          <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
-          <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
-          <span class="k-scope-badge" style="color:#64748b;background:#f8fafc;">Direct emissions only</span>
-        </div>
-        <span style="font-size: 0.75rem; color: #64748b; display: inline-flex; align-items: center; gap: 0.3rem;">
-          <i class="fa-solid fa-database" style="color: #0369a1; font-size: 0.75rem;"></i>
-          Data from Green Cooling Initiative · HEAT &amp; GIZ &nbsp;·&nbsp;
-          <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer" style="color: #0369a1; text-decoration: none; font-weight: 600;">More information <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i></a>
-        </span>
-      </div>
-      <div class="chart-card-body">
-        <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
-      </div>
-      <p class="kigali-chart-caption">Full Kigali implementation avoids about 480 million tonnes of CO₂e a year by 2050.</p>
     </div>
 
     <!-- WHO HAS RATIFIED -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Who has ratified" class="k-title k-title-xl">Almost every country has ratified. Now the plans have to be carried out.</h2>
-      <p class="k-body">Developing countries (Article 5) with an approved Kigali Implementation Plan (KIP) have set their first reduction target{#if ambitiousKipCount > 0}, and {ambitiousKipCount} of them go beyond the 10% default{:else}, some going beyond the 10% default{/if}. The latest ratification is {LATEST_RATIFICATION}. Click a country, or choose it under "Country Selected" in the menu, to see its group, phase-down schedule, and approved KIP target.</p>
-      <div class="chart-card map-card" style="margin-top:1.25rem;">
+      <h2 data-topic="Who has ratified" class="sec-title">Most countries have ratified. Now the plans have to be carried out.</h2>
+      <p class="sec-body">Developing countries (Article 5) with an approved Kigali Implementation Plan (KIP) have set their first reduction target{#if ambitiousKipCount > 0}, and {ambitiousKipCount} of them go beyond the 10% default{:else}, some going beyond the 10% default{/if}. The latest ratification is {LATEST_RATIFICATION}. Click a country, or choose it under "Country Selected" in the menu, to see its group, phase-down schedule, and approved KIP target.</p>
+      <h3 class="chart-title">Which countries have ratified, and how far their plans go</h3>
+      <div class="chart-card map-card">
         <div class="chart-card-body" style="padding:0;">
           <div id="kigali-map-container" style="width:100%;height:520px;cursor:pointer;"></div>
         </div>
         <!-- Legend -->
-        <div id="kigali-legend" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;justify-content:center;font-size:0.75rem;padding:0.75rem 1rem;border-top:1px solid #e2e8f0;background:#f8fafb;"></div>
+        <div id="kigali-legend" class="legend-items"></div>
         <!-- What the map categories mean (closed by default) -->
         <details class="k-map-key">
-          <summary class="k-map-key-btn"><i class="fa-solid fa-book-open"></i> Definitions <i class="fa-solid fa-chevron-down k-map-key-chev"></i></summary>
+          <summary class="k-map-key-btn">What the colours mean</summary>
           <div class="k-map-key-body">
           <p class="k-map-key-intro"><strong>Ratified</strong> means a country has completed its national approval of the Kigali Amendment and is now legally bound by its HFC phase-down schedule. A <strong>Kigali Implementation Plan (KIP)</strong> is a developing country's national plan, approved and funded by the Multilateral Fund, that sets how and when it makes its first HFC cut.</p>
           <dl class="k-map-key-grid">
-            <div><dt><span class="k-key-sw" style="background:#2D7D5A"></span>More ambitious HFC reduction plan</dt><dd>Developing (Article 5) countries whose approved KIP commits to a first HFC cut deeper than the Kigali default of 10% by 2029. EU member states are also shown here, because the EU F-Gas Regulation goes further than Kigali.</dd></div>
-            <div><dt><span class="k-key-sw" style="background:#6BADA0"></span>Standard HFC reduction plan</dt><dd>Developing countries whose approved KIP matches the Kigali default first cut, and developed (non-Article 5) countries outside the EU, which follow the Kigali schedule as agreed.</dd></div>
+            <div><dt><span class="k-key-sw" style="background:#2D7D5A"></span>More ambitious HFC reduction plan</dt><dd>Developing (Article 5) countries whose approved KIP commits to a first HFC cut deeper than the Kigali default of 10% by 2029 (or of more than 12% where the first target year is 2030). EU member states are also shown here, because the EU F-Gas Regulation goes further than Kigali.</dd></div>
+            <div><dt><span class="k-key-sw" style="background:#6BADA0"></span>Standard HFC reduction plan</dt><dd>Developing countries whose approved KIP matches the Kigali default first cut, and developed (non-Article 5) countries outside the EU, which follow the Kigali schedule as agreed. Some of them also limit the GWP of new units, for example the United States and Australia. The <a href="/dashboard/policy">map of national rules</a> shows them.</dd></div>
             <div><dt><span class="k-key-sw" style="background:#B8D4C4;border:1px solid #a0c0b4"></span>Ratified only</dt><dd>Countries that have ratified and are bound by the schedule but have no approved KIP on record yet, so no national reduction plan is shown.</dd></div>
-            <div><dt><span class="k-key-sw" style="background:#e5e7eb;border:1px solid #cbd5e1"></span>Not ratified</dt><dd>Countries that have not yet ratified the Kigali Amendment, so they are not legally bound by its HFC phase-down.</dd></div>
+            <div><dt><span class="k-key-sw" style="background:#b8c0cc"></span>Not ratified</dt><dd>Countries that have not yet ratified the Kigali Amendment, so they are not legally bound by its HFC phase-down.</dd></div>
           </dl>
           </div>
         </details>
         <!-- Country detail panel -->
-        <div id="kigali-country-detail" style="border-top:1px solid #e2e8f0;padding:1rem;">
-          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;font-size:0.75rem;color:#64748b;">
-            <i class="fa-solid fa-location-dot" style="color:#6BADA0;"></i>
-            Viewing: <strong id="kigali-viewing" style="color:#1e293b;">Global</strong>
-          </div>
+        <div id="kigali-country-detail">
           <div class="country-detail"></div>
         </div>
         <!-- Source bar -->
         <div class="kigali-map-source-bar">
-          <i class="fa-solid fa-database"></i>
-          <span>Source: <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer">UNEP Ozone Secretariat</a> &nbsp;·&nbsp; KIP data: <a href="https://www.multilateralfund.org/" target="_blank" rel="noopener noreferrer">Multilateral Fund (KIP approvals up to ExCom 97; ExCom 98 approvals of June 2026 not yet included)</a></span>
+          <span>Source: <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer">UNEP Ozone Secretariat</a> &nbsp;·&nbsp; KIP data: <a href="https://www.multilateralfund.org/" target="_blank" rel="noopener noreferrer">Multilateral Fund</a>, plans approved up to 2025. Plans approved in 2026 are not yet on the map</span>
         </div>
       </div>
     </div>
@@ -1213,71 +1113,36 @@
     <!-- REFRIGERANT BANK -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Refrigerant bank" class="k-title k-title-xl">What is inside the equipment already in use?</h2>
-      <p class="k-body">The refrigerant bank is all the refrigerant in equipment worldwide. It will leak one day unless it is recovered.</p>
+      <h2 data-topic="Refrigerant bank" class="sec-title">What is inside the equipment already in use?</h2>
+      <p class="sec-body">The refrigerant bank is all the refrigerant in equipment worldwide. It will leak one day unless it is recovered.</p>
     </div>
 
     <div class="kigali-story-bridge">
-      <div class="kigali-bridge-label">
-        <span class="bridge-num">DATA</span>
-        <i class="fa-solid fa-chart-bar"></i>
-        The refrigerant bank has tipped from HCFC-22 to HFCs
-      </div>
-      <div class="chart-card-header" style="padding: 1rem 0 0; border-bottom: none; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
-        <div class="k-bank-toggle-row">
-          <button class="k-bank-toggle-btn active" data-bank-view="share" type="button" aria-pressed="true">Mass share (%)</button>
-          <button class="k-bank-toggle-btn" data-bank-view="tonnes" type="button" aria-pressed="false">Bank mass (tonnes)</button>
-          <button class="k-bank-toggle-btn" data-bank-view="climate" type="button" aria-pressed="false">Climate impact (Mt CO₂e, AR4 GWP)</button>
-        </div>
-        <p class="chart-subtitle" style="color: #334155; font-weight: 600;">Share of the six largest compounds in the global refrigerant bank (A5 + non-A5, tonnes). Static extract from COPA/GIZ (2025). Climate impact uses 100-year IPCC AR4 GWPs.</p>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem;">
-          <span class="k-scope-badge"><i class="fa-solid fa-wind"></i> Residential AC</span>
-          <span class="k-scope-badge"><i class="fa-solid fa-snowflake"></i> Domestic Refrigerators</span>
-          <span class="k-scope-badge"><i class="fa-solid fa-truck-ramp-box"></i> Commercial Refrigeration</span>
-        </div>
-        <span style="font-size: 0.75rem; color: #64748b; display: inline-flex; align-items: center; gap: 0.3rem;">
-          <i class="fa-solid fa-database" style="color: #0369a1; font-size: 0.75rem;"></i>
-          from consumption data reported to the Ozone Secretariat &nbsp;·&nbsp;
-          <a href="https://www.copalliance.org/imglib/publications/2025-04_COPA_Global%20Banks%20ODS%20HFC_update.pdf" target="_blank" rel="noopener noreferrer" style="color: #0369a1; text-decoration: none; font-weight: 600;">COPA GIZ <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i></a>
-        </span>
+      <h3 class="chart-title">The share of HCFC-22 falls from more than half in 2015 to less than a fifth in 2030 (projection)</h3>
+      <p class="chart-subtitle">The six main refrigerants in air conditioners, home refrigerators and commercial refrigeration, worldwide. Shares are shares of these six together. Colours follow the warming bands above; lighter and darker shades tell apart gases in the same band.</p>
+      <div class="k-bank-toggle-row">
+        <button class="k-bank-toggle-btn active" data-bank-view="share" type="button" aria-pressed="true">Share of weight</button>
+        <button class="k-bank-toggle-btn" data-bank-view="tonnes" type="button" aria-pressed="false">Weight in tonnes</button>
+        <button class="k-bank-toggle-btn" data-bank-view="climate" type="button" aria-pressed="false">Warming effect</button>
       </div>
       <div class="chart-card-body">
         <div id="chart-kigali-transition" class="chart-surface" style="width: 100%; height: 400px; min-height: 400px;"></div>
       </div>
-      <p class="kigali-chart-caption">HCFC-22 made up more than half of the global bank in 2015 but is declining under Montreal Protocol schedules; by 2025 HFCs together hold about 72%. HFC-32 (from 9% to 28%) and HFC-134a are rising, as AC makers move from R-22 and R-410A to R-32. R-410A appears as its two components, HFC-32 and HFC-125. Colours follow the GWP bands at the top of this page: dark red and red are very high, both oranges high, yellow medium, light green low.</p>
+      <p class="chart-source">2030 is a projection. R-410A is a blend and appears here as its two parts, HFC-32 and HFC-125. The warming effect uses 100-year IPCC AR4 values. Source: <a href="https://www.copalliance.org/imglib/publications/2025-04_COPA_Global%20Banks%20ODS%20HFC_update.pdf" target="_blank" rel="noopener noreferrer">COPA and GIZ, 2025</a>, from consumption reported to the Ozone Secretariat</p>
     </div>
 
     <!-- SAFE ALTERNATIVES -->
 
     <div class="k-section" class:revealed>
-      <h2 data-topic="Safe alternatives" class="k-title k-title-xl">Safe alternatives exist and are already in use.</h2>
-      <div class="kigali-stepper" style="margin-top: 0.75rem;">
-        <div class="kigali-step">
-          <div class="kigali-step-dot current"></div>
-          <div class="kigali-step-label">
-            <span class="kigali-step-stage">Today</span>
-            <span class="kigali-step-desc">R-32 now leads in new split air conditioners. R-410A and R-134a remain in much of the equipment already in use.</span>
-          </div>
-        </div>
-        <div class="kigali-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="kigali-step">
-          <div class="kigali-step-dot transition"></div>
-          <div class="kigali-step-label">
-            <span class="kigali-step-stage">Transition</span>
-            <span class="kigali-step-desc">Blends with a GWP below 150, such as R-454C, as a step beyond R-32; IPCC AR4 values</span>
-          </div>
-        </div>
-        <div class="kigali-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        <div class="kigali-step">
-          <div class="kigali-step-dot target"></div>
-          <div class="kigali-step-label">
-            <span class="kigali-step-stage">Target</span>
-            <span class="kigali-step-desc">Natural refrigerants with negligible climate impact: R-290 (GWP 3), CO₂ (GWP 1), ammonia (GWP 0), IPCC AR4 values</span>
-          </div>
-        </div>
-      </div>
+      <h2 data-topic="Safe alternatives" class="sec-title">Safe alternatives exist and are already in use.</h2>
+      <ol class="plain-cols">
+        <li><h3>1. Today</h3><p>R-32 now leads in new split air conditioners. R-410A and R-134a remain in much of the equipment already in use.</p></li>
+        <li><h3>2. On the way</h3><p>Blends with a GWP below 150, such as R-454C, are a step beyond R-32.</p></li>
+        <li><h3>3. The aim</h3><p>Natural refrigerants hardly warm the climate: propane (GWP 3), CO₂ (GWP 1) and ammonia (GWP 0).</p></li>
+      </ol>
+      <p class="chart-source">GWP values over 100 years: IPCC, 2007 (AR4)</p>
       <div class="k-callout k-callout-strong">
-        <strong>Market Momentum</strong>: R-290 (propane) split ACs are already in mass production. In India, Godrej &amp; Boyce converted its split-AC line to R-290, with capacity for 300,000 units a year and more than 600,000 units sold with no reported safety incidents by 2019. In China, Midea, Gree, Haier and other leading manufacturers have converted production lines to R-290 with Multilateral Fund support. Leapfrogging straight to natural refrigerants is a proven, ready-to-scale option.
+        <strong>Split air conditioners with propane (R-290) are already in mass production.</strong> In India, Godrej &amp; Boyce converted its split-AC line to R-290, with capacity for 300,000 units a year and more than 600,000 units sold with no reported safety incidents by 2019. In China, Midea, Gree, Haier and other leading manufacturers have converted production lines to R-290 with Multilateral Fund support. Countries can move straight to natural refrigerants.
         <div style="margin-top:0.5rem;font-size:0.75rem;">
           Sources:
           <a href="https://iifiir.org/en/news/hydrocarbons-as-refrigerants-in-air-conditioning" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:600;">IIR, Hydrocarbons as refrigerants in air conditioning (2019)</a>
@@ -1290,7 +1155,7 @@
       <details class="page-fold">
         <summary>Training, safety and servicing</summary>
         <div>
-      <p class="k-body">Transitioning to low-GWP alternatives requires addressing specific physical properties. These are not barriers, but technical requirements already being successfully managed in leading markets.</p>
+      <p class="sec-body">Transitioning to low-GWP alternatives requires addressing specific physical properties. These are not barriers, but technical requirements already being successfully managed in leading markets.</p>
 
       <!-- 6-step lifecycle infographic -->
       <div class="k-lifecycle-steps">
@@ -1354,7 +1219,7 @@
           <span>Step 2: Technician Training, Details</span>
         </div>
         <h3 class="k-sub-heading" style="margin-top:0.5rem;margin-bottom:0.5rem;">Workforce Training &amp; Certification</h3>
-        <p class="k-body" style="font-size:0.9rem;margin-bottom:0.75rem;">Safe refrigerant transition depends on a trained, certified workforce. Technicians working with flammable (R-290, R-32) and toxic (NH₃) refrigerants must be qualified to handle, install, service, and recover these substances safely. Without certified technicians, low-GWP adoption stalls and refrigerants are vented rather than recovered.</p>
+        <p class="sec-body" style="font-size:0.9rem;margin-bottom:0.75rem;">Safe refrigerant transition depends on a trained, certified workforce. Technicians working with flammable (R-290, R-32) and toxic (NH₃) refrigerants need to be qualified to handle, install, service, and recover these substances safely. Without certified technicians, low-GWP adoption stalls and refrigerants are vented rather than recovered.</p>
         <div class="k-card-grid-2">
           <div class="k-card k-step-card" style="--card-accent:#0284c7;">
             <strong class="k-card-title"><i class="fa-solid fa-certificate" style="color:#0369a1;margin-right:0.5rem;"></i>National Certification Schemes</strong>
@@ -1431,7 +1296,7 @@
       <div class="k-card-grid-2">
         <div class="k-card k-resource-card">
           <strong class="k-card-title">EU F-Gas Regulation (2024/573)</strong>
-          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, sets GWP limits &lt;150 for most small split ACs by 2027/2029, and introduces a complete HFC elimination for new single split ACs below 12 kW from 2035. Entered into force March 2024.</p>
+          <p class="k-card-body">World's most ambitious HFC phase-out. Mandates full phase-out of virgin HFCs by 2050, limits the GWP of new small split air conditioners to below 750 since 2025 and below 150 from 2029, and ends fluorinated gases in new split units up to 12 kW from 2035, except where safety rules require them. Entered into force March 2024.</p>
           <a href="https://eia-international.org/report/a-concise-guide-to-eu-phase-out-of-hydrofluorocarbon-super-pollutants/" target="_blank" rel="noopener noreferrer" class="k-resource-link">EIA plain-language guide <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <a href="https://eia-international.org/wp-content/uploads/2026-EIA-A-Concise-Guide-to-the-EU-F-Gas-Regulation-SINGLE-PAGES.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Download PDF <i class="fa-solid fa-file-pdf"></i></a>
           <a href="https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">Full legal text <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
@@ -1449,8 +1314,9 @@
         </div>
         <div class="k-card k-resource-card">
           <strong class="k-card-title">US EPA Technology Transitions Rule (AIM Act)</strong>
-          <p class="k-card-body">Sets GWP limit of 700 for new residential AC systems from 2025/2026, effectively ending R-410A in new equipment across the United States.</p>
+          <p class="k-card-body">Since January 2025, new home air conditioning systems made in or imported into the United States may not use refrigerants with a GWP of 700 or more. This ends R-410A in new systems. A final rule of May 2026 allows equipment made or imported before 2025 to be installed until stocks run out.</p>
           <a href="https://www.epa.gov/climate-hfcs-reduction/aim-act" target="_blank" rel="noopener noreferrer" class="k-resource-link">EPA AIM Act page <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <a href="https://www.epa.gov/system/files/documents/2026-05/fact-sheet-san-12166-technology-transitions-frm.pdf" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">EPA fact sheet, May 2026 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <a href="https://eia-international.org/climate/international-regulation-of-ozone-and-climate-under-the-montreal-protocol/hfc-phase-out/" target="_blank" rel="noopener noreferrer" class="k-resource-link" style="margin-left:0.75rem;">EIA HFC phase-out campaign <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="k-card k-resource-card">
@@ -1535,19 +1401,18 @@
       </div>
         </div>
       </details>
-    </div>
-
-    <div style="text-align: center; padding: 0.75rem; font-size: 0.75rem; color: #94a3b8;">
+    <div class="page-sources">
       Sources:
-      <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer" style="color: #64748b;">UNEP Ozone Secretariat</a>
+      <a href="https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed" target="_blank" rel="noopener noreferrer">UNEP Ozone Secretariat</a>
       &middot;
-      <a href="https://iifiir.org" target="_blank" rel="noopener noreferrer" style="color: #64748b;">IIR</a>
+      <a href="https://iifiir.org" target="_blank" rel="noopener noreferrer">IIR</a>
       &middot;
-      <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer" style="color: #64748b;">HEAT GmbH</a>
+      <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
       &middot;
-      <a href="https://www.multilateralfund.org/about" target="_blank" rel="noopener noreferrer" style="color: #64748b;">MLF</a>
+      <a href="https://www.multilateralfund.org/about" target="_blank" rel="noopener noreferrer">MLF</a>
       &middot;
-      <a href="/methodology" style="color: #0369a1; font-weight: 600;">Methodology</a>
+      <a href="/methodology">Methodology</a>
+    </div>
     </div>
   </div>
 </section>
@@ -1559,7 +1424,7 @@
     border: none;
     border-radius: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 28px 64px;
+    padding: 48px 64px;
     opacity: 0;
     transition: opacity 0.4s ease;
   }
@@ -1571,51 +1436,10 @@
 
   /* Larger eyebrow for main chapter headings */
 
-  .k-scope-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #475569;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 0.2rem 0.55rem;
-    white-space: nowrap;
-  }
 
-  .k-scope-badge i {
-    font-size: 0.75rem;
-    color: #64748b;
-  }
 
-  /* Section title — subsections */
-  .k-title {
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.02em;
-    margin: 0 0 12px;
-    line-height: 1.15;
-  }
-
-  /* Chapter-level title — The Challenge / Global Progress / The Way Forward */
-  .k-title-xl {
-    font-size: 2.2rem;
-    letter-spacing: -0.025em;
-  }
 
   /* Body text */
-  .k-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.7;
-    margin: 0 0 10px;
-  }
 
   /* Sub-heading inside section */
   .k-sub-heading {
@@ -1636,7 +1460,7 @@
   }
 
   /* Kigali map key: plain-language meaning of each category */
-  .k-map-key { padding: 0.6rem 1rem; background: #f8fafb; border-top: 1px solid #f1f5f9; text-align: center; }
+  .k-map-key { padding: 0.75rem 0 0.25rem; }
   .k-map-key-btn {
     display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; list-style: none;
     font-size: 0.8rem; font-weight: 700; color: #2D7D5A; background: #fff;
@@ -1645,8 +1469,6 @@
   .k-map-key-btn::-webkit-details-marker { display: none; }
   .k-map-key-btn:hover { background: #eef6f1; }
   .k-map-key-btn:focus-visible { outline: 2px solid #2D7D5A; outline-offset: 2px; }
-  .k-map-key-chev { font-size: 0.75rem; transition: transform 0.2s ease; }
-  .k-map-key[open] .k-map-key-chev { transform: rotate(180deg); }
   .k-map-key-body { text-align: left; padding-top: 0.85rem; }
   .k-map-key-intro { font-size: 0.82rem; color: #334155; line-height: 1.55; margin: 0 0 0.75rem; }
   .k-map-key-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.5rem; margin: 0; }
@@ -1656,45 +1478,7 @@
   @media (max-width: 720px) { .k-map-key-grid { grid-template-columns: 1fr; } }
 
   /* KI-15 GWP vocabulary ladder */
-  .k-gwp-wrap {
-    display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-  }
-  /* One arrow from red (today) to green (target) instead of per-row phase labels */
-  .k-gwp-axis {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0.4rem 0 0;
-  }
-  .k-gwp-line {
-    position: relative;
-    flex: 1;
-    width: 5px;
-    border-radius: 3px;
-    background: linear-gradient(to bottom, #b42318, #d9622b, #f2c14e, #a9d18e, #2d7d5a);
-    margin-bottom: 10px;
-  }
-  .k-gwp-line::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -10px;
-    transform: translateX(-50%);
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 11px solid #2d7d5a;
-  }
-  .k-gwp-target {
-    margin-top: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #2d7d5a;
-  }
+  .k-gwp-wrap { margin-top: 1.25rem; }
   .k-gwp-ladder {
     display: flex;
     flex-direction: column;
@@ -1705,7 +1489,6 @@
     color: var(--band-text);
     border-radius: 8px;
     padding: 0.6rem 0.9rem;
-    margin: 0 auto;
     display: grid;
     grid-template-columns: 6rem 7.5rem 1fr;
     gap: 0.6rem;
@@ -1716,8 +1499,7 @@
   .k-gwp-range { font-weight: 700; font-size: 0.85rem; }
   .k-gwp-eg { font-size: 0.8rem; }
   @media (max-width: 720px) {
-    .k-gwp-wrap { grid-template-columns: 2.5rem 1fr; gap: 0.5rem; }
-    .k-gwp-band { width: 100% !important; grid-template-columns: 1fr; gap: 0.15rem; }
+    .k-gwp-band { grid-template-columns: 1fr; gap: 0.15rem; }
   }
 
   .k-callout {
@@ -1792,125 +1574,37 @@
     overflow: hidden;
   }
 
-  .kigali-bridge-label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #334155;
-    background: transparent;
-    padding: 0.65rem 0;
-  }
 
-  .bridge-num {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    background: #5A8FC2;
-    color: #fff;
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
-  }
 
-  .kigali-chart-caption {
-    font-size: 0.82rem;
-    color: #64748b;
-    font-style: italic;
-    line-height: 1.6;
-    margin: 0.35rem 0 0;
-    padding-top: 0.45rem;
-    border-top: 1px solid #f1f5f9;
-  }
 
   /* --- Transition stepper --- */
-  .kigali-stepper {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin: 0 0 1rem;
-    flex-wrap: wrap;
-  }
 
-  .kigali-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    flex: 1;
-    min-width: 140px;
-    background: transparent;
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    padding: 0.75rem 0;
-  }
 
-  .kigali-step-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 3px;
-  }
-  .kigali-step-dot.current    { background: #C25B33; }
-  .kigali-step-dot.transition { background: #D4A843; }
-  .kigali-step-dot.target     { background: #0369a1; }
 
-  .kigali-step-label { display: flex; flex-direction: column; gap: 0.2rem; }
-  .kigali-step-stage { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
-  .kigali-step-desc  { font-size: 0.75rem; color: #334155; line-height: 1.4; }
 
-  .kigali-step-arrow {
-    color: #64748b;
-    font-size: 0.75rem;
-    margin-top: 1rem;
-    flex-shrink: 0;
-  }
 
   /* --- Two-stage phase-down explainer --- */
 
+  .kigali-stage-label { font-size: 1rem; font-weight: 800; color: #0f172a; line-height: 1.3; min-height: 7.4rem; }
+  .kgsl-sub { font-size: 0.85rem; font-weight: 400; color: #475569; line-height: 1.45; margin-top: 0.3rem; }
+  .kigali-stage-baseline { font-size: 0.78rem; color: #64748b; line-height: 1.45; min-height: 4.6rem; margin-bottom: 0.5rem; }
+  .kgs-red, .kgs-freeze-badge { font-weight: 800; color: var(--ct); }
   .kigali-stages-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
+    gap: 1.75rem;
+    margin-top: 1.5rem;
   }
 
-  .kigali-stage-item {
-    border: none;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    border-radius: 0;
-    overflow: hidden;
-  }
+  .kigali-stage-item { border-top: 3px solid var(--c); padding-top: 0.8rem; }
 
-  .kigali-stage-label { min-height: 4.4rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.5rem 0.75rem;
-    letter-spacing: 0.01em;
-    line-height: 1.3;
-  }
 
-  .kgsl-sub {
-    font-size: 0.75rem;
-    font-weight: 500;
-    opacity: 0.85;
-    margin-top: 0.15rem;
-    white-space: normal;
-    line-height: 1.3;
-  }
 
-  .kigali-stage-baseline { min-height: 2.9rem;
-    font-size: 0.75rem;
-    color: #64748b;
-    padding: 0.3rem 0.75rem 0;
-    font-style: italic;
-    line-height: 1.4;
-  }
 
   /* Redesigned milestone list — year on left, reduction badge on right */
   .kigali-stage-milestones {
     margin: 0;
-    padding: 0.5rem 0.75rem 0.35rem;
+    padding: 0.5rem 0 0.35rem;
     display: flex;
     flex-direction: column;
     gap: 0.18rem;
@@ -1932,24 +1626,7 @@
     color: #0f172a;
   }
 
-  .kgs-red {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--step-accent, #0369a1);
-    background: color-mix(in srgb, var(--step-accent, #0369a1) 12%, white);
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
-  }
 
-  .kgs-freeze-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: #fef9c3;
-    color: #78350f;
-    border-radius: 4px;
-    padding: 0.1rem 0.45rem;
-    border: 1px solid #fde68a;
-  }
 
   /* Source bar at bottom of map card */
   .kigali-map-source-bar {
@@ -1964,23 +1641,15 @@
     color: #64748b;
   }
 
-  .kigali-map-source-bar i { color: #0369a1; font-size: 0.75rem; }
   .kigali-map-source-bar a { color: #0369a1; text-decoration: none; font-weight: 600; }
   .kigali-map-source-bar a:hover { text-decoration: underline; }
 
-  .kigali-stage-note {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-style: italic;
-    margin: 0;
-    padding: 0.4rem 0.75rem 0.6rem;
-    border-top: 1px solid #f1f5f9;
-  }
 
   @media (max-width: 768px) {
     .kigali-stages-grid {
       grid-template-columns: 1fr;
     }
+    .kigali-stage-label, .kigali-stage-baseline { min-height: 0; }
   }
 
   /* --- Lifecycle card --- */
@@ -2000,31 +1669,18 @@
 
   /* --- Safety aside --- */
 
-  @media (max-width: 768px) {
-    .kigali-stepper { flex-direction: column; }
-    .kigali-step-arrow { transform: rotate(90deg); align-self: center; }
-  }
 
 
 
   /* ===========================
      RESPONSIVE
      =========================== */
-  @media (max-width: 1024px) {
-
-    .k-section {
-      padding: 32px 36px;
-    }
-  }
 
   @media (max-width: 768px) {
     .k-section {
       padding: 28px 24px;
     }
 
-    .k-title {
-      font-size: 1.6rem;
-    }
 
     .k-card-grid-2 {
       grid-template-columns: 1fr;

@@ -2,23 +2,28 @@
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
-  import { CLASP_DATASET_VERSION, CLASP_LOADED_AT } from '$lib/components/shared/config';
+  import { mt, HEAT_SCENARIO_NAMES } from '$lib/components/shared/config';
   import {
-    applianceMilestones as hardcodedMilestones,
+    applianceMilestones,
     applianceSummaries,
     APPLIANCE_META,
     METRIC_META
   } from '$lib/data/appliance-timeseries-data';
   import type { ApplianceType, MetricKey, ScenarioType, ApplianceTimeseriesPoint } from '$lib/data/appliance-timeseries-data';
-  import type { ApplianceTimeseriesRecord, CoolingMilestoneRecord } from '$lib/services/dashboard-types';
+  import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
+  import { household } from '$lib/services/dashboard-data';
 
   export let applianceTimeseries: ApplianceTimeseriesRecord[] = [];
-  export let coolingMilestones: CoolingMilestoneRecord[] = [];
+  /** loading has ended without data */
+  export let failed = false;
 
   // Primary data: built in EmissionsPillar from live Supabase tables by combining:
-  //   CLASP Mepsy (stock, energy, indirect emissions) — clasp_energy_consumption
-  //   GCI/HEAT    (direct emissions)                  — global_model_subcool
+  //   cooling_emissions_v8 (HEAT calculation), see /methodology/emissions-map
   // See buildApplianceTimeseries() in dashboard-data.ts for full methodology.
+  // Countries with data on the chosen product
+  $: n = $household?.countries;
+  $: countryCount = n && (selectedAppliance === 'Fans' ? n.FAN : selectedAppliance === 'DomRef' ? n.REF : selectedAppliance === 'AC' ? n.AC : n.ALL);
+
   $: isLoading = applianceTimeseries.length === 0;
 
   $: effectiveData = applianceTimeseries.map((r): ApplianceTimeseriesPoint => ({
@@ -35,15 +40,7 @@
     sourceUrl: r.source_url ?? '',
   }));
 
-  // DB milestones are used, but where the curated list has the same year its audited
-  // wording wins (e.g. the cooling_milestones 2025 row still says "3,099 million units",
-  // numbers audit D-8 / A65). Appliance-specific milestones only show on that appliance.
-  $: applianceMilestones = coolingMilestones.length > 0
-    ? coolingMilestones.map(m => {
-        const curated = hardcodedMilestones.find(h => h.year === m.year);
-        return curated ?? { year: m.year, label: m.label, description: m.description ?? '', appliance: (m.appliance_type ?? 'All') as ApplianceType | 'All' };
-      })
-    : hardcodedMilestones;
+  // Appliance-specific milestones only show on that appliance.
   function milestoneFor(year: number) {
     return applianceMilestones.find(m => m.year === year
       && (!m.appliance || m.appliance === 'All' || selectedAppliance === 'All' || m.appliance === selectedAppliance));
@@ -56,6 +53,7 @@
     return effectiveData.filter(d => d.appliance === appliance && d.scenario === scenario);
   }
 
+  const NO_POLICY = HEAT_SCENARIO_NAMES.BAU;
   let chartContainer: HTMLElement;
   let chartInstance: any;
   let echartsLib: any;
@@ -65,20 +63,20 @@
   let selectedMetric: MetricKey = 'emissions';
 
   const applianceOptions: { key: ApplianceType | 'All'; label: string }[] = [
-    { key: 'All', label: 'All Appliances' },
-    { key: 'AC', label: 'Household AC' },
-    { key: 'DomRef', label: 'Household Refrigerators' },
-    { key: 'Fans', label: 'Household Fans' },
+    { key: 'All', label: 'All products' },
+    { key: 'AC', label: 'Air conditioners' },
+    { key: 'DomRef', label: 'Refrigerators' },
+    { key: 'Fans', label: 'Fans' },
   ];
 
   const metricOptions: { key: MetricKey; label: string }[] = [
     { key: 'emissions', label: 'Emissions (Mt CO\u2082e)' },
-    { key: 'energy', label: 'Energy (TWh)' },
+    { key: 'energy', label: 'Electricity (TWh)' },
   ];
 
   // Reactive title
   $: applianceLabel = selectedAppliance === 'All'
-    ? 'Household Cooling Appliance'
+    ? 'Air conditioners, refrigerators and fans'
     : applianceOptions.find(o => o.key === selectedAppliance)?.label ?? APPLIANCE_META[selectedAppliance].label;
   $: metricLabel = METRIC_META[selectedMetric].label;
   $: titleIcon = selectedAppliance === 'All'
@@ -91,13 +89,13 @@
       return v >= 1000 ? `${(v / 1000).toFixed(1)} billion` : `${Math.round(v)} million`;
     }
     if (metric === 'energy') return `${Math.round(v).toLocaleString()} TWh`;
-    return `${Math.round(v).toLocaleString()} Mt`;
+    return `${mt(v)} Mt`;
   }
 
   // Reactive summary (only for single appliance).
   // today/by2050 are derived from the SAME live data the chart plots (CLASP-modelled
   // residential appliances), so the subtitle can never contradict the bars (EM-27).
-  // highlight text stays from the curated summary; falls back to it entirely while loading.
+  // Only the highlight text is written by hand; without live data no figures are shown.
   // NOTE: effectiveData is passed in explicitly so Svelte tracks it as a dependency and
   // recomputes the subtitle when live data arrives (referencing it only inside a called
   // function would not register as a reactive dependency).
@@ -108,7 +106,7 @@
     const bau = data.filter(d => d.appliance === app && d.scenario === 'BAU');
     const todayPt = bau.find(d => d.year === 2025);
     const endPt = bau.find(d => d.year === 2050);
-    if (!todayPt || !endPt) return base; // loading / no live data → curated fallback
+    if (!todayPt || !endPt) return { ...base, today: '', by2050: '' }; // loading, or no data
     return {
       ...base,
       today: formatMetricValue(metric, (todayPt as any)[field] as number),
@@ -174,7 +172,7 @@
 
       // BAU Indirect (bottom stack)
       series.push({
-        name: 'BAU Indirect (electricity)',
+        name: 'Electricity emissions',
         type: 'bar',
         stack: 'bau',
         data: years.map(y => {
@@ -186,14 +184,14 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
 
       // BAU Direct (top stack)
       series.push({
-        name: 'BAU Direct (refrigerant)',
+        name: 'Refrigerant emissions',
         type: 'bar',
         stack: 'bau',
         data: years.map(y => {
@@ -219,7 +217,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -228,7 +226,7 @@
       const data = getApplianceData('Fans', 'BAU');
       const meta = APPLIANCE_META['Fans'];
       series.push({
-        name: 'BAU (indirect)',
+        name: 'Electricity emissions',
         type: 'bar',
         data: years.map(y => {
           const pt = data.find(d => d.year === y);
@@ -239,7 +237,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -248,7 +246,7 @@
       const data = getApplianceData(selectedAppliance, 'BAU');
       const meta = APPLIANCE_META[selectedAppliance];
       series.push({
-        name: 'BAU',
+        name: NO_POLICY,
         type: 'bar',
         data: years.map(y => {
           const pt = data.find(d => d.year === y);
@@ -259,7 +257,7 @@
         markLine: demarcationIdx >= 0 ? {
           silent: true, symbol: 'none',
           data: [{ xAxis: demarcationIdx }],
-          lineStyle: { color: CHROME.DEMARCATION, width: 1, type: 'dashed' },
+          lineStyle: { type: 'solid', color: CHROME.DEMARCATION, width: 1 },
           label: { show: false }
         } : undefined
       });
@@ -281,7 +279,7 @@
           if (selectedMetric === 'stock' && typeof p.value === 'number') {
             val = p.value >= 1000 ? `${(p.value / 1000).toFixed(1)}B` : `${p.value.toLocaleString()}M`;
           } else {
-            val = `${Number(p.value).toLocaleString()} ${unit}`;
+            val = `${selectedMetric === 'emissions' ? mt(Number(p.value)) : Number(p.value).toLocaleString()} ${unit}`;
           }
 
           html += `${colorDot}${p.seriesName}: <strong>${val}</strong><br/>`;
@@ -292,13 +290,13 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">BAU total: ${entry.totalEmissionMt.toLocaleString()} Mt CO₂e</span>`;
+            html += `<br/><span style="color:#555;font-size:0.85em;font-weight:600">${NO_POLICY}: ${mt(entry.totalEmissionMt)} Mt CO₂e</span>`;
           }
         } else if (selectedMetric === 'emissions' && selectedAppliance === 'Fans') {
           const bauData = getApplianceData('Fans', 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#888;font-size:0.85em">Indirect only (no refrigerant)</span>`;
+            html += `<br/><span style="color: #64748b;font-size:0.85em">Fans contain no refrigerant</span>`;
           }
         }
 
@@ -313,7 +311,7 @@
           const bauData = getApplianceData(selectedAppliance, 'BAU');
           const entry = bauData.find(d => d.year === year);
           if (entry) {
-            html += `<br/><span style="color:#aaa;font-size:0.8em">Source: ${entry.source}</span>`;
+            html += `<br/><span style="color: #64748b;font-size:0.8em">Source: ${entry.source}</span>`;
           }
         }
 
@@ -335,10 +333,13 @@
     const totals = years.map((_, i) => series.reduce((t, s) => t + (s.data[i] ?? 0), 0));
     const top = series[series.length - 1];
     if (top) {
+      // Start the first total at its bar, so it does not run into the axis numbers
+      top.data = top.data.map((v: any, i: number) => i === 0 ? { value: v, label: { align: 'left', offset: chartContainer.clientWidth < 500 ? [-3, -22] : [-10, -6] } } : v);
       top.itemStyle = { ...top.itemStyle, borderRadius: [4, 4, 0, 0] };
       top.label = {
+        opacity: 1,
         show: true, position: 'top', fontSize: 15, fontWeight: 800, color: '#0f172a',
-        formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? yAxisFormatter(Math.round(totals[p.dataIndex])) : ''
+        formatter: (p: any) => p.dataIndex === 0 || p.dataIndex === years.length - 1 ? (selectedMetric === 'emissions' ? mt(totals[p.dataIndex]) : yAxisFormatter(Math.round(totals[p.dataIndex]))) : ''
       };
     }
 
@@ -416,13 +417,13 @@
   <div class="chart-header">
     <div class="chart-title">
       <i class={titleIcon}></i>
-      Global {applianceLabel} {metricLabel}, 162 countries (2025 to 2050)
+      {applianceLabel} in homes: {metricLabel}, “{NO_POLICY}”{countryCount ? `, ${countryCount} countries` : ''}, 2025 to 2050
     </div>
     {#if summary}
       <div class="chart-subtitle-row">
-        {#if !isLoading}
+        {#if summary.today}
           <span class="chart-subtitle">
-            From {summary.today} in 2025 to {summary.by2050} {selectedMetric === 'stock' ? 'in total ' : ''}by 2050{selectedAppliance === 'AC' && selectedMetric === 'stock' ? '. Household split ACs only (CLASP); all AC types together: about 2.4 to 5.6 billion (IEA)' : ''}
+            From {summary.today} in 2025 to {summary.by2050} in 2050
           </span>
         {/if}
         <span class="chart-highlight">
@@ -463,7 +464,9 @@
 
   <div class="chart-wrap">
     <div class="chart-container" bind:this={chartContainer}></div>
-    {#if isLoading}
+    {#if failed}
+      <div class="chart-loading-overlay" role="status">The emissions data could not be loaded. Please reload the page to try again.</div>
+    {:else if isLoading}
       <div class="chart-loading-overlay">
         <i class="fa-solid fa-spinner fa-spin"></i>
         <span>Loading data…</span>
@@ -473,30 +476,11 @@
 
   <div class="chart-source-bar">
     <div class="chart-source-credits">
-      <span class="chart-source-label">Data sources:</span>
 
-      <!-- CLASP Mepsy -->
-      <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer" class="source-credit-link">
-        <img src="/images/clasp-logo.png" alt="CLASP" class="source-credit-logo" />
-        <span>Mepsy Tool</span>
-        <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
-      </a>
-      <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
-        {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
-      </span>
-
-      <span class="source-credit-sep">·</span>
-
-      <!-- GCI / HEAT / GIZ -->
-      <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer" class="source-credit-link">
-        <img src="/images/giz-logo.png" alt="GIZ" class="source-credit-logo" />
-        <img src="/images/heat-logo.png" alt="HEAT GmbH" class="source-credit-logo" />
-        <span>Green Cooling Initiative</span>
-        <i class="fa-solid fa-arrow-up-right-from-square source-credit-ext"></i>
-      </a>
+      <span style="font-size: 0.75rem; color: #64748b;">Source: HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics.{#if n && countryCount && countryCount < n.ALL} {n.ALL - countryCount} of the {n.ALL} countries have no data on {selectedAppliance === 'Fans' ? 'fans' : selectedAppliance === 'DomRef' ? 'refrigerators' : 'air conditioners'}.{/if}</span>
     </div>
 
-    <a href="/methodology/appliance-chart" class="chart-meth-link">Methodology</a>
+    <a href="/methodology/emissions-map" class="chart-meth-link">Methodology</a>
   </div>
 </div>
 
@@ -532,7 +516,7 @@
 
   .chart-subtitle {
     font-size: 0.78rem;
-    color: #888;
+    color: #64748b;
   }
 
   .chart-highlight {
@@ -617,6 +601,8 @@
     flex-wrap: wrap;
   }
 
+  .chart-source-credits a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
+
   .chart-source-credits {
     display: flex;
     align-items: center;
@@ -624,49 +610,10 @@
     flex-wrap: wrap;
   }
 
-  .chart-source-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .source-credit-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    text-decoration: none;
-    color: #0369a1;
-    font-size: 0.75rem;
-    font-weight: 500;
-    transition: opacity 0.2s;
-  }
-
-  .source-credit-link:hover {
-    opacity: 0.75;
-  }
-
-  .source-credit-logo {
-    height: 15px;
-    width: auto;
-    object-fit: contain;
-    opacity: 0.85;
-  }
-
-  .source-credit-sep {
-    color: #cbd5e1;
-    font-size: 0.75rem;
-  }
-
-  .source-credit-ext {
-    font-size: 0.5rem;
-    opacity: 0.6;
-  }
-
   .chart-meth-link {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #2D7D5A;
+    color: #0369a1;
     text-decoration: none;
     white-space: nowrap;
   }

@@ -57,6 +57,13 @@ describe('Dashboard +layout.svelte structure', () => {
     expect(layout).toContain('id="tooltip"');
   });
 
+  it('starts every page at the top: resets .main-content after a page change', () => {
+    expect(layout).toContain('<main class="main-content" bind:this={mainContent}>');
+    expect(layout).toContain('mainContent.scrollTop = 0');
+    // from.url is null on the first load; without the second "?." the dashboard stops with an error
+    expect(layout).toContain('from?.url?.pathname');
+  });
+
   it('includes the PillarModal component', () => {
     expect(layout).toContain('<PillarModal');
   });

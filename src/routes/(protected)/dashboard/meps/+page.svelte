@@ -1,6 +1,7 @@
 <script lang="ts">
   import MepsPillar from '$lib/components/pillars/MepsPillar.svelte';
   import { pillarModalOpen } from '$lib/stores/ui';
+  import { completeMeps } from '$lib/data/meps-rules';
   import type { PageData } from './$types';
 
   export let data: PageData;
@@ -41,13 +42,12 @@
 
 <MepsPillar
   active={true}
-  mepsData={data.meps ?? []}
+  mepsData={completeMeps(data.meps ?? [])}
   countries={data.countries ?? []}
   {mepsRegionData}
   {mepsEquipmentData}
   mepsShowRegionCard={true}
   mepsEquipmentCountryHtml=""
-  peakLoadData={data.peakLoadData ?? []}
   mepsTimeline={data.mepsTimeline ?? []}
   mepsLevels={data.mepsLevels ?? []}
   onPillarInfoClick={() => pillarModalOpen.set(true)}

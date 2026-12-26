@@ -2,7 +2,7 @@
 // Source: Christina Hayes / Clean Cooling Collaborative (CCC) weekly "Cooling Updates"
 // digest, supplied most Fridays. Links verified from the supplied News/NEWS.docx.
 // To refresh: paste the new digest into News/NEWS.docx and ask Claude to update this file.
-// Digest date: 2026-09-11
+// Digest date: 2026-09-11 (the newest digest we have; later items are added by hand from the linked sources)
 
 export type NewsSection = 'headlines' | 'events' | 'reads';
 
@@ -21,6 +21,8 @@ export interface NewsItem {
   headline: string;    // the key message, shown bold
   summary: string;     // supporting detail (may be empty for one-line reads)
   links: NewsLink[];   // one or more source links
+  needle?: string;     // set it when the item moves the needle: one sentence on why it matters (a decision, law, plan, money or market change)
+  changesSite?: boolean; // the item changes a figure, map or table on this dashboard
 }
 
 export const SECTION_META: Record<NewsSection, { label: string; icon: string; color: string }> = {
@@ -30,6 +32,63 @@ export const SECTION_META: Record<NewsSection, { label: string; icon: string; co
 };
 
 export const partnerNews: NewsItem[] = [
+  // Added by hand from the linked sources, 25 December 2026 (not part of a CCC digest)
+  {
+    id: 'mlf-2026-approvals',
+    section: 'headlines',
+    icon: 'fa-snowflake',
+    color: '#0ea5e9',
+    date: '2026-12-21',
+    headline: 'Multilateral Fund approved 352 projects in 2026',
+    summary:
+      'They include first plans to phase down HFC refrigerants for Bangladesh, Brazil and Thailand, and pilot projects for energy efficiency in 35 countries and one region.',
+    needle: 'Three countries with large cooling markets now have an approved plan to phase down HFCs.',
+    links: [
+      { label: 'Multilateral Fund', url: 'https://www.multilateralfund.org/news/2026-advancing-implementation-looking-future' }
+    ]
+  },
+  {
+    id: 'wmo-record-el-nino',
+    section: 'headlines',
+    icon: 'fa-hurricane',
+    color: '#0891b2',
+    date: '2026-12-03',
+    headline: 'El Niño is the strongest since records began in 1950',
+    summary:
+      'The World Meteorological Organization (WMO) expects the peak between December and January. El Niño is almost certain to last through March 2027, and most land areas are likely to be warmer than normal until February.',
+    links: [
+      { label: 'WMO', url: 'https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027' }
+    ]
+  },
+  {
+    id: 'cop31-cooling-roadmap',
+    section: 'headlines',
+    icon: 'fa-handshake',
+    color: '#7c3aed',
+    date: '2026-11-17',
+    headline: 'COP31: 40 countries join work on a roadmap for heat and cooling',
+    summary:
+      'Governments welcomed the Antalya Communiqué on Heat Resilience and Sustainable Cooling. Countries will develop the voluntary roadmap in 2027 and present it at COP32. The Cool Coalition receives over US$20 million in new funding.',
+    needle: 'Countries start to plan together for heat and cooling, and there is new money to put the Global Cooling Pledge into practice.',
+    links: [
+      { label: 'Cool Coalition', url: 'https://coolcoalition.org/news/cop31-advances-joint-agenda-heat-resilience-and-sustainable-cooling' },
+      { label: 'UNEP release on Mirage News', url: 'https://www.miragenews.com/cop31-governments-back-action-on-extreme-heat-1778856/' }
+    ]
+  },
+  {
+    id: 'mop38-replenishment',
+    section: 'headlines',
+    icon: 'fa-file-signature',
+    color: '#0d9488',
+    date: '2026-11-07',
+    headline: 'Countries agree US$695 million for the Multilateral Fund for 2027 to 2029',
+    summary:
+      'The parties to the Montreal Protocol decided this in Kigali. US$360 million are new contributions and US$335 million are carried over from earlier years.',
+    needle: 'The Multilateral Fund pays for the phase-down of HFCs in developing countries, so this sum sets how much support they can get.',
+    links: [
+      { label: 'Ozone Secretariat', url: 'https://ozone.unep.org/mop38-summary' }
+    ]
+  },
   {
     id: 'summer-2026-hottest',
     section: 'headlines',
@@ -37,9 +96,9 @@ export const partnerNews: NewsItem[] = [
     color: '#ea580c',
     date: '2026-09-10',
     dateLabel: 'Aug & Sep 2026',
-    headline: 'Hottest summer on record in more countries than ever',
+    headline: 'Hottest summer on record in the US and France',
     summary:
-      'Summer 2026 broke records across the US and France, and globally August 2026 became Earth’s hottest month ever recorded.',
+      'Summer 2026 broke national records in the US and France, and August 2026 tied with July 2023 as the hottest month measured worldwide.',
     links: [
       { label: 'NOAA', url: 'https://www.ncei.noaa.gov/news/national-climate-202608' },
       { label: 'Le Monde', url: 'https://www.lemonde.fr/en/environment/article/2026/09/04/summer-2026-becomes-by-far-the-hottest-ever-recorded-in-france-beating-the-record-by-almost-1-c-in-a-single-season-is-huge_6757141_114.html' },
@@ -57,19 +116,6 @@ export const partnerNews: NewsItem[] = [
       'Carbon Brief finds heat events spreading beyond summer in over half the world: arriving earlier in western Europe, southern Africa and north-western India, and later across much of the US, eastern China and northern Africa.',
     links: [
       { label: 'Carbon Brief', url: 'https://www.carbonbrief.org/guest-post-how-extreme-heat-is-creeping-from-summer-into-autumn-and-spring' }
-    ]
-  },
-  {
-    id: 'un-el-nino-warning',
-    section: 'headlines',
-    icon: 'fa-hurricane',
-    color: '#0891b2',
-    date: '2026-09-03',
-    headline: 'UN warns the current El Niño is turning “very strong”',
-    summary:
-      'Months of extreme heat, floods and drought are expected as it peaks around year-end, with a near-100% chance it persists through February 2027.',
-    links: [
-      { label: 'UN News', url: 'https://news.un.org/en/story/2026/09/1168265' }
     ]
   },
   {
@@ -107,6 +153,7 @@ export const partnerNews: NewsItem[] = [
     headline: 'Nashik signs a five-year heat-resilience plan with NRDC',
     summary:
       'The MOU aims to cut heat-related vulnerabilities, promote sustainable cooling and strengthen climate-responsive urban planning in the Indian city.',
+    needle: 'A city in a hot region commits to sustainable cooling for five years, and other cities can copy the agreement.',
     links: [
       { label: 'Times of India', url: 'https://timesofindia.indiatimes.com/city/nashik/nmc-nrdc-india-join-hands-to-tackle-urban-heat-in-nashik-city/amp_articleshow/133774879.cms' }
     ]
@@ -120,6 +167,7 @@ export const partnerNews: NewsItem[] = [
     headline: 'Island states deepen cooperation on HFC controls',
     summary:
       'UNEP OzonAction convened Caribbean and Pacific ozone officers in Thailand to strengthen HFC licensing, quota systems and refrigeration and AC efficiency.',
+    needle: 'Countries can only phase down HFCs if licences and quotas work at the border.',
     links: [
       { label: 'RefIndustry', url: 'https://refindustry.com/news/unep-strengthens-hfc-quota-and-rac-efficiency-cooperation-across-island-states/' }
     ]
@@ -172,9 +220,9 @@ export const partnerNews: NewsItem[] = [
     icon: 'fa-people-group',
     color: '#db2777',
     date: '2026-07-01',
-    headline: 'Extreme heat cuts Thai women’s earnings by half',
+    headline: 'Extreme heat can halve the earnings of Thai women in informal work',
     summary:
-      'A HERA report on the 11 million women in Thailand’s informal sector finds heat can halve earnings while driving severe health impacts.',
+      'A HERA report on the 11 million women in Thailand’s informal sector finds that heat can cut earnings by half and causes severe health problems.',
     links: [
       { label: 'HERA', url: 'https://heranow.org/resources/weathering-change-how-extreme-heat-is-reshaping-womens-lives-in-thailand/' }
     ]
@@ -261,7 +309,7 @@ export const partnerNews: NewsItem[] = [
   }
 ];
 
-export const NEWS_LAST_UPDATED = '2026-09-11';
+export const NEWS_LAST_UPDATED = '2026-12-25'; // the CCC digest in this file is still the one of 11 September 2026
 
 // Source attribution shown on the news page
 export const NEWS_SOURCE = 'Clean Cooling Collaborative weekly Cooling Updates';

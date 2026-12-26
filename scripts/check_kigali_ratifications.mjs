@@ -82,6 +82,7 @@ const NAME_ALIASES = {
   'netherlands (kingdom of the)': 'NLD',
   'state of palestine': 'PSE',
   'holy see': 'VAT',
+  'naoero': 'NRU',
   'eswatini': 'SWZ',
   'north macedonia': 'MKD',
   'the former yugoslav republic of macedonia': 'MKD',

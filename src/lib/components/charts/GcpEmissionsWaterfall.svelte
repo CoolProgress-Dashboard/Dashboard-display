@@ -29,7 +29,7 @@
     let running = 0;
     waterfall.scenarios.forEach((s: any, i: number) => {
       const total = Math.round((s.direct + s.indirect) * 10) / 10;
-      cols.push({ kind: 'pillar', label: s.name, direct: s.direct, indirect: s.indirect, total });
+      cols.push({ kind: 'pillar', label: SCENARIO_NAMES[i], direct: s.direct, indirect: s.indirect, total });
       running = total;
       const group = waterfall.changes[i];
       if (group) {
@@ -42,6 +42,19 @@
     });
     return cols;
   }
+
+  const retrievedOn = new Date(waterfall.retrieved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  // Plain names for the scenarios and steps of the source
+  const SCENARIO_NAMES = ['2022', '2050 without\nmeasures', '2050 with\ntoday\'s policies', '2050 with best\ncooling measures', '2050 with clean\nelectricity too'];
+  const STEP_NAMES: Record<string, string> = {
+    Direct: 'Refrigerant emissions',
+    Indirect: 'Electricity emissions',
+    'BAU Cooling Measures': "Today's policies",
+    'Best Cooling Measures': 'Best cooling measures',
+    'Best Cooling Measures + Zero-Carbon Electricity': 'Clean electricity and further refrigerant cuts',
+  };
+  const stepName = (n: string) => STEP_NAMES[n] ?? n;
 
   // Pledge target: at least 68% below 2022
   const PLEDGE_GT = Math.round((waterfall.scenarios[0].direct + waterfall.scenarios[0].indirect) * 0.32 * 10) / 10;
@@ -86,8 +99,8 @@
           silent: true,
           symbol: 'none',
           data: [{ yAxis: PLEDGE_GT }],
-          lineStyle: { color: '#0f172a', type: 'dashed', width: 1.5 },
-          label: { position: 'insideMiddleTop', formatter: `Pledge target\n${PLEDGE_GT.toFixed(1)}`, fontSize: narrow ? 11 : 12, ...(narrow ? { backgroundColor: 'rgba(248,250,252,0.88)', padding: [2, 3] } : {}), fontWeight: 700, lineHeight: 15, color: '#0f172a' },
+          lineStyle: { type: 'solid', color: '#0f172a', width: 1.5 },
+          label: { position: 'end', formatter: `Pledge\ntarget ${PLEDGE_GT.toFixed(1)}`, fontSize: 12, fontWeight: 700, lineHeight: 15, color: '#0f172a' },
         },
       },
       ...seriesNames.map((name) => ({
@@ -104,7 +117,7 @@
             ? {
                 show: true,
                 position: 'top',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 700 as const,
                 color: '#334155',
                 formatter: (p: any) => {
@@ -115,7 +128,13 @@
                   return '';
                 },
               }
-            : undefined,
+            : {
+                show: !narrow, position: 'top', fontSize: 11, color: '#475569',
+                formatter: (p: any) => {
+                  const col = cols[p.dataIndex];
+                  return col.kind === 'bridge' ? `${col.value > 0 ? '+' : '−'}${Math.abs(col.value).toFixed(1)}` : '';
+                },
+              },
       })),
     ];
 
@@ -130,30 +149,31 @@
           if (col.kind === 'pillar') {
             return (
               `<strong>${col.label.replace(/\n/g, ' ')}</strong><br/>` +
-              `Direct (refrigerants): <strong>${col.direct.toFixed(1)}</strong> Gt CO₂e<br/>` +
-              `Indirect (electricity): <strong>${col.indirect.toFixed(1)}</strong> Gt CO₂e<br/>` +
+              `Refrigerant emissions: <strong>${col.direct.toFixed(1)}</strong> Gt CO₂e<br/>` +
+              `Electricity emissions: <strong>${col.indirect.toFixed(1)}</strong> Gt CO₂e<br/>` +
               `Total: <strong>${col.total.toFixed(1)}</strong> Gt CO₂e`
             );
           }
           const sign = col.value > 0 ? '+' : '−';
           return (
-            `<strong>${col.group}</strong><br/>` +
+            `<strong>${stepName(col.group)}</strong><br/>` +
             `${sign}${Math.abs(col.value).toFixed(1)} Gt CO₂e ` +
-            `<span style="color:#94a3b8">(${col.from.toFixed(1)} → ${col.to.toFixed(1)})</span>`
+            `<span style="color: #64748b">(${col.from.toFixed(1)} → ${col.to.toFixed(1)})</span>`
           );
         },
       },
       legend: {
         show: true,
         bottom: 0,
-        left: 'center',
+        left: 0,
         itemWidth: 12,
         itemHeight: 12,
         selectedMode: false,
-        textStyle: { fontSize: 11, color: '#475569' },
+        textStyle: { fontSize: 12, color: '#475569' },
         data: seriesNames,
+        formatter: stepName,
       },
-      grid: { left: '3%', right: '3%', top: '10%', bottom: narrow ? 84 : '22%', containLabel: true },
+      grid: { left: 0, right: narrow ? 62 : 84, top: '10%', bottom: narrow ? 84 : '22%', containLabel: true },
       xAxis: {
         type: 'category',
         data: categories,
@@ -208,26 +228,23 @@
 <div class="gcp-waterfall card-panel chart-card">
   <div class="chart-header">
     <div class="chart-title">
-      <i class="fa-solid fa-stairs" style="color: #2D7D5A; margin-right: 0.5rem;"></i>
-      What the Pledge Is About: Emissions Waterfall, 2022 to 2050
+      The pledge target needs clean electricity as well as better cooling
     </div>
     <span class="chart-subtitle">
-      Global cooling-related emissions in Gt CO&#8322;e. Without measures, emissions more than double by 2050;
-      best cooling measures plus zero-carbon electricity bring them to near zero. The dashed line is the pledge target, at least 68% below 2022. Select a country on the map further down to see what 68% would mean there.
+      Emissions from cooling worldwide in billion tonnes of CO&#8322;e (Gt), 2022 and four scenarios for 2050. The dark line is the pledge target, at least 68% below 2022.
     </span>
   </div>
 
   <div class="chart-container" bind:this={chartContainer}></div>
 
   <p class="chart-note">
-    <strong>Why 9.0 here and 7.2 on the Strategic Summary?</strong> The 9.0 Gt is a 2050 without any cooling measures. With business-as-usual measures this chart reaches 6.1 Gt.
-    The Strategic Summary uses UNEP's Global Cooling Watch 2025, which puts business as usual at 7.2 Gt. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. For the same reason, the best cooling measures reach 2.4 Gt here and 2.6 Gt there.
+    <strong>Why does this chart say 6.1 and other pages 7.2?</strong> The chart shows the values of the Cool Coalition dashboard. Its 6.1 Gt for 2050 with today's policies is also the figure in UNEP's Global Cooling Watch 2023.
+    Progress and the Strategic Summary use the <a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">2025 edition</a>, in which Business as usual (UNEP) reaches 7.2 Gt. UNEP updated its model in between, for example for the effect of extreme heat. The starting point (4.1 Gt) and the pledge target (1.3 Gt) are the same in both. The best cooling measures reach 2.4 Gt here and 2.6 Gt there.
   </p>
 
   <div class="chart-source">
     Source:
-    <a href={waterfall.source_url} target="_blank" rel="noopener noreferrer">Cool Coalition, GCP Progress Dashboard</a>
-    &middot; values retrieved {waterfall.retrieved}
+    <a href={waterfall.source_url} target="_blank" rel="noopener noreferrer">Cool Coalition, GCP Progress Dashboard</a>, read on {retrievedOn}
   </div>
 </div>
 
@@ -274,7 +291,7 @@
   .chart-source a {
     color: #2D7D5A;
     text-decoration: none;
-    border-bottom: 1px dotted rgba(45, 125, 90, 0.3);
+    border-bottom: 1px solid rgba(45, 125, 90, 0.3);
   }
 
   @media (max-width: 768px) {

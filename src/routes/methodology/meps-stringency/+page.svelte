@@ -22,7 +22,7 @@
       for cross-country comparison.
     </p>
     <div class="meth-badge">
-      <i class="fa-solid fa-circle-check"></i> Values checked against legal texts where available (July 2026); estimates and unconfirmed points are flagged in the tooltips
+      <i class="fa-solid fa-circle-check"></i> Values checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026); estimates and unconfirmed points are flagged in the tooltips
     </div>
   </header>
 
@@ -45,10 +45,12 @@
     <h2><i class="fa-solid fa-chart-line"></i> What the Chart Shows</h2>
     <p>
       The chart tracks how MEPS stringency has changed over time for Air Conditioners (from 2006) and
-      Refrigerators (from 2019). Each country line shows the efficiency floor required by law, plotted in a
-      harmonized metric so that countries using different national standards can be compared. All
-      values were re-verified against their legal instruments in July 2026; every data point carries
-      its standard citation, source link, and conversion method in the chart tooltip.
+      Refrigerators (from 2021). Each country line shows the efficiency floor required by law, plotted in a
+      harmonized metric so that countries using different national standards can be compared. Values
+      were checked against legal texts where available (July 2026, Brazil and Saudi Arabia December 2026).
+      The value for Saudi Arabia from 2026 and the EAC values for air conditioners come from drafts of the
+      standards, and the EAC values for refrigerators and the next step for India come from secondary sources.
+      The chart tooltip shows the standard, the name of the source and, where a value was converted, the method.
     </p>
     <div class="concept-grid">
       <div class="concept-card">
@@ -68,7 +70,7 @@
       </div>
     </div>
     <p>
-      Solid lines show regulations currently in force. Dashed lines show officially adopted standards
+      Solid lines show regulations currently in force. Thin pale lines show officially adopted standards
       with a future effective date, regionally endorsed targets pending national legislation (marked in
       tooltips), or estimated phase-in values. Analyst scenarios and unlegislated proposals are excluded.
     </p>
@@ -88,6 +90,7 @@
       relate to ISO CSPF <strong>nonlinearly</strong>, so single constant factors are structurally wrong.
     </p>
 
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>National Metric</th><th>Used For</th><th>To ISO CSPF</th><th>Fit (R²)</th></tr>
@@ -99,11 +102,13 @@
         <tr><td>APF, JIS C 9612</td><td>Japan</td><td>1.735 × e^(0.220 × APF)</td><td>0.976</td></tr>
         <tr><td>CSPF, KS C 9306</td><td>South Korea</td><td>0.970 × X + 0.048</td><td>0.991</td></tr>
         <tr><td>SEER / SEER2, Btu/Wh</td><td>USA</td><td>(÷0.957 for SEER2) ÷3.412, then 0.962 × X + 0.087</td><td>0.999</td></tr>
+        <tr><td>SASO SEER, Btu/Wh</td><td>Saudi Arabia (from December 2026)</td><td>÷3.412</td><td>n/a</td></tr>
         <tr><td>EU SEER, EN 14825</td><td>EU</td><td>1.113 × X − 0.639</td><td>0.999</td></tr>
-        <tr><td>EER fixed-speed, W/W</td><td>Saudi Arabia (÷3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</td><td>× 1.062</td><td>exact under ISO bins</td></tr>
+        <tr><td>EER fixed-speed, W/W</td><td>Saudi Arabia 2018 (÷3.412 first), South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010</td><td>× 1.062</td><td>exact under ISO bins</td></tr>
         <tr><td>Weighted COP</td><td>Singapore</td><td>1.1917 × X + 0.3111 (NEA/LBNL)</td><td>n/a</td></tr>
       </tbody>
     </table>
+    </div>
 
     <div class="callout-info">
       <i class="fa-solid fa-triangle-exclamation"></i>
@@ -146,7 +151,7 @@
       <p class="formula-note">
         U4E/SADC/EAC: AEC<sub>max</sub> = 0.222 × AV + 161 kWh/yr for refrigerator-freezers
         (IEC 62552 at 24°C), AV = adjusted volume. Index 100 = exactly on the reference line;
-        Index 80 = must use at most 80% of the reference line (R ≥ 1.25); lower = more stringent.
+        Index 80 = uses at most 80% of the reference line (R ≥ 1.25); lower = more stringent.
       </p>
     </div>
     <p>
@@ -168,7 +173,7 @@
       <i class="fa-solid fa-circle-info"></i>
       <div>
         <strong>Why China is not shown:</strong> China's TEEI is a percentage of a national baseline that
-        was redefined roughly 40% tighter in GB 12021.2-2025 (mandatory June 2026). A "TEEI 90" under the
+        was redefined in GB 12021.2-2025 (mandatory June 2026). A "TEEI 90" under the
         old and new baselines are different stringency levels, so no consistent time series exists on an
         index axis.
       </div>
@@ -189,13 +194,17 @@
     <p>
       Source: <em>U4E Model Regulation Guidelines for Energy-Efficient and Climate-Friendly Air
       Conditioners</em> (September 2019), Table 5 (MEPS floors), Annex 2 Tables 13–15 (label tiers by
-      climate group), Annex 3 Table 19 (countries by climate group). The U4E reference values depend on
+      climate group), Annex 3 Table 19 (countries by climate group). All U4E values for air conditioners on this page and
+      in the chart come from this 2019 edition (file version of November 2021). U4E published an
+      <a href="https://united4efficiency.org/resource/model-regulation-guidelines-for-energy-efficient-and-climate-friendly-air-conditioners-and-air-to-air-heat-pumps/" target="_blank" rel="noopener noreferrer">updated edition</a>
+      in 2026 with a wider scope. We have not compared its values yet and do not mix the two editions. The U4E reference values depend on
       <strong>climate group</strong> and <strong>capacity band</strong>. The chart offers a selector for
       the three primary climate groups; all values shown are for the ≤4.5 kW band (typical residential
       split ACs are 2.5–3.5 kW). Group 1 is the default: it covers the humid and hot climates where most
       cooling demand growth occurs, and all charted developing and emerging economies except Saudi
       Arabia are Group 1 countries.
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Tier (≤4.5 kW)</th><th>Group 1 (humid/hot)</th><th>Group 2 (extremely hot-dry)</th><th>Group 3 (mixed/cool)</th><th>Line Style</th><th>U4E Basis</th></tr>
@@ -204,25 +213,27 @@
         <tr>
           <td>Minimum MEPS</td>
           <td><strong>6.10</strong></td><td>5.00</td><td>5.30</td>
-          <td><span class="line-preview ref"></span> Grey dashed</td>
+          <td><span class="line-preview ref"></span> Thin grey</td>
           <td>Table 5</td>
         </tr>
         <tr>
           <td>Intermediate Label floor</td>
           <td><strong>7.10</strong></td><td>5.80</td><td>6.00</td>
-          <td><span class="line-preview intermediate"></span> Amber dashed</td>
+          <td><span class="line-preview intermediate"></span> Thin grey</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
         <tr>
           <td>High Efficiency Label</td>
           <td><strong>8.00</strong></td><td>6.50</td><td>6.70</td>
-          <td><span class="line-preview gcp"></span> Green dotted</td>
+          <td><span class="line-preview gcp"></span> Thin grey</td>
           <td>Annex 2 Tables 13 / 14 / 15</td>
         </tr>
       </tbody>
     </table>
+    </div>
 
     <h3>U4E MEPS by climate group and capacity band (Table 5, full matrix)</h3>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Capacity Band</th><th>Group 1 (humid/hot)</th><th>Group 2 (extremely hot-dry)</th><th>Group 3 (mixed/cool)</th></tr>
@@ -233,6 +244,7 @@
         <tr><td>9.5 – 16 kW</td><td>4.50</td><td>3.80</td><td>4.10</td></tr>
       </tbody>
     </table>
+    </div>
 
     <h3>Charted jurisdictions by U4E climate group (Annex 3 Table 19)</h3>
     <p>
@@ -242,6 +254,7 @@
       climates. Where a country spans several groups, U4E marks the group of its largest-population
       region (shown with * below).
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Jurisdiction on the chart</th><th>U4E primary climate group</th><th>Secondary zones (Table 19)</th></tr>
@@ -259,6 +272,7 @@
         <tr><td>Turkey (refrigerator chart)</td><td>Group 3* (also 1)</td><td>4A*, 2A–6A</td></tr>
       </tbody>
     </table>
+    </div>
     <div class="callout-info">
       <i class="fa-solid fa-circle-info"></i>
       <div>
@@ -285,6 +299,7 @@
       performance ratio R). The U4E document contains <strong>no EEI</strong>; the chart's index is
       100 / R.
     </p>
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr><th>Tier</th><th>R threshold</th><th>Index (100/R)</th><th>Line Style</th></tr>
@@ -294,27 +309,28 @@
           <td>Minimum MEPS</td>
           <td>R ≥ 1.00</td>
           <td><strong>100</strong></td>
-          <td><span class="line-preview ref"></span> Grey dashed</td>
+          <td><span class="line-preview ref"></span> Thin grey</td>
         </tr>
         <tr>
           <td>Intermediate</td>
           <td>R ≥ 1.25</td>
           <td><strong>80</strong></td>
-          <td><span class="line-preview intermediate"></span> Amber dashed</td>
+          <td><span class="line-preview intermediate"></span> Thin grey</td>
         </tr>
         <tr>
           <td>High Efficiency</td>
           <td>R ≥ 1.50</td>
           <td><strong>67</strong></td>
-          <td><span class="line-preview gcp"></span> Green dotted</td>
+          <td><span class="line-preview gcp"></span> Thin grey</td>
         </tr>
       </tbody>
     </table>
+    </div>
     <div class="callout-info">
       <i class="fa-solid fa-calculator"></i>
       <div>
         <strong>How the index works:</strong> R = AEC<sub>max</sub> / AEC<sub>actual</sub> (U4E Eq. 5), so
-        R ≥ 1.25 means the appliance must consume at most 1/1.25 = 80% of the reference line.
+        R ≥ 1.25 means the appliance consumes at most 1/1.25 = 80% of the reference line.
         SADC HT 111:2023 and EAS 1214:2025 adopt the same structure: R ≥ 1.00 in phase 1, R ≥ 1.25 from
         2027. Note for readers of earlier chart versions: the former "EEI 102" was the intercept constant
         of the U4E refrigerator formula (0.163 × AV + 102), not an EEI, and "EEI 50" matched no U4E value;
@@ -339,14 +355,14 @@
         </div>
       </div>
       <div class="legend-item">
-        <span class="line-demo dashed"></span>
+        <span class="line-demo future"></span>
         <div>
           <strong>Adopted, future effective date:</strong> a formal regulatory decision exists
           but the requirement has not yet come into force, or applies to a future compliance
-          schedule. Dashed line. Two special cases are also dashed and flagged in the tooltip:
+          schedule. Thin pale line. Two special cases are also drawn this way and flagged in the tooltip:
           <em>regionally endorsed targets</em> (ASEAN roadmap steps, endorsed by energy ministers but
-          legislated country by country) and <em>estimated values</em> (Nigeria's phased MEPS, where
-          the improvement percentages are official but absolute thresholds are unpublished).
+          legislated country by country) and <em>estimated values</em> (Nigeria's 2029 and 2031 steps, where
+          the improvement percentages are official but the thresholds are unpublished).
         </div>
       </div>
     </div>
@@ -405,7 +421,7 @@
           </a>
         </div>
       </div>
-      <p>Model Regulation Guidelines for Air Conditioners (Table 5, Annex 2 Table 13) and Refrigerating Appliances (Table 2, Annex 3 Table 8). Source for all reference tier lines.</p>
+      <p>Model Regulation Guidelines for Air Conditioners, 2019 edition (Table 5, Annex 2 Table 13) and Refrigerating Appliances (Table 2, Annex 3 Table 8). Source for all reference tier lines.</p>
     </div>
 
     <div class="source-block">
@@ -440,7 +456,7 @@
       </li>
       <li>
         <strong>EER-derived points are approximations:</strong> values converted from full-load EER
-        (Saudi Arabia, South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010) assume fixed-speed
+        (Saudi Arabia 2018, South Africa, Nigeria 2017, ECOWAS, Brazil 2019, China 2010) assume fixed-speed
         behaviour and are drawn with hollow markers on the chart.
       </li>
       <li>
@@ -464,9 +480,10 @@
         fleet averages, not per-unit MEPS; individual units below the target may be sold.
       </li>
       <li>
-        <strong>Nigeria absolute values are estimates:</strong> only the phased improvement percentages
-        (6% by 2026, 36% by 2029, 48% by 2031) are published; the plotted values assume an NSEER 3.0
-        baseline pending publication of the SON standard text.
+        <strong>Nigeria:</strong> the 2026 value, NSEER 3.10, is where one star starts in the labelling
+        guideline of the Standards Organisation of Nigeria (2026); its draft regulation defines one star as
+        the minimum standard. The 2029 and 2031 values (3.98 and 4.33) are estimates: we take 3.10 as the
+        published 6% step and scale the published 36% and 48% steps from it.
       </li>
       <li>
         <strong>Excluded jurisdictions:</strong> Australia (no valid AEER→CSPF conversion) and, on the
@@ -483,7 +500,7 @@
       <a href="https://www.heat-international.de/" target="_blank" rel="noopener noreferrer">HEAT GmbH</a>
       using published data from the sources cited on this page.
     </p>
-    <p class="meth-version">Chart methodology v2.0 · July 2026 · full source review, all values re-verified against legal instruments</p>
+    <p class="meth-version">Chart methodology v2.1 · December 2026 · values checked against legal texts where available</p>
   </footer>
 
 </div>
@@ -513,7 +530,7 @@
   }
 
   .meth-eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -564,7 +581,7 @@
     padding: 0.3rem 0.7rem;
     background: rgba(61, 107, 107, 0.08);
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #3D6B6B;
   }
@@ -707,6 +724,8 @@
   }
 
   /* Data table */
+  .data-table-wrap { overflow-x: auto; }
+
   .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -719,7 +738,7 @@
     padding: 0.45rem 0.7rem;
     text-align: left;
     font-weight: 700;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: #475569;
@@ -794,9 +813,9 @@
     margin-right: 2px;
   }
 
-  .line-preview.ref { border-top: 2px dashed #94a3b8; }
-  .line-preview.intermediate { border-top: 2px dashed #F59E0B; }
-  .line-preview.gcp { border-top: 2px dotted #52B788; }
+  .line-preview.ref { border-top: 1px solid #94a3b8; }
+  .line-preview.intermediate { border-top: 1px solid #94a3b8; }
+  .line-preview.gcp { border-top: 1px solid #94a3b8; }
 
   /* Timeline legend */
   .timeline-legend {
@@ -823,7 +842,7 @@
   }
 
   .line-demo.solid { border-top: 2.5px solid #334155; }
-  .line-demo.dashed { border-top: 2px dashed #94a3b8; }
+  .line-demo.future { border-top: 1px solid #94a3b8; }
 
   /* Source blocks */
   .source-block {
@@ -904,7 +923,7 @@
   }
 
   .meth-version {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: #aaa;
   }
 

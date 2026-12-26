@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { scenarioLinesOption, type ScenarioLine } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
@@ -6,31 +7,45 @@
   import { page } from '$app/stores';
   import {
     CLASP_SCENARIO_NAMES, CLASP_APPLIANCES, CLASP_APPLIANCE_SHORT,
-    HEAT_SCENARIOS, HEAT_SCENARIO_NAMES, HEAT_SUBSECTOR_SHORT,
-    SUPABASE_URL, SUPABASE_KEY,
-    CLASP_DATASET_VERSION, CLASP_LOADED_AT
+    BAU_MEANING, HEAT_SCENARIOS, HEAT_SCENARIO_NAMES, HEAT_SUBSECTOR_SHORT,
+    SUPABASE_URL, SUPABASE_KEY
   } from '$lib/components/shared/config';
-  import { EMISSION_APPLIANCE, SCENARIO, EMISSION, NO_DATA } from '$lib/components/shared/colors';
-  import { loadEmissionsHeavyData, loadApplianceChartData, buildApplianceTimeseries } from '$lib/services/dashboard-data';
+  import { mt, tooltipLeft } from '$lib/components/shared/config';
+  import { EMISSION_APPLIANCE, SCENARIO, EMISSION, EMISSION_CLASSES, NO_DATA, emissionsColor } from '$lib/components/shared/colors';
+  import { mapCode } from '$lib/components/shared/map-codes';
+  import EmissionRankingChart from '$lib/components/charts/EmissionRankingChart.svelte';
+  import { loadEmissionsHeavyData, buildApplianceTimeseries, household, missingProducts } from '$lib/services/dashboard-data';
+  import { certaintyOf } from '$lib/services/emission-ranking';
+  import { gt, pct, riseOrFall, listed } from '$lib/data/household-figures';
   import type { ApplianceTimeseriesRecord } from '$lib/services/dashboard-types';
   import ApplianceGrowthChart from '$lib/components/charts/ApplianceGrowthChart.svelte';
 
   export let active: boolean = false;
+
+  $: h = $household;
+  const billion = (units: number) => (units / 1e9).toFixed(1);
+  // While the data load (or if they fail to), the opening shows no figures rather than old ones
+  $: landingFacts = [
+    { value: h ? gt(h.today) : h === null ? 'No data' : '…', source: 'HEAT calculation',
+      label: `CO₂e a year from cooling in homes today (2025)${h ? `, ${100 - Math.round(h.leakShare)}% from electricity and ${pct(h.leakShare)} from refrigerants` : ''}` },
+    { value: h ? gt(h.in2050) : h === null ? 'No data' : '…', source: 'HEAT calculation, rough estimate', trend: h ? { up: h.growth > 0, good: h.growth <= 0 } : undefined,
+      label: `a year from cooling in homes by 2050 without new policies${h ? `, ${pct(h.growth)} ${h.growth > 0 ? 'more' : 'less'} than today` : ''}` },
+    { value: !h ? (h === null ? 'No data' : '…') : h.allSteps < h.today * 0.05 ? 'Near zero' : gt(h.allSteps), source: 'HEAT calculation, years for clean electricity from IEA (2023)', trend: h ? { up: false, good: true } : undefined, color: h ? '#15803d' : undefined,
+      label: `by 2050${h ? ` (${mt(h.allSteps)} Mt)` : ''} with emission-free electricity in all countries, better refrigerants and efficient appliances` },
+  ];
   export let onPillarInfoClick: (() => void) | null = null;
   // Data props — passed from dashboard sub-route pages
   export let claspEnergy: any[] = [];
   export let subcool: any[] = [];
   export let countries: any[] = [];
-  export let emissions: any[] = [];
   export let regions: any[] = [];
-  export let applianceTimeseries: any[] = [];
-  export let coolingMilestones: any[] = [];
   // Populated inside onMount after heavy data loads; declared here so Svelte
   // reactivity propagates it as a prop to ApplianceGrowthChart.
   let computedApplianceTimeseries: ApplianceTimeseriesRecord[] = [];
   // Tracks whether Phase 2 heavy data (map + trajectory chart) has loaded
   let mapDataLoaded = false;
-  export let emissionsYear: number = 2030;
+  let rankRows: any[] = [];
+  export let emissionsYear: number = 2025;
   export let emissionsAppliances: string[] = ['Air Conditioning', 'Ceiling and Portable Fans', 'Refrigerator-Freezers'];
 
   // Exposed apply function — assigned after D3 init so reactive block can call it
@@ -72,7 +87,6 @@
     let localEmissionsYear = emissionsYear;
     let localEmissionsAppliances: string[] = [...emissionsAppliances];
     let emissionsDataSource: 'clasp' | 'subcool' = 'subcool';
-    let emissionsRegion = '';
     let emissionsType: 'total' | 'direct' | 'indirect' = 'total';
     let selectedCountry: string | null = null;
     let localClaspEnergy: any[] = claspEnergy;
@@ -87,64 +101,9 @@
     // ---- cleanup tracking ----
     let d3: any = null;
 
-    // Complete ISO 3166-1 numeric to alpha-3 mapping
-    const countryIdToCode: Record<string, string> = {
-      '4': 'AFG', '8': 'ALB', '12': 'DZA', '16': 'ASM', '20': 'AND',
-      '24': 'AGO', '28': 'ATG', '31': 'AZE', '32': 'ARG', '36': 'AUS',
-      '40': 'AUT', '44': 'BHS', '48': 'BHR', '50': 'BGD', '51': 'ARM',
-      '52': 'BRB', '56': 'BEL', '60': 'BMU', '64': 'BTN', '68': 'BOL',
-      '70': 'BIH', '72': 'BWA', '76': 'BRA', '84': 'BLZ', '90': 'SLB',
-      '96': 'BRN', '100': 'BGR', '104': 'MMR', '108': 'BDI', '112': 'BLR',
-      '116': 'KHM', '120': 'CMR', '124': 'CAN', '132': 'CPV', '140': 'CAF',
-      '144': 'LKA', '148': 'TCD', '152': 'CHL', '156': 'CHN', '158': 'TWN',
-      '170': 'COL', '174': 'COM', '178': 'COG', '180': 'COD', '184': 'COK',
-      '188': 'CRI', '191': 'HRV', '192': 'CUB', '196': 'CYP', '203': 'CZE',
-      '204': 'BEN', '208': 'DNK', '212': 'DMA', '214': 'DOM', '218': 'ECU',
-      '222': 'SLV', '226': 'GNQ', '231': 'ETH', '232': 'ERI', '233': 'EST',
-      '238': 'FLK', '242': 'FJI', '246': 'FIN', '250': 'FRA', '260': 'ATF',
-      '262': 'DJI', '266': 'GAB', '268': 'GEO', '270': 'GMB', '275': 'PSE',
-      '276': 'DEU', '288': 'GHA', '296': 'KIR', '300': 'GRC', '304': 'DNK',
-      '308': 'GRD', '320': 'GTM', '324': 'GIN', '328': 'GUY', '332': 'HTI',
-      '340': 'HND', '348': 'HUN', '352': 'ISL', '356': 'IND', '360': 'IDN',
-      '364': 'IRN', '368': 'IRQ', '372': 'IRL', '376': 'ISR', '380': 'ITA',
-      '384': 'CIV', '388': 'JAM', '392': 'JPN', '398': 'KAZ', '400': 'JOR',
-      '404': 'KEN', '408': 'PRK', '410': 'KOR', '414': 'KWT', '417': 'KGZ',
-      '418': 'LAO', '422': 'LBN', '426': 'LSO', '428': 'LVA', '430': 'LBR',
-      '434': 'LBY', '440': 'LTU', '442': 'LUX', '450': 'MDG', '454': 'MWI',
-      '458': 'MYS', '462': 'MDV', '466': 'MLI', '470': 'MLT', '478': 'MRT',
-      '480': 'MUS', '484': 'MEX', '496': 'MNG', '498': 'MDA', '499': 'MNE',
-      '504': 'MAR', '508': 'MOZ', '512': 'OMN', '516': 'NAM', '520': 'NRU',
-      '524': 'NPL', '528': 'NLD', '540': 'NCL', '548': 'VUT', '554': 'NZL',
-      '558': 'NIC', '562': 'NER', '566': 'NGA', '570': 'NIU', '578': 'NOR',
-      '583': 'FSM', '584': 'MHL', '585': 'PLW', '586': 'PAK', '591': 'PAN',
-      '598': 'PNG', '600': 'PRY', '604': 'PER', '608': 'PHL', '616': 'POL',
-      '620': 'PRT', '624': 'GNB', '626': 'TLS', '630': 'USA', '634': 'QAT',
-      '642': 'ROU', '643': 'RUS', '646': 'RWA', '659': 'KNA', '662': 'LCA',
-      '670': 'VCT', '678': 'STP', '682': 'SAU', '686': 'SEN', '688': 'SRB',
-      '690': 'SYC', '694': 'SLE', '702': 'SGP', '703': 'SVK', '704': 'VNM',
-      '705': 'SVN', '706': 'SOM', '710': 'ZAF', '716': 'ZWE', '724': 'ESP',
-      '728': 'SSD', '729': 'SDN', '732': 'ESH', '740': 'SUR', '748': 'SWZ',
-      '752': 'SWE', '756': 'CHE', '760': 'SYR', '762': 'TJK', '764': 'THA',
-      '768': 'TGO', '776': 'TON', '780': 'TTO', '784': 'ARE', '788': 'TUN',
-      '792': 'TUR', '795': 'TKM', '798': 'TUV', '800': 'UGA', '804': 'UKR',
-      '807': 'MKD', '818': 'EGY', '826': 'GBR', '834': 'TZA', '840': 'USA',
-      '854': 'BFA', '858': 'URY', '860': 'UZB', '862': 'VEN', '882': 'WSM',
-      '887': 'YEM', '894': 'ZMB'
-    };
 
-    function normalizeId(id: string | number | null | undefined): string {
-      if (id === undefined || id === null) return '';
-      const num = parseInt(String(id), 10);
-      if (isNaN(num)) return String(id);
-      return String(num);
-    }
 
     // ---- data helpers ----
-
-    function getCountryRegion(code: string): string {
-      const rec = regionsData.find((r: any) => r.country_code === code);
-      return rec?.region || '';
-    }
 
     function getClaspCO2(record: any, scenario: string): number {
       switch (scenario) {
@@ -152,13 +111,37 @@
         case 'GB':  return record.gb_co2_mt  || 0;
         case 'NZH': return record.nzh_co2_mt || 0;
         case 'BAT': return record.bat_co2_mt  || 0;
+        case 'NET_ZERO': return record.nz_co2_mt || 0;
         default:    return record.bau_co2_mt  || 0;
       }
     }
 
-    // Direct and total emissions include HFCs, so they are CO₂e; CLASP and GCI indirect rows are energy CO₂.
-    function unitLabel(): string {
-      return emissionsDataSource === 'subcool' && emissionsType !== 'indirect' ? 'Mt CO₂e/yr' : 'Mt CO₂/yr';
+    // CO₂e throughout: the electricity factors (Ember) also include other gases from fuel supply
+    const share = (percent: number) => (percent > 0 && percent < 1 ? 'below 1%' : percent > 99 && percent < 100 ? 'above 99%' : pct(percent));
+    const unitLabel = () => 'Mt CO₂e/yr';
+
+    // First year with emission-free electricity in the two net zero scenarios
+    function netZeroNote(r: any): string {
+      if (!r) return '';
+      if (emissionsScenario === 'NET_ZERO') return `Emission-free electricity from ${r.grid_zero_year} (IEA).`;
+      if (emissionsScenario !== 'NATIONAL') return '';
+      return r.national_target_year ? `Emission-free electricity from ${r.national_target_year} (national target).`
+        : `No national target year is used for this country, so its electricity follows “${HEAT_SCENARIO_NAMES.IEA}”.`;
+    }
+
+    // Label for one product, or for all three when more than one is shown
+    const certaintyFor = (rows: any[]) => certaintyOf(rows[0], new Set(rows.map((r: any) => r.subsector ?? r.appliance)).size === 1);
+    const placeTitle = (name: string, c: { label: string }) => `<strong>${name}</strong>${c.label === 'uncertain' ? ' (uncertain)' : ''}`;
+    const whyUncertain = (c: { why: string }) => (c.why ? `<br><strong>Why uncertain:</strong> ${c.why}.` : '');
+
+    function fillScenarioSelect() {
+      const select = document.getElementById('emissions-scenario-select') as HTMLSelectElement | null;
+      if (!select) return;
+      const names: Record<string, string> = emissionsDataSource === 'clasp' ? CLASP_SCENARIO_NAMES : HEAT_SCENARIO_NAMES;
+      const scenarios = emissionsDataSource === 'clasp' ? ['BAU', 'GB', 'BAT']
+        : HEAT_SCENARIOS;
+      if (!scenarios.includes(emissionsScenario)) emissionsScenario = 'BAU';
+      select.replaceChildren(...scenarios.map(s => new Option(names[s] ?? s, s, false, s === emissionsScenario)));
     }
 
     function noClaspAppliancesSelected(): boolean {
@@ -169,9 +152,6 @@
       return localClaspEnergy.filter((r: any) => {
         if (r.year !== localEmissionsYear) return false;
         if (!localEmissionsAppliances.includes(r.appliance)) return false;
-        if (emissionsRegion) {
-          if (getCountryRegion(r.country_code) !== emissionsRegion) return false;
-        }
         return true;
       });
     }
@@ -180,9 +160,6 @@
       return subcoolData.filter((r: any) => {
         if (r.year !== localEmissionsYear) return false;
         if (r.scenario_name !== emissionsScenario) return false;
-        if (emissionsRegion) {
-          if (getCountryRegion(r.country_code) !== emissionsRegion) return false;
-        }
         return true;
       });
     }
@@ -245,22 +222,6 @@
       }
     }
 
-    // Fixed classes in Mt a year, so a colour means the same amount in every year and for every filter.
-    // Each step is about three times the one before: most countries sit below 10, a few above 100.
-    const EMISSION_CLASSES = [
-      { from: 0,   color: '#fff3b0', range: 'below 1' },
-      { from: 1,   color: '#fdd268', range: '1 to 3' },
-      { from: 3,   color: '#f99b3e', range: '3 to 10' },
-      { from: 10,  color: '#e4572e', range: '10 to 30' },
-      { from: 30,  color: '#ad1f23', range: '30 to 100' },
-      { from: 100, color: '#5a0a14', range: '100 and above' },
-    ];
-
-    function getEmissionsColor(value: number): string {
-      if (!value) return NO_DATA;
-      return EMISSION_CLASSES.findLast(c => value >= c.from)?.color ?? NO_DATA;
-    }
-
     // ---- ECharts helpers ----
 
     const getChartEl = (id: string) => document.getElementById(id) as HTMLDivElement | null;
@@ -277,7 +238,7 @@
         el.style.width = '';
         if (!el.style.height) el.style.height = el.style.minHeight || '280px';
         void el.offsetWidth;
-        charts[id] = echartsLib.init(el);
+        charts[id] = echartsLib.init(el, { textStyle: { fontFamily: CHART_FONT } });
         const obs = new ResizeObserver(() => {
           if (!charts[id]) return;
           const w = el.clientWidth;
@@ -298,7 +259,6 @@
         const data = localClaspEnergy.filter((r: any) => {
           if (r.year !== localEmissionsYear) return false;
           if (!localEmissionsAppliances.includes(r.appliance)) return false;
-          if (emissionsRegion && getCountryRegion(r.country_code) !== emissionsRegion) return false;
           return true;
         });
         data.forEach((r: any) => {
@@ -309,7 +269,6 @@
         const data = subcoolData.filter((r: any) => {
           if (r.year !== localEmissionsYear) return false;
           if (r.scenario_name !== emissionsScenario) return false;
-          if (emissionsRegion && getCountryRegion(r.country_code) !== emissionsRegion) return false;
           return true;
         });
         data.forEach((r: any) => {
@@ -335,7 +294,7 @@
           No appliances selected
         </div>`;
         const labelEl = document.getElementById('emissions-legend-label');
-        if (labelEl) labelEl.textContent = 'Annual indirect emissions (Mt CO₂/yr):';
+        if (labelEl) labelEl.textContent = 'Electricity emissions (Mt CO₂e/yr):';
         return;
       }
       container.innerHTML = [...EMISSION_CLASSES, { color: NO_DATA, range: 'No data' }].map(c =>
@@ -345,8 +304,8 @@
       const labelEl = document.getElementById('emissions-legend-label');
       if (labelEl) {
         const typeText = emissionsDataSource === 'subcool'
-          ? (emissionsType === 'direct' ? 'Annual direct emissions (Mt CO₂e/yr):' : emissionsType === 'indirect' ? 'Annual indirect emissions (Mt CO₂/yr):' : 'Annual total emissions (Mt CO₂e/yr):')
-          : 'Annual indirect emissions (Mt CO₂/yr):';
+          ? (emissionsType === 'direct' ? 'Refrigerant emissions (Mt CO₂e/yr):' : emissionsType === 'indirect' ? 'Electricity emissions (Mt CO₂e/yr):' : 'Total emissions (Mt CO₂e/yr):')
+          : 'Electricity emissions (Mt CO₂e/yr):';
         labelEl.textContent = typeText;
       }
     }
@@ -355,7 +314,7 @@
     function updateEmissionsProgress() {
       const bar = document.getElementById('emissions-progress');
       if (!bar) return;
-      const colors = Object.values(getCountryValuesForMap()).filter(v => v > 0).map(getEmissionsColor);
+      const colors = Object.values(getCountryValuesForMap()).map(emissionsColor);
       bar.innerHTML = EMISSION_CLASSES.map(c => {
         const n = colors.filter(x => x === c.color).length;
         return `<span class="progress-segment" style="width:${colors.length ? (n / colors.length) * 100 : 0}%;background:${c.color}" title="${n} countries: ${c.range}"></span>`;
@@ -371,7 +330,7 @@
         .attr('fill', function(this: Element) {
           const code = d3.select(this).attr('data-code');
           if (!code) return NO_DATA;
-          return getEmissionsColor(countryValues[code] || 0);
+          return emissionsColor(countryValues[code]);
         });
       updateNewEmissionsLegend();
     }
@@ -386,11 +345,11 @@
     function handleEmissionsHover(event: MouseEvent, d: any) {
       const tt = document.getElementById('tooltip');
       if (!tt) return;
-      const code = countryIdToCode[normalizeId(d.id)];
+      const code = mapCode(d.id);
       if (!code) {
-        tt.innerHTML = `<em>Unknown country</em>`;
+        tt.innerHTML = `<strong>${d.properties?.name ?? 'Unnamed place'}</strong><br><em>No data available</em>`;
         tt.style.opacity = '1';
-        tt.style.left = (event.pageX + 10) + 'px';
+        tt.style.left = tooltipLeft(event.pageX);
         tt.style.top  = (event.pageY + 10) + 'px';
         return;
       }
@@ -405,7 +364,7 @@
         if (countryRecords.length === 0) {
           tooltipContent = noClaspAppliancesSelected()
             ? `<strong>${countryName}</strong><br><em>No appliances selected</em>`
-            : `<strong>${countryName}</strong><br><em>No CLASP data available</em>`;
+            : `<strong>${countryName}</strong><br><em>No data available</em>`;
         } else {
           const scenarioName = CLASP_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
           let total = 0; let breakdown = '';
@@ -417,18 +376,19 @@
           });
           Object.entries(byAppliance).forEach(([app, val]) => {
             if ((val as number) > 0)
-              breakdown += `${(CLASP_APPLIANCE_SHORT as any)[app] || app}: ${(val as number).toFixed(3)} Mt/yr<br>`;
+              breakdown += `${(CLASP_APPLIANCE_SHORT as any)[app] || app}: ${mt(val as number)} Mt/yr<br>`;
           });
-          tooltipContent = `<strong>${countryName}</strong><br>
-            <span style="color:#64748b;font-size:0.85em">CLASP (Indirect) | ${scenarioName} | ${localEmissionsYear}</span><br>
-            <strong>Indirect: ${total.toFixed(3)} Mt CO₂/yr</strong><br>${breakdown}`;
+          const sure = certaintyFor(countryRecords);
+          tooltipContent = `${placeTitle(countryName, sure)}<br>
+            <span style="color:#64748b;font-size:0.85em">Electricity only | ${scenarioName} | ${localEmissionsYear}</span><br>
+            <strong>Electricity: ${mt(total)} Mt CO₂e/yr</strong><br>${breakdown}${whyUncertain(sure)}`;
         }
       } else {
         const countryRecords = subcoolData.filter((r: any) =>
           r.country_code === code && r.year === localEmissionsYear && r.scenario_name === emissionsScenario
         );
         if (countryRecords.length === 0) {
-          tooltipContent = `<strong>${countryName}</strong><br><em>No GCI data available</em>`;
+          tooltipContent = `<strong>${countryName}</strong><br><em>No data available</em>`;
         } else {
           const scenarioName = HEAT_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
           let direct = 0, indirect = 0;
@@ -441,21 +401,22 @@
             bySubsector[r.subsector].indirect += r.indirect_emission_mt || 0;
           });
           const total = direct + indirect;
-          const typeLabel = emissionsType === 'direct' ? 'Direct' : emissionsType === 'indirect' ? 'Indirect' : 'Total';
+          const typeLabel = emissionsType === 'direct' ? 'Refrigerants' : emissionsType === 'indirect' ? 'Electricity' : 'Total';
+          const sure = certaintyFor(countryRecords);
           const displayValue = emissionsType === 'direct' ? direct : emissionsType === 'indirect' ? indirect : total;
           let breakdown = '';
           Object.entries(bySubsector).forEach(([sub, vals]) => {
             const subVal = emissionsType === 'direct' ? (vals as any).direct : emissionsType === 'indirect' ? (vals as any).indirect : ((vals as any).direct + (vals as any).indirect);
-            if (subVal > 0) breakdown += `${(HEAT_SUBSECTOR_SHORT as any)[sub] || sub}: ${subVal.toFixed(3)} Mt/yr<br>`;
+            if (subVal > 0) breakdown += `${(HEAT_SUBSECTOR_SHORT as any)[sub] || sub}: ${mt(subVal)} Mt/yr<br>`;
           });
-          tooltipContent = `<strong>${countryName}</strong><br>
-            <span style="color:#64748b;font-size:0.85em">GCI/HEAT | ${scenarioName} | ${localEmissionsYear}</span><br>
-            <strong>${typeLabel}: ${displayValue.toFixed(3)} ${unitLabel()}</strong><br>${breakdown}`;
+          tooltipContent = `${placeTitle(countryName, sure)}<br>
+            <span style="color:#64748b;font-size:0.85em">HEAT calculation | ${scenarioName} | ${localEmissionsYear}</span><br>
+            <strong>${typeLabel}: ${mt(displayValue)} ${unitLabel()}</strong><br>${breakdown}${netZeroNote(countryRecords[0])}${whyUncertain(sure)}`;
         }
       }
       tt.innerHTML = tooltipContent;
       tt.style.opacity = '1';
-      tt.style.left = (event.pageX + 10) + 'px';
+      tt.style.left = tooltipLeft(event.pageX);
       tt.style.top  = (event.pageY + 10) + 'px';
     }
 
@@ -473,8 +434,9 @@
     }
 
     function handleClick(_event: MouseEvent, d: any) {
-      const code = countryIdToCode[normalizeId(d.id)];
+      const code = mapCode(d.id);
       if (!code) return;
+      handleOut();
       selectedCountry = code;
       highlightCountryOnMap(code);
       const country = countriesData.find((c: any) => c.country_code === code);
@@ -491,6 +453,36 @@
     function updateEmissionsCountryDetail(code: string, country: any) {
       const emissionsDetail = document.querySelector('#emissions-country-detail .country-detail') as HTMLElement;
       if (!emissionsDetail) return;
+      const note = (text: string) => `<div style="display:flex;align-items:center;justify-content:center;height:100%;color: #64748b;font-size:0.75rem;">${text}</div>`;
+      const inData = subcoolData.some((r: any) => r.country_code === code);
+      // A country can miss single appliances, for example fans, so the electricity view checks the selected ones
+      const hasRows = emissionsDataSource === 'clasp'
+        ? localClaspEnergy.some((r: any) => r.country_code === code && localEmissionsAppliances.includes(r.appliance))
+        : inData;
+      if (!hasRows) {
+        if (emissionsCountryPieChart)  { emissionsCountryPieChart.dispose();  emissionsCountryPieChart = null; }
+        if (emissionsCountryLineChart) { emissionsCountryLineChart.dispose(); emissionsCountryLineChart = null; }
+        const text = noClaspAppliancesSelected() ? 'No appliances are selected.'
+          : inData ? 'We have no data on the selected appliances for this country.'
+          : subcoolData.length ? 'We have no data for this country.'
+          : mapDataLoaded ? 'The emissions data could not be loaded. Please reload the page to try again.' : 'Loading data…';
+        emissionsDetail.innerHTML = `
+          <div style="padding:1rem 1.25rem;">
+            <div style="font-size:1.15rem;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">${country.country_name}</div>
+            <p style="font-size:0.85rem;color:#1e293b;line-height:1.6;margin:0.5rem 0 0;">${text}</p>
+          </div>`;
+        return;
+      }
+      const missing = missingProducts(subcoolData.filter((r: any) => r.country_code === code).map((r: any) => r.subsector));
+      const sure = certaintyFor((emissionsDataSource === 'clasp' ? localClaspEnergy : subcoolData).filter((r: any) =>
+        r.country_code === code && (emissionsDataSource !== 'clasp' || localEmissionsAppliances.includes(r.appliance))));
+      const products = [...new Set(emissionsDataSource === 'clasp' ? localEmissionsAppliances : [])];
+      const product = (products.length === 1 ? CLASP_APPLIANCE_SHORT[products[0]] : 'Air conditioners').toLowerCase();
+      // For several products the label rests on air conditioners, so without them only "uncertain" is explained
+      const named = products.length < 2 || products.includes('Air Conditioning');
+      const sureText = sure.label === 'uncertain' ? `This result is uncertain: ${sure.why}.`
+        : sure.label === 'published figure' && named ? `The electricity use of ${product} in homes rests on a published national figure.`
+        : sure.label && named ? `This result is a rough estimate, because we found no suitable published figure for the electricity use of ${product} in homes.` : '';
       const regionRec = regionsData.find((r: any) => r.country_code === code);
       const region = regionRec?.region || country.region || 'N/A';
       const applianceColors: Record<string, string> = {
@@ -498,7 +490,8 @@
         'Ceiling and Portable Fans': EMISSION_APPLIANCE.FANS,
         'Refrigerator-Freezers': EMISSION_APPLIANCE.FRIDGES,
         'Split residential air conditioners': EMISSION_APPLIANCE.AC,
-        'Domestic refrigeration': EMISSION_APPLIANCE.FRIDGES
+        'Domestic refrigeration': EMISSION_APPLIANCE.FRIDGES,
+        'Ceiling and portable fans': EMISSION_APPLIANCE.FANS
       };
       const emissionTypeColors: Record<string, string> = { 'Direct': EMISSION.DIRECT, 'Indirect': EMISSION.INDIRECT };
       let years: number[] = [];
@@ -510,7 +503,7 @@
       let scenarioLabel = '';
 
       if (emissionsDataSource === 'clasp') {
-        dataSourceLabel = 'CLASP (Indirect)';
+        dataSourceLabel = 'HEAT calculation, electricity only';
         scenarioLabel = CLASP_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
         const countryClaspData = localClaspEnergy.filter((r: any) =>
           r.country_code === code &&
@@ -550,7 +543,7 @@
         currentYearTotal = currentYearClaspData.reduce((sum: number, r: any) => sum + getClaspCO2(r, emissionsScenario), 0);
         currentYearBreakdownTotal = currentYearTotal;
       } else {
-        dataSourceLabel = 'GCI Data';
+        dataSourceLabel = 'HEAT calculation';
         scenarioLabel = HEAT_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
         const countrySubcoolData = subcoolData.filter((r: any) =>
           r.country_code === code && r.scenario_name === emissionsScenario
@@ -567,17 +560,17 @@
           return records.reduce((sum: number, r: any) => sum + (r.indirect_emission_mt || 0), 0);
         });
         if (emissionsType !== 'indirect' && directData.some(v => v > 0)) {
-          stackedSeriesData.push({ name: 'Direct (Refrigerants)', data: directData, color: emissionTypeColors['Direct'] });
+          stackedSeriesData.push({ name: 'Refrigerant emissions', data: directData, color: emissionTypeColors['Direct'] });
         }
         if (emissionsType !== 'direct' && indirectData.some(v => v > 0)) {
-          stackedSeriesData.push({ name: 'Indirect (Energy)', data: indirectData, color: emissionTypeColors['Indirect'] });
+          stackedSeriesData.push({ name: 'Electricity emissions', data: indirectData, color: emissionTypeColors['Indirect'] });
         }
         const currentYearSubcoolData = countrySubcoolData.filter((r: any) => r.year === localEmissionsYear);
         const directTotal   = currentYearSubcoolData.reduce((sum: number, r: any) => sum + (r.direct_emission_mt   || 0), 0);
         const indirectTotal = currentYearSubcoolData.reduce((sum: number, r: any) => sum + (r.indirect_emission_mt || 0), 0);
         // Pie follows the Direct/Indirect selector so it matches the header total (EM-37)
-        if (emissionsType !== 'indirect' && directTotal > 0) currentYearBreakdown.push({ name: 'Direct', value: directTotal, color: emissionTypeColors['Direct'] });
-        if (emissionsType !== 'direct' && indirectTotal > 0) currentYearBreakdown.push({ name: 'Indirect', value: indirectTotal, color: emissionTypeColors['Indirect'] });
+        if (emissionsType !== 'indirect' && directTotal > 0) currentYearBreakdown.push({ name: 'Refrigerants', value: directTotal, color: emissionTypeColors['Direct'] });
+        if (emissionsType !== 'direct' && indirectTotal > 0) currentYearBreakdown.push({ name: 'Electricity', value: indirectTotal, color: emissionTypeColors['Indirect'] });
         currentYearTotal = emissionsType === 'direct'
           ? directTotal
           : emissionsType === 'indirect'
@@ -590,50 +583,52 @@
       const baselineYear = 2025;
       const baselineYearIndex = years.indexOf(baselineYear);
       let changePercent = '0'; let changeColor = '#64748b'; let changeIcon = 'fa-minus'; let comparisonText = '';
-      let comparisonYear = baselineYear;
+      let comparisonYear = baselineYear; let endYear = localEmissionsYear;
       if (baselineYearIndex !== -1 && localEmissionsYear >= baselineYear) {
         const baselineTotal = stackedSeriesData.reduce((sum, s) => sum + (s.data[baselineYearIndex] || 0), 0);
-        const selectedYearIndex = years.indexOf(localEmissionsYear);
+        // At the base year itself, look ahead to 2050
+        endYear = localEmissionsYear === baselineYear ? 2050 : localEmissionsYear;
+        const selectedYearIndex = years.indexOf(endYear);
         const selectedYearTotal = selectedYearIndex !== -1
           ? stackedSeriesData.reduce((sum, s) => sum + (s.data[selectedYearIndex] || 0), 0)
           : currentYearTotal;
         const change = selectedYearTotal - baselineTotal;
         if (baselineTotal > 0) changePercent = ((change / baselineTotal) * 100).toFixed(1);
-        changeColor = change > 0 ? '#ef4444' : change < 0 ? '#22c55e' : '#64748b';
+        changeColor = change > 0 ? '#b91c1c' : change < 0 ? '#15803d' : '#64748b';
         changeIcon  = change > 0 ? 'fa-arrow-up' : change < 0 ? 'fa-arrow-down' : 'fa-minus';
-        comparisonText = 'vs 2025';
+        comparisonText = `${endYear === localEmissionsYear ? 'vs 2025' : `by ${endYear}`}`;
       } else if (years.length >= 2) {
         const firstYearTotal = stackedSeriesData.reduce((sum, s) => sum + (s.data[0] || 0), 0);
         const change = currentYearTotal - firstYearTotal;
         if (firstYearTotal > 0) changePercent = ((change / firstYearTotal) * 100).toFixed(1);
-        changeColor = change > 0 ? '#ef4444' : change < 0 ? '#22c55e' : '#64748b';
+        changeColor = change > 0 ? '#b91c1c' : change < 0 ? '#15803d' : '#64748b';
         changeIcon  = change > 0 ? 'fa-arrow-up' : change < 0 ? 'fa-arrow-down' : 'fa-minus';
         comparisonText = `vs ${years[0]}`;
         comparisonYear = years[0];
       }
       const lineChartTitle = emissionsDataSource === 'clasp'
-        ? 'Emissions by Appliance Over Time'
+        ? 'Electricity emissions by product'
         : emissionsType === 'direct'
-          ? 'Direct Emissions Over Time'
+          ? 'Refrigerant emissions over time'
           : emissionsType === 'indirect'
-            ? 'Indirect Emissions Over Time'
-            : 'Direct vs Indirect Emissions Over Time';
-      const trendDirection = Number(changePercent) > 0 ? 'increase' : Number(changePercent) < 0 ? 'decrease' : 'remain stable';
+            ? 'Electricity emissions over time'
+            : 'Electricity and refrigerant emissions over time';
+      const trendDirection = Number(changePercent) > 0 ? 'increase' : Number(changePercent) < 0 ? 'decrease' : 'stay the same';
       const trendDescription = years.length >= 2
-        ? `Emissions are projected to ${trendDirection} by ${Math.abs(Number(changePercent))}% from ${comparisonYear} to ${localEmissionsYear} under the ${scenarioLabel} scenario.`
+        ? `Emissions would ${trendDirection}${Number(changePercent) ? ` by ${Math.abs(Number(changePercent))}%` : ''} from ${comparisonYear} to ${endYear} in the scenario “${scenarioLabel}”.`
         : 'Insufficient data to calculate trend.';
       const topSource = currentYearBreakdown.length > 0
         ? currentYearBreakdown.reduce((a, b) => a.value > b.value ? a : b)
         : null;
       const breakdownDescription = topSource
-        ? `In ${localEmissionsYear}, ${topSource.name} accounts for the largest share at ${((topSource.value / (currentYearBreakdownTotal || currentYearTotal)) * 100).toFixed(0)}% (${topSource.value.toFixed(2)} ${unitLabel()}).`
-        : 'No detailed breakdown available for the selected year.';
+        ? `In ${localEmissionsYear}, the largest share comes from ${topSource.name.toLowerCase()}: ${((topSource.value / (currentYearBreakdownTotal || currentYearTotal)) * 100).toFixed(0)}% (${mt(topSource.value)} ${unitLabel()}).`
+        : `In ${localEmissionsYear}, these emissions are zero.`;
 
       const emissionTypeLabel = emissionsDataSource === 'clasp'
-        ? 'Indirect (Energy)'
-        : emissionsType === 'total' ? 'Total Emissions'
-        : emissionsType === 'direct' ? 'Direct Emissions'
-        : 'Indirect Emissions';
+        ? 'Electricity emissions'
+        : emissionsType === 'total' ? 'Total emissions'
+        : emissionsType === 'direct' ? 'Refrigerant emissions'
+        : 'Electricity emissions';
       const emissionTypeIcon = emissionsDataSource === 'clasp'
         ? 'fa-plug-circle-bolt'
         : emissionsType === 'total' ? 'fa-layer-group'
@@ -642,17 +637,17 @@
       emissionsDetail.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,0.07);background:#fff;">
           <div style="display:flex;align-items:center;gap:1rem;">
-            <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <div style="width:42px;height:42px;border-radius: 12px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <i class="fa-solid fa-location-dot" style="color:#0284c7;font-size:1.1rem;"></i>
             </div>
             <div>
-              <div style="display:flex;align-items:baseline;gap:0.5rem;">
-                <span style="font-size:1.15rem;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">${country.country_name}</span>
+              <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.5rem;">
+                <span style="font-size:1.15rem;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">${country.country_name}</span>${sure.label === 'uncertain' ? '<span style="font-size:0.8rem;font-weight:600;color:#475569;">uncertain</span>' : ''}
                 <span style="font-size:0.75rem;font-weight:500;color:#64748b;background:#f1f5f9;padding:0.15rem 0.5rem;border-radius:999px;">${region}</span>
               </div>
               <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.2rem;">
                 <span style="font-size:0.9rem;font-weight:700;color:#C25B33;">
-                  <i class="fa-solid fa-cloud" style="margin-right:0.25rem;font-size:0.8rem;"></i>${currentYearTotal.toFixed(2)} ${unitLabel()}
+                  <i class="fa-solid fa-cloud" style="margin-right:0.25rem;font-size:0.8rem;"></i>${mt(currentYearTotal)} ${unitLabel()}
                 </span>
                 <span style="font-size:0.8rem;font-weight:500;color:${changeColor};">
                   <i class="fa-solid ${changeIcon}" style="margin-right:0.2rem;font-size:0.75rem;"></i>${Math.abs(Number(changePercent))}% ${comparisonText}
@@ -662,17 +657,19 @@
           </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-calendar" style="color:#94a3b8;font-size:0.75rem;"></i>${localEmissionsYear}
+              <i class="fa-solid fa-calendar" style="color: #64748b;font-size:0.75rem;"></i>${localEmissionsYear}
             </span>
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid fa-flask" style="color:#94a3b8;font-size:0.75rem;"></i>${scenarioLabel}
+              <i class="fa-solid fa-flask" style="color: #64748b;font-size:0.75rem;"></i>${scenarioLabel}
             </span>
             <span style="font-size:0.75rem;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:0.25rem 0.6rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem;">
-              <i class="fa-solid ${emissionTypeIcon}" style="color:#94a3b8;font-size:0.75rem;"></i>${emissionTypeLabel}
+              <i class="fa-solid ${emissionTypeIcon}" style="color: #64748b;font-size:0.75rem;"></i>${emissionTypeLabel}
             </span>
           </div>
         </div>
         <div style="padding:1rem 1.25rem;">
+        ${missing ? `<p style="font-size:0.85rem;color:#1e293b;line-height:1.6;margin:0 0 0.75rem;">We have no data on ${missing} for this country, so the real total is higher.</p>` : ''}
+        ${sureText ? `<p style="font-size:0.85rem;color:#1e293b;line-height:1.6;margin:0 0 0.75rem;">${sureText} <a href="/methodology/emissions-map#certainty" style="color:#0369a1;">How we check this</a></p>` : ''}
         <div class="country-charts-grid">
           <div class="chart-box" style="background:transparent;border:none;border-top:1px solid rgba(0,0,0,0.06);padding:0.75rem 0;">
             <div style="font-size:0.75rem;font-weight:600;color:#0369a1;margin-bottom:0.5rem;">
@@ -692,9 +689,9 @@
             <i class="fa-solid fa-lightbulb" style="color:#52B788;margin-right:0.35rem;"></i>Analysis for ${country.country_name}
           </div>
           <p style="font-size:0.85rem;color:#1e293b;line-height:1.6;margin:0;">
-            ${trendDescription} ${breakdownDescription}
+            ${trendDescription} ${breakdownDescription} ${netZeroNote(subcoolData.find((r: any) => r.country_code === code))}
             <span style="display:block;margin-top:0.5rem;font-size:0.75rem;color:#64748b;">
-              <em>Data source: ${dataSourceLabel} • Scenario: ${scenarioLabel}</em>
+              Data source: ${dataSourceLabel} • Scenario: ${scenarioLabel}
             </span>
           </p>
         </div>
@@ -709,27 +706,29 @@
           if (emissionsCountryLineChart) { emissionsCountryLineChart.dispose(); emissionsCountryLineChart = null; }
           if (emissionsCountryPieChart)  { emissionsCountryPieChart.dispose();  emissionsCountryPieChart = null; }
           if (lineContainer && years.length > 0 && stackedSeriesData.length > 0) {
-            emissionsCountryLineChart = echartsLib.init(lineContainer);
+            emissionsCountryLineChart = echartsLib.init(lineContainer, { textStyle: { fontFamily: CHART_FONT } });
             emissionsCountryLineChart.setOption({
-              grid: { top: 30, right: 25, bottom: 32, left: 50 },
-              legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 11, color: '#475569', fontWeight: 500 }, itemGap: 10 },
-              xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 11, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
-              yAxis: { type: 'value', axisLabel: { fontSize: 11, fontWeight: 500, color: '#475569', formatter: (v: number) => v >= 1 ? `${v.toFixed(1)}` : `${+v.toFixed(2)}` }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 35, nameTextStyle: { fontSize: 10, color: '#64748b', fontWeight: 500 } },
-              series: stackedSeriesData.map(s => ({ name: s.name, type: 'line', stack: 'total', smooth: true, symbol: 'none', color: s.color, lineStyle: { width: 0 }, areaStyle: { opacity: 0.8 }, emphasis: { focus: 'series' }, data: s.data })),
-              tooltip: { trigger: 'axis', textStyle: { fontSize: 11 }, axisPointer: { type: 'cross', label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${p.value.toFixed(3)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${total.toFixed(3)} Mt/yr</strong>`; return html; } }
+              grid: { top: lineContainer.clientWidth < 320 ? 56 : 30, right: 25, bottom: 32, left: 66 },
+              legend: { show: true, top: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, itemGap: 10 },
+              xAxis: { type: 'category', data: years.map(String), axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569' }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, boundaryGap: false },
+              yAxis: { type: 'value', minInterval: 0.1, axisLabel: { fontSize: 12, fontWeight: 500, color: '#475569', formatter: (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 1 }) }, splitLine: { lineStyle: { color: '#e2e8f0' } }, name: `Annual emissions (${unitLabel()})`, nameLocation: 'middle', nameGap: 50, nameTextStyle: { fontSize: 12, color: '#64748b', fontWeight: 500 } },
+              series: stackedSeriesData.map(s => ({ name: s.name, type: 'line', stack: 'total', symbol: 'none', color: s.color, lineStyle: { width: 0 }, areaStyle: { opacity: 0.8 }, emphasis: { focus: 'series' }, data: s.data })),
+              tooltip: { trigger: 'axis', textStyle: { fontSize: 12 }, axisPointer: { type: 'cross', lineStyle: { type: 'solid' }, crossStyle: { type: 'solid' }, label: { backgroundColor: '#6a7985' } }, formatter: (params: any) => { let total = 0; let html = `<strong style="font-size:12px">${params[0].axisValue}</strong><br/>`; params.forEach((p: any) => { if (p.value > 0) { html += `<span style="display:inline-block;width:8px;height:8px;background:${p.color};border-radius:50%;margin-right:4px;"></span>${p.seriesName}: ${mt(p.value)} Mt/yr<br/>`; total += p.value; } }); html += `<strong>Total: ${mt(total)} Mt/yr</strong>`; return html; } }
             });
           } else if (lineContainer) {
-            lineContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No data available</div>';
+            lineContainer.innerHTML = note('Zero in all years');
           }
           if (pieContainer && currentYearBreakdown.length > 0) {
-            emissionsCountryPieChart = echartsLib.init(pieContainer);
+            emissionsCountryPieChart = echartsLib.init(pieContainer, { textStyle: { fontFamily: CHART_FONT } });
+            const narrow = pieContainer.clientWidth < 320; // on a phone the names stand below the ring, so that no word is broken
+            const all = currentYearBreakdown.reduce((n, c) => n + c.value, 0);
             emissionsCountryPieChart.setOption({
-              tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${params.value.toFixed(3)} ${unitLabel()} (${params.percent}%)` },
-              legend: { show: false },
-              series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: true, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', overflow: 'break', formatter: (params: any) => `${params.name}\n${params.percent}%` }, labelLine: { show: true, length: 6, length2: 6 }, emphasis: { label: { show: true, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
+              tooltip: { trigger: 'item', textStyle: { fontSize: 12 }, formatter: (params: any) => `<strong>${params.name}</strong><br/>${mt(params.value)} ${unitLabel()} (${share(params.percent)})` },
+              legend: { show: narrow, bottom: 0, left: 'center', itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12, color: '#475569', fontWeight: 500 }, formatter: (name: string) => `${name} ${share(((currentYearBreakdown.find((c) => c.name === name)?.value ?? 0) / all) * 100)}` },
+              series: [{ type: 'pie', radius: ['32%', '56%'], center: ['50%', narrow ? '40%' : '52%'], avoidLabelOverlap: true, itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }, label: { show: !narrow, position: 'outside', fontSize: 13, fontWeight: 500, color: '#475569', formatter: (params: any) => `${params.name}\n${share(params.percent)}` }, labelLine: { show: !narrow, length: 6, length2: 6 }, emphasis: { label: { show: !narrow, fontSize: 15, fontWeight: 'bold' }, itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } }, data: currentYearBreakdown.map(c => ({ name: c.name, value: c.value, itemStyle: { color: c.color } })) }]
             });
           } else if (pieContainer) {
-            pieContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:0.75rem;">No data for selected year</div>';
+            pieContainer.innerHTML = note(`Zero in ${localEmissionsYear}`);
           }
         });
       }, 100);
@@ -761,16 +760,16 @@
       emissionsDetail.innerHTML = `
         <div class="country-placeholder" style="text-align:center;padding:2.5rem 1.5rem;">
           <i class="fa-solid fa-map-location-dot" style="font-size:3rem;color:#52B788;margin-bottom:1rem;display:block;"></i>
-          <h4 style="color:#0369a1;margin-bottom:0.75rem;font-size:1.1rem;">Select a Country</h4>
+          <h4 style="margin-bottom:0.75rem;font-size:1.1rem;">Select a Country</h4>
           <p style="font-size:0.9rem;color:#64748b;line-height:1.5;max-width:280px;margin:0 auto 1.25rem;">
             Click a country on the map, or choose it under "Country Selected" in the menu, to view detailed emissions breakdown and trends.
           </p>
-          <div style="background:linear-gradient(135deg,#EBF4F4 0%,#F5FAFA 100%);border-radius:10px;padding:1rem;border-left:3px solid #52B788;">
+          <div style="background:linear-gradient(135deg,#EBF4F4 0%,#F5FAFA 100%);border-radius: 12px;padding:1rem;border-left:3px solid #52B788;">
             <div style="font-size:0.75rem;color:#64748b;margin-bottom:0.5rem;">
               <i class="fa-solid fa-globe" style="margin-right:0.35rem;"></i>Global Total (${localEmissionsYear} • ${scenarioLabel})
             </div>
             <div style="font-size:1.5rem;font-weight:700;color:#0369a1;">
-              ${globalTotal.toFixed(1)} ${globalUnit}
+              ${mt(globalTotal)} ${globalUnit}
             </div>
           </div>
         </div>
@@ -786,43 +785,23 @@
     }
 
     function renderNewEmissionsTimeline(echartsLib: any) {
-      // x-axis runs 2023–2050 (min=2023 so 2025 sits slightly right of y-axis)
-      // BAU gets a 2023 value so the tail starts exactly at the y-axis
-      const projYears = [2025, 2030, 2035, 2040, 2045, 2050];
-      const bauYears  = [2023, 2025, 2030, 2035, 2040, 2045, 2050];
-      const series: ScenarioLine[] = [];
-
-      const CLASP_CHART_SCENARIOS = ['BAU', 'GB', 'BAT'];
-      const CLASP_LINE_COLORS: Record<string, string> = {
-        BAU: SCENARIO.BAU,
-        GB:  SCENARIO.GB,
-        BAT: SCENARIO.BAT,
-      };
-
-      // BAU 2023 tail point uses the actual 2023 CLASP rows (numbers audit A50); interpolation
-      // between 2020 and 2025 is only a fallback if the 2023 rows are missing.
-      const bauSum = (year: number) => +localClaspEnergy
-        .filter((r: any) => r.year === year && localEmissionsAppliances.includes(r.appliance))
-        .reduce((t: number, r: any) => t + getClaspCO2(r, 'BAU'), 0).toFixed(1);
-      const bau2023Actual = bauSum(2023);
-      const bau2023 = bau2023Actual > 0 ? bau2023Actual : +(bauSum(2020) * 0.4 + bauSum(2025) * 0.6).toFixed(1);
-
-      CLASP_CHART_SCENARIOS.forEach((scenario) => {
-        const dataYears = scenario === 'BAU' ? bauYears : projYears;
-        const xyData: [number, number][] = dataYears.map((y) => {
-          if (scenario === 'BAU' && y === 2023) return [2023, bau2023];
-          const filtered = localClaspEnergy.filter((r: any) =>
-            r.year === y && localEmissionsAppliances.includes(r.appliance)
-          );
-          const val = +filtered.reduce((total: number, r: any) => total + getClaspCO2(r, scenario), 0).toFixed(1);
-          return [y, val];
-        });
-        series.push({ name: (CLASP_SCENARIO_NAMES as any)[scenario], color: CLASP_LINE_COLORS[scenario], data: xyData });
-      });
+      if (!localClaspEnergy.length || !subcoolData.length) return; // no data: the note over the chart says so, no line at zero
+      // The three steps below the chart, added one after the other
+      const years = [2025, 2030, 2035, 2040, 2045, 2050];
+      const power = (y: number, key: string) => localClaspEnergy.reduce((s: number, r: any) => s + (r.year === y ? r[key] ?? 0 : 0), 0);
+      const leakRows = subcoolData.filter((r: any) => years.includes(r.year) && ['BAU', 'KIP_PLUS'].includes(r.scenario_name));
+      const leaks = (y: number, scenario: string) => leakRows.reduce((s: number, r: any) => s + (r.year === y && r.scenario_name === scenario ? r.direct_emission_mt ?? 0 : 0), 0);
+      const line = (name: string, color: string, key: string, scenario: string): ScenarioLine =>
+        ({ name, color, data: years.map((y) => [y, +(power(y, key) + leaks(y, scenario)).toFixed(1)]) });
+      const series = [
+        line(HEAT_SCENARIO_NAMES.BAU, SCENARIO.BAU, 'bau_co2_mt', 'BAU'),
+        line('Efficient appliances', SCENARIO.GB, 'bat_co2_mt', 'BAU'),
+        line('+ better refrigerants', SCENARIO.KIP_PLUS, 'bat_co2_mt', 'KIP_PLUS'),
+        line('+ clean electricity', SCENARIO.NZH, 'bat_co2_nzg_mt', 'KIP_PLUS'),
+      ];
 
       setChart('chart-emissions-timeline-static', scenarioLinesOption(series, {
-        min: 2023, max: 2050, startYear: 2025, unit: 'Mt CO₂/yr',
-        caption: 'Yearly emissions from electricity use, in million tonnes of CO₂ (Mt)',
+        min: 2025, max: 2050, startYear: 2025, unit: 'Mt CO₂e/yr', caption: '',
       }), echartsLib);
     }
 
@@ -839,21 +818,6 @@
         showGlobalEmissionsDetail();
       }
       syncPanelVisibility();
-    }
-
-    // ---- region filter population ----
-
-    function populateEmissionsRegionFilter() {
-      const select = document.getElementById('emissions-region-select') as HTMLSelectElement | null;
-      if (!select) return;
-      const regions = new Set<string>();
-      regionsData.forEach((r: any) => { if (r.region) regions.add(r.region); });
-      select.innerHTML = '<option value="">All Regions</option>';
-      Array.from(regions).sort().forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r; opt.textContent = r;
-        select.appendChild(opt);
-      });
     }
 
     // ---- async initialization ----
@@ -895,10 +859,10 @@
           .append('path')
           .attr('d', path)
           .attr('class', 'country-path emissions-path')
-          .attr('data-code', (dd: any) => countryIdToCode[normalizeId(dd.id)] || '')
+          .attr('data-code', (dd: any) => mapCode(dd.id) || '')
           .attr('fill', (dd: any) => {
-            const code = countryIdToCode[normalizeId(dd.id)];
-            return getEmissionsColor(countryValues[code] || 0);
+            const code = mapCode(dd.id) ?? '';
+            return emissionsColor(countryValues[code]);
           })
           .on('mouseover', handleEmissionsHover)
           .on('mouseout', handleOut)
@@ -923,28 +887,17 @@
           // Rebuild scenario dropdown for the new data source
           const scenarioSelect = document.getElementById('emissions-scenario-select') as HTMLSelectElement | null;
           if (scenarioSelect) {
-            scenarioSelect.innerHTML = '';
-            // NZH retired per Ari/CLASP 2026-04-22
-            const scenarios = emissionsDataSource === 'clasp' ? ['BAU', 'GB', 'BAT'] : HEAT_SCENARIOS;
-            const names     = emissionsDataSource === 'clasp' ? CLASP_SCENARIO_NAMES : HEAT_SCENARIO_NAMES;
-            (scenarios as string[]).forEach(s => {
-              const opt = document.createElement('option');
-              opt.value = s; opt.textContent = (names as any)[s] || s;
-              scenarioSelect.appendChild(opt);
-            });
-            emissionsScenario = (scenarios as string[])[0];
+            // NZH retired 2026-04-22
+            emissionsScenario = 'BAU';
+            fillScenarioSelect();
             updateScenarioHint();
+            syncYearRange();
           }
           // Toggle appliance row vs emission-type row
           const appRow  = document.getElementById('emissions-appliance-row');
           const typeRow = document.getElementById('emissions-type-row');
           if (appRow)  appRow.style.display  = emissionsDataSource === 'clasp'   ? 'flex' : 'none';
           if (typeRow) typeRow.style.display  = emissionsDataSource === 'subcool' ? 'flex' : 'none';
-          // Toggle source citation
-          const creditClasp = document.getElementById('emissions-source-credit-clasp');
-          const creditGci   = document.getElementById('emissions-source-credit-gci');
-          if (creditClasp) creditClasp.style.display = emissionsDataSource === 'clasp' ? 'inline-flex' : 'none';
-          if (creditGci)   creditGci.style.display   = emissionsDataSource === 'subcool' ? 'inline-flex' : 'none';
           const claspNote = document.getElementById('emissions-clasp-note');
           if (claspNote) claspNote.style.display = emissionsDataSource === 'clasp' ? '' : 'none';
           updateEmissionsView(echartsLib);
@@ -958,13 +911,24 @@
         const display = document.getElementById('emissions-year-display');
         if (!display) return;
         display.textContent = String(emissionsYearSlider.value);
-        const pct = (Number(emissionsYearSlider.value) - 2020) / (2050 - 2020);
+        const min = Number(emissionsYearSlider.min);
+        const pct = (Number(emissionsYearSlider.value) - min) / (2050 - min);
         const thumbW = 16;
         const trackW = emissionsYearSlider.offsetWidth;
         display.style.left = trackW > 0
           ? (pct * (trackW - thumbW) + thumbW / 2) + 'px'
           : (pct * 100) + '%';
         display.style.transform = 'translateX(-50%)';
+      };
+      // Kigali+ and the two net zero scenarios start in 2025; the other scenarios start in 2020
+      const syncYearRange = () => {
+        if (!emissionsYearSlider) return;
+        const min = ['KIP_PLUS', 'NATIONAL', 'NET_ZERO'].includes(emissionsScenario) ? 2025 : 2020;
+        emissionsYearSlider.min = String(min); // the browser moves an earlier year up to the new start
+        localEmissionsYear = Number(emissionsYearSlider.value);
+        const label = document.getElementById('emissions-year-min');
+        if (label) label.textContent = String(min);
+        updateYearThumbDisplay();
       };
       if (emissionsYearSlider) {
         emissionsYearSlider.addEventListener('input', () => {
@@ -975,13 +939,16 @@
         requestAnimationFrame(() => updateYearThumbDisplay());
       }
 
-      // Scenario assumption hints (NZH retired per Ari/CLASP 2026-04-22)
+      // Scenario assumption hints (NZH retired 2026-04-22)
       const SCENARIO_HINTS: Record<string, string> = {
-        'BAU':  'No new policies beyond today\'s baseline',
+        'BAU':  BAU_MEANING,
         'GB':   'Appliance standards rise to recommended global benchmark levels',
         'BAT':  'Average efficiency rises to match today\'s best available technology',
-        'KIP':      'Full Kigali Amendment phase-down schedule implemented',
-        'KIP_PLUS': 'Accelerated phase-down beyond Kigali Amendment targets',
+        'KIP':      'As “No new policies”, with a simplified path for the refrigerant limits agreed under the Kigali Amendment',
+        'KIP_PLUS': 'As “No new policies”, with a faster change of refrigerants than agreed',
+        'IEA':      'Electricity gets cleaner as in the Current Policies Scenario of the IEA. The values for the European Union do not change, because its law already counts in “No new policies”.',
+        'NATIONAL': 'Kigali+ and emission-free electricity by each country’s own target year. Countries without a target year follow “Current policies (IEA)”.',
+        'NET_ZERO': 'Kigali+ and emission-free electricity between 2035 and 2045 (IEA)',
       };
       function updateScenarioHint() {
         const hint = document.getElementById('emissions-scenario-hint');
@@ -998,18 +965,10 @@
         emissionsScenarioSelect.addEventListener('change', () => {
           emissionsScenario = emissionsScenarioSelect.value;
           updateScenarioHint();
+          syncYearRange();
           updateEmissionsView(echartsLib);
         });
         updateScenarioHint();
-      }
-
-      // Region dropdown
-      const emissionsRegionSelect = document.getElementById('emissions-region-select') as HTMLSelectElement | null;
-      if (emissionsRegionSelect) {
-        emissionsRegionSelect.addEventListener('change', () => {
-          emissionsRegion = emissionsRegionSelect.value;
-          updateEmissionsView(echartsLib);
-        });
       }
 
       // Appliance toggles (CLASP)
@@ -1057,21 +1016,10 @@
         countriesData = countries;
 
         // Phase 1 — render map and wire events immediately (no heavy data needed).
-        populateEmissionsRegionFilter();
         await initEmissionsMap(echartsLib);
         setupEmissionsEventHandlers(echartsLib);
         showGlobalEmissionsDetail();
         syncPanelVisibility();
-
-        // Phase 1b — kick off chart data fetch in the background (does NOT block the map).
-        // Uses loadApplianceChartData (fewer columns, filtered HEAT scenarios) so it
-        // completes long before the full heavy-data load. The chart switches from its
-        // static fallback to live data as soon as this resolves.
-        loadApplianceChartData(SUPABASE_URL, SUPABASE_KEY)
-          .then(({ clasp, subcool: sc }) => {
-            computedApplianceTimeseries = buildApplianceTimeseries(clasp, sc);
-          })
-          .catch(err => console.error('EmissionsPillar: chart data load failed', err));
 
         // Phase 2 — load full heavy data for the emissions map (all columns, all rows).
         if (claspEnergy.length > 0) {
@@ -1086,6 +1034,8 @@
             console.error('EmissionsPillar: failed to load emissions data', err);
           }
         }
+        computedApplianceTimeseries = buildApplianceTimeseries(localClaspEnergy, subcoolData);
+        rankRows = subcoolData;
         mapDataLoaded = true;
         updateEmissionsView(echartsLib);
 
@@ -1143,22 +1093,22 @@
 
 <section id="view-emissions" class="view-section" class:active>
   <div class="pillar-stack">
-    <PageLanding view="emissions" />
+    <PageLanding view="emissions" facts={landingFacts} note="These figures cover cooling at home only. {h ? `That was about ${pct((h.in2022 / 4100) * 100)} of the 4.1 Gt from all cooling in 2022 (UNEP, 2025; share calculated by HEAT). The figure for 2050 is high because electricity gets cleaner only where a law in force requires it. In “${HEAT_SCENARIO_NAMES.IEA}”, it would be ${gt(h.in2050Iea)}. The calculation is rough: the result for 2050 could be between ${gt(h.range2050[0])} and ${gt(h.range2050[1])}. ` : ''}The Progress page shows 7.2 Gt for 2050 because it covers all cooling, under Business as usual (UNEP)." />
 
     <!-- 1 · WHAT DRIVES IT -->
     <div class="ep-chart-wrapper">
-      <h2 data-topic="What drives it" class="ep-section-title">Air conditioners cause almost all of the growth.</h2>
-      <p class="ep-body">Without new policies, emissions from household air conditioners more than double between 2025 and 2050. Emissions from refrigerators and fans stay almost flat.</p>
+      <h2 data-topic="What drives it" class="sec-title">Air conditioners {!h || h.acShareOfGrowth < 50 ? 'cause the most emissions' : h.acShareOfGrowth >= 95 ? 'cause almost all of the growth' : 'cause most of the growth'}.</h2>
+      <p class="sec-body">{#if h}Without new policies, emissions from air conditioners in homes would {riseOrFall(h.productGrowth.AC)} between 2025 and 2050, because their number would grow from {billion(h.stock.AC)} to {billion(h.acStock2050)} billion. Emissions from refrigerators would {riseOrFall(h.productGrowth.REF)} and those from fans would {riseOrFall(h.productGrowth.FAN)}. {/if}This scenario keeps the emissions per kWh of electricity at the last measured level, except where a law in force lowers them, as in the European Union. Cleaner electricity in other countries and the agreed Kigali steps are scenarios of their own.</p>
       <ApplianceGrowthChart
         applianceTimeseries={computedApplianceTimeseries}
-        {coolingMilestones}
+        failed={mapDataLoaded && !rankRows.length}
       />
     </div>
 
     <!-- 2 · WHERE IT HAPPENS -->
     <div class="chapter-card ep-map-intro" class:revealed>
-      <h2 data-topic="Where it happens" class="ep-section-title">Emissions are highest in China and India.</h2>
-      <p class="ep-body">The map shows each country's emissions from household air conditioners and refrigerators. Click a country, or choose it under "Country Selected" in the menu, to see its electricity and refrigerant emissions up to 2050.</p>
+      <h2 data-topic="Where it happens" class="sec-title">Today, emissions are highest in {h ? listed(h.largestToday) : 'a few large countries'}.</h2>
+      <p class="sec-body">The map shows each country's emissions from air conditioners, refrigerators and fans in homes. {#if h}By 2050, {h.largest2050} would {h.largest2050 === h.largestToday[0] ? 'still ' : ''}be first without new policies. {/if}Results for which one of our five checks found a problem are marked “uncertain”, with the reason. All other results are rough estimates or rest on a published figure. Click a country, or choose it under "Country Selected" in the menu, to see its electricity and refrigerant emissions up to 2050.</p>
     </div>
 
     <div class="map-charts-connected emissions-map-block">
@@ -1169,10 +1119,10 @@
         <div class="filter-row" style="gap: 1rem; flex-wrap: nowrap; align-items: flex-start;">
           <!-- Data Source Toggle -->
           <div class="filter-group">
-            <span class="filter-label" id="emissions-source-label">Source</span>
+            <span class="filter-label" id="emissions-source-label">View</span>
             <div class="toggle-group" id="emissions-source-toggles" role="group" aria-labelledby="emissions-source-label">
-              <button class="toggle-btn active" data-source="subcool" type="button" aria-pressed="true" title="Direct and indirect emissions with Kigali scenarios (GCI/GIZ data)">GCI</button>
-              <button class="toggle-btn" data-source="clasp" type="button" aria-pressed="false" title="Indirect emissions only (energy-related CO₂) by appliance">CLASP</button>
+              <button class="toggle-btn active" data-source="subcool" type="button" aria-pressed="true" title="Electricity and refrigerant emissions, with the Kigali and net zero scenarios">All emissions</button>
+              <button class="toggle-btn" data-source="clasp" type="button" aria-pressed="false" title="Electricity emissions only, by appliance and efficiency level">Electricity only</button>
             </div>
           </div>
 
@@ -1180,10 +1130,10 @@
           <div class="filter-group" style="min-width: 180px;">
             <label class="filter-label" for="emissions-year-slider">Year</label>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap;">2020</span>
+              <span id="emissions-year-min" style="font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap;">2020</span>
               <div style="flex: 1; position: relative; padding-top: 1.6rem;">
-                <span id="emissions-year-display" style="position: absolute; top: 0; left: 33.33%; transform: translateX(-50%); font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap; pointer-events: none;">2030</span>
-                <input type="range" id="emissions-year-slider" min="2020" max="2050" value="2030" style="width: 100%; display: block;" />
+                <span id="emissions-year-display" style="position: absolute; top: 0; left: 16.67%; transform: translateX(-50%); font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap; pointer-events: none;">2030</span>
+                <input type="range" id="emissions-year-slider" min="2020" max="2050" value="2025" style="width: 100%; display: block;" />
               </div>
               <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; white-space: nowrap;">2050</span>
             </div>
@@ -1193,20 +1143,18 @@
           <div class="filter-group">
             <label class="filter-label" for="emissions-scenario-select">Scenario</label>
             <select id="emissions-scenario-select" class="filter-select" style="min-width: 120px;">
-              <option value="BAU">Business as Usual</option>
-              <option value="KIP">Kigali Implementation</option>
-              <option value="KIP_PLUS">Kigali+</option>
+              {#each HEAT_SCENARIOS as s}<option value={s}>{HEAT_SCENARIO_NAMES[s]}</option>{/each}
             </select>
-            <div id="emissions-scenario-hint" class="ep-scenario-hint">No new policies beyond today's baseline</div>
+            <div id="emissions-scenario-hint" class="ep-scenario-hint">{BAU_MEANING}</div>
           </div>
 
           <!-- Emission Type Toggles (for Subcool/GCI) -->
           <div class="filter-group" id="emissions-type-row">
-            <span class="filter-label" id="emissions-type-label">Emissions Type</span>
+            <span class="filter-label" id="emissions-type-label">Type of emissions</span>
             <div class="toggle-group" id="emissions-type-toggles" role="group" aria-labelledby="emissions-type-label">
               <button class="toggle-btn active" data-type="total" type="button" aria-pressed="true">Total</button>
-              <button class="toggle-btn" data-type="direct" type="button" aria-pressed="false">Direct</button>
-              <button class="toggle-btn" data-type="indirect" type="button" aria-pressed="false">Indirect</button>
+              <button class="toggle-btn" data-type="direct" type="button" aria-pressed="false">Refrigerants</button>
+              <button class="toggle-btn" data-type="indirect" type="button" aria-pressed="false">Electricity</button>
             </div>
           </div>
 
@@ -1214,16 +1162,16 @@
           <div class="filter-group" id="emissions-appliance-row" style="display: none;">
             <span class="filter-label" id="emissions-appliance-label">Appliances</span>
             <div class="toggle-group" id="emissions-appliance-toggles" role="group" aria-labelledby="emissions-appliance-label">
-              <button class="toggle-btn active" data-appliance="Air Conditioning" type="button" aria-pressed="true">Household AC</button>
-              <button class="toggle-btn active" data-appliance="Refrigerator-Freezers" type="button" aria-pressed="true">Household Refrigerators</button>
-              <button class="toggle-btn active" data-appliance="Ceiling and Portable Fans" type="button" aria-pressed="true">Household Fans</button>
+              <button class="toggle-btn active" data-appliance="Air Conditioning" type="button" aria-pressed="true">Air conditioners</button>
+              <button class="toggle-btn active" data-appliance="Refrigerator-Freezers" type="button" aria-pressed="true">Refrigerators</button>
+              <button class="toggle-btn active" data-appliance="Ceiling and Portable Fans" type="button" aria-pressed="true">Fans</button>
             </div>
           </div>
         </div>
       </div>
       <div id="emissions-clasp-note" style="display: none; font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem; padding: 0.35rem 0.5rem; background: rgba(3,105,161,0.04); border-left: 2px solid #0369a1; border-radius: 0 4px 4px 0;">
         <i class="fa-solid fa-circle-info" style="color: #0369a1; margin-right: 0.3rem; font-size: 0.75rem;"></i>
-        <strong>CLASP view:</strong> Only indirect emissions from energy consumption are shown. Switch to GCI for direct + indirect emissions.
+        <strong>Electricity only:</strong> Refrigerant emissions are left out here. Choose "All emissions" to see both. The mark “uncertain” refers to electricity and refrigerant emissions together.
       </div>
       <div style="position: relative;">
         <div id="emissions-map-container" class="map-surface"></div>
@@ -1232,37 +1180,20 @@
             <i class="fa-solid fa-spinner fa-spin"></i>
             <span>Loading data…</span>
           </div>
+        {:else if !rankRows.length}
+          <div class="ep-loading-overlay" role="status">The emissions data could not be loaded. Please reload the page to try again.</div>
         {/if}
       </div>
       <div class="legend legend-row">
-        <span class="legend-label" id="emissions-legend-label">Annual total emissions (Mt CO₂e/yr):</span>
+        <span class="legend-label" id="emissions-legend-label">Total emissions (Mt CO₂e/yr):</span>
         <div id="emissions-legend" class="legend-items"></div>
       </div>
       <div class="progress-bar" id="emissions-progress"></div>
 
       <!-- Map Source Citation -->
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
-        <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 500; white-space: nowrap;">Data source:</span>
-        <div id="emissions-source-credit-clasp" style="display: none;">
-          <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer"
-            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.75rem;">
-            <img src="/images/clasp-logo.png" alt="CLASP" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <span style="font-weight: 500;">Mepsy Tool</span>
-            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; opacity: 0.7;"></i>
-          </a>
-          <span style="font-size: 0.75rem; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 0.5rem;">
-            {#if CLASP_DATASET_VERSION}v{CLASP_DATASET_VERSION}{/if}{#if CLASP_DATASET_VERSION && CLASP_LOADED_AT} &middot; {/if}{#if CLASP_LOADED_AT}loaded {CLASP_LOADED_AT}{/if}
-          </span>
-        </div>
-        <div id="emissions-source-credit-gci" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-          <a href="https://www.green-cooling-initiative.org/country-data#!total-emissions/all-sectors/absolute" target="_blank" rel="noopener noreferrer"
-            style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: #0369a1; font-size: 0.75rem;">
-            <img src="/images/giz-logo.png" alt="GIZ" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <img src="/images/heat-logo.png" alt="HEAT GmbH" style="height: 16px; width: auto; object-fit: contain; opacity: 0.85;" />
-            <span style="font-weight: 500;">Green Cooling Initiative Country Data</span>
-            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; opacity: 0.7;"></i>
-          </a>
-        </div>
+        <span style="font-size: 0.75rem; color: #64748b; font-weight: 500; white-space: nowrap;">Data source:</span>
+        <span style="font-size: 0.75rem; color: #64748b;">HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics, and with <a href="/dashboard/policy">national laws</a>. <a href="/methodology/emissions-map">Methodology</a></span>
       </div>
     </div>
 
@@ -1273,15 +1204,19 @@
     </div>
     <ol class="ep-notes">
       <li>The colours show absolute emissions. They are not adjusted for population or climate, so the map does not rank how well countries perform.</li>
-      <li>The map uses the Green Cooling Initiative model. Its electricity emissions are higher than those in the CLASP model used for the two charts, so the totals should not be compared. <a href="/methodology/emissions-map">Methodology</a></li>
-      <li>In the data for China, air conditioners emit about 15 times as much as refrigerators. In most other large countries it is one to five times as much, so China's value should be read with care.</li>
+      <li>The map and the charts use the same data. All countries are calculated with the same method. A published national figure sets the electricity use of air conditioners where it passes one test, which is the same for every country. All other countries use one formula, so a single country can be wrong by a factor of two or more. Refrigerant losses, the size of the units and laws in force also follow one rule for all countries. <a href="/methodology/emissions-map">Methodology</a></li>
+      <li><strong>Uncertain</strong> means that one of five checks found a problem. For example, the result does not agree with a published figure, the three products would use more electricity than all homes, or central cooling is missing. A country without this mark is not automatically confirmed, because many have no published figure to compare. <a href="/methodology/emissions-map#certainty">The five checks</a></li>
+      <li>In “{HEAT_SCENARIO_NAMES.NET_ZERO}”, electricity is free of emissions by 2035 in advanced economies, by 2040 in China and by 2045 elsewhere (<a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a>). “{HEAT_SCENARIO_NAMES.NATIONAL}” uses each country’s own target year, which is mostly later. These targets cover the whole economy, and using them for electricity is a HEAT assumption. The scenarios on the map leave out more efficient appliances; the last chart on this page includes them.</li>
     </ol>
     </div><!-- /map-charts-connected -->
+    {#if mapDataLoaded}<div class="chapter-card" class:revealed><EmissionRankingChart rows={rankRows} {countries} /></div>{/if}
 
     <!-- 3 · HOW FAR IT CAN FALL -->
     <div class="ep-chart-wrapper">
-      <h2 data-topic="How far it can fall" class="ep-section-title">Better technology can turn the growth into a decline.</h2>
-      <p class="ep-body">With the most efficient appliances on sale today, electricity emissions in 2050 would be 60% lower than without new policies, and below today's level.</p>
+      <h2 data-topic="How far it can fall" class="sec-title">Large cuts also need clean electricity.</h2>
+      <p class="sec-body">{#if h}By 2050, the best appliances and a faster change of refrigerants (Kigali+) would together bring emissions to {mt(h.twoSteps)} Mt. That is {h.twoSteps < h.today ? 'only ' : ''}about {pct((h.twoSteps / h.today - 1) * 100)} {h.twoSteps < h.today ? 'below' : 'above'} today's level, because the number of air conditioners keeps growing. With emission-free electricity in all countries as well, {mt(h.allSteps)} Mt would remain. In “{HEAT_SCENARIO_NAMES.NATIONAL}”, which includes Kigali+ but no better appliances, it would be {mt(h.in2050National)} Mt.{:else}The best appliances and better refrigerants offset the growth in the number of units. Clean electricity removes most of the rest.{/if}</p>
+      <h3 class="chart-title">Yearly emissions from cooling in homes, one step added at a time</h3>
+      <p class="chart-subtitle">Million tonnes of CO₂e (Mt), electricity and refrigerants{h ? `, ${h.countries.ALL} countries and territories` : ''}, 2025 to 2050. Values after 2025 are scenarios</p>
       <div style="position: relative;">
         <div id="chart-emissions-timeline-static" class="chart-surface" style="width:100%;height:340px;min-height:340px;"></div>
         {#if !mapDataLoaded}
@@ -1289,47 +1224,32 @@
             <i class="fa-solid fa-spinner fa-spin"></i>
             <span>Loading data…</span>
           </div>
+        {:else if !rankRows.length}
+          <div class="ep-loading-overlay" role="status">The emissions data could not be loaded. Please reload the page to try again.</div>
         {/if}
       </div>
-      <div class="ep-scenario-legend">
-        <div class="ep-scenario-item">
-          <span class="ep-scenario-dot" style="background:{SCENARIO.BAU}"></span>
-          <span><strong>Business as Usual (BAU):</strong> No new policies. New appliances stay at today's baseline efficiency.</span>
-        </div>
-        <div class="ep-scenario-item">
-          <span class="ep-scenario-dot" style="background:{SCENARIO.GB}"></span>
-          <span><strong>Global Benchmark (GB):</strong> Standards rise to the levels recommended by CLASP and United for Efficiency (U4E).</span>
-        </div>
-        <div class="ep-scenario-item">
-          <span class="ep-scenario-dot" style="background:{SCENARIO.BAT}"></span>
-          <span><strong>Best Available Technology (BAT):</strong> Every new appliance matches the most efficient models on sale today.</span>
-        </div>
-      </div>
       <div class="ep-chart-source" style="display:flex;justify-content:flex-start;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;margin-top:1rem;">
-        <span>Data from the <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">Mepsy tool</a></span>
-        <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">
-          <img src="/images/clasp-logo.png" alt="CLASP" style="height:16px;vertical-align:middle;opacity:0.8;" />
-        </a>
+        <span>HEAT calculation, a rough estimate. Savings from better appliances: <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP Mepsy</a>. Emission-free electricity: <a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a></span>
       </div>
 
-      <h3 class="ep-levers-title">Three steps bring emissions down</h3>
+      <h3 class="ep-levers-title">The three steps</h3>
       <ol class="ep-levers">
-        <li><strong>Efficient appliances</strong><span>60% lower electricity emissions in 2050 with the best technology.</span><a href="/dashboard/meps">Product Efficiency <i class="fa-solid fa-arrow-right"></i></a></li>
-        <li><strong>Climate-friendly refrigerants</strong><span>80% lower refrigerant emissions in 2050 when the Kigali Amendment is implemented.</span><a href="/dashboard/kigali">Refrigerant Transition <i class="fa-solid fa-arrow-right"></i></a></li>
-        <li><strong>Clean electricity</strong><span>Removes the electricity emissions that remain after efficiency.</span><a href="/dashboard/policy">Policy <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Efficient appliances</strong><span>If every new appliance matched the most efficient models on sale today, electricity emissions in 2050 would be {h ? `${pct(h.powerCut)} lower` : 'lower'} than without new policies. It also means that less clean electricity has to be built.</span><a href="/dashboard/meps">Product Efficiency <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Better refrigerants</strong><span>The steps agreed under the Kigali Amendment, the global agreement to phase down climate-damaging refrigerants, would cut refrigerant emissions in 2050{h ? ` by ${pct(h.kigaliCut)}, which is ${mt(h.kigaliSaving)} Mt` : ''}. A faster change (Kigali+), shown in the chart, would cut them {h ? `by ${pct(h.kigaliPlusCut)}` : 'further'}.</span><a href="/dashboard/kigali">Refrigerant Transition <i class="fa-solid fa-arrow-right"></i></a></li>
+        <li><strong>Clean electricity</strong><span>Electricity would be free of emissions between 2035 and 2045, as in the scenario “{HEAT_SCENARIO_NAMES.NET_ZERO}”.</span><a href="/dashboard/policy">National Plans &amp; Commitments <i class="fa-solid fa-arrow-right"></i></a></li>
       </ol>
 
       <ol class="ep-notes">
-        <li>The figures cover household air conditioners, refrigerators and fans. The map shows fans only in the CLASP view. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>).</li>
-        <li>Electricity emissions come from the CLASP Mepsy tool and refrigerant emissions from the Green Cooling Initiative (GIZ and HEAT). Fans contain no refrigerant.</li>
-        <li>The 80% compares full implementation of the Kigali Amendment with no new policies, 117 against 601 Mt CO₂e in 2050.</li>
+        <li>The figures cover air conditioners, refrigerators and fans in homes. The whole cooling sector, with commercial cooling and the cold chain, emitted 4.1 Gt CO₂e in 2022 (<a href="https://www.unep.org/resources/global-cooling-watch-2025" target="_blank" rel="noopener noreferrer">UNEP Global Cooling Watch 2025</a>). There, refrigerants cause about one third of the emissions. {#if h}Here their share is {pct(h.leakShare)} in 2025. {/if}The shares differ because this page counts only equipment in homes.</li>
+        <li>Fans contain no refrigerant, so they cause only electricity emissions.</li>
+        {#if h}<li>The {pct(h.kigaliCut)} and {pct(h.kigaliPlusCut)} compare with no new policies in 2050: {mt(h.kigaliLeaks)} and {mt(h.kigaliPlusLeaks)} against {mt(h.leaks2050)} Mt CO₂e of refrigerant emissions.</li>{/if}
       </ol>
       <details class="page-fold">
         <summary>Further reading</summary>
         <ul>
           <li><a href="https://climateactiontracker.org" target="_blank" rel="noopener noreferrer">Climate Action Tracker</a></li>
           <li><a href="https://www.climatewatchdata.org" target="_blank" rel="noopener noreferrer">Climate Watch</a></li>
-          <li><a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer">IEA Electricity 2026</a></li>
+          <li><a href="https://www.iea.org/reports/electricity-2026" target="_blank" rel="noopener noreferrer">IEA Electricity 2026</a> and <a href="https://www.iea.org/reports/electricity-mid-year-update-2026" target="_blank" rel="noopener noreferrer">Electricity Mid-Year Update 2026</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R0573" target="_blank" rel="noopener noreferrer">EU F-Gas Regulation 2024</a></li>
           <li><a href="https://www.ceew.in/publications/refrigerant-lifecycle-management-circular-economy-for-sustainable-cooling-india" target="_blank" rel="noopener noreferrer">CEEW (India): Activating Circular Economy for Sustainable Cooling (2023)</a></li>
           <li><a href="https://www.ceew.in/publications/air-conditioner-technician-demand-and-Sustainability" target="_blank" rel="noopener noreferrer">CEEW (India): Formalising Air Conditioner Technician Training and Certification (2025)</a></li>
@@ -1380,36 +1300,13 @@
   }
 
   .ep-scenario-hint {
+    /* the long text does not widen its column, so the controls beside it keep their width */
+    width: 0;
+    min-width: 100%;
     font-size: 0.75rem;
     color: #64748b;
-    font-style: italic;
     margin-top: 0.3rem;
     line-height: 1.4;
-  }
-
-  .ep-scenario-legend {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-top: 0.75rem;
-    font-size: 0.75rem;
-    color: #475569;
-    line-height: 1.5;
-  }
-
-  .ep-scenario-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .ep-scenario-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 0.3rem;
   }
 
 
@@ -1420,38 +1317,17 @@
 
   /* Larger eyebrow for THE CHALLENGE / THE WAY FORWARD */
 
-  .ep-section-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    margin: 0 0 16px;
-  }
 
-  .ep-body {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.75;
-    margin: 0 0 16px;
-  }
 
   /* Remove inter-section gap — rely on section padding for breathing room */
   :global(#view-emissions .pillar-stack) {
     gap: 0;
   }
 
-  /* Tighter section padding for this pillar */
-  :global(#view-emissions .chapter-card) {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
   /* Chart wrapper — mirrors chapter-card */
   .ep-chart-wrapper {
     border-top: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 40px 64px;
+    padding: 48px 64px;
   }
 
   /* Map container — matches horizontal padding */
@@ -1471,6 +1347,11 @@
       padding-left: 24px !important;
       padding-right: 24px !important;
     }
+    /* The block already has the page margin on phones */
+    :global(.main-content .view-section .emissions-map-block .card-panel.map-card) {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
   }
 
   /* RESPONSIVE */
@@ -1485,7 +1366,10 @@
   .ep-notes { margin: 1.75rem 0 0; padding: 0.9rem 0 0 1.1rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; color: #475569; line-height: 1.55; }
   .ep-notes li { margin: 0 0 0.35rem; }
   .ep-notes a { color: #0369a1; }
-  .emissions-map-block .ep-notes { margin-bottom: 2.5rem; }
+  .emissions-map-block .map-card { margin-bottom: 0; }
+  .emissions-map-block .ep-notes { margin: 0.5rem 0 2.5rem; border-top: none; }
+  :global(#emissions-filters-panel .filter-label) { color: #475569; }
+  .emissions-map-block .map-card a, .ep-chart-source a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
   :global(#emissions-filters-panel.map-filters) { margin-top: 0; border-top: none; padding-top: 0; }
 
   @media (max-width: 760px) {

@@ -15,7 +15,7 @@
     ncap: '#6BADA0',
     development: '#A0D0CA',
     equivalent: '#5A8FC2',
-    none: '#e5e7eb'
+    none: '#b8c0cc'
   } as const;
 
   export const NCAP_LABELS: Record<NcapCategory, string> = {
@@ -427,6 +427,7 @@
   }
   .nl-filter:hover, .nl-filter:focus-visible { border-color: #0369a1; color: #0369a1; }
   .nl-filter.on { border-color: #0369a1; background: #f0f7ff; color: #0369a1; }
+  .nl-filter.on .nl-count { color: inherit; }
   .nl-count { color: #64748b; font-weight: 700; }
   .nl-empty { color: #64748b; font-size: 0.9rem; margin: 0; }
   .nl-result { border-top: 1px solid rgba(0, 0, 0, 0.06); padding-top: 1rem; }

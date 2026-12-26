@@ -144,7 +144,7 @@
     width: 40px;
     height: 40px;
     background: linear-gradient(135deg, #3D6B6B, #8BC34A);
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -176,7 +176,7 @@
   .cs-card {
     background: #fff;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 1rem;
     text-align: left;
     cursor: pointer;
@@ -210,7 +210,7 @@
     width: 36px;
     height: 36px;
     background: linear-gradient(135deg, rgba(61, 107, 107, 0.08), rgba(139, 195, 74, 0.08));
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -234,7 +234,7 @@
 
   .cs-region-label {
     font-size: 0.75rem;
-    color: #888;
+    color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-weight: 600;
@@ -274,7 +274,7 @@
 
   .cs-stat-label {
     font-size: 0.75rem;
-    color: #888;
+    color: #64748b;
     line-height: 1.3;
     font-weight: 500;
   }
@@ -319,13 +319,13 @@
 
   .cs-extra-label {
     font-size: 0.75rem;
-    color: #888;
+    color: #64748b;
     font-weight: 500;
   }
 
   .cs-extra-detail {
     font-size: 0.58rem;
-    color: #aaa;
+    color: #64748b;
     font-style: italic;
   }
 
@@ -355,7 +355,7 @@
 
   .cs-source {
     font-size: 0.75rem;
-    color: #aaa;
+    color: #64748b;
     font-style: italic;
   }
 

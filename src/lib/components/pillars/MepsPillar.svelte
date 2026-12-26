@@ -1,13 +1,17 @@
 <script lang="ts">
+  import { tooltipLeft } from '$lib/components/shared/config';
+  import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import JraiaProgress from './JraiaProgress.svelte';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { STATUS, NO_DATA } from '$lib/components/shared/colors';
+  import { isLabelRecord, isMepsRecord, ruleCodes } from '$lib/data/meps-rules';
+  import { mapCode } from '$lib/components/shared/map-codes';
   import MepsLevelChart from '$lib/components/charts/MepsLevelChart.svelte';
   import MepsLookup from '$lib/components/charts/MepsLookup.svelte';
   import PeakLoadChart from '$lib/components/charts/PeakLoadChart.svelte';
-  import type { Meps, Country, MepsTimelineRecord, MepsLevelRecord, PeakLoadRecord } from '$lib/services/dashboard-types';
+  import type { Meps, Country, MepsTimelineRecord, MepsLevelRecord } from '$lib/services/dashboard-types';
 
   export let active: boolean = false;
   // Passed by the route; kept for API compatibility with the pillar info modal
@@ -23,7 +27,6 @@
   // to the bundled v2 JSON inside MepsLevelChart when empty)
   export let mepsTimeline: MepsTimelineRecord[] = [];
   export let mepsLevels: MepsLevelRecord[] = [];
-  export let peakLoadData: PeakLoadRecord[] = [];
 
   // Animated stat cards data
 
@@ -78,13 +81,13 @@
       country: 'Philippines',
       programme: 'DOE Philippine Energy Labelling Programme',
       fact: '',
-      source: 'Philippine Energy Plan 2023 to 2050, Vol. II',
-      url: 'https://doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20%28Volume%20II%29.pdf'
+      source: 'Philippine Energy Plan 2023 to 2050',
+      url: 'https://climate-laws.org/document/philippine-energy-plan-2023-2050_04d6'
     },
     {
       country: 'ASEAN',
       programme: 'Harmonised air conditioner MEPS',
-      fact: 'The regional MEPS, introduced in 2020, set CSPF 3.08 for models under 3.52 kW cooling capacity.',
+      fact: 'The regional target for 2020 was CSPF 3.08 for models under 3.52 kW cooling capacity.',
       source: 'ASEAN Centre for Energy',
       url: 'https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications'
     }
@@ -92,7 +95,8 @@
 
 
   let revealed = false;
-  let mepsHasCountry = false; // tracks whether a country is selected (for prompt visibility)
+  let lookupCountry = 'NGA';
+  let lookupAppliance = 'Air Conditioning';
 
   // Country sync — exposed after D3 init
   let _applyMepsCountry: ((code: string | null) => void) | null = null;
@@ -137,57 +141,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    // ---- ISO numeric → alpha-3 mapping (complete; aligned with the Kigali table, ME-30) ----
-    const countryIdToCode: Record<string, string> = {
-      '4': 'AFG', '8': 'ALB', '12': 'DZA', '16': 'ASM', '20': 'AND',
-      '24': 'AGO', '28': 'ATG', '31': 'AZE', '32': 'ARG', '36': 'AUS',
-      '40': 'AUT', '44': 'BHS', '48': 'BHR', '50': 'BGD', '51': 'ARM',
-      '52': 'BRB', '56': 'BEL', '60': 'BMU', '64': 'BTN', '68': 'BOL',
-      '70': 'BIH', '72': 'BWA', '76': 'BRA', '84': 'BLZ', '86': 'IOT',
-      '90': 'SLB', '96': 'BRN', '100': 'BGR', '104': 'MMR', '108': 'BDI',
-      '112': 'BLR', '116': 'KHM', '120': 'CMR', '124': 'CAN', '132': 'CPV',
-      '140': 'CAF', '144': 'LKA', '148': 'TCD', '152': 'CHL', '156': 'CHN',
-      '158': 'TWN', '170': 'COL', '174': 'COM', '178': 'COG', '180': 'COD',
-      '184': 'COK', '188': 'CRI', '191': 'HRV', '192': 'CUB', '196': 'CYP',
-      '203': 'CZE', '204': 'BEN', '208': 'DNK', '212': 'DMA', '214': 'DOM',
-      '218': 'ECU', '222': 'SLV', '226': 'GNQ', '231': 'ETH', '232': 'ERI',
-      '233': 'EST', '238': 'FLK', '242': 'FJI', '246': 'FIN', '250': 'FRA',
-      '260': 'ATF', '262': 'DJI', '266': 'GAB', '268': 'GEO', '270': 'GMB',
-      '275': 'PSE', '276': 'DEU', '288': 'GHA', '296': 'KIR', '300': 'GRC',
-      '304': 'GRL', '308': 'GRD', '320': 'GTM', '324': 'GIN', '328': 'GUY',
-      '332': 'HTI', '340': 'HND', '344': 'HKG', '348': 'HUN', '352': 'ISL',
-      '356': 'IND', '360': 'IDN', '364': 'IRN', '368': 'IRQ', '372': 'IRL',
-      '376': 'ISR', '380': 'ITA', '384': 'CIV', '388': 'JAM', '392': 'JPN',
-      '398': 'KAZ', '400': 'JOR', '404': 'KEN', '408': 'PRK', '410': 'KOR',
-      '414': 'KWT', '417': 'KGZ', '418': 'LAO', '422': 'LBN', '426': 'LSO',
-      '428': 'LVA', '430': 'LBR', '434': 'LBY', '440': 'LTU', '442': 'LUX',
-      '450': 'MDG', '454': 'MWI', '458': 'MYS', '462': 'MDV', '466': 'MLI',
-      '470': 'MLT', '478': 'MRT', '480': 'MUS', '484': 'MEX', '496': 'MNG',
-      '498': 'MDA', '499': 'MNE', '504': 'MAR', '508': 'MOZ', '512': 'OMN',
-      '516': 'NAM', '520': 'NRU', '524': 'NPL', '528': 'NLD', '540': 'NCL',
-      '548': 'VUT', '554': 'NZL', '558': 'NIC', '562': 'NER', '566': 'NGA',
-      '570': 'NIU', '578': 'NOR', '583': 'FSM', '584': 'MHL', '585': 'PLW',
-      '586': 'PAK', '591': 'PAN', '598': 'PNG', '600': 'PRY', '604': 'PER',
-      '608': 'PHL', '616': 'POL', '620': 'PRT', '624': 'GNB', '626': 'TLS',
-      '630': 'PRI', '634': 'QAT', '642': 'ROU', '643': 'RUS', '646': 'RWA',
-      '659': 'KNA', '662': 'LCA', '670': 'VCT', '678': 'STP', '682': 'SAU',
-      '686': 'SEN', '688': 'SRB', '690': 'SYC', '694': 'SLE', '702': 'SGP',
-      '703': 'SVK', '704': 'VNM', '705': 'SVN', '706': 'SOM', '710': 'ZAF',
-      '716': 'ZWE', '724': 'ESP', '728': 'SSD', '729': 'SDN', '732': 'ESH',
-      '740': 'SUR', '748': 'SWZ', '752': 'SWE', '756': 'CHE', '760': 'SYR',
-      '762': 'TJK', '764': 'THA', '768': 'TGO', '776': 'TON', '780': 'TTO',
-      '784': 'ARE', '788': 'TUN', '792': 'TUR', '795': 'TKM', '798': 'TUV',
-      '800': 'UGA', '804': 'UKR', '807': 'MKD', '818': 'EGY', '826': 'GBR',
-      '834': 'TZA', '840': 'USA', '854': 'BFA', '858': 'URY', '860': 'UZB',
-      '862': 'VEN', '882': 'WSM', '887': 'YEM', '894': 'ZMB'
-    };
 
-    function normalizeId(id: string | number | null | undefined): string {
-      if (id === undefined || id === null) return '';
-      const num = parseInt(String(id), 10);
-      if (isNaN(num)) return String(id);
-      return String(num);
-    }
 
     // ---- Region merge map ----
     const REGION_MAP: Record<string, string> = {
@@ -210,15 +164,6 @@
       return REGION_MAP[region] || 'Other';
     }
 
-    // ---- Policy record classification helpers ----
-    function isMepsRecord(r: Meps): boolean {
-      return !!(r.policy_instrument?.includes('MEPS') || r.policy_instrument?.includes('Minimum Performance Standard'));
-    }
-
-    function isLabelRecord(r: Meps): boolean {
-      return !!(r.policy_instrument?.includes('Label'));
-    }
-
     // ---- Filter helpers (operate on the mepsData prop) ----
     function getFilteredMeps(): Meps[] {
       return mepsData.filter(m => {
@@ -238,15 +183,15 @@
 
     // ---- MEPS status / colour helpers ----
     function getMepsStatus(code: string | undefined): { level: string; label: string } {
-      if (!code) return { level: 'none', label: 'No Data' };
-      const records = getMapFilteredMeps().filter(m => m.country_code === code);
-      if (!records.length) return { level: 'critical', label: 'No Policies' };
+      if (!code) return { level: 'none', label: 'No data' };
+      const records = getMapFilteredMeps().filter(m => ruleCodes(code).includes(m.country_code));
+      if (!records.length) return { level: 'critical', label: 'No policy on record' };
       const hasMeps = records.some(r => isMepsRecord(r));
       const hasLabel = records.some(r => isLabelRecord(r));
-      if (hasMeps && hasLabel) return { level: 'both', label: 'MEPS & Labels' };
-      if (hasMeps) return { level: 'meps', label: 'MEPS Only' };
-      if (hasLabel) return { level: 'labels', label: 'Labels Only' };
-      return { level: 'limited', label: 'Other Policies' };
+      if (hasMeps && hasLabel) return { level: 'both', label: 'Standard and label' };
+      if (hasMeps) return { level: 'meps', label: 'Standard only' };
+      if (hasLabel) return { level: 'labels', label: 'Label only' };
+      return { level: 'limited', label: 'Other policy' };
     }
 
     // Cool slate grey for "No Policies", clearly distinct from the warm
@@ -256,7 +201,7 @@
     function getMepsColor(level: string): string {
       switch (level) {
         case 'both':     return STATUS.ADVANCED;
-        case 'meps':     return '#2563eb';
+        case 'meps':     return '#5A8FC2';
         case 'labels':   return STATUS.DEVELOPING;
         case 'limited':  return STATUS.MINIMAL;
         case 'critical': return NO_POLICY_GREY;
@@ -282,7 +227,7 @@
         void el.offsetWidth;
         const echartsLib = (window as any).__echartsLib;
         if (!echartsLib) return;
-        charts[id] = echartsLib.init(el);
+        charts[id] = echartsLib.init(el, { textStyle: { fontFamily: CHART_FONT } });
       }
       charts[id].setOption(option, true);
       if (needsInit && !chartObservers.has(id)) {
@@ -302,39 +247,13 @@
       const legend = document.getElementById('meps-legend');
       if (!legend) return;
       legend.innerHTML = `
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.ADVANCED}"></div>MEPS &amp; Labels</div>
-        <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div>MEPS Only</div>
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.DEVELOPING}"></div>Labels Only</div>
-        <div class="legend-item"><div class="legend-color" style="background:${STATUS.MINIMAL}"></div>Other Policies</div>
-        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No Policies</div>
-        <div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No Data</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.ADVANCED}"></div>Standard and label</div>
+        <div class="legend-item"><div class="legend-color" style="background:#5A8FC2"></div>Standard only</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.DEVELOPING}"></div>Label only</div>
+        <div class="legend-item"><div class="legend-color" style="background:${STATUS.MINIMAL}"></div>Other policy</div>
+        <div class="legend-item"><div class="legend-color" style="background:${NO_POLICY_GREY}"></div>No policy on record</div>
+        <div class="legend-item"><div class="legend-color" style="background:${NO_DATA}"></div>No data</div>
       `;
-    }
-
-    function updateMepsProgress() {
-      const setWidth = (id: string, pct: number) => {
-        const el = document.getElementById(id);
-        if (el) el.style.width = `${pct}%`;
-      };
-      const codes = new Set(countries.map(c => c.country_code));
-      const total = codes.size;
-      const counts = { both: 0, meps: 0, labels: 0, critical: 0 };
-      codes.forEach(code => {
-        const status = getMepsStatus(code);
-        if (status.level === 'both') counts.both++;
-        else if (status.level === 'meps') counts.meps++;
-        else if (status.level === 'labels') counts.labels++;
-        else if (status.level === 'critical') counts.critical++;
-      });
-      if (!total) {
-        setWidth('meps-progress-both', 0); setWidth('meps-progress-meps', 0);
-        setWidth('meps-progress-labels', 0); setWidth('meps-progress-critical', 0);
-        return;
-      }
-      setWidth('meps-progress-both', (counts.both / total) * 100);
-      setWidth('meps-progress-meps', (counts.meps / total) * 100);
-      setWidth('meps-progress-labels', (counts.labels / total) * 100);
-      setWidth('meps-progress-critical', (counts.critical / total) * 100);
     }
 
     // ---- Map colour update ----
@@ -350,7 +269,6 @@
           return getMepsColor(status.level);
         });
       updateMepsLegend();
-      updateMepsProgress();
     }
 
     // ---- Meta pills / filter status bar ----
@@ -377,101 +295,10 @@
       if (statusTitle) statusTitle.textContent = 'Product Efficiency Analysis';
     }
 
-    // ---- Global MEPS detail panel ----
-    function showGlobalMepsDetail() {
-      mepsHasCountry = false;
-      const parentEl = document.getElementById('meps-country-detail') as HTMLElement | null;
-      if (parentEl) parentEl.style.display = 'none';
-    }
-
-    // ---- Country detail panel ----
-    function updateMepsCountryDetail(code: string) {
+    // The map, its appliance buttons and the menu set the country and appliance of the lookup below the map
+    function showInLookup(code: string) {
       selectedMepsCountry = code;
-      const parentEl = document.getElementById('meps-country-detail') as HTMLElement | null;
-      const container = parentEl?.querySelector('.country-detail') as HTMLElement | null;
-      if (!container || !parentEl) return;
-
-      // Show detail, hide prompt (via Svelte reactive variable)
-      mepsHasCountry = true;
-      parentEl.style.display = 'block';
-
-      const country = countries.find(c => c.country_code === code);
-      const allRecords = mepsData.filter(m => m.country_code === code);
-
-      if (!country) {
-        container.innerHTML = `<div style="padding:1rem;color:#64748b;">No data for ${esc(code)}</div>`;
-        return;
-      }
-
-      const status = getMepsStatus(code);
-      const statusColor = getMepsColor(status.level);
-      const equipTypes = ['Air Conditioning', 'Domestic Refrigeration', 'Fans'];
-      const equipColors: Record<string, string> = { 'Air Conditioning': '#2D7D5A', 'Domestic Refrigeration': '#52B788', 'Fans': '#D4A843' };
-      const equipIcons: Record<string, string> = { 'Air Conditioning': 'fa-snowflake', 'Domestic Refrigeration': 'fa-temperature-low', 'Fans': 'fa-fan' };
-
-      let html = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,0.07);background:#fff;">
-        <div style="display:flex;align-items:center;gap:1rem;">
-          <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <i class="fa-solid fa-location-dot" style="color:#0284c7;font-size:1.1rem;"></i>
-          </div>
-          <div>
-            <div style="display:flex;align-items:baseline;gap:0.5rem;">
-              <span style="font-size:1.15rem;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">${esc(country.country_name)}</span>
-              <span style="font-size:0.75rem;font-weight:500;color:#64748b;background:#f1f5f9;padding:0.15rem 0.5rem;border-radius:999px;">${esc(country.region)}</span>
-            </div>
-            <div style="margin-top:0.25rem;display:flex;align-items:center;gap:0.5rem;">
-              <span style="font-size:0.8rem;font-weight:700;color:${statusColor};background:${statusColor}18;padding:0.15rem 0.6rem;border-radius:999px;border:1px solid ${statusColor}30;">${EQUIP_LABELS[mepsEquipmentTypes[0]] ?? ''}: ${status.label}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style="padding:1rem 1.25rem;">`;
-
-      if (allRecords.length === 0) {
-        html += `<div style="text-align:center;padding:2rem;color:#64748b;"><i class="fa-solid fa-circle-info" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;color:#0284c7;"></i><strong style="display:block;margin-bottom:0.25rem;color:#0f172a;">No policies recorded</strong><span style="font-size:0.85rem;">This country has no MEPS or labelling policies in the database.</span></div>`;
-      } else {
-        html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;">`;
-        equipTypes.forEach(et => {
-          const appRecs = allRecords.filter(r => r.equipment_type === et);
-          if (appRecs.length === 0) return;
-          const color = equipColors[et];
-          const icon = equipIcons[et];
-          const mepsR = appRecs.filter(r => isMepsRecord(r));
-          const labelsR = appRecs.filter(r => isLabelRecord(r));
-          const adoptedYears = appRecs.map(r => r.year_adopted).filter(Boolean) as number[];
-          const firstAdopted = adoptedYears.length ? Math.min(...adoptedYears) : null;
-
-          html += `<div style="border-top:2px solid ${color};padding-top:0.75rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-              <i class="fa-solid ${icon}" style="color:${color};font-size:0.9rem;"></i>
-              <span style="font-weight:700;font-size:0.9rem;color:#0f172a;">${EQUIP_LABELS[et] ?? et}</span>
-            </div>
-            <div style="display:flex;gap:0.4rem;margin-bottom:0.5rem;flex-wrap:wrap;">
-              ${mepsR.length ? `<span style="font-size:0.75rem;background:#EBF4EE;color:#2D7D5A;padding:2px 7px;border-radius:4px;font-weight:600;">MEPS</span>` : ''}
-              ${labelsR.length ? `<span style="font-size:0.75rem;background:#fef3d0;color:#7a5a00;padding:2px 7px;border-radius:4px;font-weight:600;">Labels</span>` : ''}
-              ${firstAdopted ? `<span style="font-size:0.75rem;color:#94a3b8;">Since ${firstAdopted}</span>` : ''}
-            </div>`;
-          appRecs.forEach(r => {
-            const name = r.policy_name || 'Unnamed Policy';
-            const truncName = name.length > 80 ? name.substring(0, 77) + '...' : name;
-            const hasMep = isMepsRecord(r);
-            const bColor = hasMep ? '#2D7D5A' : '#D4A843';
-            html += `<div style="border-left:3px solid ${bColor};padding:0.3rem 0 0.3rem 0.6rem;margin-bottom:0.35rem;">
-              <div style="font-size:0.75rem;color:#1e293b;line-height:1.4;">${esc(truncName)}</div>
-              <div style="display:flex;gap:0.35rem;align-items:center;margin-top:0.15rem;flex-wrap:wrap;">
-                ${hasMep ? `<span style="font-size:0.75rem;background:#EBF4EE;color:#2D7D5A;padding:1px 5px;border-radius:3px;font-weight:600;">MEPS</span>` : ''}
-                ${isLabelRecord(r) ? `<span style="font-size:0.75rem;background:#fef3d0;color:#7a5a00;padding:1px 5px;border-radius:3px;font-weight:600;">Label</span>` : ''}
-                ${r.requirement_type ? `<span style="font-size:0.75rem;background:#f1f5f9;color:#475569;padding:1px 5px;border-radius:3px;">${esc(r.requirement_type)}</span>` : ''}
-                ${r.year_adopted ? `<span style="font-size:0.75rem;color:#64748b;">${r.year_adopted}${r.year_revised && r.year_revised !== r.year_adopted ? ' (rev. ' + r.year_revised + ')' : ''}</span>` : ''}
-              </div>
-            </div>`;
-          });
-          html += `</div>`;
-        });
-        html += `</div>`;
-      }
-      html += `</div>`;
-      container.innerHTML = html;
+      lookupCountry = code;
     }
 
     // ---- Country charts (timeline + policy details) ----
@@ -479,7 +306,7 @@
       const country = countries.find(c => c.country_code === code);
       const countryName = country?.country_name || code;
       const equipTypes = ['Air Conditioning', 'Domestic Refrigeration', 'Fans'];
-      const equipShort: Record<string, string> = { 'Air Conditioning': 'AC', 'Domestic Refrigeration': 'Fridge', 'Fans': 'Fans' };
+      const equipShort: Record<string, string> = { 'Air Conditioning': 'AC', 'Domestic Refrigeration': 'Refrigerator', 'Fans': 'Fans' };
       const equipColors: Record<string, string> = { 'Air Conditioning': '#2D7D5A', 'Domestic Refrigeration': '#52B788', 'Fans': '#D4A843' };
 
       // Update chart title elements
@@ -542,14 +369,14 @@
 
       setChart('chart-meps-timeline', {
         tooltip: { trigger: 'item', formatter: (params: any) => `<strong>${esc(params.data.name)}</strong><br>Year: ${params.data.value[0]}<br>${params.seriesName}` },
-        legend: { data: tlSeries.map(s => s.name), top: 0, textStyle: { fontSize: 10 }, itemWidth: 14, itemHeight: 10 },
+        legend: { data: tlSeries.map(s => s.name), top: 0, textStyle: { fontSize: 12 }, itemWidth: 14, itemHeight: 10 },
         grid: { left: 70, right: 20, bottom: 35, top: '22%' },
         xAxis: {
           type: 'value', min: minYear - 1, max: maxYear + 1,
           axisLabel: { fontSize: 12, fontWeight: 'bold' as const, color: '#1e293b', formatter: (v: number) => String(Math.round(v)) },
           axisLine: { show: true, lineStyle: { color: '#cbd5e1' } },
           axisTick: { show: true, lineStyle: { color: '#cbd5e1' } },
-          splitLine: { show: true, lineStyle: { type: 'dashed', opacity: 0.2 } }
+          splitLine: { show: true, lineStyle: { opacity: 0.2 } }
         },
         yAxis: { type: 'value', min: -0.6, max: 1.6, splitNumber: 1, axisLabel: { show: false }, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false } },
         series: [
@@ -558,8 +385,8 @@
             markLine: {
               silent: true, symbol: 'none', animation: false,
               data: [
-                { yAxis: 0, label: { show: true, formatter: 'Labels', position: 'start', fontSize: 13, fontWeight: 'bold' as const, color: '#0f172a', padding: [0, 8, 0, 0] }, lineStyle: { color: '#0f172a', opacity: 0.25, type: 'solid', width: 1 } },
-                { yAxis: 1, label: { show: true, formatter: 'MEPS', position: 'start', fontSize: 13, fontWeight: 'bold' as const, color: '#0f172a', padding: [0, 8, 0, 0] }, lineStyle: { color: '#0f172a', opacity: 0.25, type: 'solid', width: 1 } }
+                { yAxis: 0, label: { show: true, formatter: 'Labels', position: 'start', fontSize: 13, fontWeight: 'bold' as const, color: '#0f172a', padding: [0, 8, 0, 0] }, lineStyle: { type: 'solid', color: '#0f172a', opacity: 0.25, width: 1 } },
+                { yAxis: 1, label: { show: true, formatter: 'MEPS', position: 'start', fontSize: 13, fontWeight: 'bold' as const, color: '#0f172a', padding: [0, 8, 0, 0] }, lineStyle: { type: 'solid', color: '#0f172a', opacity: 0.25, width: 1 } }
               ]
             }
           },
@@ -583,10 +410,10 @@
         html += `<div style="border:none;border-top:1px solid rgba(0,0,0,0.06);padding:1rem 0;border-left:none;">`;
         html += `<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
           <span style="font-weight:700;font-size:0.95rem;color:${color}">${EQUIP_LABELS[et] ?? et}</span>
-          <span style="margin-left:auto;font-size:0.75rem;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:10px;">${appRecs.length} ${appRecs.length === 1 ? 'policy' : 'policies'}</span>
+          <span style="margin-left:auto;font-size:0.75rem;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius: 12px;">${appRecs.length} ${appRecs.length === 1 ? 'policy' : 'policies'}</span>
         </div>`;
         if (appRecs.length === 0) {
-          html += `<div style="color:#94a3b8;font-size:0.8rem;font-style:italic;">No policies for this appliance</div>`;
+          html += `<div style="color: #64748b;font-size:0.8rem;font-style:italic;">No policies for this appliance</div>`;
         } else {
           html += `<div style="display:flex;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
             <div style="font-size:0.75rem;color:#334155;"><span style="color:${STATUS.ADVANCED};font-weight:700;">${mepsR.length}</span> MEPS</div>
@@ -617,7 +444,7 @@
                 ${typeBadges.join('')}
                 ${reqBadge}
                 ${r.year_adopted ? `<span style="font-size:0.75rem;color:#64748b;">${r.year_adopted}${r.year_revised && r.year_revised !== r.year_adopted ? ' (rev. ' + r.year_revised + ')' : ''}</span>` : ''}
-                ${r.status ? `<span style="font-size:0.75rem;color:#94a3b8;">${esc(r.status)}</span>` : ''}
+                ${r.status ? `<span style="font-size:0.75rem;color: #64748b;">${esc(r.status)}</span>` : ''}
               </div>
             </div>`;
           });
@@ -672,10 +499,10 @@
 
       setChart('chart-meps-timeline', {
         tooltip: { trigger: 'axis', formatter: (params: any) => { let tip = `<strong>${params[0].axisValue}</strong>`; params.forEach((p: any) => { tip += `<br>${p.marker} ${p.seriesName}: ${p.value}`; }); return tip; } },
-        legend: { data: ['MEPS', 'Labels'], top: 5, textStyle: { fontSize: 11 } },
+        legend: { data: ['MEPS', 'Labels'], top: 5, textStyle: { fontSize: 12 } },
         grid: { left: '3%', right: '4%', bottom: '10%', top: '15%', containLabel: true },
-        xAxis: { type: 'category', data: allYears.map(String), axisLabel: { fontSize: 10, interval: 'auto' } },
-        yAxis: { type: 'value', name: 'Cumulative', nameTextStyle: { fontSize: 11 } },
+        xAxis: { type: 'category', data: allYears.map(String), axisLabel: { fontSize: 12, interval: 'auto' } },
+        yAxis: { type: 'value', name: 'Cumulative', nameTextStyle: { fontSize: 12 } },
         series: [
           { name: 'MEPS', type: 'line', data: cumMepsData, smooth: true, areaStyle: { opacity: 0.2 }, color: '#2D7D5A' },
           { name: 'Labels', type: 'line', data: cumLabelsData, smooth: true, areaStyle: { opacity: 0.2 }, color: '#D4A843' }
@@ -754,7 +581,7 @@
               b.setAttribute('aria-pressed', String(on));
             });
             updateMepsView();
-            if (selectedMepsCountry) updateMepsCountryDetail(selectedMepsCountry);
+            lookupAppliance = et;
           });
           toggleContainer.appendChild(btn);
         });
@@ -781,7 +608,7 @@
         .attr('preserveAspectRatio', 'xMidYMid meet');
 
       const projection = d3Lib.geoNaturalEarth1()
-        .fitExtent([[2, 2], [width - 2, height - 2]], { type: 'Sphere' });
+        .fitExtent([[2, 2], [width - 2, height - 2]], { type: 'MultiPoint', coordinates: [[-180, 0], [180, 0], [0, 84], [0, -56]] });
 
       const path = d3Lib.geoPath().projection(projection);
 
@@ -793,7 +620,6 @@
         .on('click', () => {
           selectedMepsCountry = '';
           mepsMapSvg.selectAll('.country-path').classed('country-selected', false);
-          showGlobalMepsDetail();
           updateMepsView();
           if (typeof (window as any).__dashboardClearCountry === 'function') {
             (window as any).__dashboardClearCountry();
@@ -803,7 +629,7 @@
       try {
         const world = await d3Lib.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
         const countriesGeo = topojsonLib.feature(world, world.objects.countries);
-        countriesGeo.features = countriesGeo.features.filter((d: any) => d.properties?.name !== 'Antarctica' && countryIdToCode[normalizeId(d.id)] !== 'ATA');
+        countriesGeo.features = countriesGeo.features.filter((d: any) => d.properties?.name !== 'Antarctica');
 
         mepsMapSvg.selectAll('path')
           .data(countriesGeo.features)
@@ -811,40 +637,41 @@
           .append('path')
           .attr('d', path)
           .attr('class', 'country-path')
-          .attr('data-code', (d: any) => countryIdToCode[normalizeId(d.id)] || '')
+          .attr('data-code', (d: any) => mapCode(d.id) || '')
           .attr('fill', (d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = mapCode(d.id);
             return getMepsColor(getMepsStatus(code).level);
           })
           .on('mouseover', (event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            const code = mapCode(d.id);
             const country = countries.find(c => c.country_code === code);
             const status = getMepsStatus(code);
-            const recs = getMapFilteredMeps().filter(m => m.country_code === code);
+            const recs = getMapFilteredMeps().filter(m => ruleCodes(code ?? '').includes(m.country_code));
             const updateYears = recs.map(r => r.year_revised || r.year_adopted).filter(Boolean) as number[];
             const lastUpdate = updateYears.length ? Math.max(...updateYears) : null;
-            let html = `<strong style="font-size:1.05em;color:#0f2a47">${esc(country?.country_name || code || 'Unknown')}</strong>`
+            let html = `<strong style="font-size:1.05em;color:#0f2a47">${esc(country?.country_name || d.properties?.name || code)}</strong>`
               + `<br><span style="font-size:0.8em;color:#64748b">${EQUIP_LABELS[mepsEquipmentTypes[0]] ?? ''}</span>`
               + `<br><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#0f2a47"><span style="width:9px;height:9px;border-radius:50%;background:${getMepsColor(status.level)};display:inline-block;border:1px solid rgba(0,0,0,0.2)"></span>${status.label}</span>`;
             if (lastUpdate) html += `<br><span style="font-size:1.25em;font-weight:800;color:#0f2a47">Last updated: ${lastUpdate}</span>`;
             if (tooltip) {
               tooltip.innerHTML = html;
               (tooltip as any).style.opacity = 1;
-              (tooltip as any).style.left = (event.pageX + 10) + 'px';
+              (tooltip as any).style.left = tooltipLeft(event.pageX);
               (tooltip as any).style.top = (event.pageY + 10) + 'px';
             }
           })
           .on('mouseout', () => { if (tooltip) (tooltip as any).style.opacity = 0; })
           .on('click', (_event: MouseEvent, d: any) => {
-            const code = countryIdToCode[normalizeId(d.id)];
+            document.getElementById('tooltip')?.style.setProperty('opacity', '0');
+            const code = mapCode(d.id);
             if (!code) return;
             const country = countries.find(c => c.country_code === code);
             if (!country) return;
             selectedMepsCountry = code;
             // Highlight selected country on map
             mepsMapSvg.selectAll('.country-path')
-              .classed('country-selected', (pd: any) => countryIdToCode[normalizeId((pd as any).id)] === code);
-            updateMepsCountryDetail(code);
+              .classed('country-selected', (pd: any) => mapCode((pd as any).id) === code);
+            showInLookup(code);
             updateMepsView();
             if (typeof (window as any).__dashboardSetCountry === 'function') {
               (window as any).__dashboardSetCountry(code);
@@ -852,7 +679,6 @@
           });
 
         updateMepsLegend();
-        updateMepsProgress();
       } catch (error) {
         console.error('MEPS map error:', error);
       }
@@ -885,17 +711,16 @@
         if (selectedMepsCountry && mepsMapSvg) {
           const _code = selectedMepsCountry;
           mepsMapSvg.selectAll('.country-path')
-            .classed('country-selected', (pd: any) => countryIdToCode[normalizeId((pd as any).id)] === _code);
+            .classed('country-selected', (pd: any) => mapCode((pd as any).id) === _code);
         }
 
         // Initial render: keep a deep-linked country instead of resetting to
         // the global view (ME-31)
         if (selectedMepsCountry) {
-          updateMepsCountryDetail(selectedMepsCountry);
+          showInLookup(selectedMepsCountry);
           updateMepsView();
         } else {
           updateMepsGlobalCharts();
-          showGlobalMepsDetail();
         }
 
       } catch (err) {
@@ -908,7 +733,6 @@
         if (!code) {
           selectedMepsCountry = '';
           if (mepsMapSvg) mepsMapSvg.selectAll('.country-path').classed('country-selected', false);
-          showGlobalMepsDetail();
           updateMepsView();
           return;
         }
@@ -925,7 +749,7 @@
               });
           }
         }
-        updateMepsCountryDetail(code);
+        showInLookup(code);
         updateMepsView();
       }
       _applyMepsCountry = applyMepsCountry;
@@ -952,23 +776,16 @@
 <section id="view-meps" class="view-section" class:active>
   <div class="pillar-stack">
     <PageLanding view="meps" />
-    <JraiaProgress section="inverter" />
-
     <!-- WHO HAS STANDARDS -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="meps-section-title" data-topic="Standards map">More than 120 countries have a standard, but many gaps remain.</h2>
-      <p class="meps-body-text">Choose an appliance, then click a country to see its rules, or use the lookup below the map.</p>
+      <h2 class="sec-title" data-topic="Standards map">In more than 80 countries, a standard is already in force.</h2>
+      <p class="sec-body">The count covers air conditioners, refrigerators and fans (<a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP, 2026</a>). Others have adopted a standard or are preparing one. Choose an appliance, then click a country to see its rules below the map.</p>
     </div>
 
     <div class="card-panel map-card">
-      <div class="card-header combined-map-header">
-        <!-- Title -->
-        <div class="combined-map-header-top">
-          <div class="card-title">
-            <i class="fa-solid fa-bolt"></i> MEPS &amp; Labels Coverage
-          </div>
-        </div>
+      <div>
+        <h3 class="chart-title">Which countries have a minimum standard, a label or both</h3>
         <!-- Equipment toggles -->
         <div class="meps-map-toggles">
           <div class="toggle-group" id="meps-equipment-toggles">
@@ -980,40 +797,26 @@
       <div>
         <div id="meps-map-container" class="map-surface"></div>
         <div class="legend legend-row">
-          <span class="legend-label">Policy Status:</span>
-          <div id="meps-legend" class="legend-items"></div>
+                    <div id="meps-legend" class="legend-items"></div>
         </div>
-        <div class="meps-map-metric-note">
-          <i class="fa-solid fa-circle-info"></i>
-          The map shows whether a country has MEPS or labels for the selected appliance (CLASP Policy Resource Center). It shows coverage, not stringency; see the MEPS Stringency chart below for levels.
-        </div>
-        <div class="progress-bar" id="meps-progress">
-          <span class="progress-segment" id="meps-progress-both" title="MEPS & Labels" style="background:#4A9088"></span>
-          <span class="progress-segment" id="meps-progress-meps" title="MEPS Only" style="background:#2563eb"></span>
-          <span class="progress-segment" id="meps-progress-labels" title="Labels Only" style="background:#D4A843"></span>
-          <span class="progress-segment" id="meps-progress-critical" title="No Policies" style="background:#b8c0cc"></span>
-        </div>
+        <p class="chart-source">The map includes standards that are only adopted or in preparation, and it does not show how strict they are. EU rules count for all 27 members. Where the CLASP database had gaps, we added rules from our own check of the laws, for example for Norway, Serbia, Kuwait and Uzbekistan. The <a href="/dashboard/sources">Source Book</a> lists them. In Armenia, Belarus, Kazakhstan and Kyrgyzstan the common standards of the Eurasian Economic Union apply from September 2028. Colombia and Uzbekistan have no separate standard, but they ban products below a certain label class. In Japan the standard is an average for each manufacturer. Source: <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP Policy Resource Center</a></p>
       </div>
     </div>
 
-    <div class="country-card-inline" id="meps-country-detail" style="display:none;">
-      <div class="country-detail"></div>
-    </div>
-
     <div class="meps-level-wrapper">
-      <MepsLookup {mepsData} {mepsTimeline} />
+      <MepsLookup {mepsData} {mepsTimeline} {countries} bind:selectedCountry={lookupCountry} bind:selectedAppliance={lookupAppliance} />
     </div>
 
     <!-- HOW STRICT -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="meps-section-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
-      <p class="meps-body-text">Weak rules have a cost. Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 15 years. The chart shows how strict each market is today and how its level has changed.</p>
+      <h2 class="sec-title" data-topic="How strict">Leading markets are tightening their rules.</h2>
+      <p class="sec-body">Manufacturers sell their least efficient models where standards are low or missing, and every unit then stays in use for 10 to 12 years on average (<a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA, 2018</a>). Singapore and Japan already reach the level that U4E recommended in its 2019 edition for small units in hot and humid climates, and so does China for inverter units that only cool. India, Brazil, the EU and the USA are still below it.</p>
     </div>
 
     <div class="meps-level-wrapper">
       <MepsLevelChart {mepsTimeline} {mepsLevels} />
-      <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> Values checked against legal texts where available (July 2026).</p>
+      
     </div>
 
     <div class="chapter-card" class:revealed>
@@ -1025,28 +828,28 @@
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#c51b00;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">China: Household Refrigerators</strong>
-            <p>China issued GB 12021.2-2025 in May 2025, mandatory from 1 June 2026. The revised standard redefines the national efficiency baseline roughly 40% tighter than the 2015 edition, so even the entry grade demands substantially better performance. As the world's largest refrigerator producer and market, the revision will ripple through export markets globally. Source: SAMR / CLASP.</p>
+            <p>China issued GB 12021.2-2025 in 2025, mandatory from 1 June 2026. The limits on electricity use are about 30% to 40% stricter than before, according to a researcher of the China National Institute of Standardization (<a href="https://finance.sina.cn/stock/jdts/2025-07-18/detail-inffxeuh3951730.d.html?vt=4" target="_blank" rel="noopener noreferrer">Sina Finance, 2025</a>). China is the world's largest producer of refrigerators. Source for the dates: CLASP.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#008751;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">Nigeria: Room Air Conditioners</strong>
-            <p>Nigeria's Energy Commission and SON approved new AC MEPS on 25 February 2025, developed with U4E support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency must improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029, a decisive step for one of Africa's fastest-growing AC markets. Source: U4E / ECN.</p>
+            <p>On 25 February 2025, U4E announced that Nigeria had approved new minimum standards for air conditioners, developed with its support. Measured in NSEER (Nigeria-specific seasonal bins), efficiency has to improve 6% by 2026, 36% by 2029, and 48% by 2031, with a refrigerant GWP cap from 2029. The Standards Organisation of Nigeria (SON) plans mandatory labels by December 2026, but <a href="https://son.gov.ng/son-mandatory-energy-labeling-scheme/" target="_blank" rel="noopener noreferrer">its page</a> still shows the regulation as a draft (December 2026). Source: U4E / SON.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#0369a1;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">ASEAN: Regional Harmonization</strong>
-            <p>The updated ASEAN roadmap (endorsed by energy ministers in 2021) targets ISO CSPF 3.7 as Step 1 and CSPF 6.09 as Step 2 (by 2025), equal to China's floor for cooling-only inverter ACs (the MEPS Stringency chart shows China's heat-pump floor, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation. Several member states still sit near the old regional floor of CSPF 3.08 (U4E, 2022), so the regional target remains the benchmark to legislate. Source: ACE / U4E / NEA.</p>
+            <p>ASEAN aims for a common minimum of CSPF 3.7 as a first step and 6.09 as a second. U4E recommended the second step for 2025; the <a href="https://aseanenergy.org/blogs/aseans-path-to-harmonised-air-conditioner-standards-progress-challenges-and-economic-implications" target="_blank" rel="noopener noreferrer">ASEAN Centre for Energy</a> now gives 2030. The second step is equal to China's floor for cooling-only inverter ACs (the line in the chart above shows the lower limit for units that also heat, CSPF 5.17). Singapore got there first: since April 2025 its single-split MEPS equals CSPF 6.10, the first ASEAN market to reach the U4E Group 1 recommendation of 2019. In 2022, several member states were still near the old regional target of CSPF 3.08 (U4E, 2022). Source: ACE / U4E / NEA.</p>
           </div>
         </div>
         <div class="meps-update-card">
           <div class="meps-update-flag"><i class="fa-solid fa-bolt" style="color:#7B5269;"></i></div>
           <div class="meps-update-body">
             <strong class="meps-update-country">East &amp; Southern Africa: Harmonized Regional MEPS</strong>
-            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce the AC standard nationally, from 1 September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
+            <p>SADC approved harmonized AC and refrigerator MEPS in November 2023 (CSPF 4.5 now, 6.1 from 2027, matching the U4E recommendation of 2019), and the EAC gazetted identical standards in July 2025. Mauritius became the first country to enforce the AC standard nationally, from 1 September 2025; transposition elsewhere is under way. Source: SADCSTAN / EAC / U4E.</p>
           </div>
         </div>
       </div>
@@ -1062,7 +865,7 @@
           </div>
           <div class="meps-regional-body">
             <strong class="meps-regional-title">ASEAN Harmonization</strong>
-            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. <strong>Singapore</strong> raised its MEPS again in April 2025 to CSPF 6.10, the U4E Group 1 level. <strong>Malaysia</strong> has had MEPS for room ACs since 2013 (CLASP records). <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> is advancing tiered efficiency labels linked to a future mandatory MEPS floor, with ongoing technical support from U4E and CLASP. CLASP and U4E are supporting the region toward common test protocols, a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
+            <p>Southeast Asian economies are converging on shared MEPS frameworks through the ASEAN Economic Community. <strong>Singapore</strong> raised its MEPS again in April 2025 to CSPF 6.10, the U4E Group 1 level of 2019. <strong>Malaysia</strong> has had MEPS for room ACs since 2013 (CLASP records) and revised them in January 2026. The minimum is two stars, which now means a CSPF of at least 4.1 for units below 4.5 kW, and 6.09 from 2030 (<a href="https://united4efficiency.org/new-energy-standards-malaysias-eeca-and-meps-update/" target="_blank" rel="noopener noreferrer">U4E</a>, <a href="https://www.st.gov.my/sites/default/files/2026-08/GUIDELINES-ON-ENERGY-USING-PRODUCTS.pdf" target="_blank" rel="noopener noreferrer">Energy Commission</a>). <strong>The Philippines</strong> is developing updated MEPS with support from CLASP and the Department of Energy. <strong>Indonesia</strong> combines a minimum standard with efficiency labels in several steps. CLASP and U4E are supporting the region toward common test protocols, a prerequisite for cross-border market harmonization that would allow manufacturers to produce to a single regional standard.</p>
           </div>
         </div>
         <div class="meps-regional-card">
@@ -1071,7 +874,7 @@
           </div>
           <div class="meps-regional-body">
             <strong class="meps-regional-title">Africa: Bridging the Efficiency Gap</strong>
-            <p>Africa is expected to see the world's fastest growth in cooling demand, making the standards set today decisive. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators, including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
+            <p>Africa is expected to see the world's fastest growth in cooling demand. Regional blocs and national governments are moving from fragmented rules to harmonised, high-ambition MEPS across all sub-regions. In West Africa, ECOWAS has adopted regional MEPS and shared compliance tools are emerging. East and Southern Africa have gazetted and approved regional MEPS and labels for ACs and refrigerators, including tiered requirements that tighten over time and alignment to UNEP-U4E best-practice guidance. North Africa is tightening and extending long-running national standards. Central Africa has initiated a regional MEPS development track.</p>
           </div>
         </div>
       </div>
@@ -1090,83 +893,50 @@
       </details>
     </div>
 
+    <!-- WHAT IS SOLD -->
+    <JraiaProgress section="inverter" />
 
-    <!-- HOT CLIMATES -->
+    <!-- WHY IT MATTERS -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="meps-section-title" data-topic="Hot climates">Efficiency ratings fade exactly when cooling is needed most.</h2>
-      <p class="meps-body-text">Most AC efficiency ratings are measured at 35°C outdoors. Many of the fastest-growing cooling markets regularly run far hotter, and the hotter it gets outside, the harder a unit must work. Lab tests in India by the Centre for Science and Environment found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
-      <p class="meps-body-text">Humidity adds a second, hidden load. Seasonal ratings based on local temperatures, such as India's ISEER or Nigeria's NSEER, give a far truer picture than a single test at 35°C.</p>
+      <h2 class="sec-title" data-topic="Why it matters">Efficient air conditioners keep the power grid stable.</h2>
+      <p class="sec-body">On hot days, everyone cools at the same time. The less electricity each air conditioner needs, the fewer power plants a country has to build for those few hours.</p>
+      <PeakLoadChart />
+      <details class="page-fold">
+        <summary>Air conditioners lose efficiency on the hottest days</summary>
+        <div>
+      <p class="sec-body">Most efficiency ratings for air conditioners are measured at 35°C outdoors. Many of the fastest-growing cooling markets are often hotter than that, and the hotter it gets outside, the harder a unit has to work. Lab tests in India by the <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">Centre for Science and Environment</a> found that above 35°C, efficiency falls by about <strong>2.5% for every extra degree</strong>, and at 45°C to 50°C units drew <strong>17% to 28% more power</strong> while delivering less cooling.</p>
+      <p class="sec-body">Humidity adds a second load. Seasonal ratings based on local temperatures, such as India's ISEER or Nigeria's NSEER, give a far truer picture than a single test at 35°C.</p>
+        </div>
+      </details>
       <details class="page-fold">
         <summary>The Global Cooling Prize: five times lower climate impact</summary>
         <div>
-      <p class="meps-body-text">The Global Cooling Prize, launched by the Government of India, Mission Innovation and RMI, set out to solve exactly this problem. Prototypes were field-tested near New Delhi and lab-tested in Ahmedabad and Chennai between September 2020 and March 2021, and the two winners, Daikin with Nikken Sekkei and Gree with Tsinghua University, achieved <strong>more than five times lower climate impact</strong> than a standard unit. Both did it by handling heat and humidity separately: Daikin with two adapted indoor units that control temperature and moisture independently, Gree by switching between vapour compression, evaporative cooling and ventilation depending on the weather outside. Their lifecycle cost of ownership was estimated at around half that of the baseline unit. These designs show how much headroom remains above today's standards, and why the next generation of MEPS should be tested under the hot, humid conditions where most new ACs will be installed.</p>
+      <p class="sec-body">The Global Cooling Prize, launched by the Government of India, Mission Innovation and RMI, set out to solve exactly this problem. Prototypes were field-tested near New Delhi and lab-tested in Ahmedabad and Chennai between September 2020 and March 2021, and the two winners, Daikin with Nikken Sekkei and Gree with Tsinghua University, achieved <strong>more than five times lower climate impact</strong> than a standard unit. Both did it by handling heat and humidity separately: Daikin with two adapted indoor units that control temperature and moisture independently, Gree by switching between vapour compression, evaporative cooling and ventilation depending on the weather outside. Their lifecycle cost of ownership was estimated at around half that of the baseline unit. These designs show how much headroom remains above today's standards, and why the next generation of MEPS should be tested under the hot, humid conditions where most new ACs will be installed.</p>
       <p class="meps-data-disclaimer"><i class="fa-solid fa-circle-info"></i> Sources: <a href="https://www.downtoearth.org.in/environment/cse-study-questions-energy-performance-of-acs-with-bee-star-rating-55072" target="_blank" rel="noopener noreferrer">CSE study on BEE-rated ACs (2016)</a>; <a href="https://globalcoolingprize.org/2021/04/" target="_blank" rel="noopener noreferrer">Global Cooling Prize winners announcement (2021)</a>.</p>
         </div>
       </details>
     </div>
 
-    <div class="meps-chart-wrapper">
-      <div class="chart-card-body">
-        <h3 class="meps-peak-title">Cooling could reach 45% of India's peak electricity demand by 2050.</h3>
-        <PeakLoadChart {peakLoadData} />
-      </div>
-    </div>
-
     <!-- CLOSING THE GAP -->
 
     <div class="chapter-card" class:revealed>
-      <h2 class="meps-section-title" data-topic="Closing the gap">Countries can move straight to high standards.</h2>
-      <p class="meps-body-text">The best split air conditioners reach a seasonal efficiency (CSPF) above 8, while many unregulated markets still allow units below 3. Rwanda, Ghana and Senegal show that a country can skip decades of small steps by adopting the U4E model regulations.</p>
-    </div>
-
-    <a href="https://csa.united4efficiency.org/" target="_blank" rel="noopener noreferrer" class="u4e-cta-box">
-      <div class="u4e-cta-left">
-        <img src="/images/u4e-logo.png" alt="U4E, United for Efficiency" class="u4e-logo" />
+      <h2 class="sec-title" data-topic="Closing the gap">Countries can move straight to high standards.</h2>
+      <p class="sec-body">The 2019 edition of the model regulation of United for Efficiency (U4E) asks for a seasonal efficiency (CSPF) of at least 6.1 for small air conditioners in warm climates. U4E published an <a href="https://united4efficiency.org/resource/model-regulation-guidelines-for-energy-efficient-and-climate-friendly-air-conditioners-and-air-to-air-heat-pumps/" target="_blank" rel="noopener noreferrer">updated edition in 2026</a>, which our figures do not use yet. The West African standard of 2017 equals only about 3.0 (<a href="/methodology/meps-stringency">how we compare the levels</a>). With the U4E model regulations, a country can skip decades of small steps and adopt a high standard directly.</p>
+      <div class="side-note">
+        <p><strong>What stronger standards could save.</strong> United for Efficiency has calculated the savings in electricity, emissions and money for <a href="https://csa.united4efficiency.org/" target="_blank" rel="noopener noreferrer">156 developing countries</a>. In Nigeria, the standard for air conditioners announced in February 2025 is expected to save 11.5 TWh of electricity a year by 2040, and 39 million tonnes of CO₂ in total between 2025 and 2040 (<a href="https://united4efficiency.org/nigerian-government-approves-new-meps-for-air-conditioners-to-boost-energy-efficiency/" target="_blank" rel="noopener noreferrer">U4E, 2025</a>).</p>
       </div>
-      <div class="u4e-cta-content">
-        <div class="u4e-cta-eyebrow">What stronger standards could save</div>
-        <div class="u4e-cta-title">Country Savings Assessments</div>
-        <p class="u4e-cta-desc">
-          U4E has quantified the electricity, emissions and money that <strong>156 developing countries</strong>
-          could save by adopting ambitious MEPS for room air conditioners, refrigerators and other products.
-          Each country report sets out the projected cut in electricity use, CO₂ emissions and consumer bills,
-          with regional assessments for ASEAN, East Africa, SADC, West Africa and more.
-        </p>
-        <p class="u4e-cta-desc u4e-cta-example">
-          <strong>Example, Nigeria:</strong> the air conditioner MEPS approved in February 2025, developed with U4E support,
-          are expected to save <strong>11.5 TWh of electricity a year by 2040</strong> and <strong>39 million tonnes of CO₂ in total between 2025 and 2040</strong>,
-          as the required efficiency rises 6% by 2026, 36% by 2029 and 48% by 2031.
-        </p>
-      </div>
-      <div class="u4e-cta-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
-    </a>
-
-    <div class="chapter-card" class:revealed>
       <details class="page-fold">
         <summary>Efficient fans: half the electricity for the same airflow</summary>
         <div>
-      <p class="meps-body-text">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That makes fans a critical target for efficiency standards. Super-efficient fans (SEFs) now use approximately <strong>50% less electricity</strong> than conventional models while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
-      <p class="meps-body-text">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa, regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
+      <p class="sec-body">Electric fans are the most widely owned cooling appliance in the world. For billions of people who cannot afford or access air conditioning they are the main way to keep cool, but they are not only a substitute: many households, for example in India, own both and use fans alongside their AC. That is why efficiency standards for fans matter too. Super-efficient fans use about <strong>50% less electricity</strong> than conventional models (<a href="https://energyanalysis.lbl.gov/publications/potential-global-benefits-improved" target="_blank" rel="noopener noreferrer">LBNL, 2013</a>) while delivering equivalent or better airflow, thanks to brushless DC motor technology.</p>
+      <p class="sec-body">India's BEE 5-star label programme has been instrumental in scaling the SEF market, achieving significant price reductions as volumes grow. A similar market transformation potential exists across South and Southeast Asia and Sub-Saharan Africa, regions where fan ownership is high, whether as the main cooling appliance or alongside a growing number of ACs. Extending fan MEPS to cover brushless DC technology, combined with energy labels, can leapfrog decades of gradual improvement.</p>
         </div>
       </details>
       <details class="page-fold">
         <summary>Efficiency makes cooling affordable (CLASP)</summary>
         <div>
-      <a
-        href="https://www.clasp.ngo/updates/bridging-the-cooling-gap/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="meps-clasp-infobox"
-      >
-        <div class="meps-clasp-infobox-left">
-          <img src="/images/clasp-logo.png" alt="CLASP" class="meps-clasp-logo" />
-        </div>
-        <div class="meps-clasp-infobox-body">
-          <strong class="meps-clasp-infobox-title">Bridging the Cooling Gap: Efficiency as a Driver for Appliance Access</strong>
-          <p>Doubling the efficiency of cooling appliances in India, Indonesia and Nigeria does not just cut emissions, it makes cooling <em>affordable</em>. Lower running costs expand access for low-income households who can bear the purchase price but not the monthly electricity bill. CLASP (January 2025) finds that doubling the efficiency of fans, refrigerators and ACs in these three countries by 2030 would cut their total cost of ownership by close to 60% in 2050 and bring cooling appliances within reach of an additional 510 million people.</p>
-        </div>
-      </a>
+      <p class="sec-body">Lower running costs bring cooling within reach of households that can pay for an appliance but not for the electricity it uses. <a href="https://www.clasp.ngo/updates/bridging-the-cooling-gap/" target="_blank" rel="noopener noreferrer">CLASP (January 2025)</a> looked at India, Indonesia and Nigeria. If fans, refrigerators and air conditioners there became twice as efficient by 2030, their total cost of ownership would fall by close to 60% in 2050, and another 510 million people could afford cooling.</p>
         </div>
       </details>
       <details class="page-fold">
@@ -1187,17 +957,17 @@
             <p class="meps-resource-desc">Toolkits to compare MEPS and labelling requirements across countries and calculate carbon savings of shifting to higher standards.</p>
           </div>
         </a>
-        <a href="https://www.iea.org/reports/energy-efficiency-2025" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
+        <a href="https://www.iea.org/reports/energy-efficiency-2026" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-chart-line"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">IEA: Energy Efficiency 2025/2026</strong>
-            <p class="meps-resource-desc">Annual report providing the global benchmark for how efficiency is progressing across sectors, with latest CSPF and EER trend data.</p>
+            <strong class="meps-resource-title">IEA: Energy Efficiency 2026</strong>
+            <p class="meps-resource-desc">Annual report on how energy efficiency is progressing worldwide, with chapters on sectors such as buildings and appliances.</p>
           </div>
         </a>
         <a href="https://www.iea.org/reports/energy-efficiency-policy-toolkit" target="_blank" rel="noopener noreferrer" class="meps-resource-card">
           <div class="meps-resource-icon"><i class="fa-solid fa-toolbox"></i></div>
           <div class="meps-resource-body">
-            <strong class="meps-resource-title">IEA Energy Efficiency Policy Toolkit 2025</strong>
+            <strong class="meps-resource-title">IEA Energy Efficiency Policy Toolkit 2026</strong>
             <p class="meps-resource-desc">Interactive tool providing a "how-to" for implementing MEPS and labelling schemes, including quality infrastructure requirements.</p>
           </div>
         </a>
@@ -1232,7 +1002,7 @@
       </div>
         </div>
       </details>
-      <div class="meps-source-footer">
+      <div class="page-sources">
         Sources:
         <a href="https://cprc-clasp.ngo/" target="_blank" rel="noopener noreferrer">CLASP CPRC</a>
         &middot;
@@ -1250,36 +1020,10 @@
   /* ===========================
      SOURCE ATTRIBUTION FOOTER
      =========================== */
-  .meps-source-footer {
-    text-align: center;
-    font-size: 0.75rem;
-    color: #64748b;
-    padding-top: 0.5rem;
-    border-top: 1px solid #f1f5f9;
-    opacity: 0;
-    transition: opacity 0.6s ease 1.1s;
-  }
 
-  .revealed .meps-source-footer {
-    opacity: 1;
-  }
 
-  .meps-source-footer a {
-    color: #64748b;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: color 0.2s ease, border-color 0.2s ease;
-  }
 
-  .meps-source-footer a:hover {
-    color: #0369a1;
-    border-bottom-color: #0369a1;
-  }
 
-  .meps-source-footer a:last-child {
-    color: #0369a1;
-    font-weight: 600;
-  }
 
   /* ===========================
      RECENT MEPS UPDATES GRID
@@ -1307,7 +1051,7 @@
   }
 
   .meps-update-body {
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     color: #334155;
     line-height: 1.6;
   }
@@ -1322,59 +1066,6 @@
 
   .meps-update-body p {
     margin: 0;
-  }
-
-  /* ===========================
-     CLASP INFO BOX
-     =========================== */
-  .meps-clasp-infobox {
-    display: flex;
-    gap: 1.5rem;
-    align-items: flex-start;
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-left: 4px solid #0369a1;
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
-    margin: 1rem 0 1.5rem;
-    color: inherit;
-    text-decoration: none;
-    transition: box-shadow 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
-  }
-
-  .meps-clasp-infobox:hover {
-    border-color: #7dd3fc;
-    box-shadow: 0 8px 24px rgba(3, 105, 161, 0.12);
-    transform: translateY(-1px);
-  }
-
-  .meps-clasp-infobox-left {
-    flex-shrink: 0;
-  }
-
-  .meps-clasp-logo {
-    max-width: 80px;
-    max-height: 32px;
-    object-fit: contain;
-    opacity: 0.85;
-  }
-
-  .meps-clasp-infobox-body {
-    font-size: 0.84rem;
-    color: #334155;
-    line-height: 1.6;
-  }
-
-  .meps-clasp-infobox-title {
-    display: block;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.4rem;
-  }
-
-  .meps-clasp-infobox-body p {
-    margin: 0 0 0.5rem;
   }
 
   /* Regional spotlight cards */
@@ -1460,135 +1151,15 @@
     padding: 0 64px;
   }
 
-  /* U4E Country Savings Assessments CTA */
-  .u4e-cta-box {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    margin: 1rem 64px 0;
-    padding: 1.1rem 1.4rem;
-    background: linear-gradient(135deg, #f0fdf9, #e8f5ff);
-    border: 1.5px solid #99e6d4;
-    border-left: 4px solid #0d9488;
-    border-radius: 12px;
-    text-decoration: none;
-    color: inherit;
-    transition: box-shadow 0.2s, transform 0.15s;
-  }
-
-  .u4e-cta-box:hover {
-    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.12);
-    transform: translateY(-1px);
-  }
-
-  .u4e-cta-left {
-    flex-shrink: 0;
-    width: 56px;
-  }
-
-  .u4e-logo {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-  }
-
-  .u4e-cta-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .u4e-cta-eyebrow {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #0d9488;
-    margin-bottom: 0.15rem;
-  }
-
-  .u4e-cta-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.3rem;
-  }
-
-  .u4e-cta-desc {
-    font-size: 0.87rem;
-    color: #475569;
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .u4e-cta-example {
-    margin-top: 0.6rem;
-    padding: 0.5rem 0.7rem;
-    background: rgba(255, 255, 255, 0.7);
-    border-left: 3px solid #008751;
-    border-radius: 0 6px 6px 0;
-  }
-
-  .u4e-cta-arrow {
-    flex-shrink: 0;
-    font-size: 0.9rem;
-    color: #0d9488;
-    opacity: 0.7;
-  }
 
 
-  :global(#meps-country-detail) {
-    padding-left: 64px !important;
-    padding-right: 64px !important;
-  }
 
-  .meps-section-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #0f172a;
-    letter-spacing: -0.025em;
-    margin: 0 0 20px;
-    line-height: 1.15;
-  }
-
-  .meps-body-text {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #1e293b;
-    line-height: 1.78;
-    margin: 0 0 16px;
-  }
 
   /* ME-45: short "how it works" guide above the map */
 
-  .meps-map-metric-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    color: #64748b;
-    font-style: italic;
-    margin: 0.35rem 0 0.25rem;
-    line-height: 1.5;
-  }
 
-  .meps-map-metric-note i {
-    margin-top: 0.15rem;
-    flex-shrink: 0;
-  }
 
-  .meps-data-disclaimer {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    color: #64748b;
-    font-style: italic;
-    margin: 0.75rem 0 0;
-    padding: 0.5rem 0.75rem;
-    background: #f8fafc;
-    border-left: 3px solid #cbd5e1;
-    border-radius: 0 4px 4px 0;
-  }
+  .meps-data-disclaimer { font-size: 0.78rem; color: #64748b; margin: 0.5rem 0 1.5rem; }
 
   /* ===========================
      ASIA PROGRAMMES STRIP
@@ -1611,7 +1182,7 @@
   }
   .meps-asia-country { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0369a1; }
   .meps-asia-programme { font-size: 0.88rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
-  .meps-asia-fact { font-size: 0.75rem; color: #475569; line-height: 1.55; margin: 0; }
+  .meps-asia-fact { font-size: 0.88rem; color: #475569; line-height: 1.55; margin: 0; }
   .meps-asia-link { margin-top: auto; padding-top: 4px; font-size: 0.75rem; font-weight: 600; color: #0369a1; overflow-wrap: anywhere; }
 
   /* ===========================
@@ -1644,7 +1215,7 @@
   .meps-resource-icon {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 12px;
     background: rgba(3,105,161,0.10);
     color: #0369a1;
     display: flex;
@@ -1681,54 +1252,5 @@
       grid-template-columns: 1fr;
     }
 
-    .meps-section-title {
-      font-size: 1.25rem;
-    }
   }
-
-  /* Combined map header */
-  .combined-map-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .combined-map-header-top {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  /* MAP HEIGHT */
-  #meps-map-container {
-    height: 480px;
-  }
-
-  @media (min-width: 1400px) {
-    #meps-map-container {
-      height: 600px;
-    }
-  }
-
-  @media (min-width: 1600px) {
-    #meps-map-container {
-      height: 660px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    #meps-map-container {
-      height: 360px;
-    }
-  }
-
-  /* Peak Load chart wrapper — clean divider, no card-panel box */
-  .meps-chart-wrapper {
-    border-top: 1px solid rgba(0,0,0,0.06);
-    padding: 40px 64px;
-  }
-  @media (max-width: 768px) { .meps-chart-wrapper { padding: 28px 24px; } }
-  .meps-peak-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem; }
 </style>

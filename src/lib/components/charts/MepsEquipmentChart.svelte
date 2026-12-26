@@ -56,7 +56,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     );
 
-    chartInstance = echarts.init(container);
+    chartInstance = echarts.init(container, { textStyle: { fontFamily: "'IBM Plex Sans', sans-serif" } });
     chartInstance.setOption(buildOption(equipment));
 
     const obs = new ResizeObserver(() => chartInstance?.resize());

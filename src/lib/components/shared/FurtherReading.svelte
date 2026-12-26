@@ -54,7 +54,7 @@
     padding: 0.75rem 1.1rem;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 0.85rem;
     flex-wrap: wrap;
   }

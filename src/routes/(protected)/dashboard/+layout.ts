@@ -10,9 +10,9 @@ export const load: LayoutLoad = async () => {
     // Return empty data during SSR; client will hydrate with real data
     return {
       countries: [], pledge: [], kigali: [], meps: [], access: [],
-      accessForecast: [], ndc: [], emissions: [], ndcTracker: [], ncap: [],
-      claspEnergy: [], subcool: [], regions: [], refrigerants: [], acInverterShare: [],
-      acGrowthData: [], coolingMilestones: [], applianceTimeseries: [], peakLoadData: [], countrySpotlights: [],
+      accessForecast: [], ndc: [], ndcTracker: [], ncap: [],
+      claspEnergy: [], subcool: [], regions: [], acInverterShare: [],
+      peakLoadData: [],
       mepsTimeline: [], mepsLevels: []
     };
   }

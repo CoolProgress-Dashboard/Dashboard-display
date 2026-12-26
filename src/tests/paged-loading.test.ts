@@ -10,6 +10,6 @@ it('asks for every page of a large table in a fixed order', async () => {
     return new Response(JSON.stringify(Array(1000).fill({})), { headers: { 'Content-Range': '0-999/3000' } });
   });
   await loadEmissionsHeavyData('https://db.test', 'key');
-  expect(urls).toHaveLength(6);
+  expect(urls).toHaveLength(3);
   expect(urls.every((u) => u.includes('&order=id&'))).toBe(true);
 });

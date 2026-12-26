@@ -4,6 +4,7 @@
  * Lines are straight between the data years. Used by the Emissions and Refrigerant Transition pages.
  */
 import { rgba } from '$lib/components/shared/colors';
+import { mt } from '$lib/components/shared/config';
 
 export const CHART_FONT = "'IBM Plex Sans', system-ui, sans-serif";
 const INK = '#0f172a';
@@ -11,7 +12,7 @@ const TEXT = '#334155';
 
 export type ScenarioLine = { name: string; color: string; data: [number, number][] };
 
-const fmt = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 0 });
+const axisFmt = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 0 });
 
 /** Small line under the name at the end of a line: the first series against its start, the others against the first */
 export function endNote(lines: ScenarioLine[], i: number, startYear: number): string {
@@ -25,7 +26,7 @@ export function endNote(lines: ScenarioLine[], i: number, startYear: number): st
 }
 
 /** lines: highest scenario first. startYear carries the start label. */
-export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max: number; startYear: number; unit: string; caption: string }) {
+export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max: number; startYear: number; unit: string; caption: string; startLabelBelow?: boolean }) {
   const start = lines[0].data.find(d => d[0] === o.startYear);
   // Area between line i and the next one, over the years that both have
   const band = (i: number) => {
@@ -41,7 +42,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
   };
   const label = (i: number, narrow: boolean) => {
     const end = lines[i].data[lines[i].data.length - 1]?.[1] ?? 0;
-    return narrow ? `{v|${fmt(end)}}` : `{v|${fmt(end)}}  {n|${lines[i].name}}\n{t|${endNote(lines, i, o.startYear)}}`;
+    return narrow ? `{v|${mt(end)}}` : `{v|${mt(end)}}  {n|${lines[i].name}}\n{t|${endNote(lines, i, o.startYear)}}`;
   };
 
   return {
@@ -50,7 +51,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
       animationDuration: 1200,
       tooltip: {
         trigger: 'axis',
-        axisPointer: { type: 'line', lineStyle: { color: '#94a3b8', type: 'dashed' } },
+        axisPointer: { type: 'line', lineStyle: { type: 'solid', color: '#94a3b8' } },
         backgroundColor: '#fff', borderColor: '#e2e8f0', padding: [10, 14],
         textStyle: { color: TEXT, fontSize: 13, fontFamily: CHART_FONT },
         formatter: (params: any[]) => {
@@ -59,11 +60,11 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
           const top = rows.find(p => p.seriesName === lines[0].name)?.value[1];
           return `<strong style="color:${INK}">${rows[0].value[0]}</strong><br/>` + rows.map(p => {
             const pct = top && p.seriesName !== lines[0].name ? Math.round((1 - p.value[1] / top) * 100) : 0;
-            return `${p.marker}${p.seriesName}: <strong style="color:${INK}">${fmt(p.value[1])} ${o.unit}</strong>${pct > 0 ? ` (${pct}% below)` : ''}`;
+            return `${p.marker}${p.seriesName}: <strong style="color:${INK}">${mt(p.value[1])} ${o.unit}</strong>${pct > 0 ? ` (${pct}% below)` : ''}`;
           }).join('<br/>');
         },
       },
-      title: { text: o.caption, left: 0, top: 0, textStyle: { fontSize: 13, fontWeight: 700, color: TEXT, fontFamily: CHART_FONT } },
+      title: { show: !!o.caption, text: o.caption, left: 0, top: 0, textStyle: { fontSize: 13, fontWeight: 700, color: TEXT, fontFamily: CHART_FONT } },
       legend: { show: false, data: lines.map(l => l.name), bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12, color: TEXT } },
       grid: { left: 44, right: 230, top: 44, bottom: 30 },
       xAxis: {
@@ -73,7 +74,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
       },
       yAxis: {
         type: 'value', splitNumber: 4,
-        axisLabel: { fontSize: 12, color: '#64748b', formatter: fmt },
+        axisLabel: { fontSize: 12, color: '#64748b', formatter: axisFmt },
         axisLine: { show: false }, axisTick: { show: false },
         splitLine: { lineStyle: { color: '#e2e8f0' } },
       },
@@ -90,7 +91,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
           },
           emphasis: { disabled: true },
           endLabel: {
-            show: true, distance: 14, valueAnimation: false, formatter: () => label(i, false), lineHeight: 20,
+            show: true, distance: 14, minMargin: 8, valueAnimation: false, formatter: () => label(i, false), lineHeight: 20,
             rich: {
               v: { fontSize: 24, fontWeight: 800, color: INK, lineHeight: 26 },
               n: { fontSize: 13, fontWeight: 700, color: INK },
@@ -103,7 +104,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
               silent: true, symbol: 'circle', symbolSize: 1, itemStyle: { color: 'transparent' },
               data: [{ coord: start }],
               label: {
-                show: true, position: 'top', align: 'left', offset: [4, -20], formatter: `{v|${fmt(start[1])}} {t|in ${o.startYear}}`,
+                show: true, position: o.startLabelBelow ? 'bottom' : 'top', align: 'left', offset: o.startLabelBelow ? [4, 12] : [4, -20], formatter: `{v|${mt(start[1])}} {t|in ${o.startYear}}`,
                 rich: { v: { fontSize: 18, fontWeight: 800, color: INK }, t: { fontSize: 13, fontWeight: 600, color: TEXT } },
               },
             },
@@ -130,7 +131,7 @@ export function scenarioLinesOption(lines: ScenarioLine[], o: { min: number; max
       option: {
         legend: { show: true },
         title: { textStyle: { fontSize: 12, width: 190, overflow: 'break' } },
-        grid: { right: 66, top: 62, bottom: 104 },
+        grid: { right: 92, top: 62, bottom: 104 },
         series: lines.map((_, i) => ({ endLabel: { formatter: () => label(i, true), rich: { v: { fontSize: 18 } } }, ...(i === 0 && start ? { markPoint: { label: { show: false } } } : {}) })),
       },
     }, { option: {

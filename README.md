@@ -10,6 +10,10 @@ A comprehensive dashboard application for monitoring and analyzing cooling syste
 - **Data Visualization**: Charts and analytics for cooling access and refrigerant tracking
 - **Responsive Design**: Tailwind CSS for modern, mobile-friendly UI
 
+## Look and feel
+
+Rules, scorecard and automatic checks for every page: [LOOK_AND_FEEL.md](LOOK_AND_FEEL.md).
+
 ## Tech Stack
 
 - **Frontend**: SvelteKit, TypeScript, Tailwind CSS

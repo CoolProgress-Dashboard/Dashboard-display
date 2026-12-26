@@ -44,13 +44,12 @@ describe('Pillar route prop wiring', () => {
     expect(c).toContain('active={true}');
   });
 
-  it('emissions passes claspEnergy, subcool, countries, emissions, regions', () => {
+  it('emissions passes claspEnergy, subcool, countries, regions', () => {
     const c = route('emissions/+page.svelte');
     expect(c).toContain('EmissionsPillar');
     expect(c).toContain('claspEnergy');
     expect(c).toContain('subcool');
     expect(c).toContain('countries');
-    expect(c).toContain('emissions');
     expect(c).toContain('regions');
   });
 
@@ -66,29 +65,27 @@ describe('Pillar route prop wiring', () => {
     expect(pillar('ProgressPillar.svelte')).toContain('<JraiaProgress section="cards" />');
   });
 
-  it('meps passes mepsData, countries, peakLoadData, mepsTimeline, mepsLevels', () => {
+  it('meps passes mepsData, countries, mepsTimeline, mepsLevels', () => {
     const c = route('meps/+page.svelte');
     expect(c).toContain('MepsPillar');
     expect(c).toContain('mepsData');
     expect(c).toContain('countries');
-    expect(c).toContain('peakLoadData');
     expect(c).toContain('mepsTimeline');
     expect(c).toContain('mepsLevels');
   });
 
-  it('kigali passes kigaliData, countries, refrigerants', () => {
+  it('kigali passes kigaliData and countries', () => {
     const c = route('kigali/+page.svelte');
     expect(c).toContain('KigaliPillar');
     expect(c).toContain('kigaliData');
     expect(c).toContain('countries');
-    expect(c).toContain('refrigerants');
   });
 
-  it('access passes accessData, accessForecast, countries', () => {
+  it('access passes accessData and countries, but no HEAT country projection', () => {
     const c = route('access/+page.svelte');
     expect(c).toContain('AccessPillar');
     expect(c).toContain('accessData');
-    expect(c).toContain('accessForecast');
+    expect(c).not.toContain('accessForecast');
     expect(c).toContain('countries');
   });
 
@@ -108,8 +105,8 @@ describe('+layout.ts data loader', () => {
     const c = readFileSync(resolve(DASHBOARD, '+layout.ts'), 'utf-8');
     const required = [
       'countries', 'pledge', 'kigali', 'meps', 'access',
-      'accessForecast', 'emissions', 'ndcTracker', 'ncap',
-      'claspEnergy', 'subcool', 'regions', 'refrigerants', 'acInverterShare'
+      'accessForecast', 'ndcTracker', 'ncap',
+      'claspEnergy', 'subcool', 'regions', 'acInverterShare'
     ];
     for (const key of required) {
       expect(c, `layout.ts missing dataset: "${key}"`).toContain(key);

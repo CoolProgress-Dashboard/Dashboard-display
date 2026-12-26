@@ -91,3 +91,6 @@ cpr-logo-dark.png
 # Excel temp/lock files
 ~$*.xlsx
 ~$*.xls
+
+# Supabase command line state
+supabase/.temp/
