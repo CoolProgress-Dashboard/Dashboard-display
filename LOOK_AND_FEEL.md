@@ -29,14 +29,14 @@ Agreed state: 23 December 2026. Reference pages: Progress and Emissions.
 
 For text in the page colour use `var(--ct)`, a darker version that stays readable.
 
-**New design (test, 30 December 2026).** A second look for the whole dashboard. `/dashboard/progress-new` switches it on in the reader's own browser, and a switch at the bottom right goes back. Nobody else sees a change. Its files are in `src/lib/components/cooldown/`: `cool-down.css` for the landing page and `cool-theme.css` for all other pages. The store is `src/lib/stores/design.ts`, and the five questions that link the pillars are in `src/lib/data/story.ts`.
+**New design (test, 30 December 2026).** A second look for the whole dashboard. Every page has its own address in it: `/new/emissions` is `/dashboard/emissions` in the new design (`src/hooks.ts`). Write links as `/dashboard/...`; the new design turns them into `/new/...`. A switch at the bottom right opens the same page in the other design. It shows only in a browser that has opened the new design, so the current pages look the same to everybody else. Its files are in `src/lib/components/cooldown/`: `cool-down.css` for the landing page and `cool-theme.css` for all other pages. The address rules are in `src/lib/data/design-path.ts`, the store is `src/lib/stores/design.ts`, and the five questions that link the pillars are in `src/lib/data/story.ts`.
 
 - Font: Hanken Grotesk, also inside charts. Page title 34 to 51 px, section title 28 to 36 px, chart title 21 px, text 18 px, sources and notes 14 to 15 px.
 - Each pillar has one band colour: coral, light coral, sand, light green, green. Text on it is always dark (`#22303a`).
 - Data colours, contents and order are the same in both designs. Change a text or chart once, in the component.
 - Our own model is called "Model calculation" under charts. The method pages name HEAT.
 
-If this design is not chosen, delete the folder, the two files, the route and this paragraph.
+If this design is not chosen, delete the folder, the files named here and this paragraph.
 
 **Neutral colours**
 

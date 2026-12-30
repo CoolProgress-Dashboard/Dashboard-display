@@ -1,4 +1,4 @@
-// cool-progress.ts - figures of the alternative landing page (/dashboard/progress-new).
+// cool-progress.ts - figures of the alternative landing page (/new/progress).
 // All five topics start in 2020. Emissions and JRAIA figures come from the database; no JRAIA value is written in this file.
 import type { JraiaRegionalRecord } from '$lib/services/dashboard-types';
 import type { HouseholdRow } from '$lib/data/household-figures';

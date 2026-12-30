@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
+import { RETURN_COOKIE, returnPath } from '$lib/data/design-path';
 import type { RequestHandler } from './$types';
 import type { EmailOtpType } from '@supabase/supabase-js';
 
-export const GET: RequestHandler = async ({ url, locals }) => {
+export const GET: RequestHandler = async ({ url, locals, cookies }) => {
   const code = url.searchParams.get('code');
   const tokenHash = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type');
@@ -40,5 +41,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     throw redirect(303, '/reset-password');
   }
 
-  throw redirect(303, '/dashboard');
+  const next = returnPath(cookies.get(RETURN_COOKIE));
+  cookies.delete(RETURN_COOKIE, { path: '/' });
+  throw redirect(303, next);
 };

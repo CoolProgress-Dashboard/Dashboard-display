@@ -1,5 +1,6 @@
+import { designOf, returnPath, toCurrent, toNew } from '$lib/data/design-path';
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { AT_HIGH_RISK, YEARS, emissionsByYear, jraiaByYear, wayDone } from '$lib/data/cool-progress';
 
 // Invented figures: JRAIA values never go into this repository
@@ -38,6 +39,18 @@ describe('figures of the alternative landing page', () => {
   });
   it('the Progress page stays, the alternative has its own address', () => {
     expect(readFileSync('src/routes/(protected)/dashboard/progress/+page.svelte', 'utf8')).toContain('<ProgressPillar');
-    expect(existsSync('src/routes/(protected)/dashboard/progress-new/+page.svelte')).toBe(true);
+    expect(readFileSync('src/hooks.server.ts', 'utf8')).toContain('/new/progress');
+  });
+  it('every page has a second address for the new design', () => {
+    expect(toCurrent('/new')).toBe('/dashboard');
+    expect(toCurrent('/new/news/review')).toBe('/dashboard/news/review');
+    expect(toCurrent('/newsletter')).toBe('/newsletter');
+    expect(toNew('/dashboard/meps#topic=a')).toBe('/new/meps#topic=a');
+    expect(toNew('/dashboards')).toBe('/dashboards');
+    expect([designOf('/new/meps'), designOf('/dashboard/meps'), designOf('/methodology')]).toEqual([true, false, null]);
+  });
+  it('after the login only an address of the new design is accepted', () => {
+    expect(returnPath('/new/emissions')).toBe('/new/emissions');
+    for (const bad of [undefined, '', '//evil.test', '/new//evil.test', '/new/../login', 'https://evil.test/new']) expect(returnPath(bad)).toBe('/dashboard');
   });
 });

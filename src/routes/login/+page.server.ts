@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { RETURN_COOKIE, returnPath } from '$lib/data/design-path';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -7,7 +8,7 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
-  'sign-in': async ({ request, locals }) => {
+  'sign-in': async ({ request, locals, cookies }) => {
     const form = await request.formData();
     const email = String(form.get('email') ?? '');
     const password = String(form.get('password') ?? '');
@@ -31,7 +32,9 @@ export const actions: Actions = {
 
     // signInWithPassword already persists the session cookies through the
     // server client's cookie handlers; no second setSession call needed.
-    throw redirect(303, '/dashboard');
+    const next = returnPath(cookies.get(RETURN_COOKIE));
+    cookies.delete(RETURN_COOKIE, { path: '/' });
+    throw redirect(303, next);
   },
 
   'sign-in-microsoft': async ({ locals, url }) => {
