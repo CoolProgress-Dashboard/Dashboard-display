@@ -23,7 +23,9 @@ describe('look and feel (see LOOK_AND_FEEL.md)', () => {
   });
 
   it('uses IBM Plex Sans, and a fixed-width font for code only', () => {
-    expect(find(/font-family:\s*([^;}]+)/g, v => /^(inherit|var\(--font-family\)|["']IBM Plex|["']Fira Code)/.test(v))).toEqual([]);
+    const wrong = find(/font-family:\s*([^;}]+)/g, v => /^(inherit|var\(--font-family\)|["']IBM Plex|["']Fira Code)/.test(v));
+    // The new design has its own font, and only in its own folder (see "New design" in the guide)
+    expect(wrong.filter(w => !/^lib\/components\/cooldown\/[^:]+: ["']Hanken Grotesk/.test(w))).toEqual([]);
   });
 
   it('has the same page colours in site-map.ts, dashboard.css and the guide', () => {

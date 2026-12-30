@@ -12,6 +12,8 @@
     slot   - optional opening chart, shown under the intro
 -->
 <script lang="ts">
+  import { creditText, newDesign } from '$lib/stores/design';
+  import { STORY } from '$lib/data/story';
   import { sitePage, type LandingFact } from '$lib/data/site-map';
 
   export let view: string;
@@ -20,6 +22,8 @@
   export let note = '';
 
   $: page = sitePage(view);
+  // New design: the question of the story leads, and the page's own question follows it
+  $: question = $newDesign ? STORY.find(s => s.view === view)?.question : undefined;
   $: shownFacts = facts ?? page?.facts ?? [];
 </script>
 
@@ -31,7 +35,8 @@
         <button type="button" class="landing-method" on:click={onInfo}><i class="fa-solid fa-circle-info"></i> Methodology</button>
       {/if}
     </div>
-    <h1 id="landing-title-{page.view}" class="landing-title">{page.title}</h1>
+    <h1 id="landing-title-{page.view}" class="landing-title">{question ?? page.title}</h1>
+    {#if question}<p class="landing-lead">{page.title}</p>{/if}
     <p class="landing-intro">{page.intro}</p>
     <slot />
 
@@ -50,7 +55,7 @@
               <span class="landing-fact-num">{f.value}{#if f.trend}<i class="landing-arrow fa-solid {f.trend.up ? 'fa-arrow-up' : 'fa-arrow-down'}" class:good={f.trend.good} role="img" aria-label={f.trend.up ? 'rising' : 'falling'}></i>{/if}</span>
             {/if}
             <span class="landing-fact-label">{f.label}</span>
-            {#if f.source}<span class="landing-fact-src">{f.source}</span>{/if}
+            {#if f.source}<span class="landing-fact-src">{creditText(f.source)}</span>{/if}
           </div>
         {/each}
       </div>

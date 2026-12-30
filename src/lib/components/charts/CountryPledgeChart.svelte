@@ -7,6 +7,7 @@
   Efficient appliances = best available technology and Kigali+; clean electricity = the same with a net-zero grid.
 -->
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import { SUPABASE_URL, SUPABASE_KEY, HEAT_SCENARIO_NAMES } from '$lib/components/shared/config';
   import CoolingChoiceChart from './CoolingChoiceChart.svelte';
   import { COOLING_TABLE, loadCountryPledgeData, type CountryPledgeData } from '$lib/services/dashboard-data';
@@ -67,7 +68,7 @@
       pledgeLabel="68% below 2022"
       areas={[]}
       {point}
-    >Source: HEAT calculation with data from CLASP, Ember and national statistics. Equipment in homes only.</CoolingChoiceChart>
+    >Source: {OWN_CALCULATION} with data from CLASP, Ember and national statistics. Equipment in homes only.</CoolingChoiceChart>
     {#if certainty?.label === 'uncertain'}<p class="cp-note"><strong>Uncertain:</strong> {certainty.why}.</p>{:else if !certainty}<p class="cp-note">How certain these values are could not be loaded.</p>{/if}
     {#if data.missing}<p class="cp-note">We have no data on {data.missing} for {name}, so the real values are higher.</p>{/if}
     <p class="cp-note">The pledge counts from 2022, so the change differs from the Emissions page, which starts in 2025. In “{HEAT_SCENARIO_NAMES.BAU}”, electricity gets cleaner only where a law in force requires it, as in the European Union, and the agreed Kigali steps are left out. Business as usual (UNEP) on the Strategic Summary is a different scenario: it leaves out cleaner electricity, includes the agreed Kigali steps and covers all cooling worldwide.</p>

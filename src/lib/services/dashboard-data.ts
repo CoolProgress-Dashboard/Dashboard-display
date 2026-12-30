@@ -201,6 +201,10 @@ export const household = readable<HouseholdFigures | null | undefined>(undefined
   householdCache.then(set);
 });
 
+/** Yearly household rows for the alternative landing page, which starts every topic in 2020 */
+export const loadHouseholdYears = (years: number[]): Promise<HouseholdRow[]> =>
+  safeFetch<HouseholdRow>(SUPABASE_URL, SUPABASE_KEY, COOLING_TABLE, 'country_code,appliance,year,indirect_mt,direct_bau_mt', `&year=in.(${years})`, 10000);
+
 const certaintyFields = (r: CertaintyFields): CertaintyFields => ({
   certainty: r.certainty, uncertain_reason: r.uncertain_reason,
   certainty_country_total: r.certainty_country_total, uncertain_reason_country_total: r.uncertain_reason_country_total,

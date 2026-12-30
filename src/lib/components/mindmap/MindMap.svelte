@@ -4,6 +4,7 @@
   On a phone the same list runs from top to bottom. Data: the same rows as the Emissions page.
 -->
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import { onMount } from 'svelte';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { SUPABASE_KEY, SUPABASE_URL } from '$lib/components/shared/config';
@@ -60,7 +61,7 @@
           {/each}
         </ul>
       </div>
-      <p class="chart-source">Source: HEAT calculation, the same data as on Emissions (<a href="/methodology/emissions-map">method</a>). All values are rough, and values after 2025 are scenarios. “Uncertain” means that one of <a href="/methodology/emissions-map#certainty">five checks</a> found a problem. IEA figures: <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">The Future of Cooling, 2018</a>.</p>
+      <p class="chart-source">Source: {OWN_CALCULATION}, the same data as on Emissions (<a href="/methodology/emissions-map">method</a>). All values are rough, and values after 2025 are scenarios. “Uncertain” means that one of <a href="/methodology/emissions-map#certainty">five checks</a> found a problem. IEA figures: <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">The Future of Cooling, 2018</a>.</p>
     {:else}
       <p class="sec-body" role="status">{loading || $household === undefined ? 'The figures are loading.' : 'The mind map cannot be shown at the moment, because the emissions data could not be loaded.'}</p>
     {/if}

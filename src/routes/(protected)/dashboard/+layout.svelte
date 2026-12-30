@@ -7,6 +7,10 @@
   import Header from '$lib/components/layout/Header.svelte';
   import PageTopics from '$lib/components/layout/PageTopics.svelte';
   import BreakingNewsRibbon from '$lib/components/layout/BreakingNewsRibbon.svelte';
+  import '$lib/components/cooldown/cool-theme.css';
+  import DesignSwitch from '$lib/components/cooldown/DesignSwitch.svelte';
+  import StoryThread from '$lib/components/cooldown/StoryThread.svelte';
+  import { newDesign } from '$lib/stores/design';
   import { PillarModal } from '$lib/components/shared';
   import { VIEW_META } from '$lib/components/shared/config';
   import { pillarModalOpen } from '$lib/stores/ui';
@@ -84,9 +88,12 @@
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
   />
+  {#if $newDesign}
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+  {/if}
 </svelte:head>
 
-<div class="dashboard-body">
+<div class="dashboard-body" class:cool={$newDesign} id={$newDesign ? 'cool' : undefined} data-view={$newDesign ? currentView : undefined}>
   <div id="status" style="display:none"></div>
 
   <div class="main-container">
@@ -106,9 +113,13 @@
           onPillarInfoClick={() => pillarModalOpen.set(true)}
         />
       {/if}
+      {#if $newDesign}<StoryThread view={currentView} part="top" />{/if}
       <slot />
+      {#if $newDesign}<StoryThread view={currentView} part="end" />{/if}
     </main>
   </div>
+
+  <DesignSwitch />
 
   <div class="tooltip" id="tooltip"></div>
 

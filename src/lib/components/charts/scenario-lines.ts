@@ -3,10 +3,12 @@
  * a shaded area between neighbouring lines, and value and name at the end of each line instead of a legend.
  * Lines are straight between the data years. Used by the Emissions and Refrigerant Transition pages.
  */
+import { get } from 'svelte/store';
+import { newDesign } from '$lib/stores/design';
 import { rgba } from '$lib/components/shared/colors';
 import { mt } from '$lib/components/shared/config';
 
-export const CHART_FONT = "'IBM Plex Sans', system-ui, sans-serif";
+export const CHART_FONT = get(newDesign) ? "'Hanken Grotesk', system-ui, sans-serif" : "'IBM Plex Sans', system-ui, sans-serif";
 const INK = '#0f172a';
 const TEXT = '#334155';
 

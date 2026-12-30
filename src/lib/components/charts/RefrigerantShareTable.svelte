@@ -5,6 +5,7 @@
   Data: the same table as the map and the ranking (HEAT calculation).
 -->
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import { onMount } from 'svelte';
   import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
   import { EMISSION } from '$lib/components/shared/colors';
@@ -60,7 +61,7 @@
     <p class="rs-note">A published example shows the same pattern. The US Department of Energy compares one home air conditioner in three cities, with a loss of 5% a year and 15% at the end of its life. Refrigerant is 6% of its emissions in Phoenix, 8% in Miami and 79% in Seattle (<a href="https://www.energy.gov/sites/prod/files/2016/07/f33/The%20Future%20of%20AC%20Report%20-%20Full%20Report_0.pdf" target="_blank" rel="noopener noreferrer">2016 report</a>, shares calculated by HEAT).</p>
     </details>
     <p class="rs-note"><strong>What is uncertain.</strong> Losses in use and at the end of life are rarely measured. We use a national value where one is published, otherwise a loss of 4% of the refrigerant a year in countries with a high income and 10% in all others. The IPCC gives a range of 1% to 10%. Where the law bans the release and collected amounts are published, as in the European Union, we count 40% of the remaining refrigerant as recovered. For most other countries we count 5%, because we found no working collection. For India, two published sources lead to 32% and 33%. They cover all room units, not only homes. China has no published figure for all homes, so its share is a rough estimate.</p>
-    <p class="chart-source">Source: HEAT calculation, the same data as the ranking (<a href="/methodology/emissions-map#refrigerant-share">method and sources</a>). HFCs and HCFC-22, global warming potential over 100 years (IPCC, 2021).</p>
+    <p class="chart-source">Source: {OWN_CALCULATION}, the same data as the ranking (<a href="/methodology/emissions-map#refrigerant-share">method and sources</a>). HFCs and HCFC-22, global warming potential over 100 years (IPCC, 2021).</p>
     </div>
   </details>
 {:else if rows}
