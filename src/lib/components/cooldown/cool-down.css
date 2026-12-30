@@ -1,4 +1,4 @@
-/* Look of the alternative landing page (/dashboard/progress-new), scoped to .cool-down so that the dashboard keeps its own look. */
+/* Look of the alternative landing page (/new/progress), scoped to .cool-down so that the dashboard keeps its own look. */
 .cool-frame { container-type:inline-size; }
 .cool-down * { box-sizing:border-box; }
 .cool-down, .cool-down h1, .cool-down h2, .cool-down h3, .cool-down p, .cool-down ul, .cool-down ol, .cool-down figure, .cool-down dl, .cool-down dd { margin:0; padding:0; }

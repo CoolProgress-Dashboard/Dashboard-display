@@ -1,7 +1,10 @@
 import { createSupabaseServerClient } from '$lib/supabase/server';
-import type { Handle } from '@sveltejs/kit';
+import { redirect, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
+  // First test address of the new design (30 Dec 2026), now replaced by /new/...
+  if (event.url.pathname === '/dashboard/progress-new') redirect(302, '/new/progress');
+
   event.locals.supabase = createSupabaseServerClient(event);
   event.locals.getSession = async () => {
     const { data, error } = await event.locals.supabase.auth.getSession();
