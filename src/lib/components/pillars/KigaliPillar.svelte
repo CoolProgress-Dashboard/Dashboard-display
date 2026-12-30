@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import JraiaProgress from './JraiaProgress.svelte';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { scenarioLinesOption, CHART_FONT, type ScenarioLine } from '$lib/components/charts/scenario-lines';
@@ -1050,7 +1051,7 @@
       <div class="chart-card-body">
         <div id="chart-kigali-direct-emissions" class="chart-surface" style="width: 100%; height: 380px; min-height: 380px;"></div>
       </div>
-      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042, or earlier where a law in force asks for it. In the United States, Canada and Puerto Rico we assume that new units stay with R-454B and R-32. In all other countries the path goes further at the end than the steps require. Source: HEAT calculation with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
+      <p class="chart-source">Scenarios, not forecasts. {#if h}In homes, the agreed Kigali steps would avoid {mt(h.leaks2050 - h.kigaliLeaks)} million tonnes of CO₂e a year in 2050. {/if}The path for the agreed steps is simplified: new air conditioners change to propane between 2030 and 2042, or earlier where a law in force asks for it. In the United States, Canada and Puerto Rico we assume that new units stay with R-454B and R-32. In all other countries the path goes further at the end than the steps require. Source: {OWN_CALCULATION} with data from CLASP, the US EPA, the Green Cooling Initiative (units in 13 countries), national statistics and published studies (see the <a href="/dashboard/sources">Source Book</a>). <a href="/methodology/emissions-map">Methodology</a></p>
       <details class="page-fold">
         <summary>How the treaty works and who pays for it</summary>
         <div>

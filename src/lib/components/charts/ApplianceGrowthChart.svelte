@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import { onMount } from 'svelte';
   import { APPLIANCE, SCENARIO, EMISSION, CHROME, areaGradient, rgba } from '$lib/components/shared/colors';
@@ -477,7 +478,7 @@
   <div class="chart-source-bar">
     <div class="chart-source-credits">
 
-      <span style="font-size: 0.75rem; color: #64748b;">Source: HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics.{#if n && countryCount && countryCount < n.ALL} {n.ALL - countryCount} of the {n.ALL} countries have no data on {selectedAppliance === 'Fans' ? 'fans' : selectedAppliance === 'DomRef' ? 'refrigerators' : 'air conditioners'}.{/if}</span>
+      <span style="font-size: 0.75rem; color: #64748b;">Source: {OWN_CALCULATION} with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics.{#if n && countryCount && countryCount < n.ALL} {n.ALL - countryCount} of the {n.ALL} countries have no data on {selectedAppliance === 'Fans' ? 'fans' : selectedAppliance === 'DomRef' ? 'refrigerators' : 'air conditioners'}.{/if}</span>
     </div>
 
     <a href="/methodology/emissions-map" class="chart-meth-link">Methodology</a>

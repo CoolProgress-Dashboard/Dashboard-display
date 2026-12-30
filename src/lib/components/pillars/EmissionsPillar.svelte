@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OWN_CALCULATION } from '$lib/stores/design';
   import { CHART_FONT } from '$lib/components/charts/scenario-lines';
   import PageLanding from '$lib/components/shared/PageLanding.svelte';
   import { scenarioLinesOption, type ScenarioLine } from '$lib/components/charts/scenario-lines';
@@ -410,7 +411,7 @@
             if (subVal > 0) breakdown += `${(HEAT_SUBSECTOR_SHORT as any)[sub] || sub}: ${mt(subVal)} Mt/yr<br>`;
           });
           tooltipContent = `${placeTitle(countryName, sure)}<br>
-            <span style="color:#64748b;font-size:0.85em">HEAT calculation | ${scenarioName} | ${localEmissionsYear}</span><br>
+            <span style="color:#64748b;font-size:0.85em">${OWN_CALCULATION} | ${scenarioName} | ${localEmissionsYear}</span><br>
             <strong>${typeLabel}: ${mt(displayValue)} ${unitLabel()}</strong><br>${breakdown}${netZeroNote(countryRecords[0])}${whyUncertain(sure)}`;
         }
       }
@@ -503,7 +504,7 @@
       let scenarioLabel = '';
 
       if (emissionsDataSource === 'clasp') {
-        dataSourceLabel = 'HEAT calculation, electricity only';
+        dataSourceLabel = `${OWN_CALCULATION}, electricity only`;
         scenarioLabel = CLASP_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
         const countryClaspData = localClaspEnergy.filter((r: any) =>
           r.country_code === code &&
@@ -543,7 +544,7 @@
         currentYearTotal = currentYearClaspData.reduce((sum: number, r: any) => sum + getClaspCO2(r, emissionsScenario), 0);
         currentYearBreakdownTotal = currentYearTotal;
       } else {
-        dataSourceLabel = 'HEAT calculation';
+        dataSourceLabel = OWN_CALCULATION;
         scenarioLabel = HEAT_SCENARIO_NAMES[emissionsScenario] || emissionsScenario;
         const countrySubcoolData = subcoolData.filter((r: any) =>
           r.country_code === code && r.scenario_name === emissionsScenario
@@ -1193,7 +1194,7 @@
       <!-- Map Source Citation -->
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0 0.25rem; border-top: 1px solid #f1f5f9; margin-top: 0.4rem;">
         <span style="font-size: 0.75rem; color: #64748b; font-weight: 500; white-space: nowrap;">Data source:</span>
-        <span style="font-size: 0.75rem; color: #64748b;">HEAT calculation with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics, and with <a href="/dashboard/policy">national laws</a>. <a href="/methodology/emissions-map">Methodology</a></span>
+        <span style="font-size: 0.75rem; color: #64748b;">{OWN_CALCULATION} with data from <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP</a>, the <a href="https://www.iea.org/reports/the-future-of-cooling" target="_blank" rel="noopener noreferrer">IEA</a>, <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener noreferrer">Ember</a>, the <a href="https://www.green-cooling-initiative.org/country-data" target="_blank" rel="noopener noreferrer">Green Cooling Initiative</a> (units in 13 countries) and national statistics, and with <a href="/dashboard/policy">national laws</a>. <a href="/methodology/emissions-map">Methodology</a></span>
       </div>
     </div>
 
@@ -1229,7 +1230,7 @@
         {/if}
       </div>
       <div class="ep-chart-source" style="display:flex;justify-content:flex-start;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;margin-top:1rem;">
-        <span>HEAT calculation, a rough estimate. Savings from better appliances: <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP Mepsy</a>. Emission-free electricity: <a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a></span>
+        <span>{OWN_CALCULATION}, a rough estimate. Savings from better appliances: <a href="https://www.clasp.ngo/tools/mepsy/" target="_blank" rel="noopener noreferrer">CLASP Mepsy</a>. Emission-free electricity: <a href="https://www.iea.org/reports/net-zero-roadmap-a-global-pathway-to-keep-the-15-0c-goal-in-reach" target="_blank" rel="noopener noreferrer">IEA, 2023</a></span>
       </div>
 
       <h3 class="ep-levers-title">The three steps</h3>
